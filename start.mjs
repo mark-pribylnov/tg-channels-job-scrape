@@ -34,6 +34,9 @@ const HEADERS = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const ONE_MODE_ERROR = 'Используйте один режим: либо канал, либо --list channels.txt [сколько].';
+const CHANNEL_RE = /^[a-z0-9_]{4,}$/i;
+
 function usage() {
   return `Качает посты публичного Telegram-канала и делает файл, готовый для ИИ.
 
@@ -82,8 +85,44 @@ function normalizeChannel(input) {
   return s.trim();
 }
 
+function readChannelList(text) {
+  const channels = [];
+  const failures = [];
+  const skipped = [];
+  const seen = new Map();
+  const body = String(text).replace(/^\uFEFF/, '');
+
+  for (const line of body.split(/\r?\n/)) {
+    const raw = line.trim();
+    if (!raw || raw.startsWith('#')) continue;
+    const name = normalizeChannel(raw);
+    if (!CHANNEL_RE.test(name)) {
+      failures.push({ raw, reason: `Не похоже на имя канала: "${raw}". Пример: workvc` });
+      continue;
+    }
+    const key = name.toLowerCase();
+    if (seen.has(key)) {
+      skipped.push({ raw, name: seen.get(key) });
+      continue;
+    }
+    seen.set(key, name);
+    channels.push({ name, raw });
+  }
+
+  return { channels, failures, skipped };
+}
+
 function parseArgs(argv) {
-  const out = { channel: '', count: null, all: false, outDir: 'out', delay: DEFAULT_DELAY, help: false, fresh: false };
+  const out = {
+    channel: '',
+    count: null,
+    all: false,
+    outDir: 'out',
+    delay: DEFAULT_DELAY,
+    help: false,
+    fresh: false,
+    listPath: null,
+  };
   const positional = [];
 
   for (let i = 0; i < argv.length; i++) {
@@ -92,17 +131,29 @@ function parseArgs(argv) {
     else if (a === '--all') out.all = true;
     else if (a === '--fresh') out.fresh = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
-    else if (a === '--out' || a === '-o') out.outDir = argv[++i] ?? '';
+    else if (a === '--list') {
+      const path = argv[++i];
+      if (!path || path.startsWith('-')) throw new Error('--list требует путь к файлу со списком каналов.');
+      out.listPath = path;
+    } else if (a === '--out' || a === '-o') out.outDir = argv[++i] ?? '';
     else if (a === '--delay') out.delay = Number(argv[++i]);
     else if (a.startsWith('-')) throw new Error(`Неизвестная опция: ${a}`);
     else positional.push(a);
   }
 
-  out.channel = positional[0] ?? '';
-  const second = positional[1];
-  if (second !== undefined) {
-    if (/^(all|все)$/i.test(second)) out.all = true;
-    else out.count = Number(second);
+  if (out.listPath) {
+    if (out.all || positional.length > 1) throw new Error(ONE_MODE_ERROR);
+    if (positional.length === 1) {
+      if (!/^\d+$/.test(positional[0])) throw new Error(ONE_MODE_ERROR);
+      out.count = Number(positional[0]);
+    }
+  } else {
+    out.channel = positional[0] ?? '';
+    const second = positional[1];
+    if (second !== undefined) {
+      if (/^(all|все)$/i.test(second)) out.all = true;
+      else out.count = Number(second);
+    }
   }
 
   if (out.count !== null && (!Number.isFinite(out.count) || out.count <= 0)) {
@@ -786,7 +837,7 @@ async function main() {
   console.log(`\nФайлы:\n  ${base}.md      <- давать ИИ\n  ${base}.jsonl\n  ${base}.csv`);
 }
 
-export { analyze, extractContacts, normalizeChannel, parseArgs };
+export { analyze, extractContacts, normalizeChannel, parseArgs, readChannelList, ONE_MODE_ERROR };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
