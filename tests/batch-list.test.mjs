@@ -250,3 +250,14 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /только Markdown/);
   assert.match(text, /channels\.example\.txt/);
 });
+
+test('readme and the example list tell a new user what to run', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const example = await readFile(new URL('../channels.example.txt', import.meta.url), 'utf8');
+  assert.match(readme, /## 3\. Несколько каналов/);
+  assert.match(readme, /node start\.mjs --list channels\.txt/);
+  assert.match(readme, /Прочитай все файлы \.md в папке out\/2026-11-30_2259 и найди подходящие вакансии\. Дай ссылки на посты\./);
+  assert.match(readme, /## 11\. Файлы проекта/);
+  assert.match(example, /^workvc$/m);
+  assert.match(example, /^workayte$/m);
+});
