@@ -22,8 +22,8 @@
 // running the same command again resumes from the saved cursor. --fresh
 // discards the saved progress and starts over.
 
-import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir, stat } from 'node:fs/promises';
+import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_DELAY = 800;
@@ -692,6 +692,113 @@ function handleSignal() {
   console.log('\nОстанавливаюсь после текущей страницы... (Ctrl+C ещё раз — выйти сразу)');
 }
 
+async function writeMarkdownFile(filePath, payload) {
+  await mkdir(dirname(filePath), { recursive: true });
+  await writeFile(filePath, buildMarkdown(payload), 'utf8');
+}
+
+function printBatchSummary({ succeeded, failures, runFolder, skipped, interrupted }) {
+  if (interrupted) console.log('\nОстановлено пользователем.');
+  console.log(`Готово: ${succeeded} каналов, ${failures.length} с ошибкой.`);
+  if (runFolder) console.log(`Папка: ${runFolder}`);
+  for (const skip of skipped) console.log(`Пропущен повтор @${skip.name} (${skip.raw}).`);
+  if (failures.length) {
+    console.log('Ошибки:');
+    for (const failure of failures) {
+      console.log(`  ${failure.raw}: ${failure.reason.replace(/\s*\n\s*/g, ' ')}`);
+    }
+  }
+}
+
+async function scrapeChannel() {
+  throw new Error('scrapeChannel is not wired yet');
+}
+
+async function runBatch(args, deps = {}) {
+  const scrape = deps.scrapeChannel ?? scrapeChannel;
+  const statFn = deps.stat ?? stat;
+
+  let listStat = null;
+  try {
+    listStat = await statFn(args.listPath);
+  } catch {
+    throw new Error(`Файл списка не найден: ${args.listPath}`);
+  }
+  if (!listStat.isFile()) throw new Error(`--list должен быть файлом: ${args.listPath}`);
+
+  const text = await readFile(args.listPath, 'utf8');
+  const parsed = readChannelList(text);
+  if (parsed.channels.length === 0) {
+    printBatchSummary({
+      succeeded: 0,
+      failures: parsed.failures,
+      runFolder: null,
+      skipped: parsed.skipped,
+      interrupted: false,
+    });
+    throw new Error('В списке нет каналов.');
+  }
+
+  const limit = args.count ?? 100;
+  const failures = [...parsed.failures];
+  let succeeded = 0;
+  let runFolder = null;
+
+  for (let i = 0; i < parsed.channels.length; i++) {
+    if (stopping) {
+      printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: true });
+      return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: true };
+    }
+
+    const name = parsed.channels[i].name;
+    console.log(`\n[${i + 1}/${parsed.channels.length}] @${name}`);
+    const paths = checkpointPaths(args.outDir, name, 'batch');
+    if (args.fresh) await clearCheckpoint(paths);
+
+    try {
+      const result = await scrape({
+        channel: name,
+        limit,
+        all: false,
+        outDir: args.outDir,
+        delay: args.delay,
+        fresh: false,
+        checkpointKind: 'batch',
+      });
+
+      if (!runFolder) runFolder = await pickRunFolder(args.outDir, new Date());
+      const mode = result.stopped
+        ? `частично: ${result.posts.length} из ${limit}, остановлено пользователем`
+        : `последние ${limit}`;
+      await writeMarkdownFile(join(runFolder, `${name}.md`), {
+        channel: name,
+        title: result.title,
+        posts: result.posts,
+        mode,
+      });
+      succeeded++;
+
+      if (result.stopped) {
+        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: true });
+        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: true };
+      }
+
+      await clearCheckpoint(paths);
+    } catch (err) {
+      console.error(`  ${name}: ${String(err.message).replace(/\s*\n\s*/g, ' ')}`);
+      failures.push({ raw: name, reason: err.message });
+      if (stopping) {
+        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: true });
+        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: true };
+      }
+    }
+  }
+
+  const exitCode = failures.length ? 1 : 0;
+  printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: false });
+  return { exitCode, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: false };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || !args.channel) {
@@ -864,6 +971,7 @@ export {
   pickRunFolder,
   checkpointPaths,
   clearCheckpoint,
+  runBatch,
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

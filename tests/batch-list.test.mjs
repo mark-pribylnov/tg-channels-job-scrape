@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { mkdtemp, mkdir, writeFile, access } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, access, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import {
   readChannelList,
@@ -10,6 +10,7 @@ import {
   pickRunFolder,
   checkpointPaths,
   clearCheckpoint,
+  runBatch,
 } from '../start.mjs';
 
 const missing = (path) => access(path).then(() => false).catch(() => true);
@@ -80,4 +81,163 @@ test('clearCheckpoint removes only the paths it is given', async () => {
   assert.equal(await missing(batch.posts), true);
   assert.equal(await missing(single.posts), false);
   assert.equal(await missing(single.state), false);
+});
+
+function sampleResult(channel, extra = {}) {
+  return {
+    stopped: false,
+    title: 'Канал',
+    posts: [
+      {
+        id: 1,
+        iso: '2026-11-30T00:00:00.000Z',
+        url: `https://t.me/${channel}/1`,
+        views: '10',
+        reactions: [],
+        media: [],
+        links: [],
+        hints: { title: 'Dev', company: '', salary: '', location: '' },
+        contacts: { phones: [], emails: [], mentions: [] },
+        text: `текст ${channel}`,
+      },
+    ],
+    mode: 'последние 5',
+    paths: null,
+    ...extra,
+  };
+}
+
+function batchArgs(dir, listPath, extra = {}) {
+  return { listPath, outDir: dir, count: 5, delay: 0, fresh: false, ...extra };
+}
+
+test('runBatch writes markdown for successes and keeps going after a failure', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-run-'));
+  const listPath = join(dir, 'channels.txt');
+  await writeFile(listPath, 'fail\ngood\n@good\n', 'utf8');
+  const result = await runBatch(batchArgs(dir, listPath), {
+    scrapeChannel: async ({ channel }) => {
+      if (channel === 'fail') throw new Error('нет превью');
+      return sampleResult(channel);
+    },
+  });
+  assert.equal(result.exitCode, 1);
+  assert.equal(result.succeeded, 1);
+  assert.equal(result.failures.some((f) => f.raw === 'fail'), true);
+  assert.equal(result.skipped.length, 1);
+  const files = await readdir(result.runFolder);
+  assert.deepEqual(files, ['good.md']);
+  const md = await readFile(join(result.runFolder, 'good.md'), 'utf8');
+  assert.match(md, /текст good/);
+  assert.match(md, /последние 5/);
+});
+
+test('runBatch creates no folder when every channel fails', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-none-'));
+  const listPath = join(dir, 'channels.txt');
+  await writeFile(listPath, 'fail\n', 'utf8');
+  const result = await runBatch(batchArgs(dir, listPath), {
+    scrapeChannel: async () => {
+      throw new Error('нет превью');
+    },
+  });
+  assert.equal(result.exitCode, 1);
+  assert.equal(result.runFolder, null);
+  assert.deepEqual(await readdir(dir), ['channels.txt']);
+});
+
+test('runBatch stops on an interrupted channel and keeps its checkpoint', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-stop-'));
+  const listPath = join(dir, 'channels.txt');
+  await writeFile(listPath, 'one1\ntwo1\n', 'utf8');
+  const paths = checkpointPaths(dir, 'one1', 'batch');
+  await mkdir(paths.dir, { recursive: true });
+  await writeFile(paths.posts, 'kept');
+  await writeFile(paths.state, '{}');
+  let calls = 0;
+  const result = await runBatch(batchArgs(dir, listPath), {
+    scrapeChannel: async ({ channel }) => {
+      calls++;
+      return sampleResult(channel, { stopped: true });
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.exitCode, 130);
+  assert.equal(result.interrupted, true);
+  const md = await readFile(join(result.runFolder, 'one1.md'), 'utf8');
+  assert.match(md, /остановлено пользователем/);
+  assert.equal(await missing(paths.posts), false);
+});
+
+test('runBatch deletes a finished channel checkpoint and leaves the single-channel one', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-done-'));
+  const listPath = join(dir, 'channels.txt');
+  await writeFile(listPath, 'good\n', 'utf8');
+  const batch = checkpointPaths(dir, 'good', 'batch');
+  const single = checkpointPaths(dir, 'good');
+  await mkdir(batch.dir, { recursive: true });
+  await writeFile(batch.posts, 'batch');
+  await writeFile(batch.state, '{}');
+  await writeFile(single.posts, 'single');
+  await writeFile(single.state, '{}');
+  const result = await runBatch(batchArgs(dir, listPath), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel),
+  });
+  assert.equal(result.exitCode, 0);
+  assert.equal(await missing(batch.posts), true);
+  assert.equal(await missing(batch.state), true);
+  assert.equal(await missing(single.posts), false);
+  assert.equal(await missing(single.state), false);
+});
+
+test('runBatch --fresh clears the batch checkpoint before scraping', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-fresh-'));
+  const listPath = join(dir, 'channels.txt');
+  await writeFile(listPath, 'good\n', 'utf8');
+  const batch = checkpointPaths(dir, 'good', 'batch');
+  const single = checkpointPaths(dir, 'good');
+  await mkdir(batch.dir, { recursive: true });
+  await writeFile(batch.posts, 'batch');
+  await writeFile(single.posts, 'single');
+  let seenDuringScrape = null;
+  await runBatch(batchArgs(dir, listPath, { fresh: true }), {
+    scrapeChannel: async ({ channel }) => {
+      seenDuringScrape = await missing(batch.posts);
+      return sampleResult(channel);
+    },
+  });
+  assert.equal(seenDuringScrape, true);
+  assert.equal(await missing(single.posts), false);
+});
+
+test('an invalid list line fails the run and still saves the valid channel', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-line-'));
+  const listPath = join(dir, 'channels.txt');
+  await writeFile(listPath, 'no\nworkvc\n', 'utf8');
+  const result = await runBatch(batchArgs(dir, listPath), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel),
+  });
+  assert.equal(result.exitCode, 1);
+  assert.equal(result.succeeded, 1);
+  assert.equal(result.failures[0].raw, 'no');
+  assert.deepEqual(await readdir(result.runFolder), ['workvc.md']);
+});
+
+test('runBatch rejects a missing file, a directory, and an empty list', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-badlist-'));
+  await assert.rejects(
+    () => runBatch(batchArgs(dir, join(dir, 'missing.txt')), { scrapeChannel: async () => sampleResult('x') }),
+    { message: `Файл списка не найден: ${join(dir, 'missing.txt')}` },
+  );
+  await mkdir(join(dir, 'adir'));
+  await assert.rejects(
+    () => runBatch(batchArgs(dir, join(dir, 'adir')), { scrapeChannel: async () => sampleResult('x') }),
+    { message: `--list должен быть файлом: ${join(dir, 'adir')}` },
+  );
+  const empty = join(dir, 'empty.txt');
+  await writeFile(empty, '# nothing\n\n', 'utf8');
+  await assert.rejects(
+    () => runBatch(batchArgs(dir, empty), { scrapeChannel: async () => sampleResult('x') }),
+    { message: 'В списке нет каналов.' },
+  );
 });
