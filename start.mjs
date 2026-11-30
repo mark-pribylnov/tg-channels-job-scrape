@@ -579,6 +579,11 @@ function buildCsv(posts) {
 const exists = (p) => access(p).then(() => true).catch(() => false);
 const rmQuiet = (p) => unlink(p).catch(() => {});
 
+async function clearCheckpoint(paths) {
+  await rmQuiet(paths.posts);
+  await rmQuiet(paths.state);
+}
+
 const noPreviewMessage = (channel) =>
   `У канала @${channel} нет доступного веб-превью.\n` +
   'Это закрытый канал/группа, неверное имя или превью отключено.\n' +
@@ -610,6 +615,18 @@ async function pickBase(outDir, channel, now) {
   return base;
 }
 
+async function pickRunFolder(parent, now, existsFn = exists) {
+  const ymd = now.toISOString().slice(0, 10);
+  const hm = now.toISOString().slice(11, 16).replace(':', '');
+  const base = join(parent, `${ymd}_${hm}`);
+  if (!(await existsFn(base))) return base;
+  for (let n = 2; n < 1000; n++) {
+    const candidate = join(parent, `${ymd}_${hm}_${n}`);
+    if (!(await existsFn(candidate))) return candidate;
+  }
+  throw new Error(`Нет свободной папки для запуска: ${base}`);
+}
+
 async function removePartials(outDir, channel) {
   try {
     for (const f of await readdir(outDir)) {
@@ -621,12 +638,13 @@ async function removePartials(outDir, channel) {
 }
 
 // Progress checkpoint: hidden folder, one set of files per channel.
-function checkpointPaths(outDir, channel) {
+function checkpointPaths(outDir, channel, kind = 'single') {
   const dir = join(outDir, '.partial');
+  const suffix = kind === 'batch' ? '.batch' : '';
   return {
     dir,
-    posts: join(dir, `${channel}.posts.jsonl`),
-    state: join(dir, `${channel}.state.json`),
+    posts: join(dir, `${channel}${suffix}.posts.jsonl`),
+    state: join(dir, `${channel}${suffix}.state.json`),
   };
 }
 
@@ -824,8 +842,7 @@ async function main() {
   await writeOutputs(base, { channel, title, posts, mode, scrapedAt, range });
 
   // Success: temporary progress and stale partial snapshots can go away.
-  await rmQuiet(paths.posts);
-  await rmQuiet(paths.state);
+  await clearCheckpoint(paths);
   await rmdir(paths.dir).catch(() => {});
   await removePartials(args.outDir, channel);
 
@@ -837,7 +854,17 @@ async function main() {
   console.log(`\nФайлы:\n  ${base}.md      <- давать ИИ\n  ${base}.jsonl\n  ${base}.csv`);
 }
 
-export { analyze, extractContacts, normalizeChannel, parseArgs, readChannelList, ONE_MODE_ERROR };
+export {
+  analyze,
+  extractContacts,
+  normalizeChannel,
+  parseArgs,
+  readChannelList,
+  ONE_MODE_ERROR,
+  pickRunFolder,
+  checkpointPaths,
+  clearCheckpoint,
+};
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main().catch((err) => {
