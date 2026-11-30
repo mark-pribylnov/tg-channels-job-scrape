@@ -11,6 +11,7 @@ import {
   checkpointPaths,
   clearCheckpoint,
   runBatch,
+  usage,
 } from '../start.mjs';
 
 const missing = (path) => access(path).then(() => false).catch(() => true);
@@ -240,4 +241,12 @@ test('runBatch rejects a missing file, a directory, and an empty list', async ()
     () => runBatch(batchArgs(dir, empty), { scrapeChannel: async () => sampleResult('x') }),
     { message: 'В списке нет каналов.' },
   );
+});
+
+test('usage tells a new user how to run a list', () => {
+  const text = usage();
+  assert.match(text, /--list <файл> \[сколько\]/);
+  assert.match(text, /Используйте один режим/);
+  assert.match(text, /только Markdown/);
+  assert.match(text, /channels\.example\.txt/);
 });

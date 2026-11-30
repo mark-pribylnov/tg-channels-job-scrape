@@ -39,34 +39,44 @@ const CHANNEL_RE = /^[a-z0-9_]{4,}$/i;
 
 function usage() {
   return `Качает посты публичного Telegram-канала и делает файл, готовый для ИИ.
+Один канал — три файла. Список каналов — папка Markdown-файлов для агента.
 
   node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
+  node start.mjs --list <файл> [сколько] [--out папка] [--delay мс] [--fresh]
 
   <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
-  [сколько] число последних постов (по умолчанию 100) или "all" — все посты
+  [сколько] число последних постов (по умолчанию 100) или "all" — все посты одного канала
+  <файл>    текстовый список: одно имя канала на строку. Пустые строки и строки с # пропускаются.
+            Образец: channels.example.txt. Скопируйте его в channels.txt.
 
 Примеры:
   node start.mjs workvc
   node start.mjs workvc 300
   node start.mjs workvc all
-  node start.mjs https://t.me/jobsdevby 200 --out dumps
+  node start.mjs --list channels.txt
+  node start.mjs --list channels.txt 200 --out dumps
 
-Результат (три файла на канал и дату):
-  out/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ (карточки постов)
+Один канал (три файла):
+  out/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
   out/<канал>_<ГГГГ-ММ-ДД>.jsonl   — те же данные машинно
   out/<канал>_<ГГГГ-ММ-ДД>.csv     — короткий список вакансий
 
+Список каналов (только Markdown, новая папка на каждый запуск):
+  out/<ГГГГ-ММ-ДД_ЧЧММ>/<канал>.md
+  Ошибочный канал не останавливает остальные. В конце печатается папка для агента.
+  Используйте один режим: либо канал, либо --list. "all" для списка не принимается.
+
 Опции:
-  --out DIR     папка для файлов (по умолчанию out)
+  --list FILE   файл со списком каналов
+  --out DIR     папка для файлов (по умолчанию out). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
-  --fresh       не продолжать прерванный дамп, начать канал заново
+  --fresh       не продолжать прерванный дамп этого режима
   --help        эта справка
 
 Прерывание и продолжение:
-  Если длинный канал надоело ждать, нажмите Ctrl+C. Скрипт сохранит уже
-  скачанные посты в out/<канал>_<дата>_partial.md/.jsonl/.csv и запомнит
-  прогресс. Запустите ту же команду снова — скрипт продолжит с того же места,
-  а не с начала. После успешного завершения временные файлы удаляются.
+  Ctrl+C останавливает скрипт после текущей страницы и запоминает прогресс.
+  Повтор той же команды продолжает прерванный канал. Для списка готовые каналы
+  скачиваются снова в новую папку. --fresh начинает каналы этого режима заново.
 
 В каждом посте сохраняется полный текст (источник истины) + подсказки
 (должность, компания, зарплата, локация), просмотры, реакции, медиа,
@@ -710,8 +720,102 @@ function printBatchSummary({ succeeded, failures, runFolder, skipped, interrupte
   }
 }
 
-async function scrapeChannel() {
-  throw new Error('scrapeChannel is not wired yet');
+async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh, checkpointKind = 'single' }) {
+  const numericLimit = all ? Infinity : limit;
+  const mode = all ? 'весь архив' : `последние ${numericLimit}`;
+  const baseUrl = `https://t.me/s/${channel}`;
+  const paths = checkpointPaths(outDir, channel, checkpointKind);
+  const started = Date.now();
+
+  let checkpoint = null;
+  if (fresh) await clearCheckpoint(paths);
+  else checkpoint = await loadCheckpoint(paths);
+
+  const seen = new Map();
+  let title = '';
+  let nextBefore = null;
+
+  if (checkpoint) {
+    for (const post of checkpoint.posts) seen.set(post.id, post);
+    title = checkpoint.state.title || '';
+    nextBefore = checkpoint.state.nextBefore ?? null;
+    console.log(`Найден незавершённый дамп @${channel}: ${seen.size} постов уже скачано. Продолжаю...`);
+  }
+
+  console.log(`Канал: @${channel} | ${mode}`);
+
+  if (checkpoint && nextBefore && seen.size < numericLimit) {
+    try {
+      const html = await fetchPage(baseUrl);
+      if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
+      const newest = parsePosts(html).filter((post) => !seen.has(post.id));
+      for (const post of newest) seen.set(post.id, post);
+      if (newest.length) {
+        await appendCheckpointPosts(paths, newest);
+        console.log(`  Добавлено ${newest.length} новых постов, опубликованных после остановки.`);
+      }
+    } catch {
+      // network hiccup: the checkpoint is still usable
+    }
+  }
+
+  let url = nextBefore ? `${baseUrl}?before=${nextBefore}` : baseUrl;
+  let pages = 0;
+  let prevCursor = null;
+  const stopAfterPages = Number(process.env.START_STOP_AFTER_PAGES || 0) || 0;
+
+  while (seen.size < numericLimit && !stopping) {
+    let html;
+    try {
+      html = await fetchPage(url);
+    } catch (err) {
+      if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${baseUrl}: ${err.message}`);
+      console.log(`  Ошибка на странице ${pages + 1} (${err.message}), сохраняю что есть.`);
+      break;
+    }
+
+    const pagePosts = parsePosts(html);
+    pages++;
+    if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
+    if (pages === 1 && pagePosts.length === 0 && !checkpoint) throw new Error(noPreviewMessage(channel));
+
+    const freshPosts = pagePosts.filter((post) => !seen.has(post.id));
+    for (const post of freshPosts) seen.set(post.id, post);
+
+    const cursor = html.match(/data-before="(\d+)"/)?.[1];
+    if (cursor) nextBefore = cursor;
+
+    await appendCheckpointPosts(paths, freshPosts);
+    await saveCheckpointState(paths, {
+      channel,
+      title,
+      nextBefore,
+      count: seen.size,
+      mode,
+      startedAt: checkpoint?.state.startedAt ?? new Date(started).toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    if (stopAfterPages && pages >= stopAfterPages) stopping = true;
+
+    const oldest = seen.size ? [...seen.values()].reduce((min, post) => (post.id < min.id ? post : min)) : null;
+    console.log(
+      `Страница ${pages}: +${freshPosts.length} (всего ${seen.size})` +
+        (oldest ? `, старейший ${fmtDate(oldest.iso)}` : '') +
+        (cursor ? '' : ' — конец архива'),
+    );
+
+    if (seen.size >= numericLimit || pagePosts.length === 0 || !cursor || cursor === prevCursor) break;
+    prevCursor = cursor;
+    url = `${baseUrl}?before=${cursor}`;
+    if (delay > 0 && !stopping) await sleep(delay);
+  }
+
+  const allPosts = [...seen.values()].sort((a, b) => a.id - b.id);
+  const raw = numericLimit === Infinity ? allPosts : allPosts.slice(-numericLimit);
+  if (raw.length === 0) throw new Error('Сообщений не найдено.');
+
+  return { stopped: stopping, title, posts: decorate(raw, channel), mode, paths };
 }
 
 async function runBatch(args, deps = {}) {
@@ -801,9 +905,18 @@ async function runBatch(args, deps = {}) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  if (args.help || !args.channel) {
+  if (args.help || (!args.channel && !args.listPath)) {
     console.log(usage());
     process.exit(args.help ? 0 : 1);
+  }
+
+  process.on('SIGINT', handleSignal);
+  process.on('SIGTERM', handleSignal);
+
+  if (args.listPath) {
+    const result = await runBatch(args);
+    process.exitCode = result.exitCode;
+    return;
   }
 
   const channel = normalizeChannel(args.channel);
@@ -811,133 +924,35 @@ async function main() {
     throw new Error(`Не похоже на имя канала: "${args.channel}". Пример: workvc`);
   }
 
-  process.on('SIGINT', handleSignal);
-  process.on('SIGTERM', handleSignal);
-
   const limit = args.all ? Infinity : args.count ?? 100;
-  const baseUrl = `https://t.me/s/${channel}`;
-  const mode = args.all ? 'весь архив' : `последние ${limit}`;
-  const paths = checkpointPaths(args.outDir, channel);
   const started = Date.now();
+  const result = await scrapeChannel({
+    channel,
+    limit,
+    all: args.all,
+    outDir: args.outDir,
+    delay: args.delay,
+    fresh: args.fresh,
+    checkpointKind: 'single',
+  });
 
-  let checkpoint = null;
-  if (args.fresh) {
-    await rmQuiet(paths.posts);
-    await rmQuiet(paths.state);
-  } else {
-    checkpoint = await loadCheckpoint(paths);
-  }
-
-  const seen = new Map();
-  let title = '';
-  let nextBefore = null;
-
-  if (checkpoint) {
-    for (const p of checkpoint.posts) seen.set(p.id, p);
-    title = checkpoint.state.title || '';
-    nextBefore = checkpoint.state.nextBefore ?? null;
-    console.log(`Найден незавершённый дамп @${channel}: ${seen.size} постов уже скачано. Продолжаю...`);
-  }
-
-  console.log(`Канал: @${channel} | ${mode}`);
-
-  // On resume, read the newest page once to catch posts published after the
-  // interruption. The saved cursor still points at the first unfetched page.
-  if (checkpoint && nextBefore && seen.size < limit) {
-    try {
-      const html = await fetchPage(baseUrl);
-      if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
-      const fresh = parsePosts(html).filter((p) => !seen.has(p.id));
-      for (const p of fresh) seen.set(p.id, p);
-      if (fresh.length) {
-        await appendCheckpointPosts(paths, fresh);
-        console.log(`  Добавлено ${fresh.length} новых постов, опубликованных после остановки.`);
-      }
-    } catch {
-      // network hiccup: the checkpoint is still usable
-    }
-  }
-
-  let url = nextBefore ? `${baseUrl}?before=${nextBefore}` : baseUrl;
-  let pages = 0;
-  let prevCursor = null;
-  // Test hook: stop gracefully after N pages. Not used in normal runs.
-  const stopAfterPages = Number(process.env.START_STOP_AFTER_PAGES || 0) || 0;
-
-  while (seen.size < limit && !stopping) {
-    let html;
-    try {
-      html = await fetchPage(url);
-    } catch (err) {
-      if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${baseUrl}: ${err.message}`);
-      console.log(`  Ошибка на странице ${pages + 1} (${err.message}), сохраняю что есть.`);
-      break;
-    }
-
-    const pagePosts = parsePosts(html);
-    pages++;
-
-    if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
-
-    if (pages === 1 && pagePosts.length === 0 && !checkpoint) throw new Error(noPreviewMessage(channel));
-
-    const fresh = pagePosts.filter((p) => !seen.has(p.id));
-    for (const p of fresh) seen.set(p.id, p);
-
-    const cursor = html.match(/data-before="(\d+)"/)?.[1];
-    if (cursor) nextBefore = cursor;
-
-    // Persist after every page so Ctrl+C or a crash never loses a page.
-    await appendCheckpointPosts(paths, fresh);
-    await saveCheckpointState(paths, {
-      channel,
-      title,
-      nextBefore,
-      count: seen.size,
-      mode,
-      startedAt: checkpoint?.state.startedAt ?? new Date(started).toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
-
-    if (stopAfterPages && pages >= stopAfterPages) stopping = true;
-
-    const oldest = seen.size ? [...seen.values()].reduce((m, p) => (p.id < m.id ? p : m)) : null;
-    console.log(
-      `Страница ${pages}: +${fresh.length} (всего ${seen.size})` +
-        (oldest ? `, старейший ${fmtDate(oldest.iso)}` : '') +
-        (cursor ? '' : ' — конец архива'),
-    );
-
-    if (seen.size >= limit || pagePosts.length === 0 || !cursor || cursor === prevCursor) break;
-    prevCursor = cursor;
-    url = `${baseUrl}?before=${cursor}`;
-    if (args.delay > 0 && !stopping) await sleep(args.delay);
-  }
-
-  const wasStopped = stopping;
-  const all = [...seen.values()].sort((a, b) => a.id - b.id);
-  const raw = limit === Infinity ? all : all.slice(-limit);
-  if (raw.length === 0) throw new Error('Сообщений не найдено.');
-
-  const posts = decorate(raw, channel);
   const now = new Date();
   const scrapedAt = now.toISOString();
-  const range = { from: posts[0].iso, to: posts.at(-1).iso };
+  const range = { from: result.posts[0].iso, to: result.posts.at(-1).iso };
   await mkdir(args.outDir, { recursive: true });
 
-  if (wasStopped) {
-    // Usable snapshot right now, plus the checkpoint for resuming later.
+  if (result.stopped) {
     const ymd = now.toISOString().slice(0, 10);
     const partialBase = join(args.outDir, `${channel}_${ymd}_partial`);
     await writeOutputs(partialBase, {
       channel,
-      title,
-      posts,
-      mode: `частично: ${posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
+      title: result.title,
+      posts: result.posts,
+      mode: `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
       scrapedAt,
       range,
     });
-    console.log(`\nОстановлено. Уже скачано ${posts.length} постов.`);
+    console.log(`\nОстановлено. Уже скачано ${result.posts.length} постов.`);
     console.log(`Промежуточный результат: ${partialBase}.md`);
     console.log('Продолжить с того же места: запустите ту же команду снова.');
     console.log('Начать канал заново: добавьте --fresh.');
@@ -946,18 +961,22 @@ async function main() {
   }
 
   const base = await pickBase(args.outDir, channel, now);
-  await writeOutputs(base, { channel, title, posts, mode, scrapedAt, range });
-
-  // Success: temporary progress and stale partial snapshots can go away.
-  await clearCheckpoint(paths);
-  await rmdir(paths.dir).catch(() => {});
+  await writeOutputs(base, {
+    channel,
+    title: result.title,
+    posts: result.posts,
+    mode: result.mode,
+    scrapedAt,
+    range,
+  });
+  await clearCheckpoint(result.paths);
+  await rmdir(result.paths.dir).catch(() => {});
   await removePartials(args.outDir, channel);
 
-  const vacancies = posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
+  const vacancies = result.posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
-
-  console.log(`\nГотово за ${seconds} c: ${posts.length} постов, вакансий (по разбору): ${vacancies}`);
-  console.log(`Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`);
+  console.log(`\nГотово за ${seconds} c: ${result.posts.length} постов, вакансий (по разбору): ${vacancies}`);
+  console.log(`Диапазон: ${fmtDate(result.posts[0].iso)} → ${fmtDate(result.posts.at(-1).iso)}`);
   console.log(`\nФайлы:\n  ${base}.md      <- давать ИИ\n  ${base}.jsonl\n  ${base}.csv`);
 }
 
@@ -972,6 +991,7 @@ export {
   checkpointPaths,
   clearCheckpoint,
   runBatch,
+  usage,
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
