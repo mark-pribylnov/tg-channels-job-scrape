@@ -1,0 +1,796 @@
+#!/usr/bin/env node
+// Telegram channel -> AI-ready dataset.
+// One command: fetch posts and save Markdown cards (main), JSONL and CSV.
+// Reads the public web preview (t.me/s/<channel>) — no API keys, no dependencies.
+//
+// Usage:
+//   node start.mjs <channel> [count|all] [--out DIR] [--delay MS] [--fresh]
+//
+//   node start.mjs workvc
+//   node start.mjs workvc 300
+//   node start.mjs workvc all
+//   node start.mjs https://t.me/jobsdevby 200
+//
+// Output (one set of files per channel per run, dated):
+//   out/<channel>_<YYYY-MM-DD>.md      <- the file to give to an AI
+//   out/<channel>_<YYYY-MM-DD>.jsonl   <- same data, machine-readable
+//   out/<channel>_<YYYY-MM-DD>.csv     <- short list: date;position;location
+// If a file for today already exists, the run adds _HHMM so nothing is lost.
+//
+// Long runs: every page is appended to out/.partial/<channel>.* on disk.
+// Ctrl+C stops after the current page, writes a _partial snapshot and exits;
+// running the same command again resumes from the saved cursor. --fresh
+// discards the saved progress and starts over.
+
+import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DEFAULT_DELAY = 800;
+const HEADERS = {
+  'user-agent':
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function usage() {
+  return `Качает посты публичного Telegram-канала и делает файл, готовый для ИИ.
+
+  node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
+
+  <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
+  [сколько] число последних постов (по умолчанию 100) или "all" — все посты
+
+Примеры:
+  node start.mjs workvc
+  node start.mjs workvc 300
+  node start.mjs workvc all
+  node start.mjs https://t.me/jobsdevby 200 --out dumps
+
+Результат (три файла на канал и дату):
+  out/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ (карточки постов)
+  out/<канал>_<ГГГГ-ММ-ДД>.jsonl   — те же данные машинно
+  out/<канал>_<ГГГГ-ММ-ДД>.csv     — короткий список вакансий
+
+Опции:
+  --out DIR     папка для файлов (по умолчанию out)
+  --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
+  --fresh       не продолжать прерванный дамп, начать канал заново
+  --help        эта справка
+
+Прерывание и продолжение:
+  Если длинный канал надоело ждать, нажмите Ctrl+C. Скрипт сохранит уже
+  скачанные посты в out/<канал>_<дата>_partial.md/.jsonl/.csv и запомнит
+  прогресс. Запустите ту же команду снова — скрипт продолжит с того же места,
+  а не с начала. После успешного завершения временные файлы удаляются.
+
+В каждом посте сохраняется полный текст (источник истины) + подсказки
+(должность, компания, зарплата, локация), просмотры, реакции, медиа,
+контакты и ссылки. Работает только с каналами, у которых открыто
+веб-превью t.me/s/<канал>. Закрытые чаты не поддерживаются.`;
+}
+
+function normalizeChannel(input) {
+  let s = String(input).trim();
+  s = s.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  s = s.replace(/^(t\.me|telegram\.me|telegram\.dog)\//i, '');
+  s = s.replace(/[?#].*$/, '');
+  s = s.replace(/^s\//i, '');
+  s = s.replace(/^@/, '');
+  s = s.replace(/\/.*$/, '');
+  return s.trim();
+}
+
+function parseArgs(argv) {
+  const out = { channel: '', count: null, all: false, outDir: 'out', delay: DEFAULT_DELAY, help: false, fresh: false };
+  const positional = [];
+
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--help' || a === '-h') out.help = true;
+    else if (a === '--all') out.all = true;
+    else if (a === '--fresh') out.fresh = true;
+    else if (a === '--limit') out.count = Number(argv[++i]);
+    else if (a === '--out' || a === '-o') out.outDir = argv[++i] ?? '';
+    else if (a === '--delay') out.delay = Number(argv[++i]);
+    else if (a.startsWith('-')) throw new Error(`Неизвестная опция: ${a}`);
+    else positional.push(a);
+  }
+
+  out.channel = positional[0] ?? '';
+  const second = positional[1];
+  if (second !== undefined) {
+    if (/^(all|все)$/i.test(second)) out.all = true;
+    else out.count = Number(second);
+  }
+
+  if (out.count !== null && (!Number.isFinite(out.count) || out.count <= 0)) {
+    throw new Error('Количество постов должно быть положительным числом (или "all").');
+  }
+  if (!Number.isFinite(out.delay) || out.delay < 0) {
+    throw new Error('--delay должен быть числом миллисекунд.');
+  }
+  if (!out.outDir) throw new Error('--out не может быть пустым.');
+  return out;
+}
+
+// ---------- HTML -> data ----------
+
+function decodeEntities(s) {
+  return s
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+function toPlainText(html) {
+  return decodeEntities(
+    html
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div)>/gi, '\n')
+      .replace(/<[^>]+>/g, ''),
+  )
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function parsePosts(html) {
+  const posts = [];
+  for (const block of html.split('js-widget_message_wrap').slice(1)) {
+    const id = block.match(/data-post="[^"/]+\/(\d+)"/)?.[1];
+    if (!id) continue;
+
+    const iso = block.match(/<time datetime="([^"]+)"/)?.[1] ?? '';
+    const raw = block.match(/js-message_text[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
+    const text = toPlainText(raw);
+
+    const views = block.match(/tgme_widget_message_views[^>]*>([^<]+)</)?.[1]?.trim() ?? '';
+
+    const reactions = [...block.matchAll(/<span class="tgme_reaction">([\s\S]*?)<\/span>/g)]
+      .map((m) => toPlainText(m[1]))
+      .map((t) => {
+        const mm = t.match(/^([\s\S]*?)(\d[\d.,]*[KkMm]?)$/);
+        return mm ? { emoji: mm[1].trim(), count: mm[2] } : null;
+      })
+      .filter(Boolean);
+
+    const media = ['photo', 'video', 'document', 'voice', 'audio', 'sticker', 'poll', 'location']
+      .filter((kind) => block.includes(`tgme_widget_message_${kind}`));
+
+    const links = [...new Set(
+      [...raw.matchAll(/href="([^"]+)"/g)]
+        .map((m) => decodeEntities(m[1]))
+        .filter((h) => /^(https?:|tg:)/i.test(h)),
+    )];
+
+    posts.push({ id: Number(id), iso, text, views, reactions, media, links });
+  }
+  return posts;
+}
+
+async function fetchPage(url) {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      const res = await fetch(url, { headers: HEADERS, redirect: 'follow' });
+      if (res.status === 429) {
+        const wait = Number(res.headers.get('retry-after')) * 1000 || 5000 * attempt;
+        console.log(`  Telegram ответил 429, ждём ${Math.round(wait / 1000)} с...`);
+        await sleep(wait);
+        continue;
+      }
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.text();
+    } catch (err) {
+      if (attempt === 5) throw err;
+      await sleep(1500 * attempt);
+    }
+  }
+}
+
+// ---------- hints ----------
+
+const stripEmoji = (s) =>
+  s
+    .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F\u200D\u20E3]/gu, '')
+    .replace(/^[\s:•▪►▶*·-]+/u, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const isLocationLine = (l) =>
+  /^(Удал[её]нка|Гибрид|Офис|Москва|Санкт-Петербург|Минск|Ессентуки)/i.test(l.trim());
+
+const looksLikeSalary = (l) =>
+  /(?:^|[,:(]\s*)(?:от|до|около|~)?\s*[\d$€£₽]/iu.test(l.trim());
+
+const isSectionLine = (l) =>
+  /^(?:🗞|💬|📩|⚖️|📌|❗|➖|•)/u.test(l.trim()) ||
+  /(Что делать|Какие требования|Куда откликаться|Какие условия)/iu.test(l.trim());
+
+// Explicit "Label: value" fields used by many channels (e.g. workayte).
+// A label may start a line or be chained after other text on the same line.
+const RE_LOCATION_LABEL = /(?:^|[\s.;,])(?:Локация|Город|Местоположение|Регион|Формат(?:\s+работы)?|Локация\s+работы)\s*[:：]\s*(.*)$/iu;
+const RE_SALARY_LABEL = /(?:^|[\s.;,])(?:З\/?п|ЗП|Зарплата|Зарплатная\s+вилка|Оклад|Вознаграждение|Компенсация|Salary)\s*[:：]\s*(.*)$/iu;
+const RE_COMPANY_LABEL = /(?:^|[\s.;,])(?:Компания|Работодатель|Company)\s*[:：]\s*(.*)$/iu;
+const RE_TITLE_LABEL = /(?:^|[\s.;,])(?:Вакансия|Должность|Позиция|Title|Position)\s*[:：]\s*(.*)$/iu;
+
+const RE_ANY_LABEL =
+  /^\s*(?:Локация|Город|Местоположение|Регион|Формат(?:\s+работы)?|Локация\s+работы|З\/?п|ЗП|Зарплата|Зарплатная\s+вилка|Оклад|Вознаграждение|Компенсация|Salary|Компания|Работодатель|Company|Вакансия|Должность|Позиция|Title|Position|Контакты?|Занятость|График(?:\s+работы)?|Требования|Обязанности|Условия(?:\s+работы)?|Задачи|Мы|Предлагаем|От\s+Вас|Что\s+нужно|Что\s+мы|Кого\s+ищем|О\s+компании|О\s+проекте|Стек|Технологии|Требуется|Ищем|Нужен)\s*[:：]/iu;
+
+const RE_TITLE_PREFIX = /^\s*(?:Вакансия|Должность|Позиция|Title|Position)\s*[:：]\s*/iu;
+const RE_LABEL_ONLY = /^\s*(?:Вакансия|Должность|Позиция|Title|Position)\s*[:：]?\s*$/iu;
+
+// A label that starts the next field inside the same value string.
+const RE_NEXT_LABEL =
+  /[\s,;]*(?:Локация|Город|Местоположение|Регион|Формат(?:\s+работы)?|Локация\s+работы|З\/?п|ЗП|Зарплата|Зарплатная\s+вилка|Оклад|Вознаграждение|Компенсация|Salary|Компания|Работодатель|Company|Контакты?|Занятость|График(?:\s+работы)?|Требования|Обязанности|Условия(?:\s+работы)?)\s*[:：].*$/iu;
+
+const hasText = (s) => /[\p{L}\p{N}]/u.test(s);
+const stripTitleLabel = (s) => s.replace(RE_TITLE_PREFIX, '').trim();
+// Drop whole hashtag tokens; keep real words like "C#".
+const stripHashtags = (s) =>
+  s
+    .split(/\s+/)
+    .filter((tok) => tok && !/^[#＃]/u.test(tok))
+    .join(' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+// Remove the '#' marker but keep hashtag words (for hashtag-only titles).
+const unhash = (s) =>
+  s
+    .split(/\s+/)
+    .map((tok) => tok.replace(/^[#＃]/u, ''))
+    .filter((tok) => hasText(tok))
+    .join(' ')
+    .replace(/[,;]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+function findLabel(lines, re) {
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(re);
+    if (!m) continue;
+    const v = (m[1] || '').trim();
+    if (v) return v;
+    // Value on the next non-empty line, e.g. "Зарплата:\nот 150 000".
+    for (let j = i + 1; j < lines.length; j++) {
+      const n = lines[j].trim();
+      if (n) return n;
+    }
+  }
+  return '';
+}
+
+function cleanTitle(text) {
+  let s = stripEmoji(text);
+  s = s.split(/\s*—\s*/)[0];
+  s = s.replace(/\s*\|\s*(?:от\s*)?[\d$€£₽].*$/u, '');
+  s = s.replace(/\s*\|\s*(?:ЗП|зарплата|оклад).*$/iu, '');
+  s = s.replace(/\s+/g, ' ').replace(/[.;,\s]+$/, '').trim();
+  return s;
+}
+
+function cleanLocation(line) {
+  if (!line) return '';
+  let s = line.trim().replace(/^[•▪\-–—\s]+/u, '');
+  s = s.split('.')[0];
+  s = s.replace(/,\s*(?:от|до|около|~)?\s*[\d$€£₽].*$/u, '');
+  s = s.replace(/,\s*(?:ЗП|зарплата|оклад).*$/iu, '');
+  s = s.replace(/\s+/g, ' ').replace(/[,;]+$/, '').trim();
+  return s;
+}
+
+// For "Label: value" fields: turn "#a #b" into "a, b", drop a trailing new field.
+function cleanLabelValue(v) {
+  let s = v.replace(/\s*[#＃]\s*/gu, ', ');
+  s = s.replace(/(?:\s*,\s*)+/g, ', ').trim();
+  s = s.replace(/^,\s*|,\s*$/g, '');
+  s = s.replace(/\s+/g, ' ').trim();
+  s = s.replace(RE_NEXT_LABEL, '').trim();
+  s = s.replace(/^\s*г\.\s*/iu, '');          // "г. Москва" -> "Москва"
+  s = s.replace(/\s*\.\s+.*$/u, '');          // "Москва. Возможна удалёнка" -> "Москва"
+  s = s.replace(/[.;,\s]+$/u, '').trim();
+  return s;
+}
+
+function cleanSalaryValue(v) {
+  let s = v.replace(/\s+/g, ' ').replace(/^[•▪\-–—\s]+/u, '').trim();
+  s = s.replace(RE_NEXT_LABEL, '').trim();    // "обсуждается Формат работы: ..." -> "обсуждается"
+  s = s.replace(/[.;,\s]+$/u, '').trim();
+  return s;
+}
+
+function extractSalary(lines) {
+  const top = lines.filter((l) => l.trim()).slice(0, 6).join(' ');
+  const m = top.match(
+    /(?:от|до|около|~)?\s*\d[\d\s.,–—-]*\d\s*(?:₽|руб\.?|р\.?(?=\s|[,)]|$)|тыс\.?\s*(?:руб\.?|р\.?|₽)?|[kк](?=\s|[,.)]|$)|[$€])/iu,
+  );
+  if (m) return m[0].replace(/\s+/g, ' ').replace(/[.,\s]+$/, '').trim();
+  if (/(?:ЗП|зарплата|оклад)\s*(?:обсужда\w*|по результатам|договорн\w*|сдел\w*)/iu.test(top)) return 'обсуждается';
+  return '';
+}
+
+function blocksOf(lines) {
+  const blocks = [];
+  let cur = [];
+  for (const raw of lines) {
+    const t = raw.trim();
+    if (t) cur.push(t);
+    else if (cur.length) { blocks.push(cur); cur = []; }
+  }
+  if (cur.length) blocks.push(cur);
+  return blocks;
+}
+
+const stripLeadingPhrases = (s) =>
+  s.replace(/^(?:в\s+(?:нашу\s+)?команду|в\s+компанию|на\s+(?:роль|позицию|вакансию))\s+/iu, '').trim();
+
+function analyze(text) {
+  const lines = text.split('\n');
+  const i = lines.findIndex((l) => l.trim());
+
+  // First block of text = probable title; stop at the first field label.
+  let titleParagraph = '';
+  if (i !== -1) {
+    const parts = [];
+    for (let k = i; k < lines.length; k++) {
+      const l = lines[k].trim();
+      if (!l) break;
+      if (parts.length > 0 && (RE_ANY_LABEL.test(l) || isLocationLine(l) || looksLikeSalary(l) || isSectionLine(l))) break;
+      parts.push(l);
+    }
+    titleParagraph = parts.join(' ');
+  }
+
+  // ----- title -----
+  const titleLabelRaw = findLabel(lines, RE_TITLE_LABEL);
+  const titleLabel = stripHashtags(cleanTitle(titleLabelRaw));
+  const firstPara = stripHashtags(cleanTitle(titleParagraph));
+  const firstLineIsLabel = i !== -1 && RE_ANY_LABEL.test(lines[i].trim());
+
+  let title = '';
+  if (titleLabel && !RE_LABEL_ONLY.test(titleLabel) && hasText(titleLabel)) {
+    title = titleLabel;
+  } else if (firstPara && !RE_LABEL_ONLY.test(firstPara) && !firstLineIsLabel && hasText(firstPara)) {
+    title = firstPara;
+  } else {
+    // "Требуется: ..." / "Ищем ..." at the start of a line.
+    for (const l of lines.slice(0, 15)) {
+      const m = l.trim().match(/^(?:Требуется|Ищем|Ищу|Ищет|Ищут|Нужен|Ищется|Приглашаем)(?=\s|[:：]|$)\s*[:：]?\s*(.+)$/iu);
+      if (m) {
+        const t = stripHashtags(cleanTitle(m[1]));
+        if (hasText(t)) { title = t; break; }
+      }
+    }
+    // Same words in the middle of a line ("... в поисках \"Back-end разработчика\"").
+    if (!title) {
+      const m = text.match(/(?:требуется|ищем|ищу|ищет|ищут|в\s+поисках|приглашаем)\s+["«']?([^"»'\n.]{3,80})/iu);
+      if (m) {
+        const t = stripHashtags(cleanTitle(m[1]));
+        if (hasText(t)) title = t;
+      }
+    }
+    // First meaningful line of the following paragraphs (title after hashtags).
+    if (!title) {
+      for (const block of blocksOf(lines).slice(0, 4)) {
+        const line = block[0];
+        if (RE_ANY_LABEL.test(line) || isSectionLine(line)) continue;
+        const t = stripHashtags(cleanTitle(line));
+        if (hasText(t)) { title = t; break; }
+      }
+    }
+    if (!title) title = unhash(stripTitleLabel(titleLabelRaw || titleParagraph));
+  }
+  title = stripLeadingPhrases(title);
+  title = title.replace(/\s+/g, ' ').replace(/[.;,\s]+$/, '').trim();
+
+  // ----- company -----
+  let company = cleanLabelValue(findLabel(lines, RE_COMPANY_LABEL));
+  if (!company) {
+    const dashParts = titleParagraph.split(/\s+—\s*/);
+    if (dashParts.length > 1) {
+      company = stripEmoji(dashParts.slice(1).join(' — ')).replace(/[.;,\s]+$/, '').trim();
+    }
+  }
+
+  // ----- location -----
+  let location = cleanLabelValue(findLabel(lines, RE_LOCATION_LABEL));
+  if (!location) {
+    const locationLine = lines.map((l) => l.trim()).find((l) => isLocationLine(l));
+    location = cleanLocation(locationLine);
+  }
+
+  // ----- salary -----
+  let salary = cleanSalaryValue(findLabel(lines, RE_SALARY_LABEL));
+  if (!salary) salary = extractSalary(lines);
+
+  return { title, company, salary, location };
+}
+
+function extractContacts(text) {
+  const emails = [...new Set(text.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g) || [])];
+  const mentions = [
+    ...new Set((text.match(/(?<![\w.])@[A-Za-z][A-Za-z0-9_]{4,31}/g) || [])),
+  ];
+  const phones = [
+    ...new Set([
+      ...(text.match(/\+\d[\d\s()-]{8,}\d/g) || []),
+      ...(text.match(/\b8\s?\(\d{2,4}\)[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}\b/g) || []),
+      ...(text.match(/\b8[\s-]\d{3}[\s-]\d{3}[\s-]\d{2}[\s-]\d{2}\b/g) || []),
+    ]),
+  ].map((p) => p.trim());
+
+  return { phones, emails, mentions };
+}
+
+// ---------- rendering ----------
+
+function fmtDate(iso) {
+  if (!iso) return '??';
+  return new Date(iso).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+}
+
+function buildMarkdown({ channel, title, posts, mode }) {
+  const cards = posts.map((p, idx) => {
+    const lines = [
+      `## ${idx + 1}. ${fmtDate(p.iso)} | #${p.id}`,
+      `- url: ${p.url}`,
+    ];
+    if (p.views) lines.push(`- просмотры: ${p.views}`);
+    if (p.reactions.length)
+      lines.push(`- реакции: ${p.reactions.map((r) => `${r.emoji}${r.count}`).join(', ')}`);
+    lines.push(`- медиа: ${p.media.length ? p.media.join(', ') : 'нет'}`);
+
+    if (p.hints.title) lines.push(`- подсказка.должность: ${p.hints.title}`);
+    if (p.hints.company) lines.push(`- подсказка.компания: ${p.hints.company}`);
+    lines.push(`- подсказка.зарплата: ${p.hints.salary || 'не указана'}`);
+    lines.push(`- подсказка.локация: ${p.hints.location || 'не указана'}`);
+
+    const contacts = [
+      ...p.contacts.phones,
+      ...p.contacts.emails,
+      ...p.contacts.mentions,
+    ];
+    if (contacts.length) lines.push(`- контакты: ${contacts.join(', ')}`);
+    if (p.links.length) lines.push(`- ссылки: ${p.links.join(', ')}`);
+
+    const body = p.text || '(нет текста — только медиа/стикер)';
+    return `${lines.join('\n')}\n\n**Текст (дословно):**\n~~~~text\n${body}\n~~~~`;
+  });
+
+  const head = [
+    `# t.me/${channel}${title ? ` — ${title}` : ''}`,
+    `# Ссылка: https://t.me/${channel}`,
+    `# Дата парсинга: ${fmtDate(new Date().toISOString())}`,
+    `# Постов: ${posts.length} (${mode})`,
+    `# Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`,
+    '',
+    '## Как читать этот файл',
+    '- «Текст (дословно)» — полный текст поста, источник истины.',
+    '- «подсказка.*» — автоматический разбор, может ошибаться; проверяй по тексту.',
+    '- «контакты» и «ссылки» вытащены из поста, могут дублировать текст.',
+    '- Дата в заголовке карточки — время публикации (UTC).',
+    '',
+    '---',
+    '',
+  ].join('\n');
+
+  return `${head}${cards.join('\n\n---\n\n')}\n`;
+}
+
+function buildJsonl({ channel, title, posts, mode, scrapedAt, range, base }) {
+  const meta = {
+    type: 'meta',
+    channel,
+    channel_title: title,
+    url: `https://t.me/${channel}`,
+    scraped_at: scrapedAt,
+    mode,
+    count: posts.length,
+    range,
+    files: { md: `${base}.md`, jsonl: `${base}.jsonl`, csv: `${base}.csv` },
+  };
+  const rows = posts.map((p) => ({
+    type: 'post',
+    id: p.id,
+    datetime: p.iso,
+    date: p.iso.slice(0, 10),
+    url: p.url,
+    views: p.views || null,
+    reactions: p.reactions,
+    media: p.media,
+    is_vacancy: Boolean(p.hints.location || p.hints.salary),
+    hints: p.hints,
+    contacts: p.contacts,
+    links: p.links,
+    text: p.text,
+  }));
+  return [meta, ...rows].map((r) => JSON.stringify(r)).join('\n') + '\n';
+}
+
+function buildCsv(posts) {
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = posts.filter((p) => p.hints.title);
+  return (
+    '\uFEFFdate;position;location\r\n' +
+    rows.map((p) => [p.iso.slice(0, 10), q(p.hints.title), q(p.hints.location || 'не указана')].join(';')).join('\r\n') +
+    '\r\n'
+  );
+}
+
+// ---------- main ----------
+
+const exists = (p) => access(p).then(() => true).catch(() => false);
+const rmQuiet = (p) => unlink(p).catch(() => {});
+
+const noPreviewMessage = (channel) =>
+  `У канала @${channel} нет доступного веб-превью.\n` +
+  'Это закрытый канал/группа, неверное имя или превью отключено.\n' +
+  'Такие чаты можно читать только со своего аккаунта (MTProto), этот скрипт так не умеет.';
+
+function decorate(rawPosts, channel) {
+  return rawPosts.map((p) => ({
+    ...p,
+    url: `https://t.me/${channel}/${p.id}`,
+    hints: analyze(p.text),
+    contacts: extractContacts(p.text),
+  }));
+}
+
+async function writeOutputs(base, { channel, title, posts, mode, scrapedAt, range }) {
+  await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode }), 'utf8');
+  await writeFile(`${base}.jsonl`, buildJsonl({ channel, title, posts, mode, scrapedAt, range, base }), 'utf8');
+  await writeFile(`${base}.csv`, buildCsv(posts), 'utf8');
+}
+
+async function pickBase(outDir, channel, now) {
+  const ymd = now.toISOString().slice(0, 10);
+  let base = join(outDir, `${channel}_${ymd}`);
+  if (await exists(`${base}.md`)) {
+    const hm = now.toISOString().slice(11, 16).replace(':', '');
+    base = join(outDir, `${channel}_${ymd}_${hm}`);
+    for (let n = 2; await exists(`${base}.md`); n++) base = join(outDir, `${channel}_${ymd}_${hm}_${n}`);
+  }
+  return base;
+}
+
+async function removePartials(outDir, channel) {
+  try {
+    for (const f of await readdir(outDir)) {
+      if (f.startsWith(`${channel}_`) && f.includes('_partial.')) await rmQuiet(join(outDir, f));
+    }
+  } catch {
+    // out dir may not exist yet
+  }
+}
+
+// Progress checkpoint: hidden folder, one set of files per channel.
+function checkpointPaths(outDir, channel) {
+  const dir = join(outDir, '.partial');
+  return {
+    dir,
+    posts: join(dir, `${channel}.posts.jsonl`),
+    state: join(dir, `${channel}.state.json`),
+  };
+}
+
+async function loadCheckpoint(paths) {
+  if (!(await exists(paths.posts)) || !(await exists(paths.state))) return null;
+  try {
+    const state = JSON.parse(await readFile(paths.state, 'utf8'));
+    const text = await readFile(paths.posts, 'utf8');
+    const posts = [];
+    for (const line of text.split('\n')) {
+      if (!line.trim()) continue;
+      try {
+        const p = JSON.parse(line);
+        if (p && Number.isFinite(p.id)) posts.push(p);
+      } catch {
+        // ignore a torn last line
+      }
+    }
+    return { state, posts };
+  } catch {
+    return null;
+  }
+}
+
+async function appendCheckpointPosts(paths, posts) {
+  if (!posts.length) return;
+  await mkdir(paths.dir, { recursive: true });
+  await appendFile(paths.posts, posts.map((p) => JSON.stringify(p)).join('\n') + '\n', 'utf8');
+}
+
+async function saveCheckpointState(paths, state) {
+  await mkdir(paths.dir, { recursive: true });
+  await writeFile(paths.state, JSON.stringify(state, null, 2), 'utf8');
+}
+
+// Ctrl+C stops after the current page so that page is not lost. A second
+// Ctrl+C exits immediately; every page is already on disk by then.
+let stopping = false;
+function handleSignal() {
+  if (stopping) {
+    console.log('\nВторой Ctrl+C — выхожу сразу (скачанные страницы уже сохранены).');
+    process.exit(130);
+  }
+  stopping = true;
+  console.log('\nОстанавливаюсь после текущей страницы... (Ctrl+C ещё раз — выйти сразу)');
+}
+
+async function main() {
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help || !args.channel) {
+    console.log(usage());
+    process.exit(args.help ? 0 : 1);
+  }
+
+  const channel = normalizeChannel(args.channel);
+  if (!/^[a-z0-9_]{4,}$/i.test(channel)) {
+    throw new Error(`Не похоже на имя канала: "${args.channel}". Пример: workvc`);
+  }
+
+  process.on('SIGINT', handleSignal);
+  process.on('SIGTERM', handleSignal);
+
+  const limit = args.all ? Infinity : args.count ?? 100;
+  const baseUrl = `https://t.me/s/${channel}`;
+  const mode = args.all ? 'весь архив' : `последние ${limit}`;
+  const paths = checkpointPaths(args.outDir, channel);
+  const started = Date.now();
+
+  let checkpoint = null;
+  if (args.fresh) {
+    await rmQuiet(paths.posts);
+    await rmQuiet(paths.state);
+  } else {
+    checkpoint = await loadCheckpoint(paths);
+  }
+
+  const seen = new Map();
+  let title = '';
+  let nextBefore = null;
+
+  if (checkpoint) {
+    for (const p of checkpoint.posts) seen.set(p.id, p);
+    title = checkpoint.state.title || '';
+    nextBefore = checkpoint.state.nextBefore ?? null;
+    console.log(`Найден незавершённый дамп @${channel}: ${seen.size} постов уже скачано. Продолжаю...`);
+  }
+
+  console.log(`Канал: @${channel} | ${mode}`);
+
+  // On resume, read the newest page once to catch posts published after the
+  // interruption. The saved cursor still points at the first unfetched page.
+  if (checkpoint && nextBefore && seen.size < limit) {
+    try {
+      const html = await fetchPage(baseUrl);
+      if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
+      const fresh = parsePosts(html).filter((p) => !seen.has(p.id));
+      for (const p of fresh) seen.set(p.id, p);
+      if (fresh.length) {
+        await appendCheckpointPosts(paths, fresh);
+        console.log(`  Добавлено ${fresh.length} новых постов, опубликованных после остановки.`);
+      }
+    } catch {
+      // network hiccup: the checkpoint is still usable
+    }
+  }
+
+  let url = nextBefore ? `${baseUrl}?before=${nextBefore}` : baseUrl;
+  let pages = 0;
+  let prevCursor = null;
+  // Test hook: stop gracefully after N pages. Not used in normal runs.
+  const stopAfterPages = Number(process.env.START_STOP_AFTER_PAGES || 0) || 0;
+
+  while (seen.size < limit && !stopping) {
+    let html;
+    try {
+      html = await fetchPage(url);
+    } catch (err) {
+      if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${baseUrl}: ${err.message}`);
+      console.log(`  Ошибка на странице ${pages + 1} (${err.message}), сохраняю что есть.`);
+      break;
+    }
+
+    const pagePosts = parsePosts(html);
+    pages++;
+
+    if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
+
+    if (pages === 1 && pagePosts.length === 0 && !checkpoint) throw new Error(noPreviewMessage(channel));
+
+    const fresh = pagePosts.filter((p) => !seen.has(p.id));
+    for (const p of fresh) seen.set(p.id, p);
+
+    const cursor = html.match(/data-before="(\d+)"/)?.[1];
+    if (cursor) nextBefore = cursor;
+
+    // Persist after every page so Ctrl+C or a crash never loses a page.
+    await appendCheckpointPosts(paths, fresh);
+    await saveCheckpointState(paths, {
+      channel,
+      title,
+      nextBefore,
+      count: seen.size,
+      mode,
+      startedAt: checkpoint?.state.startedAt ?? new Date(started).toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+
+    if (stopAfterPages && pages >= stopAfterPages) stopping = true;
+
+    const oldest = seen.size ? [...seen.values()].reduce((m, p) => (p.id < m.id ? p : m)) : null;
+    console.log(
+      `Страница ${pages}: +${fresh.length} (всего ${seen.size})` +
+        (oldest ? `, старейший ${fmtDate(oldest.iso)}` : '') +
+        (cursor ? '' : ' — конец архива'),
+    );
+
+    if (seen.size >= limit || pagePosts.length === 0 || !cursor || cursor === prevCursor) break;
+    prevCursor = cursor;
+    url = `${baseUrl}?before=${cursor}`;
+    if (args.delay > 0 && !stopping) await sleep(args.delay);
+  }
+
+  const wasStopped = stopping;
+  const all = [...seen.values()].sort((a, b) => a.id - b.id);
+  const raw = limit === Infinity ? all : all.slice(-limit);
+  if (raw.length === 0) throw new Error('Сообщений не найдено.');
+
+  const posts = decorate(raw, channel);
+  const now = new Date();
+  const scrapedAt = now.toISOString();
+  const range = { from: posts[0].iso, to: posts.at(-1).iso };
+  await mkdir(args.outDir, { recursive: true });
+
+  if (wasStopped) {
+    // Usable snapshot right now, plus the checkpoint for resuming later.
+    const ymd = now.toISOString().slice(0, 10);
+    const partialBase = join(args.outDir, `${channel}_${ymd}_partial`);
+    await writeOutputs(partialBase, {
+      channel,
+      title,
+      posts,
+      mode: `частично: ${posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
+      scrapedAt,
+      range,
+    });
+    console.log(`\nОстановлено. Уже скачано ${posts.length} постов.`);
+    console.log(`Промежуточный результат: ${partialBase}.md`);
+    console.log('Продолжить с того же места: запустите ту же команду снова.');
+    console.log('Начать канал заново: добавьте --fresh.');
+    process.exitCode = 130;
+    return;
+  }
+
+  const base = await pickBase(args.outDir, channel, now);
+  await writeOutputs(base, { channel, title, posts, mode, scrapedAt, range });
+
+  // Success: temporary progress and stale partial snapshots can go away.
+  await rmQuiet(paths.posts);
+  await rmQuiet(paths.state);
+  await rmdir(paths.dir).catch(() => {});
+  await removePartials(args.outDir, channel);
+
+  const vacancies = posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
+  const seconds = ((Date.now() - started) / 1000).toFixed(0);
+
+  console.log(`\nГотово за ${seconds} c: ${posts.length} постов, вакансий (по разбору): ${vacancies}`);
+  console.log(`Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`);
+  console.log(`\nФайлы:\n  ${base}.md      <- давать ИИ\n  ${base}.jsonl\n  ${base}.csv`);
+}
+
+export { analyze, extractContacts, normalizeChannel, parseArgs };
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((err) => {
+    console.error(`\nОшибка: ${err.message}`);
+    process.exit(1);
+  });
+}
