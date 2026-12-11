@@ -105,7 +105,7 @@ test('parseArgs keeps the single-channel form', () => {
 test('parseArgs rejects a second mode', () => {
   assert.throws(() => parseArgs(['workvc', '--list', 'channels.json']), { message: ONE_MODE_ERROR });
   assert.throws(() => parseArgs(['--list', 'channels.json', 'all']), { message: ONE_MODE_ERROR });
-  assert.throws(() => parseArgs(['--list', 'channels.json', '--all']), { message: ONE_MODE_ERROR });
+  assert.throws(() => parseArgs(['--list', 'channels.json', '--all']), { message: '--all уже означает все каналы из channels.json; --list не нужен.' });
   assert.throws(() => parseArgs(['--list']), { message: '--list требует путь к JSON-файлу со списком каналов.' });
 });
 

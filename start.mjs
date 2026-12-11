@@ -162,11 +162,58 @@ function readChannelList(text) {
   return { channels, failures, skipped, ignored };
 }
 
+function parseDays(value) {
+  const days = Number(value);
+  if (!Number.isInteger(days) || days <= 0) {
+    throw new Error('--days требует целое число дней больше нуля. Пример: --days 90');
+  }
+  return days;
+}
+
+function parseSince(value) {
+  const since = String(value);
+  const ms = /^\d{4}-\d{2}-\d{2}$/.test(since) ? Date.parse(`${since}T00:00:00Z`) : NaN;
+  if (!Number.isFinite(ms) || new Date(ms).toISOString().slice(0, 10) !== since) {
+    throw new Error('--since требует дату в формате ГГГГ-ММ-ДД. Пример: --since 2026-09-13');
+  }
+  return since;
+}
+
+// Russian plural form for "день": 1 день, 2 дня, 5 дней, 21 день, 11 дней.
+function daysWord(n) {
+  const mod10 = n % 10;
+  const mod100 = n % 100;
+  if (mod10 === 1 && mod100 !== 11) return 'день';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
+  return 'дней';
+}
+
+function resolveWindow({ days, since }, nowMs = Date.now()) {
+  if (days !== null && days !== undefined) {
+    return {
+      key: `days:${days}`,
+      cutoffMs: nowMs - days * 86400000,
+      label: `последние ${days} ${daysWord(days)}`,
+    };
+  }
+  if (since !== null && since !== undefined) {
+    return {
+      key: `since:${since}`,
+      cutoffMs: Date.parse(`${since}T00:00:00Z`),
+      label: `с ${since}`,
+    };
+  }
+  return null;
+}
+
 function parseArgs(argv) {
   const out = {
     channel: '',
     count: null,
     all: false,
+    days: null,
+    since: null,
+    allChannels: false,
     outDir: 'results',
     delay: DEFAULT_DELAY,
     help: false,
@@ -178,7 +225,9 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--help' || a === '-h') out.help = true;
-    else if (a === '--all') out.all = true;
+    else if (a === '--all') out.allChannels = true;
+    else if (a === '--days') out.days = parseDays(argv[++i]);
+    else if (a === '--since') out.since = parseSince(argv[++i]);
     else if (a === '--fresh') out.fresh = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
@@ -194,7 +243,17 @@ function parseArgs(argv) {
     else positional.push(a);
   }
 
-  if (out.listPath) {
+  if (out.allChannels) {
+    if (out.listPath) throw new Error('--all уже означает все каналы из channels.json; --list не нужен.');
+    out.listPath = 'channels.json';
+    if (positional.length > 1) throw new Error(ONE_MODE_ERROR);
+    if (positional.length === 1) {
+      if (!/^\d+$/.test(positional[0])) {
+        throw new Error('--all означает все каналы из channels.json. Для всего архива одного канала: node start.mjs <канал> all.');
+      }
+      out.count = Number(positional[0]);
+    }
+  } else if (out.listPath) {
     if (out.all || positional.length > 1) throw new Error(ONE_MODE_ERROR);
     if (positional.length === 1) {
       if (!/^\d+$/.test(positional[0])) throw new Error(ONE_MODE_ERROR);
@@ -207,6 +266,11 @@ function parseArgs(argv) {
       if (/^(all|все)$/i.test(second)) out.all = true;
       else out.count = Number(second);
     }
+  }
+
+  if (out.days !== null && out.since !== null) throw new Error('Выберите одно окно: --days или --since.');
+  if ((out.days !== null || out.since !== null) && (out.all || out.count !== null)) {
+    throw new Error('--days/--since заменяют число постов: уберите число или all.');
   }
 
   if (out.count !== null && (!Number.isFinite(out.count) || out.count <= 0)) {
@@ -1032,6 +1096,7 @@ export {
   extractContacts,
   normalizeChannel,
   parseArgs,
+  resolveWindow,
   readChannelList,
   ONE_MODE_ERROR,
   pickRunFolder,
