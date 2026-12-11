@@ -11,6 +11,7 @@ import {
   appendCheckpointPosts,
   saveCheckpointState,
   checkpointPaths,
+  usage,
 } from '../start.mjs';
 
 test('parseArgs accepts --days with a channel', () => {
@@ -224,4 +225,16 @@ test('runBatch passes one window to every channel and labels partials', async ()
   assert.equal(calls[0].window.key, 'days:90');
   assert.equal(calls[0].window.cutoffMs, calls[1].window.cutoffMs);
   assert.equal(result.exitCode, 130);
+});
+
+test('usage documents --all, --days and --since', () => {
+  const text = usage();
+  assert.match(text, /--all/);
+  assert.match(text, /все каналы из channels\.json/);
+  assert.match(text, /--days/);
+  assert.match(text, /--since/);
+  assert.match(text, /последние 90 дней|--days 90/);
+  assert.match(text, /node start\.mjs --all --days 90/);
+  assert.match(text, /--limit/);
+  assert.match(text, /заменяют/);
 });
