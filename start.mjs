@@ -965,11 +965,16 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
 async function runBatch(args, deps = {}) {
   const scrape = deps.scrapeChannel ?? scrapeChannel;
   const statFn = deps.stat ?? stat;
+  const now = deps.now ?? Date.now;
+  const window = resolveWindow(args, now());
 
   let listStat = null;
   try {
     listStat = await statFn(args.listPath);
   } catch {
+    if (args.allChannels) {
+      throw new Error('Файл channels.json не найден. Скопируйте channels.example.json в channels.json или укажите --list <файл>.');
+    }
     throw new Error(`Файл списка не найден: ${args.listPath}`);
   }
   if (!listStat.isFile()) throw new Error(`--list должен быть файлом: ${args.listPath}`);
@@ -1009,16 +1014,23 @@ async function runBatch(args, deps = {}) {
         channel: name,
         limit,
         all: false,
+        window,
         outDir: args.outDir,
         delay: args.delay,
         fresh: false,
         checkpointKind: 'batch',
       });
 
+      if (result.undatedCount > 0) {
+        console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить окно нельзя).`);
+      }
+
       if (!runFolder) runFolder = await pickRunFolder(args.outDir, new Date());
       const mode = result.stopped
-        ? `частично: ${result.posts.length} из ${limit}, остановлено пользователем`
-        : `последние ${limit}`;
+        ? window
+          ? `частично: ${result.posts.length} постов, остановлено пользователем`
+          : `частично: ${result.posts.length} из ${limit}, остановлено пользователем`
+        : result.mode;
       await writeMarkdownFile(join(runFolder, `${name}.md`), {
         channel: name,
         title: result.title,
@@ -1071,15 +1083,21 @@ async function main() {
 
   const limit = args.all ? Infinity : args.count ?? 100;
   const started = Date.now();
+  const window = resolveWindow(args, Date.now());
   const result = await scrapeChannel({
     channel,
     limit,
     all: args.all,
+    window,
     outDir: args.outDir,
     delay: args.delay,
     fresh: args.fresh,
     checkpointKind: 'single',
   });
+
+  if (result.undatedCount > 0) {
+    console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить окно нельзя).`);
+  }
 
   const now = new Date();
   await mkdir(args.outDir, { recursive: true });
@@ -1091,7 +1109,9 @@ async function main() {
       channel,
       title: result.title,
       posts: result.posts,
-      mode: `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
+      mode: window
+        ? `частично: ${result.posts.length} постов, остановлено пользователем`
+        : `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
     });
     const organized = await organizeChannelResults(args.outDir, channel);
     const partialPath = organized.folder

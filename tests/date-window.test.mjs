@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import {
   parseArgs,
   resolveWindow,
   scrapeChannel,
+  runBatch,
   appendCheckpointPosts,
   saveCheckpointState,
   checkpointPaths,
@@ -187,4 +188,40 @@ test('a different window discards the checkpoint', async () => {
   );
   assert.deepEqual(result.posts.map((p) => p.id), [103, 104]);
   assert.equal(seen[0], base);
+});
+
+test('runBatch --all missing channels.json gives a hint', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'window-'));
+  await assert.rejects(
+    () => runBatch({ listPath: join(dir, 'channels.json'), allChannels: true, outDir: dir, count: 100, delay: 0, fresh: false, days: 90, since: null }, { scrapeChannel: async () => assert.fail('must not scrape') }),
+    /channels\.example\.json/,
+  );
+  assert.deepEqual(await readdir(dir), []);
+});
+
+test('runBatch passes one window to every channel and labels partials', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'window-'));
+  const list = join(dir, 'list.json');
+  await writeFile(list, JSON.stringify(['https://t.me/aachan', 'https://t.me/bbchan']));
+  const calls = [];
+  const result = await runBatch(
+    { listPath: list, allChannels: false, outDir: dir, count: 100, delay: 0, fresh: false, days: 90, since: null },
+    {
+      now: () => Date.parse('2026-12-12T12:00:00Z'),
+      scrapeChannel: async (opts) => {
+        calls.push(opts);
+        return {
+          stopped: opts.channel === 'bbchan',
+          title: 't',
+          posts: [{ id: 1, iso: '2026-12-11T00:00:00.000Z', url: `https://t.me/${opts.channel}/1`, views: '', reactions: [], media: [], links: [], hints: { title: '', company: '', salary: '', location: '' }, contacts: { phones: [], emails: [], mentions: [] }, text: 'x' }],
+          mode: opts.window.label,
+          paths: null,
+          undatedCount: 0,
+        };
+      },
+    },
+  );
+  assert.equal(calls[0].window.key, 'days:90');
+  assert.equal(calls[0].window.cutoffMs, calls[1].window.cutoffMs);
+  assert.equal(result.exitCode, 130);
 });
