@@ -16,7 +16,7 @@
 - All user-facing text is Russian, matching the existing tone and `ты`-less phrasing.
 - `start.mjs` stays the single implementation file; tests live in `tests/`.
 - Run tests with `node --test tests/batch-list.test.mjs tests/telegram-links.test.mjs tests/date-window.test.mjs` (a bare `node --test tests/` fails on this Node on Windows).
-- Baseline before this work: 44 pass, 1 pre-existing failure (`readme and the example JSON…`, `.gitignore` lacks `channels.json`). Do not make it worse; leave it untouched unless the user says otherwise.
+- Baseline before this work: 44 pass, 1 fail — a stale assertion that `.gitignore` lists `channels.json`. `channels.json` is tracked in this repo on purpose, so Task 0 fixes the assertion; every later task must finish with a fully green suite.
 
 ## Review Focus
 
@@ -25,6 +25,40 @@
 - An old pinned post on page 1 must not stop the run → Task 2, test `old pinned post on page 1 does not stop paging`.
 - A post with no `datetime` must be kept and counted → Task 2, test `post without a timestamp is kept and counted`.
 - `--all` with no `channels.json` must fail with a hint before creating any folder → Task 3, test `runBatch --all missing channels.json gives a hint`.
+
+---
+
+### Task 0: Accept that `channels.json` is tracked
+
+**Files:**
+- Modify: `tests/batch-list.test.mjs:354-366`
+- Modify: `README.md` (files table, `channels.json` row)
+
+**Interfaces:**
+- Consumes: nothing.
+- Produces: a green baseline; no code change.
+
+- [ ] **Step 1: Flip the stale assertion and the README claim**
+
+In `tests/batch-list.test.mjs`, the test `readme and the example JSON tell a new user what to run` currently asserts `assert.match(ignore, /^channels\.json$/m)`. Replace it with:
+
+```js
+assert.doesNotMatch(ignore, /^channels\.json$/m);
+```
+
+In `README.md` section 10, change the `channels.json` row comment from `(не коммитится)` to `лежит в репозитории`.
+
+- [ ] **Step 2: Run the suite**
+
+Run: `node --test tests/batch-list.test.mjs tests/telegram-links.test.mjs`
+Expected: PASS, 45/45.
+
+- [ ] **Step 3: Commit**
+
+```bash
+git add tests/batch-list.test.mjs README.md
+git commit -m "test: channels.json is tracked, not ignored"
+```
 
 ---
 
@@ -353,7 +387,7 @@ When `statFn(args.listPath)` fails and `args.allChannels` is true, throw `Фай
 - [ ] **Step 4: Run to verify they pass**
 
 Run: `node --test tests/date-window.test.mjs tests/batch-list.test.mjs`
-Expected: PASS for the new tests; the pre-existing `readme and the example JSON…` failure remains.
+Expected: PASS (all tests green).
 
 - [ ] **Step 5: Commit**
 
@@ -418,7 +452,7 @@ README changes, same content:
 - [ ] **Step 4: Run to verify it passes**
 
 Run: `node --test tests/date-window.test.mjs tests/batch-list.test.mjs tests/telegram-links.test.mjs`
-Expected: only the pre-existing `.gitignore` test fails.
+Expected: PASS, full suite green.
 
 - [ ] **Step 5: Commit**
 
