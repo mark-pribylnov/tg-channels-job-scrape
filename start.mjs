@@ -36,6 +36,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const ONE_MODE_ERROR = 'Используйте один режим: либо канал, либо --list channels.txt [сколько].';
 const CHANNEL_RE = /^[a-z0-9_]{4,}$/i;
+const SHARE_LINK_RE = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/share(?:[/?#]|$)/i;
+const BAD_SHAPE = 'Файл списка должен быть массивом ссылок t.me/<канал> или объектом с полем channels.';
 
 function usage() {
   return `Качает посты публичного Telegram-канала и делает файл, готовый для ИИ.
@@ -98,12 +100,50 @@ function readChannelList(text) {
   const channels = [];
   const failures = [];
   const skipped = [];
+  const ignored = [];
   const seen = new Map();
   const body = String(text).replace(/^\uFEFF/, '');
 
-  for (const line of body.split(/\r?\n/)) {
-    const raw = line.trim();
-    if (!raw || raw.startsWith('#')) continue;
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch (err) {
+    throw new Error(`Файл списка должен быть корректным JSON: ${err.message}`);
+  }
+
+  const entries = [];
+  const collect = (item) => {
+    if (typeof item === 'string') {
+      entries.push(item);
+    } else if (item && typeof item === 'object' && Array.isArray(item.channels)) {
+      entries.push(...item.channels);
+    } else {
+      entries.push(item);
+    }
+  };
+
+  if (Array.isArray(data)) {
+    for (const item of data) collect(item);
+  } else if (data && typeof data === 'object' && Array.isArray(data.channels)) {
+    entries.push(...data.channels);
+  } else {
+    throw new Error(BAD_SHAPE);
+  }
+
+  for (const entry of entries) {
+    if (typeof entry !== 'string') {
+      failures.push({
+        raw: JSON.stringify(entry),
+        reason: 'Элемент списка должен быть строкой-ссылкой на канал.',
+      });
+      continue;
+    }
+    const raw = entry.trim();
+    if (!raw) continue;
+    if (SHARE_LINK_RE.test(raw)) {
+      ignored.push({ raw, reason: 'ссылка «Поделиться», не канал' });
+      continue;
+    }
     const name = normalizeChannel(raw);
     if (!CHANNEL_RE.test(name)) {
       failures.push({ raw, reason: `Не похоже на имя канала: "${raw}". Пример: workvc` });
@@ -118,7 +158,7 @@ function readChannelList(text) {
     channels.push({ name, raw });
   }
 
-  return { channels, failures, skipped };
+  return { channels, failures, skipped, ignored };
 }
 
 function parseArgs(argv) {

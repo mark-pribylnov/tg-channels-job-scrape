@@ -21,16 +21,54 @@ import {
 const missing = (path) => access(path).then(() => false).catch(() => true);
 const names = (dir) => readdir(dir).then((items) => items.sort());
 
-test('readChannelList ignores comments and keeps the first spelling', () => {
-  const text = '\uFEFFworkvc\n\n  # comment\n@workvc\nhttps://t.me/WorkAyte\nno\n';
+test('readChannelList parses a flat array of t.me links', () => {
+  const text = JSON.stringify(['https://t.me/WorkVc', 't.me/workayte', 'workvc']);
   const result = readChannelList(text);
-  assert.deepEqual(result.channels.map((c) => c.name), ['workvc', 'WorkAyte']);
+  assert.deepEqual(result.channels.map((c) => c.name), ['WorkVc', 'workayte']);
   assert.equal(result.skipped.length, 1);
-  assert.equal(result.skipped[0].raw, '@workvc');
-  assert.equal(result.skipped[0].name, 'workvc');
-  assert.equal(result.failures.length, 1);
-  assert.equal(result.failures[0].raw, 'no');
+  assert.equal(result.skipped[0].raw, 'workvc');
+  assert.equal(result.skipped[0].name, 'WorkVc');
+});
+
+test('readChannelList reads channels from console objects and ignores source', () => {
+  const text = JSON.stringify([
+    { source: 'https://example.com/list', channels: ['https://t.me/a1b2', 'https://t.me/c3d4'] },
+  ]);
+  const result = readChannelList(text);
+  assert.deepEqual(result.channels.map((c) => c.name), ['a1b2', 'c3d4']);
+  assert.deepEqual(result.failures, []);
+  assert.deepEqual(result.ignored, []);
+  assert.deepEqual(
+    readChannelList('{"channels":["https://t.me/workvc"]}').channels.map((c) => c.name),
+    ['workvc'],
+  );
+});
+
+test('readChannelList ignores share links', () => {
+  const text = JSON.stringify([
+    'https://t.me/share/url?url=https%3A%2F%2Fexample.com&text=hi',
+    'https://t.me/workvc',
+  ]);
+  const result = readChannelList(text);
+  assert.deepEqual(result.channels.map((c) => c.name), ['workvc']);
+  assert.equal(result.ignored.length, 1);
+  assert.equal(result.ignored[0].raw, 'https://t.me/share/url?url=https%3A%2F%2Fexample.com&text=hi');
+});
+
+test('readChannelList reports bad entries and keeps going', () => {
+  const text = JSON.stringify(['no', 42, { channels: [7] }, 'https://t.me/workvc']);
+  const result = readChannelList(text);
+  assert.deepEqual(result.channels.map((c) => c.name), ['workvc']);
+  assert.equal(result.failures.length, 3);
   assert.equal(result.failures[0].reason, 'Не похоже на имя канала: "no". Пример: workvc');
+  assert.equal(result.failures[1].reason, 'Элемент списка должен быть строкой-ссылкой на канал.');
+});
+
+test('readChannelList rejects invalid JSON and a wrong top-level shape', () => {
+  assert.throws(() => readChannelList('not json'), /Файл списка должен быть корректным JSON:/);
+  const shape = 'Файл списка должен быть массивом ссылок t.me/<канал> или объектом с полем channels.';
+  assert.throws(() => readChannelList('{"foo":1}'), { message: shape });
+  assert.throws(() => readChannelList('null'), { message: shape });
 });
 
 test('parseArgs accepts a list path and a count', () => {
