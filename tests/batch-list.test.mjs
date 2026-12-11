@@ -346,18 +346,18 @@ test('usage explains the per-channel folder', () => {
   assert.match(usage(), /results\/<канал>\//);
 });
 
-test('readme and the example list tell a new user what to run', async () => {
+test('readme and the example JSON tell a new user what to run', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
-  const example = await readFile(new URL('../channels.example.txt', import.meta.url), 'utf8');
+  const example = JSON.parse(await readFile(new URL('../channels.example.json', import.meta.url), 'utf8'));
+  const ignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
+  assert.deepEqual(example, ['https://t.me/workvc', 'https://t.me/workayte']);
   assert.match(readme, /## 3\. Несколько каналов/);
-  assert.match(readme, /node start\.mjs --list channels\.txt/);
-  assert.match(readme, /Прочитай все файлы \.md в папке results\/2026-11-30_2259 и найди подходящие вакансии\. Дай ссылки на посты\./);
-  assert.match(readme, /## 10\. Файлы проекта/);
-  assert.doesNotMatch(readme, /JSONL|\.csv/);
-  assert.match(example, /^workvc$/m);
-  assert.match(example, /^workayte$/m);
+  assert.match(readme, /node start\.mjs --list channels\.json/);
+  assert.match(readme, /только JSON/i);
+  assert.match(readme, /channels\.example\.json/);
+  assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
   assert.match(readme, /results\/workayte\//);
-  assert.match(readme, /Один файл остаётся файлом/);
+  assert.match(ignore, /^channels\.json$/m);
 });
 
 test('a channel with one result stays a single file', async () => {
