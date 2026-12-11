@@ -99,8 +99,7 @@
       "https://t.me/chatcopywriters/1",
       "https://t.me/kopirayt",
       "https://t.me/need_a_writer",
-      "https://t.me/hrtechnology",
-      "https://t.me/talenttech_ru_bot?start=form_send"
+      "https://t.me/hrtechnology"
     ]
   },
   {
@@ -223,7 +222,9 @@
   },
   {
     "source": "https://tlgrm.ru/channels/@progjob",
-    "channels": ["https://t.me/progjob"]
+    "channels": [
+      "https://t.me/progjob"
+    ]
   },
   {
     "source": "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it",
@@ -255,7 +256,6 @@
       "https://t.me/jobforjunior",
       "https://t.me/forallmobile",
       "https://t.me/forallqa",
-      "https://t.me/g_jobbot",
       "https://t.me/wordpress_jobs",
       "https://t.me/forruby",
       "https://t.me/jobscode_infull",
@@ -310,14 +310,13 @@
   },
   {
     "source": "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/",
-    "channels": ["https://t.me/ermita_one"]
+    "channels": [
+      "https://t.me/ermita_one"
+    ]
   },
   {
     "source": "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
     "channels": [
-      "https://t.me/invoice2026bot?start=w51341141--menuguides5steps",
-      "https://t.me/invoice2026bot?start=w51341141--menuguidesskills",
-      "https://t.me/invoice2026bot?start=w51341141--menumainguide",
       "https://t.me/digitalbroccoli",
       "https://t.me/refer_me_it",
       "https://t.me/jobforjunior",
@@ -347,8 +346,7 @@
       "https://t.me/datasciencejobs",
       "https://t.me/jvmjobs",
       "https://t.me/progjob",
-      "https://t.me/Getitrussia",
-      "https://t.me/invoice2026bot?start=w51341141--footer2guides"
+      "https://t.me/Getitrussia"
     ]
   },
   {
@@ -581,8 +579,7 @@
       "https://t.me/budujobs",
       "https://t.me/SuperJobKD",
       "https://t.me/superjobhr",
-      "https://t.me/hrtechnology",
-      "https://t.me/talenttech_ru_bot?start=form_send"
+      "https://t.me/hrtechnology"
     ]
   },
   {
@@ -615,7 +612,6 @@
       "https://t.me/+PbMkU2XV5qoxMmUy",
       "https://t.me/junior_dou_ua",
       "https://t.me/jobforukrainians",
-      "https://t.me/djinni_jobs_bot",
       "https://t.me/inco_works"
     ]
   },
@@ -864,7 +860,6 @@
       "https://t.me/ua_working",
       "https://t.me/jobzilla_ua",
       "https://t.me/Job_IT_Junior",
-      "https://t.me/djinni_jobs_bot",
       "https://t.me/happymonday",
       "https://t.me/itrecruit_ua",
       "https://t.me/BoardOutsource",
@@ -883,13 +878,7 @@
       "https://t.me/TGStat",
       "https://t.me/TGStat_Chat",
       "https://t.me/telepulse",
-      "https://t.me/TGStatAPI",
-      "https://t.me/TGStatSupportBot",
-      "https://t.me/TGStat_Bot",
-      "https://t.me/SearcheeBot",
-      "https://t.me/TGAlertsBot",
-      "https://t.me/tg_analytics_bot",
-      "https://t.me/TGStatChatBot"
+      "https://t.me/TGStatAPI"
     ]
   }
 ]
