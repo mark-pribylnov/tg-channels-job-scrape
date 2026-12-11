@@ -14,6 +14,9 @@ import {
   usage,
 } from '../start.mjs';
 
+// scrapeChannel/runBatch log progress; keep the test-runner IPC payload small.
+console.log = () => {};
+
 test('parseArgs accepts --days with a channel', () => {
   const a = parseArgs(['progjob', '--days', '90']);
   assert.equal(a.days, 90);
