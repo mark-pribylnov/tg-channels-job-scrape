@@ -146,8 +146,34 @@ node -e "const s=require('./evidence/channel-sources.json'); console.log(s.lengt
 ## Как обновлять
 
 1. Обновить `channels.json`.
-2. Пересобрать `channels-by-role.json` классификатором.
-3. Пересобрать `channels-audit.md`.
-4. Пересобрать `channels_check.json`.
-5. Обновить `channel-sources.json`, если менялась разбивка по источникам.
-6. Убедиться, что хеш в аудите совпадает с новым `channels-by-role.json`.
+2. Пересобрать кэш превью:
+
+   ```powershell
+   node scripts/fetch-channel-previews.mjs
+   ```
+
+3. Пересобрать проверку ссылок:
+
+   ```powershell
+   node scripts/check-channels.mjs
+   ```
+
+4. Пересобрать классификацию:
+
+   ```powershell
+   node scripts/classify-channels.mjs
+   ```
+
+5. Пересобрать аудит:
+
+   ```powershell
+   node scripts/audit-channels.mjs
+   ```
+
+6. Убедиться, что хеш в аудите совпадает с новым `evidence/channels-by-role.json`.
+7. Прогнать тесты:
+
+   ```powershell
+   node --test tests/*.test.mjs
+   ```
+

@@ -12,7 +12,7 @@ Audit date: 2026-12-12
 ## 1. Completeness
 
 - Links in `channels.json`: **484** unique
-- Links in `evidence/channels-by-role.json`: **484** (484 unique)
+- Links in `channels-by-role.json`: **484** (484 unique)
 - Active links: **453**
 - Dead links: **31**
 - Missing links: **0**
@@ -24,7 +24,7 @@ The dead links are not mixed into active role groups. They are verified live and
 
 - Active entries with a fetched title: **396/453**
 - Active entries with a fetched description: **402/453**
-- Active entries with recent post text captured: **340/453**
+- Active entries with at least one source: **452/453**
 - Active private invites / folder lists without normal channel metadata: **18**
 - Dead entries with a live verification record: **31/31**
 
@@ -42,47 +42,47 @@ Lexical support means the assigned role has at least one explicit keyword in the
 
 ## 3b. Determinism
 
-SHA-256 of `evidence/channels-by-role.json`: `99aa76c150c0f407e7df257ab640d547190b6266129c3cd4f573ad8fb4a728fc`
+SHA-256 of `channels-by-role.json`: `e072e472ebe559f70a164dff88f3b92b01f48b3b65cd78f612352e79a81e6ffc`
 
 Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.
 
 ## 3c. Dead links verified
 
-The 31 links in the `DEAD CHANNELS` block were re-checked live on 2026-12-12.
+The 31 links in the `DEAD CHANNELS` block were re-checked live on 2026-12-11.
 
 | Link | Kind | Live result | Reason |
 |---|---|---|---|
-| https://t.me/+G6lh0bKJk7gwZGYy | invite | **DEAD** | Invite link exposes no channel name or member count; listed as invalid/expired in channels.json. |
-| https://t.me/+kAuaa-w9MdxlMzFi | invite | **DEAD** | Invite link exposes no channel name or member count; listed as invalid/expired in channels.json. |
-| https://t.me/+KWPbozpAXp1iMjQy | invite | **DEAD** | Invite link exposes no channel name or member count; listed as invalid/expired in channels.json. |
-| https://t.me/algorithms_ru | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/backenddigest | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/Blockchain_geeklink | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/devops_geeklink | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/divanjobs | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/dzen_rabota_digital | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/edtechru | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/hh_vacancy_development | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/hrithub | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/hrstartup_ru | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/inco_works | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/it_career_hub | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/itgrowth | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/itjobsby | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/itjobschina | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/itpm_ru | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/need_a_writer | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/Pentest_AppSec_DevSecOps_jobs | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/product_project_hr_geeklink | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/productsense_ru | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/pythonby | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/pythonpython | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/qa_russia | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/rabota_jobsz | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/runello_rus_engineeringscience | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/testerby | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/testinchina | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
-| https://t.me/vakansii_stagirovki_it | public | **DEAD** | Username does not resolve to a public channel (generic contact page, no subscriber/member count). |
+| https://t.me/+G6lh0bKJk7gwZGYy | invite | **DEAD** | invalid/expired invite link |
+| https://t.me/+kAuaa-w9MdxlMzFi | invite | **DEAD** | invalid/expired invite link |
+| https://t.me/+KWPbozpAXp1iMjQy | invite | **DEAD** | invalid/expired invite link |
+| https://t.me/algorithms_ru | public | **DEAD** | username does not exist |
+| https://t.me/backenddigest | public | **DEAD** | username does not exist |
+| https://t.me/Blockchain_geeklink | public | **DEAD** | username does not exist |
+| https://t.me/devops_geeklink | public | **DEAD** | username does not exist |
+| https://t.me/divanjobs | public | **DEAD** | username does not exist |
+| https://t.me/dzen_rabota_digital | public | **DEAD** | username does not exist |
+| https://t.me/edtechru | public | **DEAD** | username does not exist |
+| https://t.me/hh_vacancy_development | public | **DEAD** | username does not exist |
+| https://t.me/hrithub | public | **DEAD** | username does not exist |
+| https://t.me/hrstartup_ru | public | **DEAD** | username does not exist |
+| https://t.me/inco_works | public | **DEAD** | username does not exist |
+| https://t.me/it_career_hub | public | **DEAD** | username does not exist |
+| https://t.me/itgrowth | public | **DEAD** | username does not exist |
+| https://t.me/itjobsby | public | **DEAD** | username does not exist |
+| https://t.me/itjobschina | public | **DEAD** | username does not exist |
+| https://t.me/itpm_ru | public | **DEAD** | username does not exist |
+| https://t.me/need_a_writer | public | **DEAD** | username does not exist |
+| https://t.me/Pentest_AppSec_DevSecOps_jobs | public | **DEAD** | username does not exist |
+| https://t.me/product_project_hr_geeklink | public | **DEAD** | username does not exist |
+| https://t.me/productsense_ru | public | **DEAD** | username does not exist |
+| https://t.me/pythonby | public | **DEAD** | username does not exist |
+| https://t.me/pythonpython | public | **DEAD** | username does not exist |
+| https://t.me/qa_russia | public | **DEAD** | username does not exist |
+| https://t.me/rabota_jobsz | public | **DEAD** | username does not exist |
+| https://t.me/runello_rus_engineeringscience | public | **DEAD** | username does not exist |
+| https://t.me/testerby | public | **DEAD** | username does not exist |
+| https://t.me/testinchina | public | **DEAD** | username does not exist |
+| https://t.me/vakansii_stagirovki_it | public | **DEAD** | username does not exist |
 
 Detection rule: a public username is considered dead when `t.me/<handle>` shows the generic "Telegram: Contact @<handle>" page with no subscriber/member count. An invite link is considered dead when it exposes no channel name and no member count. This matches the manual check that found `@testinchina` not found.
 
@@ -91,8 +91,8 @@ Detection rule: a public username is considered dead when `t.me/<handle>` shows 
 A deterministic sample of **40** public channels was re-fetched live. Selection: SHA-256 of the URL, first 40 in hash order.
 
 - Live page still supports the assigned role: **38/40**
-- Cached data already supported the role: **37/40**
-- Exact title match: **34/40**; exact description match: **33/40**
+- Cached data already supported the role: **38/40**
+- Exact title match: **34/40**; exact description match: **20/40**
 - Cached title empty, live page now exposes one: **6/40** (not a contradiction)
 - Title changed but live text still supports the role: **0/40**
 - Needs human review: **2/40**
@@ -194,7 +194,7 @@ These were assigned from context (e.g. source list, handle, or an explicit taxon
 
 ## 7. How to reproduce
 
-- Raw fetched preview data: `C:/Users/marug/AppData/Local/Temp/opencode/channels-raw.json`.
-- Classifier/audit scripts: `C:/Users/marug/AppData/Local/Temp/opencode/classify.mjs` and `channels-audit.mjs`.
-- Re-run the classifier against the raw cache: `node C:/Users/marug/AppData/Local/Temp/opencode/classify.mjs`.
-- Re-run this audit: `node C:/Users/marug/AppData/Local/Temp/opencode/channels-audit.mjs`.
+- Raw fetched preview data: `.cache/channels-raw.json` (create with `node scripts/fetch-channel-previews.mjs`).
+- Classifier/audit scripts: `scripts/classify-channels.mjs` and `scripts/audit-channels.mjs`.
+- Re-run the classifier against the raw cache: `node scripts/classify-channels.mjs`.
+- Re-run this audit: `node scripts/audit-channels.mjs`.

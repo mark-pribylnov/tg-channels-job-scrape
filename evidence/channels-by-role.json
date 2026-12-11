@@ -11,7 +11,7 @@
     "folderLinks": 2,
     "deadPublicChannels": 28,
     "deadInviteLinks": 3,
-    "deadCheckedAt": "2026-12-12",
+    "deadCheckedAt": "2026-12-11",
     "byRole": {
       "gamedev": 19,
       "qa": 7,
@@ -7054,9 +7054,7 @@
           "tags": [],
           "confidence": "high",
           "evidence": "Cервис вакансий для ИТ-специалистов: https://jobs.devby.io",
-          "sources": [
-            null
-          ]
+          "sources": []
         },
         {
           "url": "https://t.me/thegravityagency",
@@ -7300,7 +7298,7 @@
     {
       "role": "dead",
       "label": "Dead / Unavailable",
-      "description": "Links confirmed dead on 2026-12-12: usernames that no longer resolve to a channel, or invalid/expired invite links.",
+      "description": "Links confirmed dead on 2026-12-11: usernames that no longer resolve to a channel, or invalid/expired invite links.",
       "count": 31,
       "channels": [
         {
@@ -7312,11 +7310,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @algorithms_ru. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @algorithms_ru. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7328,11 +7326,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @backenddigest. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @backenddigest. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7344,11 +7342,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @Blockchain_geeklink. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @Blockchain_geeklink. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
         },
         {
@@ -7360,11 +7358,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @devops_geeklink. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @devops_geeklink. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
         },
         {
@@ -7376,11 +7374,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @divanjobs. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @divanjobs. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
         },
         {
@@ -7392,11 +7390,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @dzen_rabota_digital. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @dzen_rabota_digital. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
           ]
         },
         {
@@ -7408,11 +7406,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @edtechru. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @edtechru. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7424,11 +7422,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @hh_vacancy_development. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @hh_vacancy_development. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
         },
         {
@@ -7440,11 +7438,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @hrithub. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @hrithub. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7456,11 +7454,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @hrstartup_ru. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @hrstartup_ru. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7472,11 +7470,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @inco_works. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @inco_works. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
           ]
         },
         {
@@ -7488,11 +7486,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Invite link exposes no channel name or member count; listed as invalid/expired in channels.json. Live title: Join group chat on Telegram. Checked 2026-12-12.",
-          "deadReason": "Invite link exposes no channel name or member count; listed as invalid/expired in channels.json.",
-          "checkedAt": "2026-12-12",
+          "evidence": "invalid/expired invite link Live title: Join group chat on Telegram. Checked 2026-12-11.",
+          "deadReason": "invalid/expired invite link",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
         },
         {
@@ -7504,11 +7502,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Invite link exposes no channel name or member count; listed as invalid/expired in channels.json. Live title: Join group chat on Telegram. Checked 2026-12-12.",
-          "deadReason": "Invite link exposes no channel name or member count; listed as invalid/expired in channels.json.",
-          "checkedAt": "2026-12-12",
+          "evidence": "invalid/expired invite link Live title: Join group chat on Telegram. Checked 2026-12-11.",
+          "deadReason": "invalid/expired invite link",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
           ]
         },
         {
@@ -7520,11 +7518,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Invite link exposes no channel name or member count; listed as invalid/expired in channels.json. Live title: Join group chat on Telegram. Checked 2026-12-12.",
-          "deadReason": "Invite link exposes no channel name or member count; listed as invalid/expired in channels.json.",
-          "checkedAt": "2026-12-12",
+          "evidence": "invalid/expired invite link Live title: Join group chat on Telegram. Checked 2026-12-11.",
+          "deadReason": "invalid/expired invite link",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
           ]
         },
         {
@@ -7536,11 +7534,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @it_career_hub. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @it_career_hub. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
           ]
         },
         {
@@ -7552,11 +7550,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @itgrowth. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @itgrowth. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7568,11 +7566,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @itjobsby. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @itjobsby. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7584,11 +7582,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @itjobschina. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @itjobschina. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7600,11 +7598,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @itpm_ru. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @itpm_ru. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7616,11 +7614,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @need_a_writer. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @need_a_writer. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
         },
         {
@@ -7632,11 +7630,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @Pentest_AppSec_DevSecOps_jobs. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @Pentest_AppSec_DevSecOps_jobs. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
         },
         {
@@ -7648,11 +7646,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @product_project_hr_geeklink. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @product_project_hr_geeklink. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
         },
         {
@@ -7664,11 +7662,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @productsense_ru. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @productsense_ru. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7680,11 +7678,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @pythonby. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @pythonby. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7696,11 +7694,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @pythonpython. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @pythonpython. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -7712,11 +7710,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @qa_russia. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @qa_russia. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7728,11 +7726,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @rabota_jobsz. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @rabota_jobsz. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
         },
         {
@@ -7744,11 +7742,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @runello_rus_engineeringscience. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @runello_rus_engineeringscience. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
         },
         {
@@ -7760,11 +7758,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @testerby. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @testerby. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7776,11 +7774,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @testinchina. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @testinchina. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
           ]
         },
         {
@@ -7792,11 +7790,11 @@
           "status": "dead",
           "tags": [],
           "confidence": "verified",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber/member count). Live title: Telegram: Contact @vakansii_stagirovki_it. Checked 2026-12-12.",
-          "deadReason": "Username does not resolve to a public channel (generic contact page, no subscriber/member count).",
-          "checkedAt": "2026-12-12",
+          "evidence": "username does not exist Live title: Telegram: Contact @vakansii_stagirovki_it. Checked 2026-12-11.",
+          "deadReason": "username does not exist",
+          "checkedAt": "2026-12-11",
           "sources": [
-            "channels.json (DEAD CHANNELS block)"
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]

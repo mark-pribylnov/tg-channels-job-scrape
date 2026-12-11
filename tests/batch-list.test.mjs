@@ -403,6 +403,15 @@ test('evidence docs explain what each proof file is for', async () => {
   assert.match(doc, /Ограничения/);
 });
 
+test('classification methodology documents the rules and refresh commands', async () => {
+  const doc = await readFile(new URL('../docs/channel-classification.md', import.meta.url), 'utf8');
+  assert.match(doc, /php_jobs/);
+  assert.match(doc, /jobs1c/);
+  assert.match(doc, /scripts\/classify-channels\.mjs/);
+  assert.match(doc, /scripts\/audit-channels\.mjs/);
+  assert.match(doc, /dead/);
+});
+
 test('a channel with one result stays a single file', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'group-one-'));
   await writeFile(join(dir, 'workvc_2026-12-11.md'), 'one');
