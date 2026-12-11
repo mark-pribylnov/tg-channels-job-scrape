@@ -30,6 +30,11 @@ test('readChannelList parses a flat array of t.me links', () => {
   assert.equal(result.skipped[0].name, 'WorkVc');
 });
 
+test('readChannelList strips a leading BOM from the JSON file', () => {
+  const result = readChannelList('\uFEFF' + JSON.stringify(['https://t.me/workvc']));
+  assert.deepEqual(result.channels.map((c) => c.name), ['workvc']);
+});
+
 test('readChannelList reads channels from console objects and ignores source', () => {
   const text = JSON.stringify([
     { source: 'https://example.com/list', channels: ['https://t.me/a1b2', 'https://t.me/c3d4'] },
@@ -289,7 +294,7 @@ test('runBatch --fresh clears the batch checkpoint before scraping', async () =>
   assert.equal(await missing(single.posts), false);
 });
 
-test('an invalid list line fails the run and still saves the valid channel', async () => {
+test('an invalid list entry fails the run and still saves the valid channel', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-line-'));
   const listPath = join(dir, 'channels.json');
   await writeFile(listPath, JSON.stringify(['no', 'workvc']), 'utf8');
