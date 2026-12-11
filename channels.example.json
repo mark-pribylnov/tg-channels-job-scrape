@@ -1,4 +1,18 @@
 [
-  "https://t.me/workvc",
-  "https://t.me/workayte"
+  {
+    "role": "general-it",
+    "label": "General IT / Mixed",
+    "channels": [
+      "https://t.me/workvc",
+      "https://t.me/workayte"
+    ],
+    "sources": {
+      "https://t.me/workvc": [
+        "https://example.com/source-list"
+      ],
+      "https://t.me/workayte": [
+        "https://example.com/source-list"
+      ]
+    }
+  }
 ]

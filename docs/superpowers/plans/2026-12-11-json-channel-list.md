@@ -356,3 +356,14 @@ git commit -m "docs: describe the JSON-only channel list"
 - Review Focus: each line has a test in the owning task (`.txt` rejection,
   invalid JSON, console objects, bad entries/share links, docs wording).
 - No unresolved placeholders or undefined functions.
+
+## Update 2026-12-12
+
+- `channels.json` is now role-grouped and carries per-channel `sources`; the parser still reads only `channels`.
+- `sources` is provenance: it lets a re-scan update only scanned pages, prune only channels with no sources left, and avoid duplicates. `start.mjs` ignores it; the file-size increase is metadata.
+- `scripts/extract-telegram-links.mjs` updates role-group `sources`, prunes channels that lose their last source, and adds new channels to `role: unclassified`.
+- The verified `dead` group is protected from automatic pruning.
+- The legacy `{ source, channels }` merge behavior is unchanged; new tests cover both modes.
+- `evidence/channel-sources.json` preserves the previous source-grouped list for reference.
+- `evidence/` contains the proof artifacts; `start.mjs` does not read them.
+

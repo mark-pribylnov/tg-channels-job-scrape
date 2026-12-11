@@ -107,3 +107,99 @@ test('re-run replaces an existing source instead of duplicating it', () => {
     { filled: 0, appended: 0, updated: 1 },
   );
 });
+
+test('role-grouped lists keep roles and add a scanned source per channel', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://t.me/php_jobs'],
+      sources: { 'https://t.me/php_jobs': ['https://source-a'] },
+    },
+  ];
+  const pages = [{ source: 'https://source-b', channels: ['https://t.me/php_jobs'] }];
+  const result = mergePages(entries, pages);
+  assert.equal(result.mode, 'roles');
+  assert.equal(result.entries[0].role, 'backend');
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/php_jobs']);
+  assert.deepEqual(result.entries[0].sources['https://t.me/php_jobs'], [
+    'https://source-a',
+    'https://source-b',
+  ]);
+  assert.equal(result.updated, 1);
+});
+
+test('role-grouped rerun drops a scanned source and prunes only orphan channels', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://t.me/old', 'https://t.me/keep'],
+      sources: {
+        'https://t.me/old': ['https://source-a'],
+        'https://t.me/keep': ['https://source-a', 'https://source-b'],
+      },
+    },
+  ];
+  const pages = [{ source: 'https://source-a', channels: ['https://t.me/keep'] }];
+  const result = mergePages(entries, pages);
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/keep']);
+  assert.deepEqual(result.entries[0].sources['https://t.me/keep'], [
+    'https://source-b',
+    'https://source-a',
+  ]);
+  assert.equal(result.removed, 1);
+});
+
+test('role-grouped lists put newly discovered channels into unclassified', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://t.me/php_jobs'],
+      sources: { 'https://t.me/php_jobs': ['https://source-a'] },
+    },
+  ];
+  const pages = [{ source: 'https://source-b', channels: ['https://t.me/new_channel'] }];
+  const result = mergePages(entries, pages);
+  const unclassified = result.entries.find((entry) => entry.role === 'unclassified');
+  assert.ok(unclassified);
+  assert.deepEqual(unclassified.channels, ['https://t.me/new_channel']);
+  assert.deepEqual(unclassified.sources['https://t.me/new_channel'], ['https://source-b']);
+  assert.equal(result.appended, 1);
+});
+
+test('role-grouped matching treats telegram.me and t.me as the same channel', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://telegram.me/php_jobs'],
+      sources: { 'https://telegram.me/php_jobs': ['https://source-a'] },
+    },
+  ];
+  const pages = [{ source: 'https://source-b', channels: ['https://t.me/php_jobs'] }];
+  const result = mergePages(entries, pages);
+  assert.equal(result.appended, 0);
+  assert.equal(result.entries.length, 1);
+  assert.deepEqual(result.entries[0].sources['https://telegram.me/php_jobs'], [
+    'https://source-a',
+    'https://source-b',
+  ]);
+});
+
+test('role-grouped rerun leaves the verified dead group untouched', () => {
+  const entries = [
+    {
+      role: 'dead',
+      label: 'Dead / Unavailable',
+      channels: ['https://t.me/dead_channel'],
+      sources: { 'https://t.me/dead_channel': ['https://source-a'] },
+    },
+  ];
+  const pages = [{ source: 'https://source-a', channels: [] }];
+  const result = mergePages(entries, pages);
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/dead_channel']);
+  assert.deepEqual(result.entries[0].sources['https://t.me/dead_channel'], ['https://source-a']);
+  assert.equal(result.removed, 0);
+});

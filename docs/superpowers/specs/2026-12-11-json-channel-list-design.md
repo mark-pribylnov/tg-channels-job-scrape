@@ -91,3 +91,19 @@ The `source` field of that console output is irrelevant and is ignored.
 - Per-channel counts, an index file, or a combined Markdown file.
 - Changing the single-channel command or the batch output layout.
 - Reading private channels.
+
+
+## Update 2026-12-12: role-grouped list with sources
+
+- `channels.json` is now role-grouped: `{ role, label, channels, sources }`.
+- `start.mjs` still reads only the `channels` array; `role`, `label` and `sources` are ignored by the scraper.
+- `sources` is a map from channel URL to the page URLs where it was found.
+- Rationale: `sources` preserves per-channel provenance. A re-scan can then update only the pages it actually visited, remove a channel only when it has no sources left, and avoid duplicating channels that appear in several source lists. `start.mjs` ignores `sources`; the larger file is the cost of safe incremental updates.
+- `scripts/extract-telegram-links.mjs` updates `sources` for role groups and puts newly found channels into `role: unclassified`.
+- The verified `dead` group is left untouched by a re-scan; its manual dead list is not pruned automatically.
+- The legacy `{ source, channels }` format is still accepted by the extractor.
+- `evidence/channel-sources.json` keeps the previous source-grouped list for reference; commands do not read it.
+- `evidence/` holds the proof artifacts (`channels-by-role.json`, `channels-audit.md`, `channels_check.json`, `channel-sources.json`); they are not runtime inputs.
+- `evidence/README.md` explains what each artifact proves and how to inspect it.
+- The example JSON now demonstrates the role-grouped shape.
+- Tests cover role-aware merges, source replacement, pruning orphan channels, new-channel classification and URL aliases.

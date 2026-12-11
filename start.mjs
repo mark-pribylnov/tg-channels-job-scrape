@@ -50,9 +50,10 @@ function usage() {
 
   <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
   [сколько] число последних постов (по умолчанию 100) или "all" — все посты одного канала
-  <файл>    JSON-список: массив ссылок вида "https://t.me/канал".
+  <файл>    JSON-список: массив ссылок или групп {role|source, channels}.
             channels.json уже лежит в репозитории; channels.example.json — образец формата.
-            Принимается только JSON; файлы .txt не читаются.
+            sources хранит происхождение каналов для scripts/extract-telegram-links.mjs;
+            start.mjs это поле не читает. Принимается только JSON; .txt не читаются.
 
 Примеры:
   node start.mjs workvc

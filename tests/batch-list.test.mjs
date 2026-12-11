@@ -367,15 +367,40 @@ function gitExit(args) {
 test('readme and the example JSON tell a new user what to run', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const example = JSON.parse(await readFile(new URL('../channels.example.json', import.meta.url), 'utf8'));
-  assert.deepEqual(example, ['https://t.me/workvc', 'https://t.me/workayte']);
+  assert.deepEqual(example, [
+    {
+      role: 'general-it',
+      label: 'General IT / Mixed',
+      channels: ['https://t.me/workvc', 'https://t.me/workayte'],
+      sources: {
+        'https://t.me/workvc': ['https://example.com/source-list'],
+        'https://t.me/workayte': ['https://example.com/source-list'],
+      },
+    },
+  ]);
   assert.match(readme, /## 3\. Несколько каналов/);
   assert.match(readme, /node start\.mjs --list channels\.json/);
   assert.match(readme, /только JSON/i);
   assert.match(readme, /channels\.example\.json/);
+  assert.match(readme, /"role": "backend"/);
+  assert.match(readme, /sources/);
+  assert.match(readme, /evidence\/channels-by-role\.json/);
+  assert.match(readme, /evidence\/channels_check\.json/);
+  assert.match(readme, /evidence\/channel-sources\.json/);
   assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
   assert.match(readme, /results\/workayte\//);
   assert.equal(gitExit(['check-ignore', '-q', 'channels.json']), 1);
   assert.equal(gitExit(['ls-files', '--error-unmatch', 'channels.json']), 0);
+});
+
+test('evidence docs explain what each proof file is for', async () => {
+  const doc = await readFile(new URL('../evidence/README.md', import.meta.url), 'utf8');
+  assert.match(doc, /channels-by-role\.json/);
+  assert.match(doc, /channels-audit\.md/);
+  assert.match(doc, /channels_check\.json/);
+  assert.match(doc, /channel-sources\.json/);
+  assert.match(doc, /Зачем нужен/);
+  assert.match(doc, /Ограничения/);
 });
 
 test('a channel with one result stays a single file', async () => {

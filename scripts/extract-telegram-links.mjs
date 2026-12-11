@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, 'channels.json');
 
 function usage() {
-  console.log(`Собрать ссылки t.me со страниц и заполнить channels.json.
+  console.log(`Собрать ссылки t.me со страниц и обновить channels.json.
 
 Использование:
   node scripts/extract-telegram-links.mjs [--file sources.txt] [--out channels.json] [--headless] [URL ...]
@@ -17,7 +17,17 @@ function usage() {
   --file <файл>    список страниц, по одной в строке (# — комментарий)
   --out <файл>     куда писать результат (по умолчанию channels.json)
   --headless       без видимого окна браузера (по умолчанию окно видно)
-  -h, --help       эта справка`);
+  -h, --help       эта справка
+
+Форматы файла:
+  - массив ссылок: ["https://t.me/канал"];
+  - массив групп { source, channels } (старый формат);
+  - массив ролей { role, label, channels, sources } (текущий channels.json).
+
+Для ролевого формата источники обновляются в поле sources каждого канала.
+sources хранит, из каких страниц пришёл канал: поэтому повторный проход
+обновляет только просмотренные страницы и не теряет каналы из других подборок.
+Новые каналы, которых ещё нет в списке, попадают в группу role=unclassified.`);
 }
 
 function parseArgs(argv) {
@@ -135,9 +145,15 @@ async function main() {
   const linkCount = pages.reduce((sum, page) => sum + page.channels.length, 0);
   console.log('');
   console.log(`Готово: ссылок ${linkCount}, страниц ${pages.length}, ошибок ${failures.length}.`);
-  console.log(
-    `channels.json: заполнено слотов ${result.filled}, добавлено ${result.appended}, обновлено ${result.updated}.`,
-  );
+  if (result.mode === 'roles') {
+    console.log(
+      `channels.json: обновлено связей ${result.updated}, добавлено каналов ${result.appended}, удалено каналов ${result.removed}.`,
+    );
+  } else {
+    console.log(
+      `channels.json: заполнено слотов ${result.filled}, добавлено ${result.appended}, обновлено ${result.updated}.`,
+    );
+  }
   console.log(`Файл: ${opts.out}`);
   if (failures.length) {
     console.log('Не удалось открыть:');
