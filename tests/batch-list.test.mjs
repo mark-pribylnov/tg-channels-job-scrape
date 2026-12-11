@@ -72,13 +72,21 @@ test('readChannelList rejects invalid JSON and a wrong top-level shape', () => {
 });
 
 test('parseArgs accepts a list path and a count', () => {
-  const args = parseArgs(['--list', 'channels.txt', '200', '--out', 'dumps', '--fresh']);
-  assert.equal(args.listPath, 'channels.txt');
+  const args = parseArgs(['--list', 'channels.json', '200', '--out', 'dumps', '--fresh']);
+  assert.equal(args.listPath, 'channels.json');
   assert.equal(args.count, 200);
   assert.equal(args.outDir, 'dumps');
   assert.equal(args.fresh, true);
   assert.equal(args.channel, '');
   assert.equal(args.all, false);
+});
+
+test('parseArgs accepts only a .json list file', () => {
+  const ok = parseArgs(['--list', 'channels.JSON']);
+  assert.equal(ok.listPath, 'channels.JSON');
+  assert.throws(() => parseArgs(['--list', 'channels.txt']), {
+    message: '--list принимает только JSON-файл (.json): channels.txt',
+  });
 });
 
 test('parseArgs keeps the single-channel form', () => {
@@ -90,10 +98,10 @@ test('parseArgs keeps the single-channel form', () => {
 });
 
 test('parseArgs rejects a second mode', () => {
-  assert.throws(() => parseArgs(['workvc', '--list', 'channels.txt']), { message: ONE_MODE_ERROR });
-  assert.throws(() => parseArgs(['--list', 'channels.txt', 'all']), { message: ONE_MODE_ERROR });
-  assert.throws(() => parseArgs(['--list', 'channels.txt', '--all']), { message: ONE_MODE_ERROR });
-  assert.throws(() => parseArgs(['--list']), { message: '--list требует путь к файлу со списком каналов.' });
+  assert.throws(() => parseArgs(['workvc', '--list', 'channels.json']), { message: ONE_MODE_ERROR });
+  assert.throws(() => parseArgs(['--list', 'channels.json', 'all']), { message: ONE_MODE_ERROR });
+  assert.throws(() => parseArgs(['--list', 'channels.json', '--all']), { message: ONE_MODE_ERROR });
+  assert.throws(() => parseArgs(['--list']), { message: '--list требует путь к JSON-файлу со списком каналов.' });
 });
 
 test('pickRunFolder uses UTC and _2 when the stamp exists', async () => {
@@ -157,8 +165,8 @@ function batchArgs(dir, listPath, extra = {}) {
 
 test('runBatch writes markdown for successes and keeps going after a failure', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-run-'));
-  const listPath = join(dir, 'channels.txt');
-  await writeFile(listPath, 'fail\ngood\n@good\n', 'utf8');
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['fail', 'good', '@good']), 'utf8');
   const result = await runBatch(batchArgs(dir, listPath), {
     scrapeChannel: async ({ channel }) => {
       if (channel === 'fail') throw new Error('нет превью');
@@ -176,10 +184,37 @@ test('runBatch writes markdown for successes and keeps going after a failure', a
   assert.match(md, /последние 5/);
 });
 
+test('runBatch reports ignored share links without failing', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-share-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify([
+    'https://t.me/share/url?url=x',
+    'https://t.me/workvc',
+  ]), 'utf8');
+  const result = await runBatch(batchArgs(dir, listPath), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel),
+  });
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.succeeded, 1);
+  assert.equal(result.ignored.length, 1);
+  assert.deepEqual(await readdir(result.runFolder), ['workvc.md']);
+});
+
+test('runBatch rejects invalid JSON before creating a folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-json-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, 'not json', 'utf8');
+  await assert.rejects(
+    () => runBatch(batchArgs(dir, listPath), { scrapeChannel: async () => sampleResult('x') }),
+    /Файл списка должен быть корректным JSON:/,
+  );
+  assert.deepEqual(await readdir(dir), ['channels.json']);
+});
+
 test('runBatch creates no folder when every channel fails', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-none-'));
-  const listPath = join(dir, 'channels.txt');
-  await writeFile(listPath, 'fail\n', 'utf8');
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['fail']), 'utf8');
   const result = await runBatch(batchArgs(dir, listPath), {
     scrapeChannel: async () => {
       throw new Error('нет превью');
@@ -187,13 +222,13 @@ test('runBatch creates no folder when every channel fails', async () => {
   });
   assert.equal(result.exitCode, 1);
   assert.equal(result.runFolder, null);
-  assert.deepEqual(await readdir(dir), ['channels.txt']);
+  assert.deepEqual(await readdir(dir), ['channels.json']);
 });
 
 test('runBatch stops on an interrupted channel and keeps its checkpoint', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-stop-'));
-  const listPath = join(dir, 'channels.txt');
-  await writeFile(listPath, 'one1\ntwo1\n', 'utf8');
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['one1', 'two1']), 'utf8');
   const paths = checkpointPaths(dir, 'one1', 'batch');
   await mkdir(paths.dir, { recursive: true });
   await writeFile(paths.posts, 'kept');
@@ -215,8 +250,8 @@ test('runBatch stops on an interrupted channel and keeps its checkpoint', async 
 
 test('runBatch deletes a finished channel checkpoint and leaves the single-channel one', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-done-'));
-  const listPath = join(dir, 'channels.txt');
-  await writeFile(listPath, 'good\n', 'utf8');
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['good']), 'utf8');
   const batch = checkpointPaths(dir, 'good', 'batch');
   const single = checkpointPaths(dir, 'good');
   await mkdir(batch.dir, { recursive: true });
@@ -236,8 +271,8 @@ test('runBatch deletes a finished channel checkpoint and leaves the single-chann
 
 test('runBatch --fresh clears the batch checkpoint before scraping', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-fresh-'));
-  const listPath = join(dir, 'channels.txt');
-  await writeFile(listPath, 'good\n', 'utf8');
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['good']), 'utf8');
   const batch = checkpointPaths(dir, 'good', 'batch');
   const single = checkpointPaths(dir, 'good');
   await mkdir(batch.dir, { recursive: true });
@@ -256,8 +291,8 @@ test('runBatch --fresh clears the batch checkpoint before scraping', async () =>
 
 test('an invalid list line fails the run and still saves the valid channel', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-line-'));
-  const listPath = join(dir, 'channels.txt');
-  await writeFile(listPath, 'no\nworkvc\n', 'utf8');
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['no', 'workvc']), 'utf8');
   const result = await runBatch(batchArgs(dir, listPath), {
     scrapeChannel: async ({ channel }) => sampleResult(channel),
   });
@@ -270,16 +305,16 @@ test('an invalid list line fails the run and still saves the valid channel', asy
 test('runBatch rejects a missing file, a directory, and an empty list', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-badlist-'));
   await assert.rejects(
-    () => runBatch(batchArgs(dir, join(dir, 'missing.txt')), { scrapeChannel: async () => sampleResult('x') }),
-    { message: `Файл списка не найден: ${join(dir, 'missing.txt')}` },
+    () => runBatch(batchArgs(dir, join(dir, 'missing.json')), { scrapeChannel: async () => sampleResult('x') }),
+    { message: `Файл списка не найден: ${join(dir, 'missing.json')}` },
   );
   await mkdir(join(dir, 'adir'));
   await assert.rejects(
     () => runBatch(batchArgs(dir, join(dir, 'adir')), { scrapeChannel: async () => sampleResult('x') }),
     { message: `--list должен быть файлом: ${join(dir, 'adir')}` },
   );
-  const empty = join(dir, 'empty.txt');
-  await writeFile(empty, '# nothing\n\n', 'utf8');
+  const empty = join(dir, 'empty.json');
+  await writeFile(empty, JSON.stringify([]), 'utf8');
   await assert.rejects(
     () => runBatch(batchArgs(dir, empty), { scrapeChannel: async () => sampleResult('x') }),
     { message: 'В списке нет каналов.' },
@@ -302,7 +337,8 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /--list <файл> \[сколько\]/);
   assert.match(text, /Используйте один режим/);
   assert.match(text, /только Markdown/);
-  assert.match(text, /channels\.example\.txt/);
+  assert.match(text, /channels\.example\.json/);
+  assert.match(text, /только JSON/i);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 

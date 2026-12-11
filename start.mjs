@@ -34,7 +34,7 @@ const HEADERS = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const ONE_MODE_ERROR = 'Используйте один режим: либо канал, либо --list channels.txt [сколько].';
+const ONE_MODE_ERROR = 'Используйте один режим: либо канал, либо --list channels.json [сколько].';
 const CHANNEL_RE = /^[a-z0-9_]{4,}$/i;
 const SHARE_LINK_RE = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/share(?:[/?#]|$)/i;
 const BAD_SHAPE = 'Файл списка должен быть массивом ссылок t.me/<канал> или объектом с полем channels.';
@@ -48,15 +48,16 @@ function usage() {
 
   <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
   [сколько] число последних постов (по умолчанию 100) или "all" — все посты одного канала
-  <файл>    текстовый список: одно имя канала на строку. Пустые строки и строки с # пропускаются.
-            Образец: channels.example.txt. Скопируйте его в channels.txt.
+  <файл>    JSON-список: массив ссылок вида "https://t.me/канал".
+            Образец: channels.example.json. Скопируйте его в channels.json.
+            Принимается только JSON; файлы .txt не читаются.
 
 Примеры:
   node start.mjs workvc
   node start.mjs workvc 300
   node start.mjs workvc all
-  node start.mjs --list channels.txt
-  node start.mjs --list channels.txt 200 --out dumps
+  node start.mjs --list channels.json
+  node start.mjs --list channels.json 200 --out dumps
 
 Один канал (один файл):
   results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
@@ -182,7 +183,10 @@ function parseArgs(argv) {
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
-      if (!path || path.startsWith('-')) throw new Error('--list требует путь к файлу со списком каналов.');
+      if (!path || path.startsWith('-')) throw new Error('--list требует путь к JSON-файлу со списком каналов.');
+      if (!/\.json$/i.test(path)) {
+        throw new Error(`--list принимает только JSON-файл (.json): ${path}`);
+      }
       out.listPath = path;
     } else if (a === '--out' || a === '-o') out.outDir = argv[++i] ?? '';
     else if (a === '--delay') out.delay = Number(argv[++i]);
@@ -746,11 +750,12 @@ async function writeMarkdownFile(filePath, payload) {
   await writeFile(filePath, buildMarkdown(payload), 'utf8');
 }
 
-function printBatchSummary({ succeeded, failures, runFolder, skipped, interrupted }) {
+function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = [], interrupted }) {
   if (interrupted) console.log('\nОстановлено пользователем.');
   console.log(`Готово: ${succeeded} каналов, ${failures.length} с ошибкой.`);
   if (runFolder) console.log(`Папка: ${runFolder}`);
   for (const skip of skipped) console.log(`Пропущен повтор @${skip.name} (${skip.raw}).`);
+  for (const item of ignored) console.log(`Пропущено (${item.reason}): ${item.raw}`);
   if (failures.length) {
     console.log('Ошибки:');
     for (const failure of failures) {
@@ -877,6 +882,7 @@ async function runBatch(args, deps = {}) {
       failures: parsed.failures,
       runFolder: null,
       skipped: parsed.skipped,
+      ignored: parsed.ignored,
       interrupted: false,
     });
     throw new Error('В списке нет каналов.');
@@ -889,8 +895,8 @@ async function runBatch(args, deps = {}) {
 
   for (let i = 0; i < parsed.channels.length; i++) {
     if (stopping) {
-      printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: true });
-      return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: true };
+      printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
+      return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true };
     }
 
     const name = parsed.channels[i].name;
@@ -922,8 +928,8 @@ async function runBatch(args, deps = {}) {
       succeeded++;
 
       if (result.stopped) {
-        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: true });
-        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: true };
+        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
+        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true };
       }
 
       await clearCheckpoint(paths);
@@ -931,15 +937,15 @@ async function runBatch(args, deps = {}) {
       console.error(`  ${name}: ${String(err.message).replace(/\s*\n\s*/g, ' ')}`);
       failures.push({ raw: name, reason: err.message });
       if (stopping) {
-        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: true });
-        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: true };
+        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
+        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true };
       }
     }
   }
 
   const exitCode = failures.length ? 1 : 0;
-  printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, interrupted: false });
-  return { exitCode, succeeded, failures, skipped: parsed.skipped, runFolder, interrupted: false };
+  printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: false });
+  return { exitCode, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: false };
 }
 
 async function main() {
