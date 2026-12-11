@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseArgs, resolveWindow } from '../start.mjs';
+import { join } from 'node:path';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import {
+  parseArgs,
+  resolveWindow,
+  scrapeChannel,
+  appendCheckpointPosts,
+  saveCheckpointState,
+  checkpointPaths,
+} from '../start.mjs';
 
 test('parseArgs accepts --days with a channel', () => {
   const a = parseArgs(['progjob', '--days', '90']);
@@ -53,4 +63,128 @@ test('resolveWindow computes days and since cutoffs', () => {
   assert.equal(resolveWindow({ days: 2, since: null }, now).label, 'последние 2 дня');
   assert.equal(resolveWindow({ days: 5, since: null }, now).label, 'последние 5 дней');
   assert.equal(resolveWindow({ days: 21, since: null }, now).label, 'последние 21 день');
+});
+
+const htmlPost = (id, iso) =>
+  `<div class="tgme_widget_message_wrap js-widget_message_wrap"><div class="tgme_widget_message" data-post="test/${id}">` +
+  `<time datetime="${iso}"></time><div class="tgme_widget_message_text js-message_text">пост ${id}</div></div></div>`;
+
+const pagesFetcher = (pages, seen = []) => async (url) => {
+  seen.push(url);
+  if (!(url in pages)) throw new Error(`unexpected url ${url}`);
+  return pages[url];
+};
+
+test('window pages back until the cutoff and trims the straddling page', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(103, '2026-12-10T00:00:00+00:00') + htmlPost(104, '2026-12-11T00:00:00+00:00') + '<a data-before="103"></a>',
+    [`${base}?before=103`]: htmlPost(101, '2026-12-01T00:00:00+00:00') + htmlPost(102, '2026-12-09T00:00:00+00:00') + '<a data-before="101"></a>',
+    [`${base}?before=101`]: htmlPost(99, '2026-11-01T00:00:00+00:00') + htmlPost(100, '2026-11-02T00:00:00+00:00') + '<a data-before="99"></a>',
+  };
+  const seen = [];
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir: await mkdtemp(join(tmpdir(), 'window-')), delay: 0, fresh: true },
+    { fetchPage: pagesFetcher(pages, seen) },
+  );
+  assert.deepEqual(result.posts.map((p) => p.id), [102, 103, 104]);
+  assert.equal(result.mode, 'последние 10 дней');
+  assert.equal(seen.length, 3);
+});
+
+test('old pinned post on page 1 does not stop paging', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(1, '2020-01-01T00:00:00+00:00') + htmlPost(103, '2026-12-10T00:00:00+00:00') + htmlPost(104, '2026-12-11T00:00:00+00:00') + '<a data-before="103"></a>',
+    [`${base}?before=103`]: htmlPost(101, '2026-12-01T00:00:00+00:00') + htmlPost(102, '2026-12-09T00:00:00+00:00') + '<a data-before="101"></a>',
+    [`${base}?before=101`]: htmlPost(99, '2026-11-01T00:00:00+00:00') + htmlPost(100, '2026-11-02T00:00:00+00:00') + '<a data-before="99"></a>',
+  };
+  const seen = [];
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir: await mkdtemp(join(tmpdir(), 'window-')), delay: 0, fresh: true },
+    { fetchPage: pagesFetcher(pages, seen) },
+  );
+  assert.deepEqual(result.posts.map((p) => p.id), [102, 103, 104]);
+  assert.equal(seen.length, 3);
+});
+
+test('no data-before ends the run', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(103, '2026-12-10T00:00:00+00:00') + htmlPost(104, '2026-12-11T00:00:00+00:00'),
+  };
+  const seen = [];
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir: await mkdtemp(join(tmpdir(), 'window-')), delay: 0, fresh: true },
+    { fetchPage: pagesFetcher(pages, seen) },
+  );
+  assert.deepEqual(result.posts.map((p) => p.id), [103, 104]);
+  assert.equal(seen.length, 1);
+});
+
+test('window with no matching posts throws', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(99, '2026-11-01T00:00:00+00:00') + htmlPost(100, '2026-11-02T00:00:00+00:00'),
+  };
+  const outDir = await mkdtemp(join(tmpdir(), 'window-'));
+  await assert.rejects(
+    () => scrapeChannel(
+      { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir, delay: 0, fresh: true },
+      { fetchPage: pagesFetcher(pages) },
+    ),
+    /Сообщений не найдено/,
+  );
+});
+
+test('post without a timestamp is kept and counted', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(103, '2026-11-01T00:00:00+00:00') + htmlPost(104, ''),
+  };
+  const seen = [];
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir: await mkdtemp(join(tmpdir(), 'window-')), delay: 0, fresh: true },
+    { fetchPage: pagesFetcher(pages, seen) },
+  );
+  assert.deepEqual(result.posts.map((p) => p.id), [104]);
+  assert.equal(result.undatedCount, 1);
+});
+
+test('resume keeps the stored cutoff', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(103, '2026-12-10T00:00:00+00:00') + htmlPost(104, '2026-12-11T00:00:00+00:00') + '<a data-before="103"></a>',
+    [`${base}?before=103`]: htmlPost(101, '2026-12-01T00:00:00+00:00') + htmlPost(102, '2026-12-09T00:00:00+00:00') + '<a data-before="101"></a>',
+    [`${base}?before=101`]: htmlPost(99, '2026-11-01T00:00:00+00:00') + htmlPost(100, '2026-11-02T00:00:00+00:00') + '<a data-before="99"></a>',
+  };
+  const outDir = await mkdtemp(join(tmpdir(), 'window-'));
+  await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:90', cutoffMs: Date.parse('2026-12-01T00:00:00Z'), label: 'последние 90 дней' }, outDir, delay: 0, fresh: true },
+    { fetchPage: pagesFetcher(pages) },
+  );
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:90', cutoffMs: Date.parse('2026-12-10T00:00:00Z'), label: 'последние 90 дней' }, outDir, delay: 0, fresh: false },
+    { fetchPage: pagesFetcher(pages) },
+  );
+  assert.deepEqual(result.posts.map((p) => p.id), [101, 102, 103, 104]);
+});
+
+test('a different window discards the checkpoint', async () => {
+  const base = 'https://t.me/s/test';
+  const outDir = await mkdtemp(join(tmpdir(), 'window-'));
+  const paths = checkpointPaths(outDir, 'test');
+  const post99 = { id: 99, iso: '2026-11-01T00:00:00+00:00', text: 'пост 99', views: '', reactions: [], media: [], links: [] };
+  await appendCheckpointPosts(paths, [post99]);
+  await saveCheckpointState(paths, { channel: 'test', windowKey: 'days:30', cutoffMs: 0, windowLabel: 'последние 30 дней' });
+  const pages = {
+    [base]: htmlPost(103, '2026-12-10T00:00:00+00:00') + htmlPost(104, '2026-12-11T00:00:00+00:00'),
+  };
+  const seen = [];
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:90', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 90 дней' }, outDir, delay: 0, fresh: false },
+    { fetchPage: pagesFetcher(pages, seen) },
+  );
+  assert.deepEqual(result.posts.map((p) => p.id), [103, 104]);
+  assert.equal(seen[0], base);
 });

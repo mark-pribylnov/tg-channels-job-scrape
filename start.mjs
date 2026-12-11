@@ -828,9 +828,11 @@ function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = 
   }
 }
 
-async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh, checkpointKind = 'single' }) {
-  const numericLimit = all ? Infinity : limit;
-  const mode = all ? 'весь архив' : `последние ${numericLimit}`;
+async function scrapeChannel({ channel, limit, all = false, window = null, outDir, delay, fresh, checkpointKind = 'single' }, deps = {}) {
+  const fetchPageFn = deps.fetchPage ?? fetchPage;
+  const numericLimit = window || all ? Infinity : limit;
+  const mode = window ? window.label : all ? 'весь архив' : `последние ${numericLimit}`;
+  const requestedKey = window ? window.key : all ? 'all' : `count:${limit}`;
   const baseUrl = `https://t.me/s/${channel}`;
   const paths = checkpointPaths(outDir, channel, checkpointKind);
   const started = Date.now();
@@ -838,6 +840,21 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
   let checkpoint = null;
   if (fresh) await clearCheckpoint(paths);
   else checkpoint = await loadCheckpoint(paths);
+
+  if (checkpoint && checkpoint.state.windowKey && checkpoint.state.windowKey !== requestedKey) {
+    const previousLabel = checkpoint.state.windowLabel || checkpoint.state.windowKey;
+    await clearCheckpoint(paths);
+    checkpoint = null;
+    console.log(`Сохранённый прогресс относится к другому окну (${previousLabel}) — начинаю заново.`);
+  }
+
+  let cutoffMs = window ? window.cutoffMs : null;
+  if (checkpoint?.state?.cutoffMs != null) {
+    if (window && cutoffMs !== checkpoint.state.cutoffMs) {
+      console.log(`Продолжаю окно, начатое раньше: ${checkpoint.state.windowLabel || mode}.`);
+    }
+    cutoffMs = checkpoint.state.cutoffMs;
+  }
 
   const seen = new Map();
   let title = '';
@@ -854,7 +871,7 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
 
   if (checkpoint && nextBefore && seen.size < numericLimit) {
     try {
-      const html = await fetchPage(baseUrl);
+      const html = await fetchPageFn(baseUrl);
       if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
       const newest = parsePosts(html).filter((post) => !seen.has(post.id));
       for (const post of newest) seen.set(post.id, post);
@@ -875,7 +892,7 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
   while (seen.size < numericLimit && !stopping) {
     let html;
     try {
-      html = await fetchPage(url);
+      html = await fetchPageFn(url);
     } catch (err) {
       if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${baseUrl}: ${err.message}`);
       console.log(`  Ошибка на странице ${pages + 1} (${err.message}), сохраняю что есть.`);
@@ -900,11 +917,24 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
       nextBefore,
       count: seen.size,
       mode,
+      windowKey: requestedKey,
+      cutoffMs,
+      windowLabel: mode,
       startedAt: checkpoint?.state.startedAt ?? new Date(started).toISOString(),
       updatedAt: new Date().toISOString(),
     });
 
     if (stopAfterPages && pages >= stopAfterPages) stopping = true;
+
+    const newestTs = pagePosts.reduce((max, post) => {
+      if (!post.iso) return max;
+      const t = Date.parse(post.iso);
+      return Number.isFinite(t) && t > max ? t : max;
+    }, -Infinity);
+    if (cutoffMs !== null && newestTs !== -Infinity && newestTs < cutoffMs) {
+      console.log('  Страница старее окна — останавливаюсь.');
+      break;
+    }
 
     const oldest = seen.size ? [...seen.values()].reduce((min, post) => (post.id < min.id ? post : min)) : null;
     console.log(
@@ -920,10 +950,16 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
   }
 
   const allPosts = [...seen.values()].sort((a, b) => a.id - b.id);
-  const raw = numericLimit === Infinity ? allPosts : allPosts.slice(-numericLimit);
+  let raw;
+  if (cutoffMs !== null) {
+    raw = allPosts.filter((p) => !p.iso || Date.parse(p.iso) >= cutoffMs);
+  } else {
+    raw = numericLimit === Infinity ? allPosts : allPosts.slice(-numericLimit);
+  }
+  const undatedCount = raw.filter((p) => !p.iso).length;
   if (raw.length === 0) throw new Error('Сообщений не найдено.');
 
-  return { stopped: stopping, title, posts: decorate(raw, channel), mode, paths };
+  return { stopped: stopping, title, posts: decorate(raw, channel), mode, paths, undatedCount };
 }
 
 async function runBatch(args, deps = {}) {
@@ -1106,6 +1142,9 @@ export {
   organizeChannelResults,
   checkpointPaths,
   clearCheckpoint,
+  appendCheckpointPosts,
+  saveCheckpointState,
+  scrapeChannel,
   runBatch,
   writeOutputs,
   usage,
