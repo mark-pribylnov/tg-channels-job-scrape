@@ -568,15 +568,20 @@ async function writeOutputs(base, { channel, title, posts, mode }) {
   await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode }), 'utf8');
 }
 
-async function pickBase(outDir, channel, now) {
+async function pickBase(outDir, channel, now, existsFn = exists) {
+  const folder = join(outDir, channel);
+  const taken = async (name) =>
+    (await existsFn(join(outDir, `${name}.md`))) ||
+    (await existsFn(join(folder, `${name}.md`)));
   const ymd = now.toISOString().slice(0, 10);
-  let base = join(outDir, `${channel}_${ymd}`);
-  if (await exists(`${base}.md`)) {
+  const plain = `${channel}_${ymd}`;
+  let name = plain;
+  if (await taken(name)) {
     const hm = now.toISOString().slice(11, 16).replace(':', '');
-    base = join(outDir, `${channel}_${ymd}_${hm}`);
-    for (let n = 2; await exists(`${base}.md`); n++) base = join(outDir, `${channel}_${ymd}_${hm}_${n}`);
+    name = `${channel}_${ymd}_${hm}`;
+    for (let n = 2; await taken(name); n++) name = `${channel}_${ymd}_${hm}_${n}`;
   }
-  return base;
+  return join(outDir, name);
 }
 
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -627,12 +632,14 @@ async function pickRunFolder(parent, now, existsFn = exists) {
 }
 
 async function removePartials(outDir, channel) {
-  try {
-    for (const f of await readdir(outDir)) {
-      if (f.startsWith(`${channel}_`) && f.includes('_partial.')) await rmQuiet(join(outDir, f));
+  for (const dir of [outDir, join(outDir, channel)]) {
+    try {
+      for (const f of await readdir(dir)) {
+        if (f.startsWith(`${channel}_`) && f.includes('_partial.')) await rmQuiet(join(dir, f));
+      }
+    } catch {
+      // dir may not exist yet
     }
-  } catch {
-    // out dir may not exist yet
   }
 }
 
@@ -971,6 +978,8 @@ export {
   readChannelList,
   ONE_MODE_ERROR,
   pickRunFolder,
+  pickBase,
+  removePartials,
   findChannelResults,
   organizeChannelResults,
   checkpointPaths,

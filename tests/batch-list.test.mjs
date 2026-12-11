@@ -14,6 +14,8 @@ import {
   writeOutputs,
   usage,
   organizeChannelResults,
+  pickBase,
+  removePartials,
 } from '../start.mjs';
 
 const missing = (path) => access(path).then(() => false).catch(() => true);
@@ -344,5 +346,32 @@ test('an existing folder is kept when it holds one file', async () => {
   const result = await organizeChannelResults(dir, 'workvc');
   assert.equal(result.folder, join(dir, 'workvc'));
   assert.deepEqual(await names(dir), ['workvc']);
+  assert.deepEqual(await names(join(dir, 'workvc')), ['workvc_2026-12-11.md']);
+});
+
+test('pickBase avoids a name that exists only in the channel folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'pickbase-folder-'));
+  await mkdir(join(dir, 'workvc'));
+  await writeFile(join(dir, 'workvc', 'workvc_2026-12-11.md'), 'a');
+  const now = new Date('2026-12-11T10:20:00.000Z');
+  assert.equal(await pickBase(dir, 'workvc', now), join(dir, 'workvc_2026-12-11_1020'));
+});
+
+test('pickBase still avoids a name at the top level', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'pickbase-top-'));
+  await writeFile(join(dir, 'workvc_2026-12-11.md'), 'a');
+  const now = new Date('2026-12-11T10:20:00.000Z');
+  assert.equal(await pickBase(dir, 'workvc', now), join(dir, 'workvc_2026-12-11_1020'));
+});
+
+test('removePartials cleans the top level and the channel folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'rm-partials-'));
+  await mkdir(join(dir, 'workvc'));
+  await writeFile(join(dir, 'workvc_2026-12-11_partial.md'), 'p');
+  await writeFile(join(dir, 'workvc', 'workvc_2026-12-11_partial.md'), 'p');
+  await writeFile(join(dir, 'workvc_2026-12-11.md'), 'full');
+  await writeFile(join(dir, 'workvc', 'workvc_2026-12-11.md'), 'full');
+  await removePartials(dir, 'workvc');
+  assert.deepEqual(await names(dir), ['workvc', 'workvc_2026-12-11.md']);
   assert.deepEqual(await names(join(dir, 'workvc')), ['workvc_2026-12-11.md']);
 });
