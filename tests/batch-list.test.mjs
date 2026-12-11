@@ -78,6 +78,45 @@ test('readChannelList rejects invalid JSON and a wrong top-level shape', () => {
   assert.throws(() => readChannelList('null'), { message: shape });
 });
 
+const roleList = JSON.stringify([
+  { role: 'backend', label: 'Backend', channels: ['https://t.me/php_jobs'] },
+  { role: 'qa', label: 'QA / Testing', channels: ['https://t.me/qa_jobs'] },
+  { role: 'frontend', label: 'Frontend', channels: ['https://t.me/js_jobs'] },
+]);
+
+test('readChannelList keeps only the requested role groups', () => {
+  const result = readChannelList(roleList, { roles: ['frontend', 'backend'] });
+  assert.deepEqual(result.channels.map((c) => c.name), ['php_jobs', 'js_jobs']);
+  assert.deepEqual(result.failures, []);
+});
+
+test('readChannelList matches roles ignoring case and spaces', () => {
+  const result = readChannelList(roleList, { roles: [' BackEnd '] });
+  assert.deepEqual(result.channels.map((c) => c.name), ['php_jobs']);
+});
+
+test('readChannelList names the available roles for an unknown role', () => {
+  assert.throws(
+    () => readChannelList(roleList, { roles: ['backnd'] }),
+    { message: 'Неизвестная роль: backnd. Доступные роли: backend, qa, frontend.' },
+  );
+  assert.throws(
+    () => readChannelList(roleList, { roles: ['nope', 'also'] }),
+    { message: 'Неизвестные роли: nope, also. Доступные роли: backend, qa, frontend.' },
+  );
+});
+
+test('readChannelList rejects --role filters on lists without roles', () => {
+  const message = 'В файле списка нет групп с полем role. --role работает только со списком вида {role, channels}.';
+  assert.throws(() => readChannelList(JSON.stringify(['https://t.me/workvc']), { roles: ['backend'] }), { message });
+  assert.throws(
+    () => readChannelList(JSON.stringify([
+      { source: 'https://example.com/list', channels: ['https://t.me/workvc'] },
+    ]), { roles: ['backend'] }),
+    { message },
+  );
+});
+
 test('parseArgs accepts a list path and a count', () => {
   const args = parseArgs(['--list', 'channels.json', '200', '--out', 'dumps', '--fresh']);
   assert.equal(args.listPath, 'channels.json');

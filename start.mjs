@@ -113,13 +113,18 @@ function normalizeChannel(input) {
   return s.trim();
 }
 
-function readChannelList(text) {
+function readChannelList(text, options = {}) {
   const channels = [];
   const failures = [];
   const skipped = [];
   const ignored = [];
   const seen = new Map();
   const body = String(text).replace(/^\uFEFF/, '');
+  const wanted = (options.roles ?? [])
+    .map((role) => String(role).trim().toLowerCase())
+    .filter(Boolean);
+  const available = new Map();
+  let sawRole = false;
 
   let data;
   try {
@@ -131,10 +136,16 @@ function readChannelList(text) {
   const entries = [];
   const collect = (item) => {
     if (typeof item === 'string') {
-      entries.push(item);
+      if (!wanted.length) entries.push(item);
     } else if (item && typeof item === 'object' && Array.isArray(item.channels)) {
+      const role = typeof item.role === 'string' ? item.role.trim() : '';
+      if (role) {
+        sawRole = true;
+        if (!available.has(role.toLowerCase())) available.set(role.toLowerCase(), role);
+      }
+      if (wanted.length && (!role || !wanted.includes(role.toLowerCase()))) return;
       entries.push(...item.channels);
-    } else {
+    } else if (!wanted.length) {
       entries.push(item);
     }
   };
@@ -142,10 +153,24 @@ function readChannelList(text) {
   if (Array.isArray(data)) {
     for (const item of data) collect(item);
   } else if (data && typeof data === 'object' && Array.isArray(data.channels)) {
-    entries.push(...data.channels);
+    collect(data);
   } else {
     throw new Error(BAD_SHAPE);
   }
+
+  if (wanted.length) {
+    if (!sawRole) {
+      throw new Error('В файле списка нет групп с полем role. --role работает только со списком вида {role, channels}.');
+    }
+    const unknown = wanted.filter((role) => !available.has(role));
+    if (unknown.length) {
+      const label = unknown.length === 1
+        ? `Неизвестная роль: ${unknown[0]}.`
+        : `Неизвестные роли: ${unknown.join(', ')}.`;
+      throw new Error(`${label} Доступные роли: ${[...available.values()].join(', ')}.`);
+    }
+  }
+
 
   for (const entry of entries) {
     if (typeof entry !== 'string') {
