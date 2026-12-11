@@ -1,0 +1,12 @@
+{
+  "name": "auto-job-search",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Telegram channel dumper for AI-readable job data",
+  "scripts": {
+    "extract-telegram-links": "node scripts/extract-telegram-links.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

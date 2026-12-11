@@ -1,0 +1,151 @@
+#!/usr/bin/env node
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+import { collectTelegramLinks, mergePages } from './telegram-links.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEFAULT_OUT = path.join(ROOT, 'channels.json');
+
+function usage() {
+  console.log(`Собрать ссылки t.me со страниц и заполнить channels.json.
+
+Использование:
+  node scripts/extract-telegram-links.mjs [--file sources.txt] [--out channels.json] [--headless] [URL ...]
+
+  --file <файл>    список страниц, по одной в строке (# — комментарий)
+  --out <файл>     куда писать результат (по умолчанию channels.json)
+  --headless       без видимого окна браузера (по умолчанию окно видно)
+  -h, --help       эта справка`);
+}
+
+function parseArgs(argv) {
+  const opts = { headed: true, file: null, out: DEFAULT_OUT, sources: [] };
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === '--headed') opts.headed = true;
+    else if (arg === '--headless') opts.headed = false;
+    else if (arg === '--file') opts.file = argv[++index];
+    else if (arg === '--out') opts.out = path.resolve(argv[++index]);
+    else if (arg === '--help' || arg === '-h') {
+      usage();
+      process.exit(0);
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Неизвестный флаг: ${arg}`);
+    } else opts.sources.push(arg);
+  }
+  return opts;
+}
+
+async function readSources(opts) {
+  const list = [];
+  if (opts.file) {
+    const text = (await readFile(path.resolve(opts.file), 'utf8')).replace(/^\uFEFF/, '');
+    for (const line of text.split(/\r?\n/)) {
+      const value = line.trim();
+      if (!value || value.startsWith('#')) continue;
+      list.push(value);
+    }
+  }
+  list.push(...opts.sources);
+  return [...new Set(list)];
+}
+
+async function settle(page) {
+  try {
+    await page.waitForLoadState('networkidle', { timeout: 15000 });
+  } catch {
+    // Some pages never go idle (ads, long polling); continue with what is there.
+  }
+  await page
+    .evaluate(async () => {
+      const step = Math.round(window.innerHeight * 0.9);
+      for (let index = 0; index < 30; index += 1) {
+        const before = window.scrollY;
+        window.scrollBy(0, step);
+        await new Promise((resolve) => setTimeout(resolve, 150));
+        if (window.scrollY === before) break;
+      }
+      window.scrollTo(0, 0);
+    })
+    .catch(() => {});
+  await page.waitForTimeout(750);
+}
+
+async function extractFromPage(browser, source) {
+  const context = await browser.newContext({
+    locale: 'ru-RU',
+    viewport: { width: 1366, height: 900 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(source, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await settle(page);
+    const hrefs = await page.evaluate(() =>
+      Array.from(
+        document.querySelectorAll(
+          'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]',
+        ),
+      ).map((anchor) => anchor.href),
+    );
+    return collectTelegramLinks(hrefs);
+  } finally {
+    await context.close();
+  }
+}
+
+async function main() {
+  const opts = parseArgs(process.argv.slice(2));
+  const sources = await readSources(opts);
+  if (!sources.length) {
+    console.error('Нет ссылок на страницы. Передай URL или --file sources.txt.');
+    process.exit(2);
+  }
+
+  console.log(`Страниц: ${sources.length}. Браузер: ${opts.headed ? 'видимый' : 'без окна'}.`);
+  const browser = await chromium.launch({ headless: !opts.headed });
+  const pages = [];
+  const failures = [];
+  try {
+    for (const [index, source] of sources.entries()) {
+      console.log(`[${index + 1}/${sources.length}] ${source}`);
+      try {
+        const channels = await extractFromPage(browser, source);
+        pages.push({ source, channels });
+        console.log(
+          channels.length ? `  найдено ссылок: ${channels.length}` : '  ВНИМАНИЕ: 0 ссылок',
+        );
+      } catch (error) {
+        failures.push(source);
+        console.log(`  ошибка: ${String(error.message).split('\n')[0]}`);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+
+  const entries = JSON.parse((await readFile(opts.out, 'utf8')).replace(/^\uFEFF/, ''));
+  if (!Array.isArray(entries)) throw new Error(`${opts.out}: ожидался массив записей`);
+
+  const result = mergePages(entries, pages);
+  await writeFile(opts.out, `${JSON.stringify(result.entries, null, 2)}\n`, 'utf8');
+
+  const linkCount = pages.reduce((sum, page) => sum + page.channels.length, 0);
+  console.log('');
+  console.log(`Готово: ссылок ${linkCount}, страниц ${pages.length}, ошибок ${failures.length}.`);
+  console.log(
+    `channels.json: заполнено слотов ${result.filled}, добавлено ${result.appended}, обновлено ${result.updated}.`,
+  );
+  console.log(`Файл: ${opts.out}`);
+  if (failures.length) {
+    console.log('Не удалось открыть:');
+    for (const source of failures) console.log(`  ${source}`);
+    process.exitCode = 1;
+  }
+}
+
+main().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
+});
