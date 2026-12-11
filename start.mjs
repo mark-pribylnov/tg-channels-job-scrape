@@ -1024,7 +1024,7 @@ async function runBatch(args, deps = {}) {
   if (!listStat.isFile()) throw new Error(`--list должен быть файлом: ${args.listPath}`);
 
   const text = await readFile(args.listPath, 'utf8');
-  const parsed = readChannelList(text);
+  const parsed = readChannelList(text, { roles: args.roles });
   if (parsed.channels.length === 0) {
     printBatchSummary({
       succeeded: 0,
@@ -1035,6 +1035,10 @@ async function runBatch(args, deps = {}) {
       interrupted: false,
     });
     throw new Error('В списке нет каналов.');
+  }
+
+  if (args.roles?.length) {
+    console.log(`Роли: ${args.roles.join(', ')} — каналов: ${parsed.channels.length}`);
   }
 
   const limit = args.count ?? 100;

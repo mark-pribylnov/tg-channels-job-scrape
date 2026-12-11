@@ -335,6 +335,25 @@ test('runBatch --fresh clears the batch checkpoint before scraping', async () =>
   assert.equal(await missing(single.posts), false);
 });
 
+test('runBatch downloads only channels from the selected roles', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-role-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify([
+    { role: 'backend', channels: ['https://t.me/back1'] },
+    { role: 'qa', channels: ['https://t.me/qa123'] },
+  ]), 'utf8');
+  const seen = [];
+  const result = await runBatch(batchArgs(dir, listPath, { roles: ['qa'] }), {
+    scrapeChannel: async ({ channel }) => {
+      seen.push(channel);
+      return sampleResult(channel);
+    },
+  });
+  assert.equal(result.exitCode, 0);
+  assert.deepEqual(seen, ['qa123']);
+  assert.deepEqual(await readdir(result.runFolder), ['qa123.md']);
+});
+
 test('an invalid list entry fails the run and still saves the valid channel', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-line-'));
   const listPath = join(dir, 'channels.json');
