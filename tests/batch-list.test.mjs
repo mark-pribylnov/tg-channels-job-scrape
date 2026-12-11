@@ -282,6 +282,8 @@ test('readme and the example list tell a new user what to run', async () => {
   assert.doesNotMatch(readme, /JSONL|\.csv/);
   assert.match(example, /^workvc$/m);
   assert.match(example, /^workayte$/m);
+  assert.match(readme, /results\/workayte\//);
+  assert.match(readme, /Один файл остаётся файлом/);
 });
 
 test('a channel with one result stays a single file', async () => {
