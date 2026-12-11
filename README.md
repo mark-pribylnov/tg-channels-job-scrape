@@ -354,7 +354,7 @@ node start.mjs workayte all --fresh
 | `results/.partial/`         | сохранённый прогресс прерванных запусков |
 | `vacancies-to-list.mjs` | старый конвертер дампа в короткий список |
 | `channels.example.json` | образец JSON-списка каналов. Скопируй в `channels.json` |
-| `channels.json` | твой список каналов (не коммитится) |
+| `channels.json` | твой список каналов лежит в репозитории |
 | `results/<дата>_<время>/*.md` | результат списка: один Markdown на канал |
 
 Для работы достаточно `start.mjs`.
