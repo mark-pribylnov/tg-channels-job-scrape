@@ -41,6 +41,8 @@ test('parseArgs turns --all into a channels.json batch', () => {
 test('parseArgs rejects bad windows and conflicts', () => {
   assert.throws(() => parseArgs(['progjob', '--days', '0']), /--days/);
   assert.throws(() => parseArgs(['progjob', '--days', '1.5']), /--days/);
+  assert.throws(() => parseArgs(['progjob', '--days', '0x10']), /--days/);
+  assert.throws(() => parseArgs(['progjob', '--days', '1e2']), /--days/);
   assert.throws(() => parseArgs(['progjob', '--since', '2026-02-30']), /--since/);
   assert.throws(() => parseArgs(['progjob', '--since', '13.09.2026']), /--since/);
   assert.throws(() => parseArgs(['progjob', '--days', '90', '--since', '2026-09-13']), /одно окно/);
@@ -48,6 +50,10 @@ test('parseArgs rejects bad windows and conflicts', () => {
   assert.throws(() => parseArgs(['progjob', '--since', '2026-09-13', 'all']), /заменяют/);
   assert.throws(() => parseArgs(['--all', 'workvc']), /--all означает все каналы/);
   assert.throws(() => parseArgs(['--all', '--list', 'x.json']), /--all уже/);
+});
+
+test('parseArgs rejects a count combined with a window', () => {
+  assert.throws(() => parseArgs(['--all', '500', '--days', '90']), /заменяют/);
 });
 
 test('resolveWindow computes days and since cutoffs', () => {

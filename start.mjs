@@ -178,6 +178,9 @@ function readChannelList(text) {
 }
 
 function parseDays(value) {
+  if (typeof value !== 'string' || !/^\d+$/.test(value)) {
+    throw new Error('--days требует целое число дней больше нуля. Пример: --days 90');
+  }
   const days = Number(value);
   if (!Number.isInteger(days) || days <= 0) {
     throw new Error('--days требует целое число дней больше нуля. Пример: --days 90');

@@ -49,10 +49,10 @@ results/workvc_2026-11-29.md      <- этот файл давать ИИ
 
 ## 3. Несколько каналов
 
-Для пачки каналов нужен JSON-файл. Скопируй образец и впиши свои каналы:
+Для пачки каналов нужен JSON-файл. `channels.json` уже лежит в репозитории — правь его напрямую своими каналами. `channels.example.json` — просто образец формата:
 
 ```powershell
-copy channels.example.json channels.json
+notepad channels.json
 ```
 
 В `channels.json` — массив ссылок, по одной на канал:
@@ -394,9 +394,9 @@ node start.mjs workayte all --fresh
 | `results/.partial/`         | сохранённый прогресс прерванных запусков |
 | `vacancies-to-list.mjs` | старый конвертер дампа в короткий список |
 | `channels.example.json` | образец JSON-списка каналов. Скопируй в `channels.json` |
-| `channels.json` | твой список каналов лежит в репозитории |
+| `channels.json` | список каналов (лежит в репозитории) |
 | `results/<дата>_<время>/*.md` | результат списка: один Markdown на канал |
 
 Для работы достаточно `start.mjs`.
 
-Для списка каналов положи рядом свой `channels.json`.
+Список `channels.json` уже лежит в репозитории — правь его напрямую.

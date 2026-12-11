@@ -362,7 +362,7 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /channels\.example\.json/);
   assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
   assert.match(readme, /results\/workayte\//);
-  assert.doesNotMatch(ignore, /^channels\.json$/m);
+  assert.doesNotMatch(ignore, /channels\.json/);
 });
 
 test('a channel with one result stays a single file', async () => {
