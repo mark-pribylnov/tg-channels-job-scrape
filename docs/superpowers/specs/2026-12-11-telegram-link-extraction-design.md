@@ -19,8 +19,10 @@ JavaScript.
 - Each page gets a fresh browser context (empty profile, no cookies, no
   accounts). After the page settles, the script auto-scrolls to load lazy
   content, then waits briefly.
-- Extraction runs in the top-level document only, exactly matching the
-  snippet: `a[href*="t.me"]` → absolute `href` → exact dedupe.
+- Extraction runs in the top-level document. It collects `a[href*="t.me"]`
+  (and the `telegram.me` / `telegram.dog` aliases) plus bare
+  `t.me/<name>` mentions in the visible text, because some pages print
+  channel links as plain text. Links are made absolute and deduplicated.
 - Raw `href`s are kept as the page produced them (`http://`, query strings,
   `t.me/+invite`, post links, bot links). `t.me/share/...` buttons are not
   chats and are dropped.

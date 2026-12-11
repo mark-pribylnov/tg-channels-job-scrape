@@ -38,6 +38,20 @@ function dedupeKey(url) {
     .toLowerCase();
 }
 
+/**
+ * Find bare `t.me/<name>`-style mentions in visible page text. Some pages print
+ * channel links as plain text instead of anchors.
+ */
+export function extractMentionedLinks(text) {
+  const pattern = /(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/[A-Za-z0-9_+-]+/gi;
+  const links = [];
+  for (const match of String(text ?? '').matchAll(pattern)) {
+    const value = match[0];
+    links.push(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+  }
+  return links;
+}
+
 /** Same result as the browser-console snippet, plus alias/redirect handling and share-button removal. */
 export function collectTelegramLinks(hrefs) {
   const seen = new Set();

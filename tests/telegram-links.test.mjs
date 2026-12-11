@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { collectTelegramLinks, mergePages } from '../scripts/telegram-links.mjs';
+import { collectTelegramLinks, extractMentionedLinks, mergePages } from '../scripts/telegram-links.mjs';
 
 test('collects t.me links and dedupes exact duplicates', () => {
   const links = collectTelegramLinks([
@@ -53,6 +53,19 @@ test('accepts telegram.me and telegram.dog aliases and dedupes them with t.me', 
     'https://telegram.me/share/url?url=x',
   ]);
   assert.deepEqual(links, ['https://telegram.me/geekjobs', 'https://telegram.dog/jc_it']);
+});
+
+test('finds plain-text t.me mentions in page text', () => {
+  const links = collectTelegramLinks(
+    extractMentionedLinks(
+      'Каналы: t.me/edtechru, t.me/edtechru. Ещё https://t.me/other и telegram.me/third)',
+    ),
+  );
+  assert.deepEqual(links, [
+    'https://t.me/edtechru',
+    'https://t.me/other',
+    'https://telegram.me/third',
+  ]);
 });
 
 test('ignores non-telegram and empty hrefs', () => {

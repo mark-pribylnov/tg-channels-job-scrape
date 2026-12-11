@@ -3,7 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { collectTelegramLinks, mergePages } from './telegram-links.mjs';
+import { collectTelegramLinks, extractMentionedLinks, mergePages } from './telegram-links.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, 'channels.json');
@@ -82,14 +82,15 @@ async function extractFromPage(browser, source) {
     const page = await context.newPage();
     await page.goto(source, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await settle(page);
-    const hrefs = await page.evaluate(() =>
-      Array.from(
+    const { hrefs, text } = await page.evaluate(() => ({
+      hrefs: Array.from(
         document.querySelectorAll(
           'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]',
         ),
       ).map((anchor) => anchor.href),
-    );
-    return collectTelegramLinks(hrefs);
+      text: document.body ? document.body.innerText : '',
+    }));
+    return collectTelegramLinks([...hrefs, ...extractMentionedLinks(text)]);
   } finally {
     await context.close();
   }
