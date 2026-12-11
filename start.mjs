@@ -51,7 +51,7 @@ function usage() {
   <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
   [сколько] число последних постов (по умолчанию 100) или "all" — все посты одного канала
   <файл>    JSON-список: массив ссылок вида "https://t.me/канал".
-            Образец: channels.example.json. Скопируйте его в channels.json.
+            channels.json уже лежит в репозитории; channels.example.json — образец формата.
             Принимается только JSON; файлы .txt не читаются.
 
 Примеры:

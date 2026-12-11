@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { mkdtemp, mkdir, writeFile, access, readdir, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import {
@@ -351,10 +353,20 @@ test('usage explains the per-channel folder', () => {
   assert.match(usage(), /results\/<канал>\//);
 });
 
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+
+function gitExit(args) {
+  try {
+    execFileSync('git', args, { cwd: repoRoot, stdio: 'ignore' });
+    return 0;
+  } catch (err) {
+    return err.status;
+  }
+}
+
 test('readme and the example JSON tell a new user what to run', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const example = JSON.parse(await readFile(new URL('../channels.example.json', import.meta.url), 'utf8'));
-  const ignore = await readFile(new URL('../.gitignore', import.meta.url), 'utf8');
   assert.deepEqual(example, ['https://t.me/workvc', 'https://t.me/workayte']);
   assert.match(readme, /## 3\. Несколько каналов/);
   assert.match(readme, /node start\.mjs --list channels\.json/);
@@ -362,7 +374,8 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /channels\.example\.json/);
   assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
   assert.match(readme, /results\/workayte\//);
-  assert.doesNotMatch(ignore, /channels\.json/);
+  assert.equal(gitExit(['check-ignore', '-q', 'channels.json']), 1);
+  assert.equal(gitExit(['ls-files', '--error-unmatch', 'channels.json']), 0);
 });
 
 test('a channel with one result stays a single file', async () => {
