@@ -434,6 +434,7 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /только JSON/i);
   assert.match(text, /--role/);
   assert.match(text, /--role backend,qa/);
+  assert.match(text, /только в режиме списка/);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 
@@ -474,6 +475,9 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /sources/);
   assert.match(readme, /--role backend,qa/);
   assert.match(readme, /Только выбранные роли/);
+  assert.match(readme, /работает только в режиме списка/);
+  assert.doesNotMatch(readme, /канал скачивается целиком/);
+  assert.doesNotMatch(readme, /поля `role`, `label` и `sources` игнорируются/);
   assert.match(readme, /evidence\/channels-by-role\.json/);
   assert.match(readme, /evidence\/channels_check\.json/);
   assert.match(readme, /evidence\/channel-sources\.json/);
@@ -500,6 +504,8 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /scripts\/classify-channels\.mjs/);
   assert.match(doc, /scripts\/audit-channels\.mjs/);
   assert.match(doc, /dead/);
+  assert.match(doc, /--role/);
+  assert.doesNotMatch(doc, /игнорирует `role`/);
 });
 
 test('a channel with one result stays a single file', async () => {

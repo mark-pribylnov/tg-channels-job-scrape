@@ -37,8 +37,8 @@ Useful options:
 ## Runtime vs evidence
 
 - `channels.json` is the only runtime input for `start.mjs`.
-- `start.mjs` reads each group's `channels` array and ignores `role`, `label`
-  and `sources`.
+- `start.mjs` reads each group's `channels` array. The `role` field is read
+  only when `--role` is passed; `label` and `sources` are always ignored.
 - `evidence/` stores proof and raw check data; it is not a runtime input.
 - `scripts/` contains maintenance tooling; it is not needed to scrape.
 
@@ -153,8 +153,10 @@ New channels that cannot be matched to an existing role go into
 
 `channels.json` contains `dead` and `unknown` groups. `node start.mjs --all`
 will try those links too: dead links fail, invites are rejected by the list
-parser, and folder lists are skipped. For a clean scraping run, use an
-active-only list or remove the `dead`/`unknown` groups first.
+parser, and folder lists are skipped. For a clean scraping run, select the
+active roles by name, e.g. `node start.mjs --role backend,qa,frontend`
+(anything except `dead` and `unknown`), or use an active-only list / remove
+the `dead`/`unknown` groups first.
 
 ## Refreshing the evidence
 

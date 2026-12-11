@@ -6,7 +6,7 @@
 
 **Architecture:** `readChannelList` learns an optional `roles` filter over `{role, channels}` groups; `runBatch` passes `args.roles` into it and prints a one-line summary; `parseArgs` accepts and normalizes the flag, implying `channels.json` when `--list` is absent. Docs and contract tests land with the CLI task.
 
-**Tech Stack:** Node.js ESM, built-in `node:te@testinchinast`/`node:assert`, no new dependencies.
+**Tech Stack:** Node.js ESM, built-in `node:test`/`node:assert`, no new dependencies.
 
 **Spec:** `docs/superpowers/specs/2026-12-12-role-filter-design.md`
 

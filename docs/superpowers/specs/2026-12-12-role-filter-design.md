@@ -28,7 +28,7 @@ selected categories without hand-editing a subset JSON file.
 - `--days`, `--since`, `[сколько]`, `--limit`, `--out`, `--delay`, `--fresh`,
   output folders and per-channel checkpoints behave exactly as before.
 - Batch output prints one line before the loop:
-  `Роли: backend, qa — 110 каналов`.
+  `Роли: backend, qa — каналов: 92`.
 
 ## Decisions
 
