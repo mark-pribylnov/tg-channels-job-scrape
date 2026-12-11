@@ -84,6 +84,11 @@ channels.json. Неизвестная роль — ошибка со списк�
 только в режиме списка: для одного канала запускайте node start.mjs <канал> без
 этой опции.
 
+Роли: gamedev, qa, business-analysis, data-ai, frontend, backend, mobile,
+devops, security, design, product, project, leadership, hr, marketing, content,
+web3, onec-bitrix, embedded, junior, relocation, career-services, general-it,
+other, unknown, dead.
+
 Опции:
   --list FILE   файл со списком каналов
   --all         все каналы из channels.json (то же, что --list channels.json)

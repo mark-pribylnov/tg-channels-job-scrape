@@ -442,6 +442,26 @@ test('usage explains the per-channel folder', () => {
   assert.match(usage(), /results\/<канал>\//);
 });
 
+test('role docs stay in sync with channels.json', async () => {
+  const groups = JSON.parse(await readFile(new URL('../channels.json', import.meta.url), 'utf8'));
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const help = usage();
+  const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  for (const { role, label } of groups) {
+    assert.ok(role, 'every group in channels.json must have a role');
+    assert.match(
+      readme,
+      new RegExp('\\|\\s*`' + escape(role) + '`\\s*\\|\\s*' + escape(label) + '\\s*\\|'),
+      `README role table is missing ${role} (${label})`,
+    );
+    assert.match(
+      help,
+      new RegExp('(^|[^a-z0-9-])' + escape(role) + '([^a-z0-9-]|$)', 'm'),
+      `usage() is missing role ${role}`,
+    );
+  }
+});
+
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 
 function gitExit(args) {

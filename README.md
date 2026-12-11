@@ -148,7 +148,41 @@ backend,qa` и `--all --role backend,qa` равнозначны.
 там `--role` не работает. `--role` работает только в режиме списка: для одного
 канала запускай `node start.mjs <канал>` без этой опции.
 
-Посмотреть роли в файле:
+Доступные роли (`channels.json` в репозитории):
+
+| Слаг для `--role`  | Что это                       |
+| ------------------ | ----------------------------- |
+| `gamedev`          | GameDev                       |
+| `qa`               | QA / Testing                  |
+| `business-analysis` | Business / System Analysis    |
+| `data-ai`          | Data Science / ML / AI        |
+| `frontend`         | Frontend / Web                |
+| `backend`          | Backend                       |
+| `mobile`           | Mobile                        |
+| `devops`           | DevOps / SRE / Sysadmin       |
+| `security`         | Information Security          |
+| `design`           | Design / UX-UI / 3D           |
+| `product`          | Product Management            |
+| `project`          | Project / Delivery Management |
+| `leadership`       | Architecture / Tech Leadership |
+| `hr`               | HR / Recruiting               |
+| `marketing`        | Marketing / SEO / SMM / PR / Ads |
+| `content`          | Copywriting / Editorial / Content |
+| `web3`             | Web3 / Crypto / Blockchain    |
+| `onec-bitrix`      | 1C / Bitrix / ERP             |
+| `embedded`         | Embedded / Hardware           |
+| `junior`           | Junior / Internship           |
+| `relocation`       | Relocation / Jobs Abroad      |
+| `career-services`  | Career Services / Job Platforms |
+| `general-it`       | General IT / Mixed            |
+| `other`            | Other / Non-IT                |
+| `unknown`          | Unknown / Private             |
+| `dead`             | Dead / Unavailable            |
+
+Если правишь `channels.json` и добавляешь роль, добавь её в эту таблицу и в
+`node start.mjs --help` — иначе тест на синхронизацию документации упадёт.
+
+Посмотреть роли в файле (актуально после любых правок):
 
 ```powershell
 node -e "require('./channels.json').forEach(g=>console.log(g.role,'-',g.label))"
