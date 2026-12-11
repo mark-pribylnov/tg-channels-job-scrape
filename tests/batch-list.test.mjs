@@ -78,6 +78,45 @@ test('readChannelList rejects invalid JSON and a wrong top-level shape', () => {
   assert.throws(() => readChannelList('null'), { message: shape });
 });
 
+const roleList = JSON.stringify([
+  { role: 'backend', label: 'Backend', channels: ['https://t.me/php_jobs'] },
+  { role: 'qa', label: 'QA / Testing', channels: ['https://t.me/qa_jobs'] },
+  { role: 'frontend', label: 'Frontend', channels: ['https://t.me/js_jobs'] },
+]);
+
+test('readChannelList keeps only the requested role groups', () => {
+  const result = readChannelList(roleList, { roles: ['frontend', 'backend'] });
+  assert.deepEqual(result.channels.map((c) => c.name), ['php_jobs', 'js_jobs']);
+  assert.deepEqual(result.failures, []);
+});
+
+test('readChannelList matches roles ignoring case and spaces', () => {
+  const result = readChannelList(roleList, { roles: [' BackEnd '] });
+  assert.deepEqual(result.channels.map((c) => c.name), ['php_jobs']);
+});
+
+test('readChannelList names the available roles for an unknown role', () => {
+  assert.throws(
+    () => readChannelList(roleList, { roles: ['backnd'] }),
+    { message: 'Неизвестная роль: backnd. Доступные роли: backend, qa, frontend.' },
+  );
+  assert.throws(
+    () => readChannelList(roleList, { roles: ['nope', 'also'] }),
+    { message: 'Неизвестные роли: nope, also. Доступные роли: backend, qa, frontend.' },
+  );
+});
+
+test('readChannelList rejects --role filters on lists without roles', () => {
+  const message = 'В файле списка нет групп с полем role. --role работает только со списком вида {role, channels}.';
+  assert.throws(() => readChannelList(JSON.stringify(['https://t.me/workvc']), { roles: ['backend'] }), { message });
+  assert.throws(
+    () => readChannelList(JSON.stringify([
+      { source: 'https://example.com/list', channels: ['https://t.me/workvc'] },
+    ]), { roles: ['backend'] }),
+    { message },
+  );
+});
+
 test('parseArgs accepts a list path and a count', () => {
   const args = parseArgs(['--list', 'channels.json', '200', '--out', 'dumps', '--fresh']);
   assert.equal(args.listPath, 'channels.json');
@@ -109,6 +148,34 @@ test('parseArgs rejects a second mode', () => {
   assert.throws(() => parseArgs(['--list', 'channels.json', 'all']), { message: ONE_MODE_ERROR });
   assert.throws(() => parseArgs(['--list', 'channels.json', '--all']), { message: '--all уже означает все каналы из channels.json; --list не нужен.' });
   assert.throws(() => parseArgs(['--list']), { message: '--list требует путь к JSON-файлу со списком каналов.' });
+});
+
+test('parseArgs accepts --role lists and implies channels.json', () => {
+  const args = parseArgs(['--role', 'backend, QA', '--days', '90']);
+  assert.deepEqual(args.roles, ['backend', 'qa']);
+  assert.equal(args.listPath, 'channels.json');
+  assert.equal(args.allChannels, true);
+  assert.equal(args.days, 90);
+
+  const repeated = parseArgs(['--all', '--role', 'backend', '--role', 'backend,qa']);
+  assert.deepEqual(repeated.roles, ['backend', 'qa']);
+  assert.equal(repeated.listPath, 'channels.json');
+});
+
+test('parseArgs keeps an explicit list path with --role', () => {
+  const args = parseArgs(['--list', 'custom.json', '--role', 'frontend,mobile', '200']);
+  assert.equal(args.listPath, 'custom.json');
+  assert.deepEqual(args.roles, ['frontend', 'mobile']);
+  assert.equal(args.count, 200);
+});
+
+test('parseArgs rejects --role without a value or with a single channel', () => {
+  assert.throws(() => parseArgs(['--role']), { message: '--role требует название роли. Пример: --role backend,qa' });
+  assert.throws(() => parseArgs(['--role', ' , ']), { message: '--role требует название роли. Пример: --role backend,qa' });
+  assert.throws(
+    () => parseArgs(['workvc', '--role', 'backend']),
+    { message: '--role выбирает роли из списка каналов. Для одного канала роли не нужны: node start.mjs <канал>.' },
+  );
 });
 
 test('pickRunFolder uses UTC and _2 when the stamp exists', async () => {
@@ -296,6 +363,25 @@ test('runBatch --fresh clears the batch checkpoint before scraping', async () =>
   assert.equal(await missing(single.posts), false);
 });
 
+test('runBatch downloads only channels from the selected roles', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-role-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify([
+    { role: 'backend', channels: ['https://t.me/back1'] },
+    { role: 'qa', channels: ['https://t.me/qa123'] },
+  ]), 'utf8');
+  const seen = [];
+  const result = await runBatch(batchArgs(dir, listPath, { roles: ['qa'] }), {
+    scrapeChannel: async ({ channel }) => {
+      seen.push(channel);
+      return sampleResult(channel);
+    },
+  });
+  assert.equal(result.exitCode, 0);
+  assert.deepEqual(seen, ['qa123']);
+  assert.deepEqual(await readdir(result.runFolder), ['qa123.md']);
+});
+
 test('an invalid list entry fails the run and still saves the valid channel', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-line-'));
   const listPath = join(dir, 'channels.json');
@@ -346,6 +432,9 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /только Markdown/);
   assert.match(text, /channels\.example\.json/);
   assert.match(text, /только JSON/i);
+  assert.match(text, /--role/);
+  assert.match(text, /--role backend,qa/);
+  assert.match(text, /только в режиме списка/);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 
@@ -384,6 +473,11 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /channels\.example\.json/);
   assert.match(readme, /"role": "backend"/);
   assert.match(readme, /sources/);
+  assert.match(readme, /--role backend,qa/);
+  assert.match(readme, /Только выбранные роли/);
+  assert.match(readme, /работает только в режиме списка/);
+  assert.doesNotMatch(readme, /канал скачивается целиком/);
+  assert.doesNotMatch(readme, /поля `role`, `label` и `sources` игнорируются/);
   assert.match(readme, /evidence\/channels-by-role\.json/);
   assert.match(readme, /evidence\/channels_check\.json/);
   assert.match(readme, /evidence\/channel-sources\.json/);
@@ -410,6 +504,8 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /scripts\/classify-channels\.mjs/);
   assert.match(doc, /scripts\/audit-channels\.mjs/);
   assert.match(doc, /dead/);
+  assert.match(doc, /--role/);
+  assert.doesNotMatch(doc, /игнорирует `role`/);
 });
 
 test('a channel with one result stays a single file', async () => {

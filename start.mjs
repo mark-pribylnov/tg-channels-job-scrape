@@ -45,8 +45,8 @@ function usage() {
 
   node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
   node start.mjs <канал> --days 90 | --since 2026-09-13 [--out папка]
-  node start.mjs --list <файл> [сколько] [--days N | --since ГГГГ-ММ-ДД]
-  node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД]
+  node start.mjs --list <файл> [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
+  node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
 
   <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
   [сколько] число последних постов (по умолчанию 100) или "all" — все посты одного канала
@@ -63,6 +63,8 @@ function usage() {
   node start.mjs --list channels.json
   node start.mjs --list channels.json 200 --out dumps
   node start.mjs --all --days 90
+  node start.mjs --all --role backend,qa
+  node start.mjs --role backend --days 90
 
 Один канал (один файл):
   results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
@@ -75,9 +77,17 @@ function usage() {
   --all означает все каналы из channels.json; с именем канала его не пишут —
   для всего архива одного канала: node start.mjs <канал> all.
 
+--role выбирает группы {role, channels} из списка. Значение — слаг роли
+через запятую, регистр не важен; опцию можно повторить. Без --list берётся
+channels.json. Неизвестная роль — ошибка со списком доступных. В плоском
+массиве ссылок и старом формате {source, channels} ролей нет. --role работает
+только в режиме списка: для одного канала запускайте node start.mjs <канал> без
+этой опции.
+
 Опции:
   --list FILE   файл со списком каналов
   --all         все каналы из channels.json (то же, что --list channels.json)
+  --role РОЛИ   только эти роли из списка: backend,qa,frontend (без --list — channels.json)
   --days N      все посты за последние N суток (окно от момента запуска)
   --since ГГГГ-ММ-ДД  все посты с этой даты (00:00 UTC)
   --limit N     число последних постов (то же, что [сколько])
@@ -113,13 +123,18 @@ function normalizeChannel(input) {
   return s.trim();
 }
 
-function readChannelList(text) {
+function readChannelList(text, options = {}) {
   const channels = [];
   const failures = [];
   const skipped = [];
   const ignored = [];
   const seen = new Map();
   const body = String(text).replace(/^\uFEFF/, '');
+  const wanted = (options.roles ?? [])
+    .map((role) => String(role).trim().toLowerCase())
+    .filter(Boolean);
+  const available = new Map();
+  let sawRole = false;
 
   let data;
   try {
@@ -131,10 +146,16 @@ function readChannelList(text) {
   const entries = [];
   const collect = (item) => {
     if (typeof item === 'string') {
-      entries.push(item);
+      if (!wanted.length) entries.push(item);
     } else if (item && typeof item === 'object' && Array.isArray(item.channels)) {
+      const role = typeof item.role === 'string' ? item.role.trim() : '';
+      if (role) {
+        sawRole = true;
+        if (!available.has(role.toLowerCase())) available.set(role.toLowerCase(), role);
+      }
+      if (wanted.length && (!role || !wanted.includes(role.toLowerCase()))) return;
       entries.push(...item.channels);
-    } else {
+    } else if (!wanted.length) {
       entries.push(item);
     }
   };
@@ -142,10 +163,24 @@ function readChannelList(text) {
   if (Array.isArray(data)) {
     for (const item of data) collect(item);
   } else if (data && typeof data === 'object' && Array.isArray(data.channels)) {
-    entries.push(...data.channels);
+    collect(data);
   } else {
     throw new Error(BAD_SHAPE);
   }
+
+  if (wanted.length) {
+    if (!sawRole) {
+      throw new Error('В файле списка нет групп с полем role. --role работает только со списком вида {role, channels}.');
+    }
+    const unknown = wanted.filter((role) => !available.has(role));
+    if (unknown.length) {
+      const label = unknown.length === 1
+        ? `Неизвестная роль: ${unknown[0]}.`
+        : `Неизвестные роли: ${unknown.join(', ')}.`;
+      throw new Error(`${label} Доступные роли: ${[...available.values()].join(', ')}.`);
+    }
+  }
+
 
   for (const entry of entries) {
     if (typeof entry !== 'string') {
@@ -238,6 +273,7 @@ function parseArgs(argv) {
     help: false,
     fresh: false,
     listPath: null,
+    roles: [],
   };
   const positional = [];
 
@@ -258,9 +294,17 @@ function parseArgs(argv) {
       out.listPath = path;
     } else if (a === '--out' || a === '-o') out.outDir = argv[++i] ?? '';
     else if (a === '--delay') out.delay = Number(argv[++i]);
-    else if (a.startsWith('-')) throw new Error(`Неизвестная опция: ${a}`);
+    else if (a === '--role') {
+      const value = argv[++i];
+      if (!value || value.startsWith('-')) throw new Error('--role требует название роли. Пример: --role backend,qa');
+      const roles = value.split(',').map((role) => role.trim().toLowerCase()).filter(Boolean);
+      if (roles.length === 0) throw new Error('--role требует название роли. Пример: --role backend,qa');
+      out.roles.push(...roles);
+    } else if (a.startsWith('-')) throw new Error(`Неизвестная опция: ${a}`);
     else positional.push(a);
   }
+
+  out.roles = [...new Set(out.roles)];
 
   if (out.allChannels) {
     if (out.listPath) throw new Error('--all уже означает все каналы из channels.json; --list не нужен.');
@@ -278,6 +322,16 @@ function parseArgs(argv) {
       if (!/^\d+$/.test(positional[0])) throw new Error(ONE_MODE_ERROR);
       out.count = Number(positional[0]);
     }
+  } else if (out.roles.length) {
+    if (positional.length > 1) throw new Error(ONE_MODE_ERROR);
+    if (positional.length === 1) {
+      if (!/^\d+$/.test(positional[0])) {
+        throw new Error('--role выбирает роли из списка каналов. Для одного канала роли не нужны: node start.mjs <канал>.');
+      }
+      out.count = Number(positional[0]);
+    }
+    out.listPath = 'channels.json';
+    out.allChannels = true;
   } else {
     out.channel = positional[0] ?? '';
     const second = positional[1];
@@ -999,7 +1053,7 @@ async function runBatch(args, deps = {}) {
   if (!listStat.isFile()) throw new Error(`--list должен быть файлом: ${args.listPath}`);
 
   const text = await readFile(args.listPath, 'utf8');
-  const parsed = readChannelList(text);
+  const parsed = readChannelList(text, { roles: args.roles });
   if (parsed.channels.length === 0) {
     printBatchSummary({
       succeeded: 0,
@@ -1010,6 +1064,10 @@ async function runBatch(args, deps = {}) {
       interrupted: false,
     });
     throw new Error('В списке нет каналов.');
+  }
+
+  if (args.roles?.length) {
+    console.log(`Роли: ${args.roles.join(', ')} — каналов: ${parsed.channels.length}`);
   }
 
   const limit = args.count ?? 100;
