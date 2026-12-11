@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Telegram channel -> AI-ready dataset.
-// One command: fetch posts and save Markdown cards (main), JSONL and CSV.
+// One command: fetch posts and save Markdown cards.
 // Reads the public web preview (t.me/s/<channel>) — no API keys, no dependencies.
 //
 // Usage:
@@ -11,13 +11,11 @@
 //   node start.mjs workvc all
 //   node start.mjs https://t.me/jobsdevby 200
 //
-// Output (one set of files per channel per run, dated):
-//   out/<channel>_<YYYY-MM-DD>.md      <- the file to give to an AI
-//   out/<channel>_<YYYY-MM-DD>.jsonl   <- same data, machine-readable
-//   out/<channel>_<YYYY-MM-DD>.csv     <- short list: date;position;location
+// Output (one file per channel per run, dated):
+//   results/<channel>_<YYYY-MM-DD>.md      <- the file to give to an AI
 // If a file for today already exists, the run adds _HHMM so nothing is lost.
 //
-// Long runs: every page is appended to out/.partial/<channel>.* on disk.
+// Long runs: every page is appended to results/.partial/<channel>.* on disk.
 // Ctrl+C stops after the current page, writes a _partial snapshot and exits;
 // running the same command again resumes from the saved cursor. --fresh
 // discards the saved progress and starts over.
@@ -39,7 +37,7 @@ const CHANNEL_RE = /^[a-z0-9_]{4,}$/i;
 
 function usage() {
   return `Качает посты публичного Telegram-канала и делает файл, готовый для ИИ.
-Один канал — три файла. Список каналов — папка Markdown-файлов для агента.
+Один канал — Markdown-файл. Список каналов — папка Markdown-файлов для агента.
 
   node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
   node start.mjs --list <файл> [сколько] [--out папка] [--delay мс] [--fresh]
@@ -56,19 +54,17 @@ function usage() {
   node start.mjs --list channels.txt
   node start.mjs --list channels.txt 200 --out dumps
 
-Один канал (три файла):
-  out/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
-  out/<канал>_<ГГГГ-ММ-ДД>.jsonl   — те же данные машинно
-  out/<канал>_<ГГГГ-ММ-ДД>.csv     — короткий список вакансий
+Один канал (один файл):
+  results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
 
 Список каналов (только Markdown, новая папка на каждый запуск):
-  out/<ГГГГ-ММ-ДД_ЧЧММ>/<канал>.md
+  results/<ГГГГ-ММ-ДД_ЧЧММ>/<канал>.md
   Ошибочный канал не останавливает остальные. В конце печатается папка для агента.
   Используйте один режим: либо канал, либо --list. "all" для списка не принимается.
 
 Опции:
   --list FILE   файл со списком каналов
-  --out DIR     папка для файлов (по умолчанию out). Для списка это родитель новой папки.
+  --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       не продолжать прерванный дамп этого режима
   --help        эта справка
@@ -127,7 +123,7 @@ function parseArgs(argv) {
     channel: '',
     count: null,
     all: false,
-    outDir: 'out',
+    outDir: 'results',
     delay: DEFAULT_DELAY,
     help: false,
     fresh: false,
@@ -544,46 +540,6 @@ function buildMarkdown({ channel, title, posts, mode }) {
   return `${head}${cards.join('\n\n---\n\n')}\n`;
 }
 
-function buildJsonl({ channel, title, posts, mode, scrapedAt, range, base }) {
-  const meta = {
-    type: 'meta',
-    channel,
-    channel_title: title,
-    url: `https://t.me/${channel}`,
-    scraped_at: scrapedAt,
-    mode,
-    count: posts.length,
-    range,
-    files: { md: `${base}.md`, jsonl: `${base}.jsonl`, csv: `${base}.csv` },
-  };
-  const rows = posts.map((p) => ({
-    type: 'post',
-    id: p.id,
-    datetime: p.iso,
-    date: p.iso.slice(0, 10),
-    url: p.url,
-    views: p.views || null,
-    reactions: p.reactions,
-    media: p.media,
-    is_vacancy: Boolean(p.hints.location || p.hints.salary),
-    hints: p.hints,
-    contacts: p.contacts,
-    links: p.links,
-    text: p.text,
-  }));
-  return [meta, ...rows].map((r) => JSON.stringify(r)).join('\n') + '\n';
-}
-
-function buildCsv(posts) {
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
-  const rows = posts.filter((p) => p.hints.title);
-  return (
-    '\uFEFFdate;position;location\r\n' +
-    rows.map((p) => [p.iso.slice(0, 10), q(p.hints.title), q(p.hints.location || 'не указана')].join(';')).join('\r\n') +
-    '\r\n'
-  );
-}
-
 // ---------- main ----------
 
 const exists = (p) => access(p).then(() => true).catch(() => false);
@@ -608,10 +564,8 @@ function decorate(rawPosts, channel) {
   }));
 }
 
-async function writeOutputs(base, { channel, title, posts, mode, scrapedAt, range }) {
+async function writeOutputs(base, { channel, title, posts, mode }) {
   await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode }), 'utf8');
-  await writeFile(`${base}.jsonl`, buildJsonl({ channel, title, posts, mode, scrapedAt, range, base }), 'utf8');
-  await writeFile(`${base}.csv`, buildCsv(posts), 'utf8');
 }
 
 async function pickBase(outDir, channel, now) {
@@ -937,8 +891,6 @@ async function main() {
   });
 
   const now = new Date();
-  const scrapedAt = now.toISOString();
-  const range = { from: result.posts[0].iso, to: result.posts.at(-1).iso };
   await mkdir(args.outDir, { recursive: true });
 
   if (result.stopped) {
@@ -949,8 +901,6 @@ async function main() {
       title: result.title,
       posts: result.posts,
       mode: `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
-      scrapedAt,
-      range,
     });
     console.log(`\nОстановлено. Уже скачано ${result.posts.length} постов.`);
     console.log(`Промежуточный результат: ${partialBase}.md`);
@@ -966,8 +916,6 @@ async function main() {
     title: result.title,
     posts: result.posts,
     mode: result.mode,
-    scrapedAt,
-    range,
   });
   await clearCheckpoint(result.paths);
   await rmdir(result.paths.dir).catch(() => {});
@@ -977,7 +925,7 @@ async function main() {
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`\nГотово за ${seconds} c: ${result.posts.length} постов, вакансий (по разбору): ${vacancies}`);
   console.log(`Диапазон: ${fmtDate(result.posts[0].iso)} → ${fmtDate(result.posts.at(-1).iso)}`);
-  console.log(`\nФайлы:\n  ${base}.md      <- давать ИИ\n  ${base}.jsonl\n  ${base}.csv`);
+  console.log(`\nФайл:\n  ${base}.md      <- давать ИИ`);
 }
 
 export {
@@ -991,6 +939,7 @@ export {
   checkpointPaths,
   clearCheckpoint,
   runBatch,
+  writeOutputs,
   usage,
 };
 

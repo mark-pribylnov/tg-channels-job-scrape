@@ -11,6 +11,7 @@ import {
   checkpointPaths,
   clearCheckpoint,
   runBatch,
+  writeOutputs,
   usage,
 } from '../start.mjs';
 
@@ -55,18 +56,18 @@ test('parseArgs rejects a second mode', () => {
 
 test('pickRunFolder uses UTC and _2 when the stamp exists', async () => {
   const now = new Date('2026-11-30T22:59:00.000Z');
-  const first = join('out', '2026-11-30_2259');
-  const folder = await pickRunFolder('out', now, async (path) => path === first);
-  assert.equal(folder, join('out', '2026-11-30_2259_2'));
+  const first = join('results', '2026-11-30_2259');
+  const folder = await pickRunFolder('results', now, async (path) => path === first);
+  assert.equal(folder, join('results', '2026-11-30_2259_2'));
 });
 
 test('batch checkpoints are separate from single-channel checkpoints', () => {
-  const single = checkpointPaths('out', 'workvc');
-  const batch = checkpointPaths('out', 'workvc', 'batch');
-  assert.equal(single.posts, join('out', '.partial', 'workvc.posts.jsonl'));
-  assert.equal(single.state, join('out', '.partial', 'workvc.state.json'));
-  assert.equal(batch.posts, join('out', '.partial', 'workvc.batch.posts.jsonl'));
-  assert.equal(batch.state, join('out', '.partial', 'workvc.batch.state.json'));
+  const single = checkpointPaths('results', 'workvc');
+  const batch = checkpointPaths('results', 'workvc', 'batch');
+  assert.equal(single.posts, join('results', '.partial', 'workvc.posts.jsonl'));
+  assert.equal(single.state, join('results', '.partial', 'workvc.state.json'));
+  assert.equal(batch.posts, join('results', '.partial', 'workvc.batch.posts.jsonl'));
+  assert.equal(batch.state, join('results', '.partial', 'workvc.batch.state.json'));
 });
 
 test('clearCheckpoint removes only the paths it is given', async () => {
@@ -243,12 +244,24 @@ test('runBatch rejects a missing file, a directory, and an empty list', async ()
   );
 });
 
+test('single-channel outputs are Markdown only', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'md-only-'));
+  await writeOutputs(join(dir, 'workvc_2026-12-11'), {
+    channel: 'workvc',
+    title: 'Канал',
+    posts: sampleResult('workvc').posts,
+    mode: 'последние 5',
+  });
+  assert.deepEqual(await readdir(dir), ['workvc_2026-12-11.md']);
+});
+
 test('usage tells a new user how to run a list', () => {
   const text = usage();
   assert.match(text, /--list <файл> \[сколько\]/);
   assert.match(text, /Используйте один режим/);
   assert.match(text, /только Markdown/);
   assert.match(text, /channels\.example\.txt/);
+  assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 
 test('readme and the example list tell a new user what to run', async () => {
@@ -256,8 +269,9 @@ test('readme and the example list tell a new user what to run', async () => {
   const example = await readFile(new URL('../channels.example.txt', import.meta.url), 'utf8');
   assert.match(readme, /## 3\. Несколько каналов/);
   assert.match(readme, /node start\.mjs --list channels\.txt/);
-  assert.match(readme, /Прочитай все файлы \.md в папке out\/2026-11-30_2259 и найди подходящие вакансии\. Дай ссылки на посты\./);
-  assert.match(readme, /## 11\. Файлы проекта/);
+  assert.match(readme, /Прочитай все файлы \.md в папке results\/2026-11-30_2259 и найди подходящие вакансии\. Дай ссылки на посты\./);
+  assert.match(readme, /## 10\. Файлы проекта/);
+  assert.doesNotMatch(readme, /JSONL|\.csv/);
   assert.match(example, /^workvc$/m);
   assert.match(example, /^workayte$/m);
 });
