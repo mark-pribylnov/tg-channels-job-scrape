@@ -150,6 +150,34 @@ test('parseArgs rejects a second mode', () => {
   assert.throws(() => parseArgs(['--list']), { message: '--list требует путь к JSON-файлу со списком каналов.' });
 });
 
+test('parseArgs accepts --role lists and implies channels.json', () => {
+  const args = parseArgs(['--role', 'backend, QA', '--days', '90']);
+  assert.deepEqual(args.roles, ['backend', 'qa']);
+  assert.equal(args.listPath, 'channels.json');
+  assert.equal(args.allChannels, true);
+  assert.equal(args.days, 90);
+
+  const repeated = parseArgs(['--all', '--role', 'backend', '--role', 'backend,qa']);
+  assert.deepEqual(repeated.roles, ['backend', 'qa']);
+  assert.equal(repeated.listPath, 'channels.json');
+});
+
+test('parseArgs keeps an explicit list path with --role', () => {
+  const args = parseArgs(['--list', 'custom.json', '--role', 'frontend,mobile', '200']);
+  assert.equal(args.listPath, 'custom.json');
+  assert.deepEqual(args.roles, ['frontend', 'mobile']);
+  assert.equal(args.count, 200);
+});
+
+test('parseArgs rejects --role without a value or with a single channel', () => {
+  assert.throws(() => parseArgs(['--role']), { message: '--role требует название роли. Пример: --role backend,qa' });
+  assert.throws(() => parseArgs(['--role', ' , ']), { message: '--role требует название роли. Пример: --role backend,qa' });
+  assert.throws(
+    () => parseArgs(['workvc', '--role', 'backend']),
+    { message: '--role выбирает роли из списка каналов. Для одного канала роли не нужны: node start.mjs <канал>.' },
+  );
+});
+
 test('pickRunFolder uses UTC and _2 when the stamp exists', async () => {
   const now = new Date('2026-11-30T22:59:00.000Z');
   const first = join('results', '2026-11-30_2259');
@@ -404,6 +432,8 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /только Markdown/);
   assert.match(text, /channels\.example\.json/);
   assert.match(text, /только JSON/i);
+  assert.match(text, /--role/);
+  assert.match(text, /--role backend,qa/);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 
@@ -442,6 +472,8 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /channels\.example\.json/);
   assert.match(readme, /"role": "backend"/);
   assert.match(readme, /sources/);
+  assert.match(readme, /--role backend,qa/);
+  assert.match(readme, /Только выбранные роли/);
   assert.match(readme, /evidence\/channels-by-role\.json/);
   assert.match(readme, /evidence\/channels_check\.json/);
   assert.match(readme, /evidence\/channel-sources\.json/);

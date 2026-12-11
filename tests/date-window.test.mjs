@@ -246,4 +246,5 @@ test('usage documents --all, --days and --since', () => {
   assert.match(text, /node start\.mjs --all --days 90/);
   assert.match(text, /--limit/);
   assert.match(text, /заменяют/);
+  assert.match(text, /--role/);
 });

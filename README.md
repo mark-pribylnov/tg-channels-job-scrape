@@ -128,6 +128,32 @@ node start.mjs --all --days 90
 Первый вариант берёт последние 100 постов каждого канала, второй — все посты
 за последние 90 суток.
 
+### Только выбранные роли
+
+`channels.json` сгруппирован по ролям (`role`). Взять только нужные категории:
+
+```powershell
+node start.mjs --role backend,qa
+node start.mjs --all --role backend,qa --days 90
+node start.mjs --list channels.json --role frontend,mobile --out dumps
+```
+
+`--role` принимает слаги ролей через запятую, регистр не важен; опцию можно
+повторить. Без `--list` команда читает `channels.json`, поэтому `--role
+backend,qa` и `--all --role backend,qa` равнозначны.
+
+Опечатка в роли — ошибка со списком доступных ролей; скачивания «ничего» не
+будет. Фильтр работает только с группами `{ "role": "...", "channels": [...] }`.
+В плоском массиве ссылок и старом формате `{ source, channels }` ролей нет —
+там `--role` не работает. Для одного канала роли не нужны: канал скачивается
+целиком.
+
+Посмотреть роли в файле:
+
+```powershell
+node -e "require('./channels.json').forEach(g=>console.log(g.role,'-',g.label))"
+```
+
 Если канал закрытый, не существует или элемент списка не похож на имя, команда пишет ошибку и идёт дальше. В конце она печатает, сколько каналов сохранено, сколько с ошибкой, и путь к папке.
 
 Этот путь отдаёшь агенту. Например:
@@ -163,8 +189,8 @@ node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
 ```text
 node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
 node start.mjs <канал> --days 90 | --since 2026-09-13 [--out папка]
-node start.mjs --list <файл.json> [сколько] [--days N | --since ГГГГ-ММ-ДД]
-node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД]
+node start.mjs --list <файл.json> [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
+node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
 ```
 
 | Задача                               | Команда                                  |
@@ -184,6 +210,8 @@ node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД]
 | все посты за 90 суток                | `node start.mjs workvc --days 90`        |
 | все посты с даты                     | `node start.mjs progjob --since 2026-09-13` |
 | все каналы из `channels.json`        | `node start.mjs --all`                   |
+| только роли backend и qa             | `node start.mjs --role backend,qa`       |
+| роли и посты за 90 суток             | `node start.mjs --role backend,qa --days 90` |
 | все каналы, посты за 90 суток        | `node start.mjs --all --days 90`         |
 | список каналов, посты за 90 суток    | `node start.mjs --list channels.json --days 90` |
 | задать число постов опцией           | `node start.mjs workvc --limit 200`      |
@@ -420,6 +448,9 @@ node start.mjs workayte all --fresh
 | `Выберите одно окно: --days или --since.` | Передать только одно из `--days` и `--since` |
 | `--days/--since заменяют число постов: уберите число или all.` | Убрать число, `all` или `--limit` — окно и количество не совмещаются |
 | «--all означает все каналы из channels.json» | Для всего архива одного канала писать `node start.mjs <канал> all` |
+| `--role требует название роли` | Передать слаг роли: `--role backend` или `--role backend,qa` |
+| «Неизвестная роль» | Опечатка в слаге. Команда печатает доступные роли; взять имя из списка |
+| «нет групп с полем role» | В файле плоский массив ссылок или старый формат; `--role` работает только с группами `{role, channels}` |
 | «Файл channels.json не найден» | Скопировать `channels.example.json` в `channels.json` |
 | Один канал с ошибкой, остальные скачались | Так и задумано. Команда заканчивается с кодом 1 и пишет, какой канал не открылся |
 
