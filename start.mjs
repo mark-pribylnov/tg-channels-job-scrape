@@ -20,8 +20,8 @@
 // running the same command again resumes from the saved cursor. --fresh
 // discards the saved progress and starts over.
 
-import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir, stat } from 'node:fs/promises';
-import { join, resolve, dirname } from 'node:path';
+import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir, stat, rename } from 'node:fs/promises';
+import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_DELAY = 800;
@@ -579,6 +579,41 @@ async function pickBase(outDir, channel, now) {
   return base;
 }
 
+const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function channelFileRe(channel) {
+  return new RegExp(
+    `^${escapeRe(channel)}_\\d{4}-\\d{2}-\\d{2}(?:_\\d{4}(?:_\\d+)?)?(?:_partial)?\\.md$`,
+  );
+}
+
+async function findChannelResults(outDir, channel) {
+  const re = channelFileRe(channel);
+  let entries;
+  try {
+    entries = await readdir(outDir, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  return entries
+    .filter((entry) => entry.isFile() && re.test(entry.name))
+    .map((entry) => join(outDir, entry.name));
+}
+
+async function organizeChannelResults(outDir, channel) {
+  const folder = join(outDir, channel);
+  const files = await findChannelResults(outDir, channel);
+  if (files.length < 2 && !(await exists(folder))) return { folder: null, moved: [] };
+  await mkdir(folder, { recursive: true });
+  const moved = [];
+  for (const file of files) {
+    const target = join(folder, basename(file));
+    await rename(file, target);
+    moved.push(target);
+  }
+  return { folder, moved };
+}
+
 async function pickRunFolder(parent, now, existsFn = exists) {
   const ymd = now.toISOString().slice(0, 10);
   const hm = now.toISOString().slice(11, 16).replace(':', '');
@@ -936,6 +971,8 @@ export {
   readChannelList,
   ONE_MODE_ERROR,
   pickRunFolder,
+  findChannelResults,
+  organizeChannelResults,
   checkpointPaths,
   clearCheckpoint,
   runBatch,

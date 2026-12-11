@@ -13,9 +13,11 @@ import {
   runBatch,
   writeOutputs,
   usage,
+  organizeChannelResults,
 } from '../start.mjs';
 
 const missing = (path) => access(path).then(() => false).catch(() => true);
+const names = (dir) => readdir(dir).then((items) => items.sort());
 
 test('readChannelList ignores comments and keeps the first spelling', () => {
   const text = '\uFEFFworkvc\n\n  # comment\n@workvc\nhttps://t.me/WorkAyte\nno\n';
@@ -274,4 +276,73 @@ test('readme and the example list tell a new user what to run', async () => {
   assert.doesNotMatch(readme, /JSONL|\.csv/);
   assert.match(example, /^workvc$/m);
   assert.match(example, /^workayte$/m);
+});
+
+test('a channel with one result stays a single file', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'group-one-'));
+  await writeFile(join(dir, 'workvc_2026-12-11.md'), 'one');
+  const result = await organizeChannelResults(dir, 'workvc');
+  assert.deepEqual(result, { folder: null, moved: [] });
+  assert.deepEqual(await names(dir), ['workvc_2026-12-11.md']);
+});
+
+test('two results for a channel move into its folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'group-two-'));
+  await writeFile(join(dir, 'workayte_2026-12-11.md'), 'a');
+  await writeFile(join(dir, 'workayte_2026-12-11_1745.md'), 'b');
+  const result = await organizeChannelResults(dir, 'workayte');
+  assert.equal(result.folder, join(dir, 'workayte'));
+  assert.deepEqual(await names(dir), ['workayte']);
+  assert.deepEqual(await names(join(dir, 'workayte')), [
+    'workayte_2026-12-11.md',
+    'workayte_2026-12-11_1745.md',
+  ]);
+});
+
+test('a partial snapshot counts as a second file', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'group-partial-'));
+  await writeFile(join(dir, 'workayte_2026-12-11.md'), 'full');
+  await writeFile(join(dir, 'workayte_2026-12-11_partial.md'), 'part');
+  await organizeChannelResults(dir, 'workayte');
+  assert.deepEqual(await names(join(dir, 'workayte')), [
+    'workayte_2026-12-11.md',
+    'workayte_2026-12-11_partial.md',
+  ]);
+});
+
+test('a new result joins an existing channel folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'group-existing-'));
+  await mkdir(join(dir, 'workayte'));
+  await writeFile(join(dir, 'workayte', 'workayte_2026-12-11.md'), 'a');
+  await writeFile(join(dir, 'workayte', 'workayte_2026-12-11_1745.md'), 'b');
+  const result = await organizeChannelResults(dir, 'workayte');
+  assert.equal(result.folder, join(dir, 'workayte'));
+  assert.deepEqual(await names(dir), ['workayte']);
+  assert.deepEqual(await names(join(dir, 'workayte')), [
+    'workayte_2026-12-11.md',
+    'workayte_2026-12-11_1745.md',
+  ]);
+});
+
+test('a longer channel name does not capture a shorter one', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'group-prefix-'));
+  await writeFile(join(dir, 'work_2026-12-11.md'), 'a');
+  await writeFile(join(dir, 'work_2026-12-11_1745.md'), 'b');
+  await writeFile(join(dir, 'work_vc_2026-12-11.md'), 'other');
+  await organizeChannelResults(dir, 'work');
+  assert.deepEqual(await names(dir), ['work', 'work_vc_2026-12-11.md']);
+  assert.deepEqual(await names(join(dir, 'work')), [
+    'work_2026-12-11.md',
+    'work_2026-12-11_1745.md',
+  ]);
+});
+
+test('an existing folder is kept when it holds one file', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'group-keep-'));
+  await mkdir(join(dir, 'workvc'));
+  await writeFile(join(dir, 'workvc', 'workvc_2026-12-11.md'), 'a');
+  const result = await organizeChannelResults(dir, 'workvc');
+  assert.equal(result.folder, join(dir, 'workvc'));
+  assert.deepEqual(await names(dir), ['workvc']);
+  assert.deepEqual(await names(join(dir, 'workvc')), ['workvc_2026-12-11.md']);
 });
