@@ -14,6 +14,8 @@
 // Output (one file per channel per run, dated):
 //   results/<channel>_<YYYY-MM-DD>.md      <- the file to give to an AI
 // If a file for today already exists, the run adds _HHMM so nothing is lost.
+// A single result stays a flat file; once a channel has two or more runs,
+// they all move into results/<channel>/.
 //
 // Long runs: every page is appended to results/.partial/<channel>.* on disk.
 // Ctrl+C stops after the current page, writes a _partial snapshot and exits;
@@ -56,6 +58,7 @@ function usage() {
 
 Один канал (один файл):
   results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
+  Если файлов у канала больше одного, все они лежат в results/<канал>/.
 
 Список каналов (только Markdown, новая папка на каждый запуск):
   results/<ГГГГ-ММ-ДД_ЧЧММ>/<канал>.md
@@ -944,8 +947,12 @@ async function main() {
       posts: result.posts,
       mode: `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
     });
+    const organized = await organizeChannelResults(args.outDir, channel);
+    const partialPath = organized.folder
+      ? join(organized.folder, `${basename(partialBase)}.md`)
+      : `${partialBase}.md`;
     console.log(`\nОстановлено. Уже скачано ${result.posts.length} постов.`);
-    console.log(`Промежуточный результат: ${partialBase}.md`);
+    console.log(`Промежуточный результат: ${partialPath}`);
     console.log('Продолжить с того же места: запустите ту же команду снова.');
     console.log('Начать канал заново: добавьте --fresh.');
     process.exitCode = 130;
@@ -962,12 +969,16 @@ async function main() {
   await clearCheckpoint(result.paths);
   await rmdir(result.paths.dir).catch(() => {});
   await removePartials(args.outDir, channel);
+  const organized = await organizeChannelResults(args.outDir, channel);
+  const filePath = organized.folder
+    ? join(organized.folder, `${basename(base)}.md`)
+    : `${base}.md`;
 
   const vacancies = result.posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   console.log(`\nГотово за ${seconds} c: ${result.posts.length} постов, вакансий (по разбору): ${vacancies}`);
   console.log(`Диапазон: ${fmtDate(result.posts[0].iso)} → ${fmtDate(result.posts.at(-1).iso)}`);
-  console.log(`\nФайл:\n  ${base}.md      <- давать ИИ`);
+  console.log(`\nФайл:\n  ${filePath}      <- давать ИИ`);
 }
 
 export {

@@ -268,6 +268,10 @@ test('usage tells a new user how to run a list', () => {
   assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 
+test('usage explains the per-channel folder', () => {
+  assert.match(usage(), /results\/<канал>\//);
+});
+
 test('readme and the example list tell a new user what to run', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const example = await readFile(new URL('../channels.example.txt', import.meta.url), 'utf8');
