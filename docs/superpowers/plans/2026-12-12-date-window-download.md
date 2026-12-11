@@ -65,7 +65,8 @@ git commit -m "test: channels.json is tracked, not ignored"
 ### Task 1: CLI selectors and `--all`
 
 **Files:**
-- Modify: `start.mjs` (`parseArgs`, `usage` not yet, exports at the bottom)
+- Modify: `start.mjs` (`parseArgs`, exports at the bottom)
+- Modify: `tests/batch-list.test.mjs:105-110` (the `--list … --all` expectation)
 - Test: `tests/date-window.test.mjs` (create)
 
 **Interfaces:**
@@ -188,6 +189,8 @@ if ((out.days !== null || out.since !== null) && (out.all || out.count !== null)
 
 `resolveWindow` is a pure function: `days` → `{ key: 'days:'+N, cutoffMs: now - N*86400000, label: 'последние N ' + daysWord(N) }`; `since` → `{ key: 'since:'+s, cutoffMs: Date.parse(s+'T00:00:00Z'), label: 'с '+s }`; neither → `null`. `daysWord(n)` follows Russian plurals (`1 день`, `2 дня`, `5 дней`, `21 день`, `11 дней`). Export both `resolveWindow` and nothing else new from the bottom `export {}` block.
 
+Also update the stale expectation at `tests/batch-list.test.mjs:108`: `parseArgs(['--list', 'channels.json', '--all'])` now throws `--all уже означает все каналы из channels.json; --list не нужен.` This moved here from Task 3 so that every task ends with a green suite.
+
 - [ ] **Step 4: Run the tests to verify they pass**
 
 Run: `node --test tests/date-window.test.mjs`
@@ -309,7 +312,7 @@ git commit -m "feat: page and filter posts by date window"
 
 **Files:**
 - Modify: `start.mjs` (`runBatch`, `main`, exports)
-- Test: `tests/date-window.test.mjs`, `tests/batch-list.test.mjs:105-110`
+- Test: `tests/date-window.test.mjs`
 
 **Interfaces:**
 - Consumes: `resolveWindow`, `scrapeChannel` with `window`/`undatedCount`.
@@ -357,16 +360,10 @@ test('runBatch passes one window to every channel and labels partials', async ()
 });
 ```
 
-In `tests/batch-list.test.mjs`, replace the `--list … --all` expectation (line 108) with:
-
-```js
-assert.throws(() => parseArgs(['--list', 'channels.json', '--all']), { message: '--all уже означает все каналы из channels.json; --list не нужен.' });
-```
-
 - [ ] **Step 2: Run to verify they fail**
 
 Run: `node --test tests/date-window.test.mjs tests/batch-list.test.mjs`
-Expected: FAIL — `runBatch` ignores `days`; the old message assertion fails.
+Expected: FAIL — `runBatch` ignores `days`.
 
 - [ ] **Step 3: Implement**
 
@@ -392,7 +389,7 @@ Expected: PASS (all tests green).
 - [ ] **Step 5: Commit**
 
 ```bash
-git add start.mjs tests/date-window.test.mjs tests/batch-list.test.mjs
+git add start.mjs tests/date-window.test.mjs
 git commit -m "feat: run date windows for single and batch dumps"
 ```
 
