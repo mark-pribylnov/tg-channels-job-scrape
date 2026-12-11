@@ -556,10 +556,35 @@
   {
     "source": "https://tgstat.ru/tag/it-vacancies",
     "channels": [
-      "https://t.me/TGStat",
-      "https://t.me/TGStat_Chat",
-      "https://t.me/telepulse",
-      "https://t.me/TGStatAPI"
+      "https://t.me/young_june",
+      "https://t.me/it_interns",
+      "https://t.me/tractor_job",
+      "https://t.me/frontendInterview",
+      "https://t.me/junior_designers",
+      "https://t.me/allgigs",
+      "https://t.me/it_sobes",
+      "https://t.me/HRTech_Jobs",
+      "https://t.me/runello_rus_datascience",
+      "https://t.me/bigtechjobs",
+      "https://t.me/backend_frontend_jobs",
+      "https://t.me/opento_dev",
+      "https://t.me/opento_data",
+      "https://t.me/jobs_in_it_remoute",
+      "https://t.me/pythonpython",
+      "https://t.me/DevZoneGD",
+      "https://t.me/hrcpa",
+      "https://t.me/juniors_intern_developers",
+      "https://t.me/opento_crypto",
+      "https://t.me/WebWorkerr",
+      "https://t.me/vakansii_stagirovki_it",
+      "https://t.me/FreeVacanciesIT",
+      "https://t.me/DevZoneJunior",
+      "https://t.me/jun_and_job"
+    ]
+  },
+  {
+    "channels": [
+      "https://t.me/jobsdevby"
     ]
   }
 ]
