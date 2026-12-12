@@ -253,6 +253,7 @@ function resolveWindow({ days, since }, nowMs = Date.now()) {
       key: `days:${days}`,
       cutoffMs: nowMs - days * 86400000,
       label: `последние ${days} ${daysWord(days)}`,
+      phrase: `за последние ${days} ${daysWord(days)}`,
     };
   }
   if (since !== null && since !== undefined) {
@@ -260,6 +261,7 @@ function resolveWindow({ days, since }, nowMs = Date.now()) {
       key: `since:${since}`,
       cutoffMs: Date.parse(`${since}T00:00:00Z`),
       label: `с ${since}`,
+      phrase: `с ${since}`,
     };
   }
   return null;
@@ -1080,12 +1082,13 @@ async function runBatch(args, deps = {}) {
   const limit = args.count ?? 100;
   const failures = [...parsed.failures];
   let succeeded = 0;
+  let emptyCount = 0;
   let runFolder = null;
 
   for (let i = 0; i < parsed.channels.length; i++) {
     if (stopping) {
       printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
-      return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true };
+      return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true, empty: emptyCount };
     }
 
     const name = parsed.channels[i].name;
@@ -1104,6 +1107,14 @@ async function runBatch(args, deps = {}) {
         fresh: false,
         checkpointKind: 'batch',
       });
+
+      if (result.empty) {
+        console.log(`  @${name} — нет постов ${window.phrase}.`);
+        emptyCount++;
+        succeeded++;
+        await clearCheckpoint(paths);
+        continue;
+      }
 
       if (result.undatedCount > 0) {
         console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить окно нельзя).`);
@@ -1125,7 +1136,7 @@ async function runBatch(args, deps = {}) {
 
       if (result.stopped) {
         printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
-        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true };
+        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true, empty: emptyCount };
       }
 
       await clearCheckpoint(paths);
@@ -1134,14 +1145,17 @@ async function runBatch(args, deps = {}) {
       failures.push({ raw: name, reason: err.message });
       if (stopping) {
         printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
-        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true };
+        return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true, empty: emptyCount };
       }
     }
   }
 
   const exitCode = failures.length ? 1 : 0;
   printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: false });
-  return { exitCode, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: false };
+  if (emptyCount > 0 && emptyCount === succeeded && failures.length === 0) {
+    console.log(`Итог: ${window.phrase} постов не было ни в одном из ${succeeded} каналов.`);
+  }
+  return { exitCode, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: false, empty: emptyCount };
 }
 
 async function main() {
@@ -1178,6 +1192,13 @@ async function main() {
     fresh: args.fresh,
     checkpointKind: 'single',
   });
+
+  if (result.empty) {
+    console.log(`@${channel} — нет постов ${window.phrase}.`);
+    await clearCheckpoint(result.paths);
+    await rmdir(result.paths.dir).catch(() => {});
+    return;
+  }
 
   if (result.undatedCount > 0) {
     console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить окно нельзя).`);

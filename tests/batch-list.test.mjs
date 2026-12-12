@@ -233,6 +233,18 @@ function sampleResult(channel, extra = {}) {
   };
 }
 
+function emptyResult(channel) {
+  return {
+    stopped: false,
+    title: 'Канал',
+    posts: [],
+    mode: '',
+    paths: checkpointPaths('results', channel, 'batch'),
+    undatedCount: 0,
+    empty: true,
+  };
+}
+
 function batchArgs(dir, listPath, extra = {}) {
   return { listPath, outDir: dir, count: 5, delay: 0, fresh: false, ...extra };
 }
@@ -297,6 +309,42 @@ test('runBatch creates no folder when every channel fails', async () => {
   assert.equal(result.exitCode, 1);
   assert.equal(result.runFolder, null);
   assert.deepEqual(await readdir(dir), ['channels.json']);
+});
+
+test('runBatch reports an empty period on the channel line and does not fail', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-empty-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['empty', 'good']), 'utf8');
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+  const result = await runBatch(batchArgs(dir, listPath, { count: null, days: 1 }), {
+    scrapeChannel: async ({ channel }) => (channel === 'empty' ? emptyResult(channel) : sampleResult(channel)),
+  });
+  console.log = original;
+  assert.equal(result.exitCode, 0);
+  assert.deepEqual(result.failures, []);
+  assert.equal(result.empty, 1);
+  assert.ok(logs.some((line) => line.includes('@empty — нет постов за последние 1 день.')));
+  assert.deepEqual(await readdir(result.runFolder), ['good.md']);
+});
+
+test('runBatch prints one summary line when every channel is empty', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-all-empty-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['aaaa', 'bbbb']), 'utf8');
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+  const result = await runBatch(batchArgs(dir, listPath, { count: null, days: 1 }), {
+    scrapeChannel: async ({ channel }) => emptyResult(channel),
+  });
+  console.log = original;
+  assert.equal(result.exitCode, 0);
+  assert.equal(result.runFolder, null);
+  assert.equal(result.empty, 2);
+  assert.deepEqual(await readdir(dir), ['channels.json']);
+  assert.ok(logs.some((line) => line === 'Итог: за последние 1 день постов не было ни в одном из 2 каналов.'));
 });
 
 test('runBatch stops on an interrupted channel and keeps its checkpoint', async () => {
