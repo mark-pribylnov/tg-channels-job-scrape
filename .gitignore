@@ -1,3 +1,4 @@
 results/
 node_modules/
 .cache/
+.opencode/opencode.json
