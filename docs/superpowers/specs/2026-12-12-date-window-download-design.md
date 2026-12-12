@@ -44,7 +44,9 @@ positional like `--list` does.
   the window. It is kept and counted; at the end the run prints
   `N постов без даты оставлены` so nothing disappears silently.
 - The result is every matching post, with no slice and no default count.
-- If nothing matches, the existing "Сообщений не найдено." error is raised.
+- If nothing matches, a period returns an empty result reported as
+  `@канал — нет постов <период>.` (not an error); without a period the
+  existing "Сообщений не найдено." error is raised.
 - Header mode text: `последние 90 дней`, `с 2026-09-13`; partial snapshots
   say `частично: N постов, остановлено пользователем`.
 

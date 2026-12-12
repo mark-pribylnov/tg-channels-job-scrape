@@ -20,7 +20,7 @@
 
 ## Review Focus
 
-- Window with zero matching posts (e.g. `--since` in the future) must end with `Сообщений не найдено.`, not page forever → Task 2, test `window with no matching posts throws`.
+- Window with zero matching posts (e.g. `--since` in the future) must return an empty result reported as `@канал — нет постов <период>.`, not page forever and not fail → Task 2, test `window with no matching posts returns an empty result`.
 - `--days` longer than the channel's lifetime must page to the archive end and return everything, not loop → Task 2, test `no data-before ends the run`.
 - An old pinned post on page 1 must not stop the run → Task 2, test `old pinned post on page 1 does not stop paging`.
 - A post with no `datetime` must be kept and counted → Task 2, test `post without a timestamp is kept and counted`.
@@ -111,7 +111,7 @@ test('parseArgs rejects bad windows and conflicts', () => {
   assert.throws(() => parseArgs(['progjob', '--days', '1.5']), /--days/);
   assert.throws(() => parseArgs(['progjob', '--since', '2026-02-30']), /--since/);
   assert.throws(() => parseArgs(['progjob', '--since', '13.09.2026']), /--since/);
-  assert.throws(() => parseArgs(['progjob', '--days', '90', '--since', '2026-09-13']), /одно окно/);
+  assert.throws(() => parseArgs(['progjob', '--days', '90', '--since', '2026-09-13']), /один период/);
   assert.throws(() => parseArgs(['progjob', '--days', '90', '5']), /заменяют/);
   assert.throws(() => parseArgs(['progjob', '--since', '2026-09-13', 'all']), /заменяют/);
   assert.throws(() => parseArgs(['--all', 'workvc']), /--all означает все каналы/);
@@ -181,7 +181,7 @@ if (out.allChannels) {
 After that block, before the existing `count` check, add:
 
 ```js
-if (out.days !== null && out.since !== null) throw new Error('Выберите одно окно: --days или --since.');
+if (out.days !== null && out.since !== null) throw new Error('Выберите один период: --days или --since.');
 if ((out.days !== null || out.since !== null) && (out.all || out.count !== null)) {
   throw new Error('--days/--since заменяют число постов: уберите число или all.');
 }
@@ -276,9 +276,9 @@ In `scrapeChannel`:
 1. `const fetchPageFn = deps.fetchPage ?? fetchPage;` and use it everywhere inside (including the post-resume "new posts" fetch).
 2. `const numericLimit = window || all ? Infinity : limit;` and `const mode = window ? window.label : all ? 'весь архив' : \`последние ${numericLimit}\`;`
 3. `const requestedKey = window ? window.key : all ? 'all' : \`count:${limit}\`;`
-4. After loading the checkpoint: if `checkpoint && checkpoint.state.windowKey && checkpoint.state.windowKey !== requestedKey`, call `clearCheckpoint(paths)`, set `checkpoint = null`, and log `Сохранённый прогресс относится к другому окну (${checkpoint.state.windowLabel || checkpoint.state.windowKey}) — начинаю заново.` (read the label before clearing).
-5. `let cutoffMs = window ? window.cutoffMs : null;` then, if `checkpoint?.state?.cutoffMs != null`, override with the stored value and log `Продолжаю окно, начатое раньше: ${checkpoint.state.windowLabel || mode}.` when it differs from `window.cutoffMs`.
-6. In the page loop, after `appendCheckpointPosts`/`saveCheckpointState` (state now includes `windowKey: requestedKey`, `cutoffMs`, `windowLabel: mode`), compute the newest timestamp among `pagePosts` that have `iso`. If `cutoffMs !== null` and that newest is `< cutoffMs`, log `  Страница старее окна — останавливаюсь.` and `break`.
+4. After loading the checkpoint: if `checkpoint && checkpoint.state.windowKey && checkpoint.state.windowKey !== requestedKey`, call `clearCheckpoint(paths)`, set `checkpoint = null`, and log `Сохранённый прогресс относится к другому периоду (${checkpoint.state.windowLabel || checkpoint.state.windowKey}) — начинаю заново.` (read the label before clearing).
+5. `let cutoffMs = window ? window.cutoffMs : null;` then, if `checkpoint?.state?.cutoffMs != null`, override with the stored value and log `Продолжаю период, начатый раньше: ${checkpoint.state.windowLabel || mode}.` when it differs from `window.cutoffMs`.
+6. In the page loop, after `appendCheckpointPosts`/`saveCheckpointState` (state now includes `windowKey: requestedKey`, `cutoffMs`, `windowLabel: mode`), compute the newest timestamp among `pagePosts` that have `iso`. If `cutoffMs !== null` and that newest is `< cutoffMs`, `break` (no log line).
 7. Replace the final selection:
 
 ```js
@@ -379,7 +379,7 @@ const mode = result.stopped
 
 When `statFn(args.listPath)` fails and `args.allChannels` is true, throw `Файл channels.json не найден. Скопируйте channels.example.json в channels.json или укажите --list <файл>.` instead of the generic message.
 
-`main`: `const window = resolveWindow(args, Date.now());`, pass it to `scrapeChannel`, and use the same partial-text rule for the single-channel `_partial` snapshot. Both `main` and `runBatch` log `Постов без даты: N (оставлены, проверить окно нельзя).` when `result.undatedCount > 0`.
+`main`: `const window = resolveWindow(args, Date.now());`, pass it to `scrapeChannel`, and use the same partial-text rule for the single-channel `_partial` snapshot. Both `main` and `runBatch` log `Постов без даты: N (оставлены, проверить период нельзя).` when `result.undatedCount > 0`.
 
 - [ ] **Step 4: Run to verify they pass**
 

@@ -93,7 +93,7 @@ other.
   --list FILE   файл со списком каналов
   --all         все каналы из channels.json (то же, что --list channels.json)
   --role РОЛИ   только эти роли из списка: backend,qa,frontend (без --list — channels.json)
-  --days N      все посты за последние N суток (окно от момента запуска)
+  --days N      все посты за последние N суток (период от момента запуска)
   --since ГГГГ-ММ-ДД  все посты с этой даты (00:00 UTC)
   --limit N     число последних постов (то же, что [сколько])
   --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
@@ -103,12 +103,14 @@ other.
 
 --days/--since взаимоисключающие: не сочетаются друг с другом, с числом постов,
 "all" и --limit. Они заменяют число постов — выберите что-то одно.
+Если в выбранном периоде постов нет, печатается "@канал — нет постов за <период>."
+и запуск продолжается.
 
 Прерывание и продолжение:
   Ctrl+C останавливает скрипт после текущей страницы и запоминает прогресс.
   Повтор той же команды продолжает прерванный канал. Для списка готовые каналы
   скачиваются снова в новую папку. --fresh начинает каналы этого режима заново.
-  Прерванный запуск с --days/--since продолжает то же окно; если поменять окно,
+  Прерванный запуск с --days/--since продолжает тот же период; если поменять период,
   канал начнётся заново.
 
 В каждом посте сохраняется полный текст (источник истины) + подсказки
@@ -348,7 +350,7 @@ function parseArgs(argv) {
     }
   }
 
-  if (out.days !== null && out.since !== null) throw new Error('Выберите одно окно: --days или --since.');
+  if (out.days !== null && out.since !== null) throw new Error('Выберите один период: --days или --since.');
   if ((out.days !== null || out.since !== null) && (out.all || out.count !== null)) {
     throw new Error('--days/--since заменяют число постов: уберите число или all.');
   }
@@ -742,9 +744,9 @@ async function clearCheckpoint(paths) {
 }
 
 const noPreviewMessage = (channel) =>
-  `У канала @${channel} нет доступного веб-превью.\n` +
-  'Это закрытый канал/группа, неверное имя или превью отключено.\n' +
-  'Такие чаты можно читать только со своего аккаунта (MTProto), этот скрипт так не умеет.';
+  `Нет доступа: у канала @${channel} нет открытого веб-превью.\n` +
+  'Приватный канал/группа, неверное имя или превью отключено.\n' +
+  'Такие чаты читаются только со своего аккаунта (MTProto) — скрипт так не умеет.';
 
 function decorate(rawPosts, channel) {
   return rawPosts.map((p) => ({
@@ -925,13 +927,13 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
     const previousLabel = checkpoint.state.windowLabel || checkpoint.state.windowKey;
     await clearCheckpoint(paths);
     checkpoint = null;
-    console.log(`Сохранённый прогресс относится к другому окну (${previousLabel}) — начинаю заново.`);
+    console.log(`Сохранённый прогресс относится к другому периоду (${previousLabel}) — начинаю заново.`);
   }
 
   let cutoffMs = window ? window.cutoffMs : null;
   if (checkpoint?.state?.cutoffMs != null) {
     if (window && cutoffMs !== checkpoint.state.cutoffMs) {
-      console.log(`Продолжаю окно, начатое раньше: ${checkpoint.state.windowLabel || mode}.`);
+      console.log(`Продолжаю период, начатый раньше: ${checkpoint.state.windowLabel || mode}.`);
     }
     cutoffMs = checkpoint.state.cutoffMs;
   }
@@ -1117,7 +1119,7 @@ async function runBatch(args, deps = {}) {
       }
 
       if (result.undatedCount > 0) {
-        console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить окно нельзя).`);
+        console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить период нельзя).`);
       }
 
       if (!runFolder) runFolder = await pickRunFolder(args.outDir, new Date());
@@ -1201,7 +1203,7 @@ async function main() {
   }
 
   if (result.undatedCount > 0) {
-    console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить окно нельзя).`);
+    console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить период нельзя).`);
   }
 
   const now = new Date();

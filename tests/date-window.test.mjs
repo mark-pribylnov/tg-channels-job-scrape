@@ -48,7 +48,7 @@ test('parseArgs rejects bad windows and conflicts', () => {
   assert.throws(() => parseArgs(['progjob', '--days', '1e2']), /--days/);
   assert.throws(() => parseArgs(['progjob', '--since', '2026-02-30']), /--since/);
   assert.throws(() => parseArgs(['progjob', '--since', '13.09.2026']), /--since/);
-  assert.throws(() => parseArgs(['progjob', '--days', '90', '--since', '2026-09-13']), /одно окно/);
+  assert.throws(() => parseArgs(['progjob', '--days', '90', '--since', '2026-09-13']), /один период/);
   assert.throws(() => parseArgs(['progjob', '--days', '90', '5']), /заменяют/);
   assert.throws(() => parseArgs(['progjob', '--since', '2026-09-13', 'all']), /заменяют/);
   assert.throws(() => parseArgs(['--all', 'workvc']), /--all означает все каналы/);
@@ -146,6 +146,18 @@ test('window with no matching posts returns an empty result', async () => {
   assert.equal(result.empty, true);
   assert.deepEqual(result.posts, []);
   assert.equal(result.undatedCount, 0);
+});
+
+test('a page without posts reports no access', async () => {
+  const base = 'https://t.me/s/test';
+  const outDir = await mkdtemp(join(tmpdir(), 'window-'));
+  await assert.rejects(
+    () => scrapeChannel(
+      { channel: 'test', limit: 100, all: false, window: null, outDir, delay: 0, fresh: true },
+      { fetchPage: async () => '<html></html>' },
+    ),
+    /Нет доступа: у канала @test нет открытого веб-превью/,
+  );
 });
 
 test('post without a timestamp is kept and counted', async () => {
