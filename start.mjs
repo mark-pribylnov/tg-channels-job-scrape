@@ -98,7 +98,7 @@ other.
   --limit N     число последних постов (то же, что [сколько])
   --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
-  --fresh       не продолжать прерванный дамп этого режима
+  --fresh       начать заново, не продолжая с сохранённого места
   --help        эта справка
 
 --days/--since взаимоисключающие: не сочетаются друг с другом, с числом постов,
@@ -242,12 +242,20 @@ function parseSince(value) {
 }
 
 // Russian plural form for "день": 1 день, 2 дня, 5 дней, 21 день, 11 дней.
-function daysWord(n) {
+function pluralWord(n, one, few, many) {
   const mod10 = n % 10;
   const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return 'день';
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'дня';
-  return 'дней';
+  if (mod10 === 1 && mod100 !== 11) return one;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+  return many;
+}
+
+function daysWord(n) {
+  return pluralWord(n, 'день', 'дня', 'дней');
+}
+
+function postsWord(n) {
+  return pluralWord(n, 'пост', 'поста', 'постов');
 }
 
 function resolveWindow({ days, since }, nowMs = Date.now()) {
@@ -947,7 +955,7 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
     for (const post of checkpoint.posts) seen.set(post.id, post);
     title = checkpoint.state.title || '';
     nextBefore = checkpoint.state.nextBefore ?? null;
-    console.log(`Найден незавершённый дамп @${channel}: ${seen.size} постов уже скачано. Продолжаю...`);
+    console.log(`Найден сохранённый прогресс @${channel}: ${seen.size} ${postsWord(seen.size)} уже скачано. Продолжаю...`);
   }
 
   console.log(`Канал: @${channel} | ${mode}`);
@@ -1021,7 +1029,7 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
     const oldest = seen.size ? [...seen.values()].reduce((min, post) => (post.id < min.id ? post : min)) : null;
     console.log(
       `Страница ${pages}: +${freshPosts.length} (всего ${seen.size})` +
-        (oldest ? `, старейший ${fmtDate(oldest.iso)}` : '') +
+        (oldest ? `, дошли до постов от ${fmtDate(oldest.iso)}` : '') +
         (cursor ? '' : ' — конец архива'),
     );
 

@@ -91,6 +91,66 @@ const pagesFetcher = (pages, seen = []) => async (url) => {
   return pages[url];
 };
 
+const captureLogs = async (fn) => {
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+  try {
+    await fn();
+  } finally {
+    console.log = original;
+  }
+  return logs;
+};
+
+test('progress log shows how far back the download reached', async () => {
+  const base = 'https://t.me/s/test';
+  const pages = {
+    [base]: htmlPost(103, '2026-12-10T00:00:00+00:00') + htmlPost(104, '2026-12-11T00:00:00+00:00') + '<a data-before="103"></a>',
+    [`${base}?before=103`]: htmlPost(101, '2026-12-01T00:00:00+00:00') + htmlPost(102, '2026-12-09T00:00:00+00:00'),
+  };
+  const logs = await captureLogs(async () =>
+    scrapeChannel(
+      { channel: 'test', limit: 100, all: false, window: null, outDir: await mkdtemp(join(tmpdir(), 'progress-')), delay: 0, fresh: true },
+      { fetchPage: pagesFetcher(pages) },
+    ),
+  );
+  assert.ok(
+    logs.includes('Страница 2: +2 (всего 4), дошли до постов от 2026-12-01 00:00 UTC — конец архива'),
+    logs.join('\n'),
+  );
+});
+
+test('resume log says an interrupted download is continued', async () => {
+  const outDir = await mkdtemp(join(tmpdir(), 'resume-'));
+  const paths = checkpointPaths(outDir, 'test');
+  await appendCheckpointPosts(paths, [
+    { id: 104, iso: '2026-12-11T00:00:00+00:00', text: 'пост 104', views: '', reactions: [], media: [], links: [] },
+  ]);
+  await saveCheckpointState(paths, {
+    channel: 'test',
+    title: '',
+    nextBefore: null,
+    count: 1,
+    mode: 'последние 1',
+    windowKey: 'count:1',
+    cutoffMs: null,
+    windowLabel: 'последние 1',
+    startedAt: '2026-12-11T00:00:00.000Z',
+    updatedAt: '2026-12-11T00:00:00.000Z',
+  });
+  const logs = await captureLogs(() =>
+    scrapeChannel(
+      { channel: 'test', limit: 1, all: false, window: null, outDir, delay: 0, fresh: false },
+      { fetchPage: async () => assert.fail('checkpoint already covers the limit, must not fetch') },
+    ),
+  );
+  assert.ok(
+    logs.includes('Найден сохранённый прогресс @test: 1 пост уже скачано. Продолжаю...'),
+    logs.join('\n'),
+  );
+});
+
 test('window pages back until the cutoff and trims the straddling page', async () => {
   const base = 'https://t.me/s/test';
   const pages = {

@@ -752,7 +752,7 @@ function usage() {
   --list FILE   файл со списком каналов
   --out DIR     папка для файлов (по умолчанию out). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
-  --fresh       не продолжать прерванный дамп этого режима
+  --fresh       начать заново, не продолжая с сохранённого места
   --help        эта справка
 
 Прерывание и продолжение:
@@ -789,7 +789,7 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
     for (const post of checkpoint.posts) seen.set(post.id, post);
     title = checkpoint.state.title || '';
     nextBefore = checkpoint.state.nextBefore ?? null;
-    console.log(`Найден незавершённый дамп @${channel}: ${seen.size} постов уже скачано. Продолжаю...`);
+    console.log(`Найден сохранённый прогресс @${channel}: ${seen.size} ${postsWord(seen.size)} уже скачано. Продолжаю...`);
   }
 
   console.log(`Канал: @${channel} | ${mode}`);
@@ -851,7 +851,7 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
     const oldest = seen.size ? [...seen.values()].reduce((min, post) => (post.id < min.id ? post : min)) : null;
     console.log(
       `Страница ${pages}: +${freshPosts.length} (всего ${seen.size})` +
-        (oldest ? `, старейший ${fmtDate(oldest.iso)}` : '') +
+        (oldest ? `, дошли до постов от ${fmtDate(oldest.iso)}` : '') +
         (cursor ? '' : ' — конец архива'),
     );
 

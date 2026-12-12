@@ -514,10 +514,12 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /только JSON/i);
   assert.match(text, /--role/);
   assert.match(text, /--role backend,qa/);
+  assert.match(text, /не продолжая с сохранённого места/);
   assert.match(text, /только в режиме списка/);
   assert.match(text, /нет постов/);
   assert.match(text, /Итог:/);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
+  assert.doesNotMatch(text, /дамп/i);
 });
 
 test('usage explains the per-channel folder', () => {
