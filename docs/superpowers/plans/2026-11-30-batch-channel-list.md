@@ -851,7 +851,7 @@ async function scrapeChannel({ channel, limit, all = false, outDir, delay, fresh
     const oldest = seen.size ? [...seen.values()].reduce((min, post) => (post.id < min.id ? post : min)) : null;
     console.log(
       `Страница ${pages}: +${freshPosts.length} (всего ${seen.size})` +
-        (oldest ? `, дошли до постов от ${fmtDate(oldest.iso)}` : '') +
+        (oldest ? `, скачаны посты начиная с ${fmtDate(oldest.iso)}` : '') +
         (cursor ? '' : ' — конец архива'),
     );
 

@@ -116,7 +116,7 @@ test('progress log shows how far back the download reached', async () => {
     ),
   );
   assert.ok(
-    logs.includes('Страница 2: +2 (всего 4), дошли до постов от 2026-12-01 00:00 UTC — конец архива'),
+    logs.includes('Страница 2: +2 (всего 4), скачаны посты начиная с 2026-12-01 00:00 UTC — конец архива'),
     logs.join('\n'),
   );
 });
