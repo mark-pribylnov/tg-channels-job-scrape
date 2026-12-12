@@ -513,6 +513,8 @@ test('evidence docs explain what each proof file is for', async () => {
   assert.match(doc, /channels-audit\.md/);
   assert.match(doc, /channels_check\.json/);
   assert.match(doc, /channel-sources\.json/);
+  assert.match(doc, /channels-drop-candidates\.md/);
+  assert.match(doc, /scripts\/generate-drop-list\.mjs/);
   assert.match(doc, /Зачем нужен/);
   assert.match(doc, /Ограничения/);
 });
@@ -523,9 +525,19 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /jobs1c/);
   assert.match(doc, /scripts\/classify-channels\.mjs/);
   assert.match(doc, /scripts\/audit-channels\.mjs/);
+  assert.match(doc, /scripts\/generate-drop-list\.mjs/);
+  assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /dead/);
   assert.match(doc, /--role/);
   assert.doesNotMatch(doc, /игнорирует `role`/);
+});
+
+test('resume-posting doc lists verified publishing places', async () => {
+  const doc = await readFile(new URL('../POST-CV-HERE.md', import.meta.url), 'utf8');
+  assert.match(doc, /digitalcv/);
+  assert.match(doc, /it_jobs_resumes_bot/);
+  assert.match(doc, /проверено 2026-12-12/);
+  assert.match(doc, /Пополнение/);
 });
 
 test('a channel with one result stays a single file', async () => {

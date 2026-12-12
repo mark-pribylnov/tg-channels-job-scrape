@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { collectTelegramLinks, extractMentionedLinks, mergePages } from '../scripts/telegram-links.mjs';
 
 test('collects t.me links and dedupes exact duplicates', () => {
@@ -188,6 +189,20 @@ test('role-grouped matching treats telegram.me and t.me as the same channel', ()
   ]);
 });
 
+test('role-grouped rerun keeps a channel with no recorded sources', () => {
+  const entries = [
+    {
+      role: 'general-it',
+      label: 'General IT / Mixed',
+      channels: ['https://t.me/jobsdevby'],
+      sources: { 'https://t.me/jobsdevby': [] },
+    },
+  ];
+  const result = mergePages(entries, [{ source: 'https://source-z', channels: [] }]);
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/jobsdevby']);
+  assert.equal(result.removed, 0);
+});
+
 test('role-grouped rerun leaves the verified dead group untouched', () => {
   const entries = [
     {
@@ -202,4 +217,63 @@ test('role-grouped rerun leaves the verified dead group untouched', () => {
   assert.deepEqual(result.entries[0].channels, ['https://t.me/dead_channel']);
   assert.deepEqual(result.entries[0].sources['https://t.me/dead_channel'], ['https://source-a']);
   assert.equal(result.removed, 0);
+});
+
+test('harvested links on the denylist are skipped, not added', () => {
+  const entries = [
+    { role: 'backend', label: 'Backend', channels: ['https://t.me/php_jobs'], sources: { 'https://t.me/php_jobs': ['https://source-a'] } },
+  ];
+  const pages = [
+    {
+      source: 'https://source-b',
+      channels: ['https://t.me/php_jobs', 'https://t.me/dead_channel'],
+    },
+  ];
+  const result = mergePages(entries, pages, { denylist: ['https://t.me/dead_channel'] });
+  const all = result.entries.flatMap((entry) => entry.channels);
+  assert.ok(!all.includes('https://t.me/dead_channel'));
+  assert.equal(result.skipped, 1);
+  assert.ok(!result.entries.some((entry) => entry.role === 'unclassified'));
+});
+
+test('removed-channels.json is a valid, duplicate-free denylist', async () => {
+  const data = JSON.parse(
+    await readFile(new URL('../evidence/removed-channels.json', import.meta.url), 'utf8'),
+  );
+  assert.ok(Array.isArray(data.removed) && data.removed.length > 0);
+  const urls = new Set();
+  for (const item of data.removed) {
+    assert.match(item.url, /^https:\/\/(?:t\.me|telegram\.me)\//);
+    assert.ok(item.reason, `${item.url}: reason is required`);
+    assert.match(item.removedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(!urls.has(item.url), `${item.url}: duplicate entry`);
+    urls.add(item.url);
+  }
+});
+
+test('denylisted channels already in the list are removed with their sources', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://t.me/php_jobs', 'https://t.me/dead_channel'],
+      sources: {
+        'https://t.me/php_jobs': ['https://source-a'],
+        'https://t.me/dead_channel': ['https://source-a'],
+      },
+    },
+  ];
+  const result = mergePages(entries, [{ source: 'https://source-z', channels: [] }], {
+    denylist: ['https://telegram.me/dead_channel'],
+  });
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/php_jobs']);
+  assert.equal(result.entries[0].sources['https://t.me/dead_channel'], undefined);
+});
+
+test('denylist matches http and telegram.me aliases', () => {
+  const entries = [{ source: 'PASTEHERE', channels: [] }];
+  const pages = [{ source: 'https://source-a', channels: ['http://telegram.me/dead_channel'] }];
+  const result = mergePages(entries, pages, { denylist: ['https://t.me/dead_channel'] });
+  assert.deepEqual(result.entries[0].channels, []);
+  assert.equal(result.skipped, 1);
 });

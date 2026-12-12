@@ -87,7 +87,7 @@ channels.json. Неизвестная роль — ошибка со списк�
 Роли: gamedev, qa, business-analysis, data-ai, frontend, backend, mobile,
 devops, security, design, product, project, leadership, hr, marketing, content,
 web3, onec-bitrix, embedded, junior, relocation, career-services, general-it,
-other, unknown, dead.
+other.
 
 Опции:
   --list FILE   файл со списком каналов

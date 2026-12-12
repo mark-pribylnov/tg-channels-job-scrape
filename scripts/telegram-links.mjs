@@ -51,12 +51,18 @@ function isRoleGroup(entry) {
   return entry && typeof entry.role === 'string' && Array.isArray(entry.channels);
 }
 
-function mergeRolePages(entries, pages) {
+function mergeRolePages(entries, pages, denylist = new Set()) {
   const out = entries.map((entry) => ({
     ...entry,
     channels: Array.isArray(entry.channels) ? [...entry.channels] : [],
     sources: cloneSources(entry),
   }));
+  for (const entry of out) {
+    entry.channels = entry.channels.filter((url) => !denylist.has(dedupeKey(String(url))));
+    for (const url of Object.keys(entry.sources)) {
+      if (denylist.has(dedupeKey(url))) delete entry.sources[url];
+    }
+  }
   const originals = out.map((entry) => cloneSources(entry));
 
   const index = new Map();
@@ -80,11 +86,16 @@ function mergeRolePages(entries, pages) {
   const scannedSources = new Set(pages.map((page) => page.source));
   const foundSources = new Map();
   let appended = 0;
+  let skipped = 0;
 
   for (const page of pages) {
     for (const channel of page.channels) {
       const url = String(channel);
       const key = dedupeKey(url);
+      if (denylist.has(key)) {
+        skipped += 1;
+        continue;
+      }
       let found = index.get(key);
       if (!found) {
         const group = unclassifiedGroup();
@@ -117,16 +128,18 @@ function mergeRolePages(entries, pages) {
       if (desired.length) {
         entry.sources[url] = desired;
         kept.push(url);
-      } else {
+      } else if (old.length) {
         delete entry.sources[url];
-        if (Object.prototype.hasOwnProperty.call(original, url)) removed += 1;
-        else kept.push(url);
+        removed += 1;
+      } else {
+        // No provenance recorded: keep the channel instead of deleting it by accident.
+        kept.push(url);
       }
     }
     entry.channels = kept;
   }
 
-  return { entries: out, filled: 0, appended, updated, removed, mode: 'roles' };
+  return { entries: out, filled: 0, appended, updated, removed, skipped, mode: 'roles' };
 }
 
 /**
@@ -166,19 +179,27 @@ export function collectTelegramLinks(hrefs) {
  * roles and update each channel's `sources` array instead. New channels that
  * cannot be matched to an existing role go into an "unclassified" group.
  */
-export function mergePages(entries, pages) {
-  if (entries.some(isRoleGroup)) return mergeRolePages(entries, pages);
+export function mergePages(entries, pages, options = {}) {
+  const denylist = new Set((options.denylist || []).map((url) => dedupeKey(String(url))));
+  if (entries.some(isRoleGroup)) return mergeRolePages(entries, pages, denylist);
   const out = entries.map((entry) => ({
     ...entry,
-    channels: Array.isArray(entry.channels) ? [...entry.channels] : [],
+    channels: Array.isArray(entry.channels)
+      ? entry.channels.filter((url) => !denylist.has(dedupeKey(String(url))))
+      : [],
   }));
   const usedPlaceholders = new Set();
   let filled = 0;
   let appended = 0;
   let updated = 0;
+  let skipped = 0;
 
   for (const page of pages) {
-    const channels = [...page.channels];
+    const channels = (page.channels || []).map(String).filter((url) => {
+      const blocked = denylist.has(dedupeKey(url));
+      if (blocked) skipped += 1;
+      return !blocked;
+    });
     const existing = out.findIndex((entry) => entry.source === page.source);
     if (existing !== -1) {
       out[existing].channels = channels;
@@ -201,5 +222,5 @@ export function mergePages(entries, pages) {
     appended += 1;
   }
 
-  return { entries: out, filled, appended, updated };
+  return { entries: out, filled, appended, updated, skipped };
 }

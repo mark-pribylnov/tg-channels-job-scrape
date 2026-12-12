@@ -176,8 +176,6 @@ backend,qa` и `--all --role backend,qa` равнозначны.
 | `career-services`  | Career Services / Job Platforms |
 | `general-it`       | General IT / Mixed            |
 | `other`            | Other / Non-IT                |
-| `unknown`          | Unknown / Private             |
-| `dead`             | Dead / Unavailable            |
 
 Если правишь `channels.json` и добавляешь роль, добавь её в эту таблицу и в
 `node start.mjs --help` — иначе тест на синхронизацию документации упадёт.
@@ -215,6 +213,8 @@ node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
 ```
 
 Для ролевого `channels.json` скрипт обновляет `sources` у каждого канала, а новые каналы добавляет в группу `unclassified`. Старый формат `{ source, channels }` тоже поддерживается.
+
+Всё, что лежит в `evidence/removed-channels.json` (мёртвые ссылки, заглушки, папки, переходники), при обновлении пропускается и вычищается из `channels.json`, даже если ссылка снова встретилась на странице-источнике. Файл пополняется вручную; записи из него не удаляются автоматически.
 
 ---
 
@@ -502,6 +502,8 @@ node start.mjs workayte all --fresh
 | `vacancies-to-list.mjs` | старый конвертер дампа в короткий список |
 | `channels.example.json` | образец формата JSON-списка каналов |
 | `channels.json` | список каналов, сгруппированный по ролям |
+| `evidence/removed-channels.json` | удалённые каналы: сборщик их пропускает и вычищает из списка |
+| `POST-CV-HERE.md` | где опубликовать своё резюме: каналы, чаты, боты |
 | `evidence/` | доказательства классификации и проверки ссылок |
 | `evidence/README.md` | что доказывает каждый файл и как проверять |
 | `evidence/channels-by-role.json` | роль, уверенность, evidence и sources каждого канала |

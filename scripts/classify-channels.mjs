@@ -140,12 +140,30 @@ set('career-services', ['careerspace','hcareers_jobs','digitalcv','refer_me_it',
 set('general-it', ['backend_frontend_jobs','runello_rus_webdevelopment','progjob','geekjobs','myjobit','jobs_it','getitrussia','it_jobs_apply','it_vakansii_jobs','jc_it','jobscode_infull','theyseeku_it','jobs_in_it_remoute','remoteit','remotegeekjob','devs_it','workayte','zizu_it_ru','webworkerr','profunctor_jobs','jobgeeks','hh_vacancy_development','itjobsby','itjobs_nocode','jobsdevby','geeklink_ru','hiddengurus','choicy_work','alfadigital_jobs','ya_jobs','bigtechjobs','newdirections','jobskolkovo','it_vac','myresume_ru','happymonday','thegravityagency','wwjobs','boardoutsource','ua_working','workadojobs','jobzilla_ua','itrobotaukr','freelance_vacancy','freevacanciesit','allgigs','techchina','itlenta','twcommunity','itkotiki','startupkitchen','edtechru','tproger_official','proglibrary','nuancesprog','unilecs','techrocks','english_forprogrammers','algorithms_ru','codeforbeginners','coding_ru','itvdn1','kata_academy']);
 set('other', ['forallsales','south_work','vacinartmsk','runello_rus_engineeringscience','starbasepost','jobforukrainians']);
 set('unknown', ['vmv31','logic','supapro','inco_works','rabota_jobsz']);
-set('general-it', ['it_vac','tprogers','highloadtoday','vakansii_it','opento_dev','it_sobes','divanjobs','fordev','logic','rabota_jobsz','supapro','vmv31','inco_works']);
+set('general-it', ['it_vac','tprogers','highloadtoday','vakansii_it','opento_dev','it_sobes','divanjobs','fordev','logic','rabota_jobsz','supapro','vmv31','inco_works','remocatedevs','devshr']);
 // Third pass: resolved from recent channel content / live preview
 set('backend', ['gogetajob', 'supapro']);
 set('other', ['time2find']);
 set('web3', ['logic']);
 set('unknown', ['vmv31', 'dejobs']);
+// GeekLink network (imported 2026-12-12). These titles enumerate several roles
+// («… разработчиков, аналитиков, дизайнеров»), so the ordered text heuristics pick the
+// first match instead of the channel's actual focus. Roles mirror the groups the
+// channels were imported into in channels.json.
+set('data-ai', ['analyst_job_geeklink']);
+set('business-analysis', ['analyst_consultant_1c_job']);
+set('backend', ['c_plus_plus_job_geeklink']);
+set('mobile', ['flutter_react_native_job']);
+set('devops', ['database_administrator_job']);
+set('leadership', ['manager_job_geeklink']);
+set('content', ['video_sound_job']);
+set('junior', ['junior_intern_job']);
+set('general-it', ['middle_job_it', 'senior_job_it']);
+set('other', ['sales_manager_job']);
+// Freelance/gig board imported from the @digitalcv post (2026-12-13): cross-role digital
+// work (design, copy, marketing, dev), so it belongs with the broad digital channels rather
+// than in marketing just because the handle contains "digital".
+set('general-it', ['digitaltender']);
 
 // Tags are secondary signals; role is already chosen.
 const tagRules = [
@@ -200,7 +218,11 @@ setType('redirect', ['pravkiforyou']);
 function classify(rec) {
   const handle = (rec.handle || '').toLowerCase();
   const title = rec.title || '';
-  const desc = rec.description || '';
+  // GeekLink-network boilerplate: every channel in that family repeats an ad for the posting
+  // bot («Разместить вакансию/резюме через бот …», followed by a contact). Left in, «резюме»
+  // turns all of them into career services, regardless of what they actually post. The whole
+  // line is publisher contact info, so the title is the real evidence afterwards.
+  const desc = (rec.description || '').replace(/💼?\s*разместить\s+вакансию\s*\/\s*резюме[\s\S]*$/i, ' ').trim();
   const clean = (s) => (s || '').replace(/https?:\/\/\S+/g, ' ').replace(/@[A-Za-z0-9_]+/g, ' ').replace(/\s+/g, ' ').trim();
   // Treat "_", "-" and letter/digit boundaries as separators so "php_jobs" → "php jobs" and "jobs1c" → "jobs 1c".
   const matchHandle = handle
@@ -214,11 +236,15 @@ function classify(rec) {
     procxx: 'high', machinee_learning: 'high', javachats: 'high', jsspeak: 'high', sysadm_in_job: 'high',
     linux_kal: 'high', fordev: 'high', jobgeeks: 'high', coding_ru: 'high', itlenta: 'high', tprogers: 'high',
     gogetajob: 'high', supapro: 'high', time2find: 'high',
+    c_plus_plus_job_geeklink: 'high', database_administrator_job: 'high',
+    manager_job_geeklink: 'high', video_sound_job: 'high', sales_manager_job: 'high',
     logic: 'medium', vezdeworker: 'medium', itkotiki: 'medium', techchina: 'medium',
     vmv31: 'low', dejobs: 'low', startupkitchen: 'low', codeforbeginners: 'low', freelance_vacancy: 'low',
   };
   const evidenceOv = {
     procxx: 'C++ chat; job posts go to @ProCxxJobs / @AlexFails.',
+    careerspace:
+      'Keep (mixed): ~50% of posts are vacancies; the rest is career content. Split posts — BL-4.',
     supapro: 'supapro.cxx — C++ beginner chat; links to the main @ProCxx chat.',
     machinee_learning: 'Machine learning chat (title: "Machine learning chat").',
     javachats: 'Java chat (title: "Java").',
@@ -336,8 +362,8 @@ const extra = {
   'https://t.me/+KWPbozpAXp1iMjQy': { handle: 'invite:KWPbozpAXp1iMjQy', title: 'Join group chat on Telegram', description: 'Private group chat; no public preview.', role: 'unknown', type: 'private', confidence: 'low' },
   'https://t.me/+PbMkU2XV5qoxMmUy': { handle: 'invite:PbMkU2XV5qoxMmUy', title: 'MilTech & IT Careers | ITExpert', description: 'Вакансії від ITExpert, MilTech та IT-компаній. Кар’єрні інсайти від рекрутерів.', role: 'general-it', type: 'vacancies', confidence: 'high' },
   'https://t.me/+0nEh-CcmN5U1NTBi': { handle: 'invite:0nEh-CcmN5U1NTBi', title: 'Федорова пишет', description: 'Контент-маркетолог: продвижение в СМИ, подкаст, медиа.', role: 'marketing', type: 'media', confidence: 'high' },
-  'https://t.me/addlist/YlFKTKFrX9wwYjQy': { handle: 'folder:YlFKTKFrX9wwYjQy', title: 'Telegram folder list', description: 'A Telegram folder list, not an individual channel.', role: 'unknown', type: 'folder', confidence: 'low' },
-  'https://t.me/addlist/CULqzEqRVS1iMjhi': { handle: 'folder:CULqzEqRVS1iMjhi', title: 'Telegram folder list', description: 'A Telegram folder list, not an individual channel.', role: 'unknown', type: 'folder', confidence: 'low' },
+  'https://t.me/+pK3bY69vzClkZDdi': { handle: 'invite:pK3bY69vzClkZDdi', title: 'Замечания и правки: вакансии в Digital, SMM и IT', description: 'Приятные Digital, SMM и IT вакансии ручной работы. Сеть promopoisk.com. Размещение вакансии: @perezvonyubot.', role: 'content', type: 'vacancies', confidence: 'high' },
+  'https://t.me/+t0FXfu2dPWQwMGEy': { handle: 'invite:t0FXfu2dPWQwMGEy', title: 'UI/UX Jobs | Работа | Вакансии | Удалёнка [IT MATCH]', description: 'Вакансии для UI/UX дизайнеров. Админ/реклама: @chezarius. Разместить вакансию: https://t.me/it_match_bot.', role: 'design', type: 'vacancies', confidence: 'high' },
 };
 
 const allUrls = [...new Set(sourceData.flatMap((g) => g.channels || []))];

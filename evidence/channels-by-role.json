@@ -1,57 +1,47 @@
 {
-  "generatedAt": "2026-12-12",
+  "generatedAt": "2026-12-13",
   "sourceFile": "channels.json",
   "method": "Each active public channel was visited through its t.me preview page (title, description, recent posts). Roles were assigned from the channel name, title, description and content. Private invite links were checked through their invite preview; links with no public metadata are marked unknown. The DEAD CHANNELS block from channels.json was verified live and is kept in a separate dead group.",
   "summary": {
-    "totalLinks": 484,
-    "activeLinks": 453,
-    "deadLinks": 31,
-    "publicChannels": 435,
-    "privateInvites": 16,
-    "folderLinks": 2,
-    "deadPublicChannels": 28,
-    "deadInviteLinks": 3,
+    "totalLinks": 358,
+    "activeLinks": 358,
+    "deadLinks": 0,
+    "publicChannels": 351,
+    "privateInvites": 7,
+    "folderLinks": 0,
+    "deadPublicChannels": 0,
+    "deadInviteLinks": 0,
     "deadCheckedAt": "2026-12-11",
     "byRole": {
-      "gamedev": 19,
-      "qa": 7,
+      "gamedev": 17,
+      "qa": 5,
       "business-analysis": 5,
-      "data-ai": 34,
-      "frontend": 25,
-      "backend": 85,
-      "mobile": 17,
-      "devops": 14,
-      "security": 10,
-      "design": 18,
+      "data-ai": 22,
+      "frontend": 17,
+      "backend": 64,
+      "mobile": 19,
+      "devops": 11,
+      "security": 6,
+      "design": 17,
       "product": 7,
       "project": 5,
       "leadership": 5,
-      "hr": 11,
+      "hr": 5,
       "marketing": 19,
       "content": 11,
       "web3": 12,
-      "onec-bitrix": 10,
+      "onec-bitrix": 11,
       "embedded": 2,
-      "junior": 19,
-      "relocation": 31,
-      "career-services": 8,
-      "general-it": 69,
-      "other": 6,
-      "unknown": 4,
-      "dead": 31
+      "junior": 18,
+      "relocation": 16,
+      "career-services": 5,
+      "general-it": 54,
+      "other": 5
     },
     "byType": {
-      "vacancies": 297,
-      "media": 38,
-      "redirect": 5,
+      "vacancies": 342,
       "mixed": 12,
-      "community": 33,
-      "education": 49,
-      "service": 12,
-      "inactive": 3,
-      "folder": 2,
-      "unknown": 2,
-      "dead": 31
+      "service": 4
     }
   },
   "roles": [
@@ -59,7 +49,7 @@
       "role": "gamedev",
       "label": "GameDev",
       "description": "Game development: programming, art, design, Unity/Unreal, QA inside gamedev.",
-      "count": 19,
+      "count": 17,
       "channels": [
         {
           "url": "https://t.me/devjobs",
@@ -135,13 +125,12 @@
           "title": "Вакансии GameDev, Unity и Unreal Engine разработчиков",
           "type": "vacancies",
           "status": "active",
-          "tags": [
-            "career"
-          ],
+          "tags": [],
           "confidence": "high",
-          "evidence": "💼 Разместить вакансию/резюме через бот: @it_jobs_resumes_bot Контакты https://t.me/Deniskuprin",
+          "evidence": "Title only: Вакансии GameDev, Unity и Unreal Engine разработчиков",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -338,36 +327,6 @@
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
-        },
-        {
-          "url": "https://t.me/progamedev",
-          "handle": "progamedev",
-          "telegram": "@progamedev",
-          "title": "Разработка игр 🍄",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Канал Артёма Коблова: @artkoblov Материалы о разработке, экспертные статьи и рассуждения автора о том и о сём. По рекламе: @unreal_alesia (всё официально, ставим маркировку) Только",
-          "sources": [
-            "https://potok.io/blog/hr-howto/gde-najti-programmista-20-kanalov-s-vakansiyami-dlya-razrabotchikov/"
-          ]
-        },
-        {
-          "url": "https://t.me/gamedev_vakansii",
-          "handle": "gamedev_vakansii",
-          "telegram": "@gamedev_vakansii",
-          "title": "Переходник",
-          "type": "redirect",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Title only: Переходник",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
         }
       ]
     },
@@ -375,7 +334,7 @@
       "role": "qa",
       "label": "QA / Testing",
       "description": "Manual and automated testing, QA engineering, test management.",
-      "count": 7,
+      "count": 5,
       "channels": [
         {
           "url": "https://t.me/forallqa",
@@ -411,6 +370,20 @@
           ]
         },
         {
+          "url": "https://t.me/qa_job_geeklink",
+          "handle": "qa_job_geeklink",
+          "telegram": "@qa_job_geeklink",
+          "title": "Вакансии QA/тестировщиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии QA/тестировщиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/qa_jobs",
           "handle": "qa_jobs",
           "telegram": "@qa_jobs",
@@ -439,52 +412,6 @@
           "sources": [
             "https://habr.com/ru/articles/919520/"
           ]
-        },
-        {
-          "url": "https://t.me/qa_automation",
-          "handle": "qa_automation",
-          "telegram": "@qa_automation",
-          "title": "QA — Automation",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Чат инженеров по автоматизации тестирования: обсуждаем код и фреймворки. Правила: t.me/qa_automation/72631 Связь: @iterkin Школа QA: @qa_guru QA-сообщества: @qa_ru @qa_fin @serious",
-          "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
-          ]
-        },
-        {
-          "url": "https://t.me/Serbian_QA_Hub",
-          "handle": "Serbian_QA_Hub",
-          "telegram": "@Serbian_QA_Hub",
-          "title": "Serbian QA Hub",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "relocation"
-          ],
-          "confidence": "high",
-          "evidence": "Community of QA specialists in Serbia — meetups, networking, knowledge sharing 💻🤝💡For any questions: @serbian_qa | https://linktr.ee/serbianQAHub",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/ermita_one",
-          "handle": "ermita_one",
-          "telegram": "@ermita_one",
-          "title": "QA Hacking | Ermita",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "security"
-          ],
-          "confidence": "high",
-          "evidence": "http://qahacking.ru/ - тренажеры для QA https://ermita.one/courses/ - курсы для QA и прочих. В этом канале - материалы для QA, анонсы выступлений, скидки на курсы, полезные ссылочк",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
         }
       ]
     },
@@ -494,6 +421,22 @@
       "description": "Business analysts, system analysts, requirements, BPMN.",
       "count": 5,
       "channels": [
+        {
+          "url": "https://t.me/analyst_consultant_1c_job",
+          "handle": "analyst_consultant_1c_job",
+          "telegram": "@analyst_consultant_1c_job",
+          "title": "Вакансии 1С-аналитиков и консультантов",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "onec-bitrix"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии 1С-аналитиков и консультантов",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
         {
           "url": "https://t.me/analyst_geeklink",
           "handle": "analyst_geeklink",
@@ -560,22 +503,6 @@
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
-        },
-        {
-          "url": "https://t.me/saba_hunter",
-          "handle": "saba_hunter",
-          "telegram": "@saba_hunter",
-          "title": "SABA - Системные и бизнес-аналитики",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Чат специалистов в сфере системного и бизнес-анализа. Правила в первом закреплённом сообщении. https://t.me/saba_hunter/256301 www.gosuslugi.ru/snet/67b3f9ff2a44e218399c36fc ➡️ Рек",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
         }
       ]
     },
@@ -583,8 +510,24 @@
       "role": "data-ai",
       "label": "Data Science / ML / AI",
       "description": "Data science, machine learning, AI, analytics, data engineering, SQL/BI.",
-      "count": 34,
+      "count": 22,
       "channels": [
+        {
+          "url": "https://t.me/analyst_job_geeklink",
+          "handle": "analyst_job_geeklink",
+          "telegram": "@analyst_job_geeklink",
+          "title": "Вакансии аналитиков, Data Analyst и Scientist",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "ba"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии аналитиков, Data Analyst и Scientist",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
         {
           "url": "https://t.me/bds_job",
           "handle": "bds_job",
@@ -902,198 +845,6 @@
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
-        },
-        {
-          "url": "https://t.me/chat_sql",
-          "handle": "chat_sql",
-          "telegram": "@chat_sql",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/machinee_learning",
-          "handle": "machinee_learning",
-          "telegram": "@machinee_learning",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Machine learning chat (title: \"Machine learning chat\").",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/vistehno",
-          "handle": "vistehno",
-          "telegram": "@vistehno",
-          "title": "Искусственный интеллект. Высокие технологии",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Наука, технологии, изобретения и урбанистика — прямо сейчас говорим о том, что уже скоро повлияет на каждого. админ - @haarrp @itchannels_telegram - 🔥 best channels РКН: clck.ru/3",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/ai_machinelearning_big_data",
-          "handle": "ai_machinelearning_big_data",
-          "telegram": "@ai_machinelearning_big_data",
-          "title": "Machinelearning",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Погружаемся в машинное обучение и Data Science Показываем как запускать любые LLm на пальцах. По всем вопросам - @haarrp @itchannels_telegram - 🔥 best channels Реестр РКН: clck.ru",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/artificialintelligencedl",
-          "handle": "artificialintelligencedl",
-          "telegram": "@artificialintelligencedl",
-          "title": "Artificial Intelligence",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "Artificial Intelligence admin - @haarrp @itchannels_telegram - 🔥 best it channels @ai_machinelearning_big_data - Machine learning channel @pythonl - Our Python channel @pythonlboo",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/bigdatai",
-          "handle": "bigdatai",
-          "telegram": "@bigdatai",
-          "title": "Big Data AI",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "@haarrp - админ Вопросы с собеседований по Machine Learning, Data Science, Deep Learning и Нейроннным сетям @data_analysis_ml - анализ данных @ai_machinelearning_big_data @itchanne",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+Mwv7DhEPNj5kODMy",
-          "handle": "invite:Mwv7DhEPNj5kODMy",
-          "telegram": null,
-          "title": "Библиотека машинного обучения и ИИ",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Библиотека машинного обучения и ИИ.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+y_viT9uBdftkZDFi",
-          "handle": "invite:y_viT9uBdftkZDFi",
-          "telegram": null,
-          "title": "Аналитик данных",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Аналитика данных, Data Science.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/machinelearning_books",
-          "handle": "machinelearning_books",
-          "telegram": "@machinelearning_books",
-          "title": "Машиннное обучение | Наука о данных Библиотека",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "админ - @workakkk @ai_machinelearning_big_data - Machine learning @itchannels_telegram - 🔥 лучшие ит-каналы @pythonl - Python @pythonlbooks - python книги 📚 @datascienceiot - ml ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/machinelearning_interview",
-          "handle": "machinelearning_interview",
-          "telegram": "@machinelearning_interview",
-          "title": "Machine learning Interview",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "ИИ, Rust, вайбкодинг, Data Science, Deep Learning и делюсь тем, что интересно и полезно&#33; Вопросы - @workakkk РКН: clck.ru/3FmwRz",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/machinelearning_ru",
-          "handle": "machinelearning_ru",
-          "telegram": "@machinelearning_ru",
-          "title": "Машинное обучение RU",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "Все о машинном обучении админ - @workakkk @data_analysis_ml - анализ даннных @ai_machinelearning_big_data - Machine learning @itchannels_telegram -лучшие ит-каналы @pythonl - Pytho",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/neural",
-          "handle": "neural",
-          "telegram": "@neural",
-          "title": "Neural Networks | Нейронные сети",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Все о машинном обучении По всем вопросам - @notxxx1 № 4959169263",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/sqlhub",
-          "handle": "sqlhub",
-          "telegram": "@sqlhub",
-          "title": "Data Science. SQL hub",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "По всем вопросам- @workakkk @itchannels_telegram - 🔥 лучшие ит-каналы @ai_machinelearning_big_data - Machine learning @pythonl - Python @pythonlbooks - python книги 📚 @datascienc",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
         }
       ]
     },
@@ -1101,7 +852,7 @@
       "role": "frontend",
       "label": "Frontend / Web",
       "description": "Frontend, JavaScript/TypeScript, React/Angular/Vue, HTML/CSS, web development.",
-      "count": 25,
+      "count": 17,
       "channels": [
         {
           "url": "https://t.me/angular_jobs",
@@ -1166,6 +917,20 @@
           ]
         },
         {
+          "url": "https://t.me/frontend_job_geeklink",
+          "handle": "frontend_job_geeklink",
+          "telegram": "@frontend_job_geeklink",
+          "title": "Вакансии Frontend-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Frontend-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/frontend_rabota",
           "handle": "frontend_rabota",
           "telegram": "@frontend_rabota",
@@ -1225,6 +990,22 @@
           "evidence": "Лучшие вакансии и заявки с фриланс бирж по верстке и фронтенду&#33; Связь: @Tigran1963",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+          ]
+        },
+        {
+          "url": "https://t.me/js_node_typescript_vue_job",
+          "handle": "js_node_typescript_vue_job",
+          "telegram": "@js_node_typescript_vue_job",
+          "title": "Вакансии JavaScript, Node.js, TypeScript, Vue.js",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "backend"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии JavaScript, Node.js, TypeScript, Vue.js",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -1338,163 +1119,6 @@
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
-        },
-        {
-          "url": "https://t.me/frontend_ru",
-          "handle": "frontend_ru",
-          "telegram": "@frontend_ru",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/javascript_jobs",
-          "handle": "javascript_jobs",
-          "telegram": "@javascript_jobs",
-          "title": "JavaScript Jobs — чат",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "JavaScript Jobs — чат для поиска работы и людей Правила оформления в закрепленном сообщении",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/jsspeak",
-          "handle": "jsspeak",
-          "telegram": "@jsspeak",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "JavaScript jobs/chat (title: \"Javascript Jobs\").",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/forwebdev",
-          "handle": "forwebdev",
-          "telegram": "@forwebdev",
-          "title": "For Web — фронтенд, дизайн, программирование",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "design"
-          ],
-          "confidence": "high",
-          "evidence": "Новости и полезности для фронтендеров",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/front_end_dev",
-          "handle": "front_end_dev",
-          "telegram": "@front_end_dev",
-          "title": "FrontEndDev",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "data-ai",
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "🚀 Статьи, новости, туториалы по frontend разработке. http://jem-space.ru Admin: @jem_jem Пишу в @five_a_m AI и вайбкод @vibe_and_ai Читать на парковке: https://max.ru/front_end_de",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/front_tester",
-          "handle": "front_tester",
-          "telegram": "@front_tester",
-          "title": "Frontend Tests",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa",
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "➡️ Сотрудничество: @haarrp @itchannels_telegram - 🔥 лучшие ит-каналы @javascriptv - продвинутый javascript @JavaScript_testit - js тесты @programming_books_it - бесплатные it книг",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/frontendbooksit",
-          "handle": "frontendbooksit",
-          "telegram": "@frontendbooksit",
-          "title": "Prog books",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "IT library. Библиотека программиста По всем вопросам- @notxxx1 @ai_machinelearning_big_data - машинное обучение @itchannels_telegram - 🔥 лучшие ит-каналы @pythonl - 🐍 @Artificial",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/frontendInterview",
-          "handle": "frontendInterview",
-          "telegram": "@frontendInterview",
-          "title": "Frontend Interview - собеседования по Javascript / Html / Css",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Канал для подготовки к собеседованиям по фронтенду Админ, сотрудничество, реклама: @seniorFrontPromo , @maria_seniorfront Купить рекламу: https://telega.in/c/frontendinterview Кана",
-          "sources": [
-            "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/hashdev",
-          "handle": "hashdev",
-          "telegram": "@hashdev",
-          "title": "Frontend Hash",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "admin @haarrp @pythonl - 🐍 @machinee_learning - chat @ArtificialIntelligencedl - AI @datascienceiot - ml 📚 @pythonlbooks - 📚 @hr_itwork -работа",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/javascriptv",
-          "handle": "javascriptv",
-          "telegram": "@javascriptv",
-          "title": "Javascript",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa",
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "По всем вопросам - @workakkk @itchannels_telegram - 🔥 лучшие ИТ-каналы @ai_machinelearning_big_data - машинное обучение @JavaScript_testit - js тесты @pythonl - 🐍 @ArtificialInte",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
         }
       ]
     },
@@ -1502,7 +1126,7 @@
       "role": "backend",
       "label": "Backend",
       "description": "Backend engineering and language-specific channels: Java, Python, PHP, Go, C/C++, C#, Ruby, Rust, Scala, etc.",
-      "count": 85,
+      "count": 64,
       "channels": [
         {
           "url": "https://t.me/alljvmjobs",
@@ -1519,6 +1143,34 @@
           "evidence": "Вакансии для Java, Scala, Kotlin, Clojure разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
             "https://geekjob.ru/content/channels"
+          ]
+        },
+        {
+          "url": "https://t.me/backend_job_geeklink",
+          "handle": "backend_job_geeklink",
+          "telegram": "@backend_job_geeklink",
+          "title": "Вакансии Backend-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Backend-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
+          "url": "https://t.me/c_plus_plus_job_geeklink",
+          "handle": "c_plus_plus_job_geeklink",
+          "telegram": "@c_plus_plus_job_geeklink",
+          "title": "Вакансии C++ разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии C++ разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -1710,6 +1362,20 @@
           ]
         },
         {
+          "url": "https://t.me/golang_job_geeklink",
+          "handle": "golang_job_geeklink",
+          "telegram": "@golang_job_geeklink",
+          "title": "Вакансии Golang-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Golang-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/golang_jobs",
           "handle": "golang_jobs",
           "telegram": "@golang_jobs",
@@ -1807,6 +1473,20 @@
           "evidence": "No public description (preview disabled).",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
+          ]
+        },
+        {
+          "url": "https://t.me/java_spring_job_geeklink",
+          "handle": "java_spring_job_geeklink",
+          "telegram": "@java_spring_job_geeklink",
+          "title": "Вакансии Java и Spring-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Java и Spring-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -1952,6 +1632,20 @@
           ]
         },
         {
+          "url": "https://t.me/net_c_sharp_job",
+          "handle": "net_c_sharp_job",
+          "telegram": "@net_c_sharp_job",
+          "title": "Вакансии C#, .NET-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии C#, .NET-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/nodejs_jobs",
           "handle": "nodejs_jobs",
           "telegram": "@nodejs_jobs",
@@ -1996,6 +1690,20 @@
           ]
         },
         {
+          "url": "https://t.me/php_symfony_laravel_job",
+          "handle": "php_symfony_laravel_job",
+          "telegram": "@php_symfony_laravel_job",
+          "title": "Вакансии PHP, Symfony, Laravel",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии PHP, Symfony, Laravel",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/ProCxxJobs",
           "handle": "ProCxxJobs",
           "telegram": "@ProCxxJobs",
@@ -2023,6 +1731,20 @@
           "evidence": "Лучшие вакансии для питонистов. По рекламе: @tproger_sales_bot Учиться у нас: https://proglib.io/w/908673cc Для обратной связи: @proglibrary_feeedback_bot Наши каналы: https://t.me",
           "sources": [
             "https://huntflow.media/it-vacancies-chats-and-channels/"
+          ]
+        },
+        {
+          "url": "https://t.me/python_django_job",
+          "handle": "python_django_job",
+          "telegram": "@python_django_job",
+          "title": "Вакансии Python и Django-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Python и Django-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -2144,6 +1866,20 @@
           "evidence": "Размещение вакансий бесплатно. Правила - https://t.me/ru_pythonjobs/25610 Только Python. Рекламы нет.",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+          ]
+        },
+        {
+          "url": "https://t.me/ruby_on_rails_job_geeklink",
+          "handle": "ruby_on_rails_job_geeklink",
+          "telegram": "@ruby_on_rails_job_geeklink",
+          "title": "Вакансии Ruby, Ruby on Rails разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Ruby, Ruby on Rails разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -2360,433 +2096,6 @@
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
-        },
-        {
-          "url": "https://t.me/golang_ru",
-          "handle": "golang_ru",
-          "telegram": "@golang_ru",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/golangl",
-          "handle": "golangl",
-          "telegram": "@golangl",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/javachats",
-          "handle": "javachats",
-          "telegram": "@javachats",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Java chat (title: \"Java\").",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/ProCxx",
-          "handle": "ProCxx",
-          "telegram": "@ProCxx",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "C++ chat; job posts go to @ProCxxJobs / @AlexFails.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/ru_python",
-          "handle": "ru_python",
-          "telegram": "@ru_python",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/rust_chats",
-          "handle": "rust_chats",
-          "telegram": "@rust_chats",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/supapro",
-          "handle": "supapro",
-          "telegram": "@supapro",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "supapro.cxx — C++ beginner chat; links to the main @ProCxx chat.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+zAIPzz2g29YxM2Uy",
-          "handle": "invite:zAIPzz2g29YxM2Uy",
-          "telegram": null,
-          "title": "Golang news",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Свежие новости и статьи для Go разработчиков.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/books_englishhh",
-          "handle": "books_englishhh",
-          "telegram": "@books_englishhh",
-          "title": "Rust Books",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "книги для всех Rust разработчиков",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/cpluscsharp",
-          "handle": "cpluscsharp",
-          "telegram": "@cpluscsharp",
-          "title": "Библиотека С# С++",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "https://t.me/+WgGTjeH0p1NjMDFi - ссылка на канал По всем вопросам- @workakkk @ai_machinelearning_big_data - Machine learning @itchannels_telegram - 🔥 лучшие ит-каналы @csharp_ci -",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/cpluspluc",
-          "handle": "cpluspluc",
-          "telegram": "@cpluspluc",
-          "title": "C++ Academy",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "По всем вопросам- @workakkk РКН: clck.ru/3FmxJF #VRHSZ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/csharp_1001_notes",
-          "handle": "csharp_1001_notes",
-          "telegram": "@csharp_1001_notes",
-          "title": "C# 1001 notes",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Регулярные короткие заметки по C# и .NET. Просто о сложном для каждого. admin - @haarrp",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/csharp_ci",
-          "handle": "csharp_ci",
-          "telegram": "@csharp_ci",
-          "title": "C# (C Sharp) programming",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "По всем вопросам- @notxxx1 Реестр РКН: https://clck.ru/3Fk3kb #VRHSZ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/golang_books",
-          "handle": "golang_books",
-          "telegram": "@golang_books",
-          "title": "Golang Books",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Библиотека Golang разработчика По всем вопросам- @haarrp @Golang_google - Golang @golangl - golang chat @GolangJobsit - golang channel jobs @golangtests golang tests @itchannels_te",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/golang_google",
-          "handle": "golang_google",
-          "telegram": "@golang_google",
-          "title": "Golang",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa"
-          ],
-          "confidence": "high",
-          "evidence": "admin - @haarrp https://t.me/golangl - golang чат https://t.me/golangtests go тесты https://t.me/ai_machinelearning_big_data машинное обучение @itchannels_telegram РКН: clck.ru/3Fm",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/golang_interview",
-          "handle": "golang_interview",
-          "telegram": "@golang_interview",
-          "title": "Golang вопросы собеседований",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "@notxxx1 - админ @Golang_google - Golang для разработчиков @itchannels_telegram - 🔥 лучшие из ит @golangl - chat @golangtests - golang tests @golang_jobsgo - go chat jobs @ai_mach",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/golangtests",
-          "handle": "golangtests",
-          "telegram": "@golangtests",
-          "title": "Go tests",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "По всем вопросам- @haarrp @itchannels_telegram - 🔥 полезные ит-каналы https://t.me/Golang_google - Golang программирование @golangl - golang chat @GolangJobsit - golang channel jo",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+RTziX6XCKy8wOWJi",
-          "handle": "invite:RTziX6XCKy8wOWJi",
-          "telegram": null,
-          "title": "C++ библиотека",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "C++ библиотека.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/java_library",
-          "handle": "java_library",
-          "telegram": "@java_library",
-          "title": "Java Books",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "Java Библиотека По всем вопросам- @notxxx1 @ai_machinelearning_big_data - machine learning @pythonl - Python @itchannels_telegram - 🔥 best it channels @ArtificialIntelligencedl - ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/java_quizes",
-          "handle": "java_quizes",
-          "telegram": "@java_quizes",
-          "title": "Java tests",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa",
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "Java задачи и тесты По всем вопросам- @workakkk @itchannels_telegram - 🔥 лучшие ит-каналы @pythonl - 🐍 @ai_machinelearning_big_data - ml @ArtificialIntelligencedl - AI @datascien",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/javalib",
-          "handle": "javalib",
-          "telegram": "@javalib",
-          "title": "Java библиотека",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Java коротко и по делу ☕️ Разборы кода, книги, статьи и задачи с собеседований. Реклама: @NadikaKir РКН: https://vk.cc/cJrT4A Биржа: https://telega.in/c/javalib/ ВК: https://vk.com",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/javatg",
-          "handle": "javatg",
-          "telegram": "@javatg",
-          "title": "Java",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "Самая актуальная информация по Java По всем вопросам- @haarrp @itchannels_telegram - 🔥 лучшие каналы @pythonl - 🐍 @ai_machinelearning_big_data - ml @ArtificialIntelligencedl - AI",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/phpshka",
-          "handle": "phpshka",
-          "telegram": "@phpshka",
-          "title": "PHP Academy",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "@workakkk - с вопросами",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/pro_python_code",
-          "handle": "pro_python_code",
-          "telegram": "@pro_python_code",
-          "title": "Python RU",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Все для python разработчиков админ - @haarrp @python_job_interview - Python собеседования @ai_machinelearning_big_data - машинное обучение @itchannels_telegram - 🔥 лучшие ит-канал",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/python_job_interview",
-          "handle": "python_job_interview",
-          "telegram": "@python_job_interview",
-          "title": "Python вопросы с собеседований",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "Вопросы с собеседований по Python @workakkk - админ @machinelearning_interview - вопросы с собесдований по Ml @pro_python_code - Python @data_analysis_ml - анализ данных на Python ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/pythonl",
-          "handle": "pythonl",
-          "telegram": "@pythonl",
-          "title": "Python/ django",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "по всем вопросам @workakkk @itchannels_telegram - 🔥 все ит каналы @ai_machinelearning_big_data -ML @ArtificialIntelligencedl -AI @datascienceiot - 📚 @pythonlbooks РКН: clck.ru/3F",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/pythonlbooks",
-          "handle": "pythonlbooks",
-          "telegram": "@pythonlbooks",
-          "title": "📚Python Books",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "data-ai"
-          ],
-          "confidence": "high",
-          "evidence": "📚 Python библиотека admin - @workakkk @ai_machinelearning_big_data - машинное обучение @programming_books_it - бесплатные it книги @pythonl - 🐍 @ArtificialIntelligencedl - AI @da",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/rust_code",
-          "handle": "rust_code",
-          "telegram": "@rust_code",
-          "title": "Rust",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Rust programming language По всем вопросам- @workakkk #VRHSZ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/python_job_board",
-          "handle": "python_job_board",
-          "telegram": "@python_job_board",
-          "title": "Python Jobs переехал",
-          "type": "redirect",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Канал-переходник",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
         }
       ]
     },
@@ -2794,7 +2103,7 @@
       "role": "mobile",
       "label": "Mobile",
       "description": "iOS, Android, Flutter/Dart, React Native, Xamarin, mobile development.",
-      "count": 17,
+      "count": 19,
       "channels": [
         {
           "url": "https://t.me/android_jobs",
@@ -2808,6 +2117,22 @@
           "evidence": "No public description (preview disabled).",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+          ]
+        },
+        {
+          "url": "https://t.me/android_kotlin_job_geeklink",
+          "handle": "android_kotlin_job_geeklink",
+          "telegram": "@android_kotlin_job_geeklink",
+          "title": "Вакансии Android, Kotlin разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "backend"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Android, Kotlin разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -2840,6 +2165,22 @@
           "evidence": "🇺🇿 Dart дастурлаш тилига алокадор болган иш уринлари эълон килинадигон канал 🇷🇺 Канал, посвящённый вакансиям, так или иначе относящимся к языку программирования Dart #Flutter #",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+          ]
+        },
+        {
+          "url": "https://t.me/flutter_react_native_job",
+          "handle": "flutter_react_native_job",
+          "telegram": "@flutter_react_native_job",
+          "title": "Вакансии Flutter, React Native разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "frontend"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Flutter, React Native разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -2892,6 +2233,20 @@
           "evidence": "Title only: UI/ASO дизайнер для мобильных приложений",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
+          ]
+        },
+        {
+          "url": "https://t.me/ios_swift_job",
+          "handle": "ios_swift_job",
+          "telegram": "@ios_swift_job",
+          "title": "Вакансии iOS, Swift разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии iOS, Swift разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -3047,24 +2402,6 @@
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
-        },
-        {
-          "url": "https://t.me/mobdevelop",
-          "handle": "mobdevelop",
-          "telegram": "@mobdevelop",
-          "title": "Мобильная разработка",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa",
-            "data-ai",
-            "frontend"
-          ],
-          "confidence": "high",
-          "evidence": "@haarrp - admin @itchannels_telegram - 🔥 лучшие ит-каналы @javascriptv - продвинутый javascript @JavaScript_testit - js тесты @programming_books_it - бесплатные it книги @ai_machi",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
         }
       ]
     },
@@ -3072,8 +2409,36 @@
       "role": "devops",
       "label": "DevOps / SRE / Sysadmin",
       "description": "DevOps, SRE, system administration, Linux, cloud, infrastructure.",
-      "count": 14,
+      "count": 11,
       "channels": [
+        {
+          "url": "https://t.me/database_administrator_job",
+          "handle": "database_administrator_job",
+          "telegram": "@database_administrator_job",
+          "title": "Вакансии DBA (PostgreSQL, MySQL, Oracle)",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии DBA (PostgreSQL, MySQL, Oracle)",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
+          "url": "https://t.me/devops_job_geeklink",
+          "handle": "devops_job_geeklink",
+          "telegram": "@devops_job_geeklink",
+          "title": "Вакансии DevOps и системных администраторов",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии DevOps и системных администраторов",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
         {
           "url": "https://t.me/devops_jobs",
           "handle": "devops_jobs",
@@ -3212,78 +2577,6 @@
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
-        },
-        {
-          "url": "https://t.me/bykvaadm",
-          "handle": "bykvaadm",
-          "telegram": "@bykvaadm",
-          "title": "Админим с Буквой",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Канал о системном администрировании, DevOps и немного Инфобеза. По всем вопросам обращаться к @bykva .",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/twhosting",
-          "handle": "twhosting",
-          "telegram": "@twhosting",
-          "title": "Timeweb.Hosting News",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Новости, обзоры продуктов и конкурсы от команды Timeweb Hosting. Timeweb Hosting - надежная платформа для размещения сайтов любой сложности и загруженности. Наш сайт: https://timew",
-          "sources": [
-            "https://timeweb.com/ru/community/articles/top-10-telegram-kanalov-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/devopsitsec",
-          "handle": "devopsitsec",
-          "telegram": "@devopsitsec",
-          "title": "DevOps",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "По всем вопросам- @workakkk @itchannels_telegram - 🔥 полезные ит-каналы https://t.me/Golang_google - Golang программирование @golangl - golang chat @GolangJobsit - golang channel ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+0WdB4uvOwCY0Mjdi",
-          "handle": "invite:0WdB4uvOwCY0Mjdi",
-          "telegram": null,
-          "title": "DevOps Docker",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Погружаемся в Docker.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+A8jY79rcyKJlYWY6",
-          "handle": "invite:A8jY79rcyKJlYWY6",
-          "telegram": null,
-          "title": "Linux Academy",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Linux Academy.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
         }
       ]
     },
@@ -3291,7 +2584,7 @@
       "role": "security",
       "label": "Information Security",
       "description": "InfoSec, AppSec, pentesting, SOC, cyber security, DevOps security.",
-      "count": 10,
+      "count": 6,
       "channels": [
         {
           "url": "https://t.me/appsec_job",
@@ -3376,79 +2669,17 @@
           ]
         },
         {
-          "url": "https://t.me/linux_kal",
-          "handle": "linux_kal",
-          "telegram": "@linux_kal",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "devops"
-          ],
-          "confidence": "high",
-          "evidence": "Всё о дистрибутиве Kali Linux; linked channel @linuxkalii.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/linuxkalii",
-          "handle": "linuxkalii",
-          "telegram": "@linuxkalii",
-          "title": "Kali Linux",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "devops"
-          ],
-          "confidence": "high",
-          "evidence": "@linux_kal наш чат По всем вопросам- @workakkk @ai_machinelearning_big_data - машинное обучение @itchannels_telegram - 🔥 главные ресурсы для хакера @programming_books_it - бесплат",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/cisoclub",
-          "handle": "cisoclub",
-          "telegram": "@cisoclub",
-          "title": "CISOCLUB - кибербезопасность и ИТ",
-          "type": "media",
+          "url": "https://t.me/pentest_appsec_devsecops_job",
+          "handle": "pentest_appsec_devsecops_job",
+          "telegram": "@pentest_appsec_devsecops_job",
+          "title": "Pentest, AppSec, DevSecOps - Вакансии безопасников",
+          "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "Медиа для специалистов по кибербезопасности и информационным технологиям. Для связи: info@cisoclub.ru Мы в MAX: https://max.ru/cisoclub Подробнее о нас: https://cisoclub.ru/about/ ",
+          "evidence": "Title only: Pentest, AppSec, DevSecOps - Вакансии безопасников",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/dataleak",
-          "handle": "dataleak",
-          "telegram": "@dataleak",
-          "title": "Утечки информации",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Знаем про утечки все&#33; Рекламы нет. Ничего не продаем, не раздаем, никаких ботов и пробива у нас нет. Вопросы \"где взять базу?\" и \"сколько стоит реклама?\" - бан. Админ: @ashotog",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/exploitex",
-          "handle": "exploitex",
-          "telegram": "@exploitex",
-          "title": "Эксплойт",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Главное медиа об интернет-культуре и технологиях. Больше интересного на https://exploit.media Написать в редакцию: @exploitex_bot Сотрудничество: @todaycast РКН: https://clck.ru/3F",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://t.me/geeklink_ru/582"
           ]
         }
       ]
@@ -3457,8 +2688,22 @@
       "role": "design",
       "label": "Design / UX-UI / 3D",
       "description": "Product, UI/UX, graphic, motion, 3D/CG design and design communities.",
-      "count": 18,
+      "count": 17,
       "channels": [
+        {
+          "url": "https://t.me/animator_modeller_2d_3d_job",
+          "handle": "animator_modeller_2d_3d_job",
+          "telegram": "@animator_modeller_2d_3d_job",
+          "title": "Вакансии аниматоров/моделлеров/художников 2D и 3D",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии аниматоров/моделлеров/художников 2D и 3D",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
         {
           "url": "https://t.me/cgfreelance",
           "handle": "cgfreelance",
@@ -3601,6 +2846,20 @@
           ]
         },
         {
+          "url": "https://t.me/+t0FXfu2dPWQwMGEy",
+          "handle": "invite:t0FXfu2dPWQwMGEy",
+          "telegram": null,
+          "title": "UI/UX Jobs | Работа | Вакансии | Удалёнка [IT MATCH]",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии для UI/UX дизайнеров. Админ/реклама: @chezarius. Разместить вакансию: https://t.me/it_match_bot.",
+          "sources": [
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+          ]
+        },
+        {
           "url": "https://t.me/jobs_design",
           "handle": "jobs_design",
           "telegram": "@jobs_design",
@@ -3666,6 +2925,20 @@
           ]
         },
         {
+          "url": "https://t.me/ux_ui_graph_designers_job",
+          "handle": "ux_ui_graph_designers_job",
+          "telegram": "@ux_ui_graph_designers_job",
+          "title": "Вакансии дизайнеров (UX/UI, web, графических)",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии дизайнеров (UX/UI, web, графических)",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/uxui_jobs",
           "handle": "uxui_jobs",
           "telegram": "@uxui_jobs",
@@ -3679,69 +2952,6 @@
           ],
           "confidence": "high",
           "evidence": "Размещай вакансии и запросы на поиск работы по направлению UX, UI, Product design. #️⃣ Отмечаем посты тегами #вакансия, #резюме 📌 Правила в закрепе 👨‍💻 По всем вопросам - @olego",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/blender_ru",
-          "handle": "blender_ru",
-          "telegram": "@blender_ru",
-          "title": "Blender_ru: вопрос-ответ.",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Первое сообщество Blender в Telegram. Наши ресурсы t.me/addlist/3VflrwjlYmYzYTBi ‼️Правила - /rules 📰Канал @blender_info 💬Болталка @blender_ru_talks 💻Кодеры @blen_coders 🖼Галер",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/desgangchat",
-          "handle": "desgangchat",
-          "telegram": "@desgangchat",
-          "title": "Designer Chat",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "content"
-          ],
-          "confidence": "high",
-          "evidence": "Самый крупный чат дизайнеров и контент-мейкеров в СНГ Реклама: @tobgnagsed Бан/Разбан: @maunter 🐤 В чате запрещается: Флуд / Спам / Буллинг / Эротика / Реклама / Политика",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/figmachat",
-          "handle": "figmachat",
-          "telegram": "@figmachat",
-          "title": "Фигма-чат",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "content",
-            "remote"
-          ],
-          "confidence": "high",
-          "evidence": "Неофициальный чат о сложных вопросах про редактор. Без дизайна и рекламы. Правила и удаление постов t.me/figmachat/135583 Попал в мьют? Разблокируйся @slashdbot Другие чаты: @desig",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/uiux_jb",
-          "handle": "uiux_jb",
-          "telegram": "@uiux_jb",
-          "title": "UI/UX Jobs | Переходник",
-          "type": "redirect",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Title only: UI/UX Jobs | Переходник",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
@@ -3824,6 +3034,22 @@
           ]
         },
         {
+          "url": "https://t.me/product_project_job",
+          "handle": "product_project_job",
+          "telegram": "@product_project_job",
+          "title": "Вакансии Product и Project-менеджеров",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "project"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Product и Project-менеджеров",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/productjobgo",
           "handle": "productjobgo",
           "telegram": "@productjobgo",
@@ -3853,20 +3079,6 @@
           "evidence": "Работа для людей, которые отвечают за успех цифрового продукта на рынке При размещении вакансии обязательно указывайте зарплатную вилку.",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/+iqf_L-lmNhpmMGY0",
-          "handle": "invite:iqf_L-lmNhpmMGY0",
-          "telegram": null,
-          "title": "solo.vlad",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "medium",
-          "evidence": "Создаю продукты с людьми и агентами. Пишу про UX, AI и маркетинг.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
         }
       ]
@@ -4020,6 +3232,20 @@
           ]
         },
         {
+          "url": "https://t.me/manager_job_geeklink",
+          "handle": "manager_job_geeklink",
+          "telegram": "@manager_job_geeklink",
+          "title": "Вакансии директоров, менеджеров в IT",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии директоров, менеджеров в IT",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/teamlead_job_it",
           "handle": "teamlead_job_it",
           "telegram": "@teamlead_job_it",
@@ -4028,27 +3254,13 @@
           "status": "active",
           "tags": [
             "ba",
-            "design",
-            "career"
+            "design"
           ],
           "confidence": "high",
-          "evidence": "💼 Разместить вакансию/резюме через бот: @it_jobs_resumes_bot Контакты https://t.me/Deniskuprin",
+          "evidence": "Title only: Вакансии для Lead разработчиков, аналитиков, дизайнеров",
           "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/teamleadchat",
-          "handle": "teamleadchat",
-          "telegram": "@teamleadchat",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
+            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov",
+            "https://t.me/geeklink_ru/582"
           ]
         }
       ]
@@ -4057,7 +3269,7 @@
       "role": "hr",
       "label": "HR / Recruiting",
       "description": "HR, recruiting, talent acquisition, HR tech and HR careers.",
-      "count": 11,
+      "count": 5,
       "channels": [
         {
           "url": "https://t.me/digital_hr",
@@ -4093,6 +3305,20 @@
           ]
         },
         {
+          "url": "https://t.me/hr_recruiter_job_geeklink",
+          "handle": "hr_recruiter_job_geeklink",
+          "telegram": "@hr_recruiter_job_geeklink",
+          "title": "Вакансии IT-рекрутеров и HR-менеджеров",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии IT-рекрутеров и HR-менеджеров",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/HRTech_Jobs",
           "handle": "HRTech_Jobs",
           "telegram": "@HRTech_Jobs",
@@ -4120,106 +3346,6 @@
           "evidence": "No public description (preview disabled).",
           "sources": [
             "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/HRArchitect",
-          "handle": "HRArchitect",
-          "telegram": "@HRArchitect",
-          "title": "HR-архитектор",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "leadership"
-          ],
-          "confidence": "high",
-          "evidence": "Все о цифровой трансформации HR: - инструменты; - вакансии; - новости HRTech; - бесплатные вебинары и скидки на конференции. Записаться на курс: https://hr-kafedra.com/architect/ А",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/hrtechnology",
-          "handle": "hrtechnology",
-          "telegram": "@hrtechnology",
-          "title": "Поток",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Умные HR-решения для управления персоналом и развития талантов. Мы рассказываем о цифровых инструментах, а также публикуем мероприятия и статьи. Сотрудничество: blog@potok.io Сайт ",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/HRTechRU",
-          "handle": "HRTechRU",
-          "telegram": "@HRTechRU",
-          "title": "HRTech | Технологии для управления персоналом",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Канал Виктории Пискаревой и проекта HRTech Собираем и публикуем новости, обзоры, исследования HRTech рынка и HRTech решений РКН: https://vk.cc/cHknuF По вопросам и консультациям: @",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/newhr",
-          "handle": "newhr",
-          "telegram": "@newhr",
-          "title": "NEWHR — решаем задачи бизнеса с помощью найма",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "NEWHR — международное рекрутинговое агентство 👉 Помогаем решать задачи бизнеса с помощью найма 👉 Делаем публичные и заказные исследования рынка 📩 contact@new.hr Наш канал про ре",
-          "sources": [
-            "https://gb.ru/blog/telegram-kanaly-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://t.me/superjobhr",
-          "handle": "superjobhr",
-          "telegram": "@superjobhr",
-          "title": "SuperJob - HR",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Официальный телеграм-канал SuperJob для HR-специалистов, где мы делимся новостями и обзорами рынка труда, экспертизой по рынку труда и всем связанным с ним темам. По всем вопросам ",
-          "sources": [
-            "https://potok.io/blog/hr-howto/gde-najti-programmista-20-kanalov-s-vakansiyami-dlya-razrabotchikov/"
-          ]
-        },
-        {
-          "url": "https://t.me/SuperJobKD",
-          "handle": "SuperJobKD",
-          "telegram": "@SuperJobKD",
-          "title": "SuperJob - кадры",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Официальный телеграм-канал SuperJob для специалистов по кадрам, где мы делимся новостями и обзорами рынка труда, экспертизой по рынку труда и всем связанным с ним темам. По всем во",
-          "sources": [
-            "https://potok.io/blog/hr-howto/gde-najti-programmista-20-kanalov-s-vakansiyami-dlya-razrabotchikov/"
-          ]
-        },
-        {
-          "url": "https://telegram.me/+jw3MbIRCSMY2MjUy",
-          "handle": "invite:jw3MbIRCSMY2MjUy",
-          "telegram": null,
-          "title": "Хантфлоу",
-          "type": "service",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Здесь любят и понимают HR-специалистов, а также помогают нанимать лучших в сильные команды.",
-          "sources": [
-            "https://huntflow.media/it-vacancies-chats-and-channels/"
           ]
         }
       ]
@@ -4325,6 +3451,20 @@
           ]
         },
         {
+          "url": "https://t.me/marketing_job_geeklink",
+          "handle": "marketing_job_geeklink",
+          "telegram": "@marketing_job_geeklink",
+          "title": "Вакансии маркетологов",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии маркетологов",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/marketing_jobs",
           "handle": "marketing_jobs",
           "telegram": "@marketing_jobs",
@@ -4351,7 +3491,8 @@
           "confidence": "high",
           "evidence": "Здесь выкладываю вакансии из digital-отрасли с минимальной зарплатой 100 000 рублей. Другие каналы: @seohr @digitalcv @devshr Чат для обсуждений: @hr_chat Как выложить вакансию: t.",
           "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
+            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii",
+            "https://t.me/digitalcv"
           ]
         },
         {
@@ -4420,6 +3561,20 @@
           ]
         },
         {
+          "url": "https://t.me/smm_seo_serm_crm_job",
+          "handle": "smm_seo_serm_crm_job",
+          "telegram": "@smm_seo_serm_crm_job",
+          "title": "Вакансии SMM, SEO, SERM, CRM, Email",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии SMM, SEO, SERM, CRM, Email",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/stage_first",
           "handle": "stage_first",
           "telegram": "@stage_first",
@@ -4433,6 +3588,22 @@
           "evidence": "Стажировки, релокейты, гранты в SMM, маркетинге и бизнесе от Сингапура до Мадагаскара. Сотрудничество: @zubar89 Размещение вакансий (1500р) и другие вопросы: @zubar89 Канал включён",
           "sources": [
             "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
+          ]
+        },
+        {
+          "url": "https://t.me/targeting_job",
+          "handle": "targeting_job",
+          "telegram": "@targeting_job",
+          "title": "Вакансии таргетологов и контекстологов",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "content"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии таргетологов и контекстологов",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -4477,48 +3648,6 @@
           "evidence": "Job-posting bot link; part of a digital/media vacancy network.",
           "sources": [
             "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
-        },
-        {
-          "url": "https://t.me/+0nEh-CcmN5U1NTBi",
-          "handle": "invite:0nEh-CcmN5U1NTBi",
-          "telegram": null,
-          "title": "Федорова пишет",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Контент-маркетолог: продвижение в СМИ, подкаст, медиа.",
-          "sources": [
-            "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://t.me/thepartnerkin?utm_source=blog&utm_medium=perelink&utm_campaign=tg_promo&utm_content=telegram-kanaly-it-vakancii",
-          "handle": "thepartnerkin",
-          "telegram": "@thepartnerkin",
-          "title": "Partnerkin | Арбитраж трафика",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "⚡️ Увеличивайте свой профит в PropellerAds ⚡️ — 12 млрд показов в день в 195+ ГЕО — Таргетинг по Интересам для Пушей — Супер-конвертящий Direct Click трафик для Onclick кампаний Ре",
-          "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
-        },
-        {
-          "url": "https://t.me/maed_online_marketeer",
-          "handle": "maed_online_marketeer",
-          "telegram": "@maed_online_marketeer",
-          "title": "Академия маркетинга MAED.",
-          "type": "education",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Онлайн-академия, созданная маркетологами для маркетологов. Сайт MAED → https://shorturl.at/kgAft",
-          "sources": [
-            "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
           ]
         }
       ]
@@ -4578,6 +3707,20 @@
           ]
         },
         {
+          "url": "https://t.me/editor_job",
+          "handle": "editor_job",
+          "telegram": "@editor_job",
+          "title": "Вакансии редакторов, копирайтеров, рерайтеров",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии редакторов, копирайтеров, рерайтеров",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/forallmedia",
           "handle": "forallmedia",
           "telegram": "@forallmedia",
@@ -4593,6 +3736,20 @@
           "evidence": "Вакансии для редакторов, журналистов, копирайтеров и контент-менеджеров. По вопросам рекламы и размещения вакансий: ad@new.hr № 5212775562",
           "sources": [
             "https://geekjob.ru/content/channels"
+          ]
+        },
+        {
+          "url": "https://t.me/+pK3bY69vzClkZDdi",
+          "handle": "invite:pK3bY69vzClkZDdi",
+          "telegram": null,
+          "title": "Замечания и правки: вакансии в Digital, SMM и IT",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Приятные Digital, SMM и IT вакансии ручной работы. Сеть promopoisk.com. Размещение вакансии: @perezvonyubot.",
+          "sources": [
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
           ]
         },
         {
@@ -4645,6 +3802,20 @@
           ]
         },
         {
+          "url": "https://t.me/video_sound_job",
+          "handle": "video_sound_job",
+          "telegram": "@video_sound_job",
+          "title": "Вакансии видеомонтаж и звук",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии видеомонтаж и звук",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/Work4writers",
           "handle": "Work4writers",
           "telegram": "@Work4writers",
@@ -4657,48 +3828,6 @@
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
-        },
-        {
-          "url": "https://t.me/chatcopywriters/1",
-          "handle": "chatcopywriters",
-          "telegram": "@chatcopywriters",
-          "title": "Копирайтеры",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "ТОП-1 чат копирайтеров Рунета Обмениваемся опытом Делимся полезной информацией Находим работодателей и исполнителей Для связи - @chatcopywriters_bot Правила чата https://t.me/chatc",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/kopirayt",
-          "handle": "kopirayt",
-          "telegram": "@kopirayt",
-          "title": "Копирайтинг",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Копирайтинг - Для самых любопытных. Не бойтесь развиваться! Не стесняйтесь помогать друг другу! 👁‍🗨 Для любопытных ┍ @DevOfftop ┞ @Etichny_khaking ┞ @Neyronnye_Seti ┞ @ChatAssemb",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/pravkiforyou",
-          "handle": "pravkiforyou",
-          "telegram": "@pravkiforyou",
-          "title": "Замечания и правки",
-          "type": "redirect",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "Channel \"Замечания и правки\" links to a private replacement channel.",
-          "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
-          ]
         }
       ]
     },
@@ -4708,6 +3837,20 @@
       "description": "Crypto, blockchain, Ethereum, Solidity, DeFi, Web3 jobs.",
       "count": 12,
       "channels": [
+        {
+          "url": "https://t.me/blockchain_solidity_job",
+          "handle": "blockchain_solidity_job",
+          "telegram": "@blockchain_solidity_job",
+          "title": "Вакансии Blockchain-разработчиков. Solidity",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Blockchain-разработчиков. Solidity",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
         {
           "url": "https://t.me/bloconomica",
           "handle": "bloconomica",
@@ -4881,20 +4024,6 @@
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
-        },
-        {
-          "url": "https://t.me/logic",
-          "handle": "logic",
-          "telegram": "@logic",
-          "title": "",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "medium",
-          "evidence": "Live title \"hud\": Founder @SwiftExchanges, vouches @Honored; crypto channel, not a job board.",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
         }
       ]
     },
@@ -4902,8 +4031,22 @@
       "role": "onec-bitrix",
       "label": "1C / Bitrix / ERP",
       "description": "1C and Bitrix developers, ERP implementation and support.",
-      "count": 10,
+      "count": 11,
       "channels": [
+        {
+          "url": "https://t.me/bitrix_1c_job",
+          "handle": "bitrix_1c_job",
+          "telegram": "@bitrix_1c_job",
+          "title": "Вакансии 1С и Bitrix-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии 1С и Bitrix-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
         {
           "url": "https://t.me/bitrix24_work",
           "handle": "bitrix24_work",
@@ -5096,7 +4239,7 @@
       "role": "junior",
       "label": "Junior / Internship",
       "description": "Cross-role channels for juniors, interns, trainees and first-job seekers.",
-      "count": 19,
+      "count": 18,
       "channels": [
         {
           "url": "https://t.me/DevZoneJunior",
@@ -5207,6 +4350,23 @@
           "evidence": "Вакансии на удалёнку для джунов и стажеров в IT & Digital с различных работных сайтов 🐱 Разместить вакансию: @irademidovna Реклама: @irademidovna Регистрация в перечне РКН: https:",
           "sources": [
             "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
+          ]
+        },
+        {
+          "url": "https://t.me/junior_intern_job",
+          "handle": "junior_intern_job",
+          "telegram": "@junior_intern_job",
+          "title": "Вакансии Junior разработчиков, аналитиков, дизайнеров",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "ba",
+            "design"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Junior разработчиков, аналитиков, дизайнеров",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -5371,38 +4531,6 @@
           "sources": [
             "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
           ]
-        },
-        {
-          "url": "https://t.me/jun_and_job",
-          "handle": "jun_and_job",
-          "telegram": "@jun_and_job",
-          "title": "Джун и Джоб",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Телеграм-канал про старт и развитие карьеры в IT для тех, кто хочет расти в айти и зарабатывать больше 💰",
-          "sources": [
-            "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/junior_dou_ua",
-          "handle": "junior_dou_ua",
-          "telegram": "@junior_dou_ua",
-          "title": "Junior дайджест dou.ua",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Актуальна інформація про безкоштовні курси, стажування, інтернатури від українських ІТ-компаній. Адмін: events@dou.ua Додати стажування: https://dou.ua/calendar/add/ Умови розміщен",
-          "sources": [
-            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
-          ]
         }
       ]
     },
@@ -5410,7 +4538,7 @@
       "role": "relocation",
       "label": "Relocation / Jobs Abroad",
       "description": "Relocation, emigration, expat life, jobs abroad and location-specific job channels.",
-      "count": 31,
+      "count": 16,
       "channels": [
         {
           "url": "https://t.me/brain_drain_ru",
@@ -5520,6 +4648,22 @@
           "evidence": "How to post a job? Write to the chat https://t.me/montenergo_it your vacancy with the tags #vacancy or #cv Как опубликовать вакансию? Пишите в чат https://t.me/montenergo_it свою в",
           "sources": [
             "https://habr.com/ru/articles/919520/"
+          ]
+        },
+        {
+          "url": "https://t.me/relocate_job_geeklink",
+          "handle": "relocate_job_geeklink",
+          "telegram": "@relocate_job_geeklink",
+          "title": "Релокация. Вакансии и резюме IT-специалистов.",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "career"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Релокация. Вакансии и резюме IT-специалистов.",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -5648,249 +4792,6 @@
           "sources": [
             "https://t-j.ru/short/tg-it-jobs/"
           ]
-        },
-        {
-          "url": "https://t.me/GeorgiaRelocated",
-          "handle": "GeorgiaRelocated",
-          "telegram": "@GeorgiaRelocated",
-          "title": "🇬🇪Georgia expats | релокация экспаты в 🇬🇪Грузии - IT и не IT - форум/чат",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Гайд по релокации в Грузию: https://t.me/GeorgiaRelocated/2054 Реклама - @wow_alena Полезные чаты: https://t.me/GeorgiaRelocated/31524 Чаты переехавших в СФЕРЕ IT: IT Грузия: @comm",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/helpemigrant",
-          "handle": "helpemigrant",
-          "telegram": "@helpemigrant",
-          "title": "Эмиграция БЕЗ удаленки 🌍⚒",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "remote"
-          ],
-          "confidence": "high",
-          "evidence": "Пространство для тех, кто эмигрировал не имея удаленной работы или только планирует переезд. Делитесь своими историями ⬇️ 📲 Бот обратной связи: @feedback_2_bot 📲 По рекламе: @joy",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/hub_cy",
-          "handle": "hub_cy",
-          "telegram": "@hub_cy",
-          "title": "THE HUB",
-          "type": "community",
-          "status": "active",
-          "tags": [
-            "content"
-          ],
-          "confidence": "high",
-          "evidence": "Организаторы: @SergTsyp (Сергей Цыпцын) Точка IT-сборки на Кипре, бесконечный нетворкинг плюс топовый контент: ИИ, стартапы, финтех и многое другое. Вся инфо тут: https://t.me/hub_",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/itconnectbelgrade",
-          "handle": "itconnectbelgrade",
-          "telegram": "@itconnectbelgrade",
-          "title": "IT Connect",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "https://www.itconnect.community IT комьюнити в Белграде: — Оффлайн-мероприятия :) — Объединеняем людей, развиваем сеть контактов, делимся экспертизой. Поддержать https://buymeacoff",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/itkazahstan",
-          "handle": "itkazahstan",
-          "telegram": "@itkazahstan",
-          "title": "Айтишники в Казахстане",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Группа для айтишников и прочих работников умственного труда для нетворкинга, коливинга, поиска работы, обмена клиентами и помощи в прочих оргвопросах. Публикуйте свои вакансии и ли",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/montenegro_it_events",
-          "handle": "montenegro_it_events",
-          "telegram": "@montenegro_it_events",
-          "title": "Montenegro IT Events",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Все самые свежие и сочные евенты только тут от сообществ @montenergo_it и @itbranchhouse Как опубликовать евент? Пишите в чат https://t.me/montenergo_it свой евент с тэгам #event и",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/montenergo_it",
-          "handle": "montenergo_it",
-          "telegram": "@montenergo_it",
-          "title": "Montenegro IT",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "YouTube - https://youtube.com/@montenegro_it Show - https://t.me/montenegro_it_show Jobs - https://t.me/montenegro_it_jobs Events - https://t.me/montenegro_it_events Market - https",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/careernoborders",
-          "handle": "careernoborders",
-          "telegram": "@careernoborders",
-          "title": "Career No Borders 🚀Карьера глобально. Без иллюзий",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "hr",
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Авторский канал IT рекрутерки Натальи Лаловой Нанимаю сильных специалистов и честно показываю, как устроен рынок изнутри. Офферы. LinkedIn. Релокация. Без нытья. Без воды. Старт зд",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/digitalbroccoli",
-          "handle": "digitalbroccoli",
-          "telegram": "@digitalbroccoli",
-          "title": "Brocli: зарубежный фриланс | лайфхаки",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Канал про зарубежный рынок: фриланс, бизнес, творчество. Автор Миля Котлярова — @mkotery Гайды про выход на зарубежный фриланс и оплаты: https://t.me/invoice2026bot?start=w51341141",
-          "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/digitalnomadsdv",
-          "handle": "digitalnomadsdv",
-          "telegram": "@digitalnomadsdv",
-          "title": "Цифровые кочевники | Digital Nomads",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Глобальное сообщество цифровых кочевников. Собираем здесь лайфхаки, новости, полезные ссылки и вакансии по странам для digital nomads. Рекламу не делаем ❌",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/ekspat_info",
-          "handle": "ekspat_info",
-          "telegram": "@ekspat_info",
-          "title": "Экспат - эмиграция, релокация, переезд на ПМЖ заграницу",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Авторский канал для тех, кто хочет переехать на ПМЖ заграницу Помогу сэкономить время, деньги и нервы По любым вопросам: @ekspat_admin",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/+TUFeUa6ygutAkcEG",
-          "handle": "invite:TUFeUa6ygutAkcEG",
-          "telegram": null,
-          "title": "Эмигрицепс",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Авторский блог. Полезная информация для тех, кто хочет уехать из России.",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/relocate_easy",
-          "handle": "relocate_easy",
-          "telegram": "@relocate_easy",
-          "title": "Релокация просто",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "✈️ Авторский канал по эмиграции/релокации: 🔹️ Гайды для переезда 🔹️ Подкасты с живыми кейсами 🔹️ Всё о ВНЖ и ПМЖ 🔹️ о Digital Nomad и Startup 🔹️ Гражданство По вопросу сотрудн",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/relocate_serbia",
-          "handle": "relocate_serbia",
-          "telegram": "@relocate_serbia",
-          "title": "Очнулся в Сербии",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "ba",
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Авторский канал о переезде в Сербию: личный опыт, достижения и неудачи, ВНЖ, работа, недвижимость, аналитика, новости. Поделиться ссылкой на канал: https://t.me/+8UvACKSLsD8wZDE0 Р",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/RelocationDEV",
-          "handle": "RelocationDEV",
-          "telegram": "@RelocationDEV",
-          "title": "RelocationDEV by GeeckoMove",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Свежие новости: как и куда уехать, где получить ВНЖ и как забрать котика с собой. По любым вопросам: @AdmGeeckoMove @Elena112Belonogova",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        },
-        {
-          "url": "https://t.me/studyqa",
-          "handle": "studyqa",
-          "telegram": "@studyqa",
-          "title": "Стадика — стажировки, стипендии, обучение",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "junior",
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "📍 Крупнейшее медиа в Сети про образование и карьеру за рубежом #7994987244 РКН: https://clck.ru/3FYZrq ➡️ Сотрудничество и реклама: @studyqa_questions_bot ➡️ Помощь в поступлении:",
-          "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
         }
       ]
     },
@@ -5898,7 +4799,7 @@
       "role": "career-services",
       "label": "Career Services / Job Platforms",
       "description": "Career support, resumes, referrals, mentoring, job-search platforms.",
-      "count": 8,
+      "count": 5,
       "channels": [
         {
           "url": "https://t.me/huggabletalents",
@@ -5918,22 +4819,6 @@
           ]
         },
         {
-          "url": "https://t.me/budujobs",
-          "handle": "budujobs",
-          "telegram": "@budujobs",
-          "title": "БУДУ",
-          "type": "service",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Помогаем строить здоровые отношения с работой Все вакансии: https://budu.jobs Сотрудничество и реклама: @chudin_andrey Вопросы и помощь: @leruusha Размещение вакансий: https://yo.b",
-          "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
-        },
-        {
           "url": "https://t.me/careerspace",
           "handle": "careerspace",
           "telegram": "@careerspace",
@@ -5944,23 +4829,9 @@
             "marketing"
           ],
           "confidence": "high",
-          "evidence": "Помогли 5740+ людям найти любимую работу в формате онлайн-чата Напишите нам и подберите тариф карьерной поддержки https://t.me/nastya_careerspace_bot По рекламе и размещению ваканс",
+          "evidence": "Keep (mixed): ~50% of posts are vacancies; the rest is career content. Split posts — BL-4.",
           "sources": [
             "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
-          ]
-        },
-        {
-          "url": "https://t.me/digitalcv",
-          "handle": "digitalcv",
-          "telegram": "@digitalcv",
-          "title": "Digital CV - резюме специалистов",
-          "type": "service",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Как опубликовать резюме: t.me/digitalcv/11 Все вакансии @seohr Хорошая зп @over100 Вакансии для разработчиков @devshr Разовые работы и фриланс @digitaltender",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
         },
         {
@@ -6004,20 +4875,6 @@
           "sources": [
             "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
           ]
-        },
-        {
-          "url": "https://t.me/Solvery",
-          "handle": "Solvery",
-          "telegram": "@Solvery",
-          "title": "Солвери | Айтишники о карьере, росте и провалах",
-          "type": "service",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Senior и Middle+ IT-специалисты делятся знаниями и дают советы, которые работают. С их опытом вы быстрее войдёте в IT, смените работу или справитесь со сложной задачей. Выбрать мен",
-          "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
         }
       ]
     },
@@ -6025,7 +4882,7 @@
       "role": "general-it",
       "label": "General IT / Mixed",
       "description": "Broad IT/digital job channels covering several roles, or company-wide tech vacancies.",
-      "count": 69,
+      "count": 54,
       "channels": [
         {
           "url": "https://t.me/alfadigital_jobs",
@@ -6110,6 +4967,20 @@
           ]
         },
         {
+          "url": "https://t.me/developers_job_geeklink",
+          "handle": "developers_job_geeklink",
+          "telegram": "@developers_job_geeklink",
+          "title": "Вакансии разработчиков/программистов",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии разработчиков/программистов",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/devs_it",
           "handle": "devs_it",
           "telegram": "@devs_it",
@@ -6123,6 +4994,39 @@
           "evidence": "Вакансии отобраны от проверенные IT-компании Другие каналы с вакансиям - @best_ITjob Разместить вакансию или рекламу - @hr_rus https://knd.gov.ru/license?id=675adb662d90d3244c98cb6",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+          ]
+        },
+        {
+          "url": "https://t.me/devshr",
+          "handle": "devshr",
+          "telegram": "@devshr",
+          "title": "DEVs HR - вакансии для разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "hr"
+          ],
+          "confidence": "high",
+          "evidence": "Вакансии разраработчиков Вакансии размещаются так же, как и в @seohr Инструкции: https://t.me/seohr/911 Кто здесь: https://t.me/devshr/154 На канале @seohr полно другой работы",
+          "sources": [
+            "manual:user-request-2026-12-12",
+            "https://t.me/digitalcv"
+          ]
+        },
+        {
+          "url": "https://t.me/digitaltender",
+          "handle": "digitaltender",
+          "telegram": "@digitaltender",
+          "title": "DIGITAL Tender / freelance / фриланс",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing"
+          ],
+          "confidence": "high",
+          "evidence": "Работа для фрилансеров РАЗМЕЩЕНИЕ БЕСПЛАТНО&#33; Разместить объявление: @digitaltenderbot Реклама https://telega.in/c/digitaltender Чат: @digitaltalks Блэклист: @digitalblacklist В",
+          "sources": [
+            "https://t.me/digitalcv"
           ]
         },
         {
@@ -6153,6 +5057,20 @@
           "evidence": "👨🏻‍💻 Актуальные вакансии и разовая работа для айтишников. Размещение вакансий — бесплатно. 🤝 Размещение вакансии/сотрудничество/реклама - @PE_Barin",
           "sources": [
             "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
+          "url": "https://t.me/fullstack_job_geeklink",
+          "handle": "fullstack_job_geeklink",
+          "telegram": "@fullstack_job_geeklink",
+          "title": "Вакансии Fullstack-разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии Fullstack-разработчиков",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -6428,6 +5346,23 @@
           ]
         },
         {
+          "url": "https://t.me/middle_job_it",
+          "handle": "middle_job_it",
+          "telegram": "@middle_job_it",
+          "title": "Вакансии для Middle разработчиков, аналитиков, дизайнеров",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "ba",
+            "design"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии для Middle разработчиков, аналитиков, дизайнеров",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/myjobit",
           "handle": "myjobit",
           "telegram": "@myjobit",
@@ -6498,6 +5433,20 @@
           ]
         },
         {
+          "url": "https://t.me/otp_job_geeklink",
+          "handle": "otp_job_geeklink",
+          "telegram": "@otp_job_geeklink",
+          "title": "Вакансии специалистов техподдержки (ОТП)",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии специалистов техподдержки (ОТП)",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/profunctor_jobs",
           "handle": "profunctor_jobs",
           "telegram": "@profunctor_jobs",
@@ -6530,6 +5479,38 @@
           "evidence": "Работа для программистов, IT специалистов. 👉 Купить рекламу: https://telega.in/c/progjob JavaScript, C#, Java, Python, PHP, TypeScript, Kotlin, Swif, C++, Go, Ruby, 1C, Rust, Back",
           "sources": [
             "https://tlgrm.ru/channels/@progjob"
+          ]
+        },
+        {
+          "url": "https://t.me/remocatedevs",
+          "handle": "remocatedevs",
+          "telegram": "@remocatedevs",
+          "title": "Remocate Devs: вакансии для разработчиков",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "devops"
+          ],
+          "confidence": "high",
+          "evidence": "Разместить вакансию: https://remocate.ru/postajob Вакансии для разработчиков, инженеров и всех, кто связан с кодом и инфраструктурой. По всем вопросам: @yuniorad",
+          "sources": [
+            "https://t.me/addlist/CULqzEqRVS1iMjhi"
+          ]
+        },
+        {
+          "url": "https://t.me/remote_job_it_geeklink",
+          "handle": "remote_job_it_geeklink",
+          "telegram": "@remote_job_it_geeklink",
+          "title": "Удаленная работа. IT-вакансии на удаленке",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "remote"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Удаленная работа. IT-вакансии на удаленке",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -6581,6 +5562,23 @@
           "evidence": "Вакансии: Fullstack / Software",
           "sources": [
             "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+          ]
+        },
+        {
+          "url": "https://t.me/senior_job_it",
+          "handle": "senior_job_it",
+          "telegram": "@senior_job_it",
+          "title": "Вакансии для Senior разработчиков, аналитиков, дизайнеров",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "ba",
+            "design"
+          ],
+          "confidence": "high",
+          "evidence": "Title only: Вакансии для Senior разработчиков, аналитиков, дизайнеров",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
           ]
         },
         {
@@ -6761,372 +5759,6 @@
           "sources": [
             "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
-        },
-        {
-          "url": "https://t.me/coding_ru",
-          "handle": "coding_ru",
-          "telegram": "@coding_ru",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Чат про программирование, новости индустрии и помощь сообщества.",
-          "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
-        },
-        {
-          "url": "https://t.me/itkotiki",
-          "handle": "itkotiki",
-          "telegram": "@itkotiki",
-          "title": "",
-          "type": "community",
-          "status": "active",
-          "tags": [],
-          "confidence": "medium",
-          "evidence": "Only \"Channel created\" and a photo update; description is vague.",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/highloadtoday",
-          "handle": "highloadtoday",
-          "telegram": "@highloadtoday",
-          "title": "Highload — медіа для розробників",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Розповідаємо про людей, які створюють код, та про код, який вони пишуть. Зв'язатися із редакцією можна тут: news@highload.tech. А щодо розміщення реклами, будь ласка, пишіть на adv",
-          "sources": [
-            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/+jMXUgGA-8NdlMWIy",
-          "handle": "invite:jMXUgGA-8NdlMWIy",
-          "telegram": null,
-          "title": "Tproger в Telegram",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Подборка всех каналов Tproger в Telegram.",
-          "sources": [
-            "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
-          ]
-        },
-        {
-          "url": "https://t.me/nuancesprog",
-          "handle": "nuancesprog",
-          "telegram": "@nuancesprog",
-          "title": "NOP::Nuances of Programming",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "hr",
-            "remote"
-          ],
-          "confidence": "high",
-          "evidence": "Любые вопросы по сотрудничеству: @ramilkr Если нужен токен: https://telega.in/c/nuancesprog NOP::Humor - https://t.me/nophumor NOP::Recruiter Удаленка- https://t.me/nopremote РКН: ",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/techchina",
-          "handle": "techchina",
-          "telegram": "@techchina",
-          "title": "",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "relocation"
-          ],
-          "confidence": "medium",
-          "evidence": "Chinese-language tech community; no recent posts captured.",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/techrocks",
-          "handle": "techrocks",
-          "telegram": "@techrocks",
-          "title": "TechRocks",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Официальный телеграм-канал сайта techrocks.ru По вопросам рекламы: @aldrson РКН: https://clck.ru/3R3tTP",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/tproger_official",
-          "handle": "tproger_official",
-          "telegram": "@tproger_official",
-          "title": "Типичный программист",
-          "type": "media",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Всё самое интересное по программированию Разместить рекламу: @tproger_sales_bot Правила общения: https://tprg.ru/rules Другие каналы: @tproger_channels Сайт: https://tprg.ru/site V",
-          "sources": [
-            "https://gb.ru/blog/telegram-kanaly-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://telegram.me/tprogers",
-          "handle": "tprogers",
-          "telegram": "@tprogers",
-          "title": "",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Типичные айтишники | Чат об IT.",
-          "sources": [
-            "https://huntflow.media/it-vacancies-chats-and-channels/"
-          ]
-        },
-        {
-          "url": "https://t.me/twcommunity",
-          "handle": "twcommunity",
-          "telegram": "@twcommunity",
-          "title": "Комьюнити",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Новости высоких технологий и полезные советы. Ненавязчиво и только по делу",
-          "sources": [
-            "https://timeweb.com/ru/community/articles/top-10-telegram-kanalov-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/english_forprogrammers",
-          "handle": "english_forprogrammers",
-          "telegram": "@english_forprogrammers",
-          "title": "Английский для программистов",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa",
-            "frontend"
-          ],
-          "confidence": "high",
-          "evidence": "admin @haarrp @itchannels_telegram - 🔥 лучшие ит-каналы @ai_machinelearning_big_data - машинное обучение @javascriptv - продвинутый javascript @JavaScript_testit - js тесты @progr",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/it_sobes",
-          "handle": "it_sobes",
-          "telegram": "@it_sobes",
-          "title": "АйТи собес",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa"
-          ],
-          "confidence": "high",
-          "evidence": "Быстрые квизы, задачки про два стула, материалы для подготовки - все что надо чтобы пройти собес и войти в айти. Материалы по QA: @qa_sobes По всем вопросам: @viktorreh , @godinmed",
-          "sources": [
-            "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/itvdn1",
-          "handle": "itvdn1",
-          "telegram": "@itvdn1",
-          "title": "ITVDN",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "gamedev",
-            "frontend",
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "🧑‍💻 Відео курси з програмування від новачка до професіонала 👇🏻 Основні напрямки навчання: 🔸 C#/.NET 🔸 Frontend 🔸 Java 🔸 Python 🔸 PHP 🔸 Unity Зв'язок з нами - @itvdn_suppo",
-          "sources": [
-            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
-          ]
-        },
-        {
-          "url": "https://t.me/kata_academy",
-          "handle": "kata_academy",
-          "telegram": "@kata_academy",
-          "title": "Kata Academy",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "qa",
-            "frontend",
-            "backend"
-          ],
-          "confidence": "high",
-          "evidence": "Не открывается ссылка? Три точки ➡️ открыть в браузере Для тех, кто изучает Java, Frontend, GO (Golang) и QA. Сайт Kata Academy: https://clck.ru/sHnKK Гарантированные ЗП (указано в",
-          "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
-          ]
-        },
-        {
-          "url": "https://t.me/proglibrary",
-          "handle": "proglibrary",
-          "telegram": "@proglibrary",
-          "title": "Библиотека программиста",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Все самое полезное для программиста в одном канале. Наши курсы: https://clc.to/Jil6fg По рекламе: @tproger_sales_bot Для обратной связи: @proglibrary_feeedback_bot",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/unilecs",
-          "handle": "unilecs",
-          "telegram": "@unilecs",
-          "title": "UniLecs | Программирование",
-          "type": "education",
-          "status": "active",
-          "tags": [
-            "content"
-          ],
-          "confidence": "high",
-          "evidence": "🤘🏻 Задачи, головоломки, книги и другие радости программиста. Оглавление канала: telegra.ph/UniLecs-FAQ-09-30 Чат: @unilecs_chat Бот: @unilecsBot VK: vk.com/unilecs Админ, сотрудн",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/geeklink_ru",
-          "handle": "geeklink_ru",
-          "telegram": "@geeklink_ru",
-          "title": "Вакансии и резюме в IT. GeekLink.io",
-          "type": "service",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "GeekLink - платформа для развития IT-карьеры. Как разместить вакансию/резюме: https://t.me/geeklink_ru/451 По вопросам сотрудничества: https://t.me/Deniskuprin",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/happymonday",
-          "handle": "happymonday",
-          "telegram": "@happymonday",
-          "title": "Happy Monday",
-          "type": "service",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Платформа з розвитку карʼєри, де зустрічаються сучасні й інноваційні компанії та свідомі мотивовані кандидати. Бот для пошуку вакансій → @happymonday_chatbot Розмістити вакансію: b",
-          "sources": [
-            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/jobsdevby",
-          "handle": "jobsdevby",
-          "telegram": "@jobsdevby",
-          "title": "Работа в ИТ. Сервис вакансий для айтишников",
-          "type": "service",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Cервис вакансий для ИТ-специалистов: https://jobs.devby.io",
-          "sources": []
-        },
-        {
-          "url": "https://t.me/thegravityagency",
-          "handle": "thegravityagency",
-          "telegram": "@thegravityagency",
-          "title": "Робота в IT | The Gravity Agency",
-          "type": "service",
-          "status": "active",
-          "tags": [
-            "hr"
-          ],
-          "confidence": "high",
-          "evidence": "The Gravity Agency - IT-рекрутингова агенція, яка об'єднує найдосвідченіших фахівців з найкращими компаніями у різноманітних сферах бізнесу: від FinTech до Space. Наша мета - допом",
-          "sources": [
-            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/tractor_job",
-          "handle": "tractor_job",
-          "telegram": "@tractor_job",
-          "title": "Переходник",
-          "type": "redirect",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Title only: Переходник",
-          "sources": [
-            "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/codeforbeginners",
-          "handle": "codeforbeginners",
-          "telegram": "@codeforbeginners",
-          "title": "",
-          "type": "inactive",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "Only \"Channel created\" / live title \"Some\" — empty placeholder.",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/freelance_vacancy",
-          "handle": "freelance_vacancy",
-          "telegram": "@freelance_vacancy",
-          "title": "freelance_vacancy",
-          "type": "inactive",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "Only \"Channel created\" — empty placeholder.",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/startupkitchen",
-          "handle": "startupkitchen",
-          "telegram": "@startupkitchen",
-          "title": "",
-          "type": "inactive",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "Only \"Channel created\" — empty placeholder.",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
         }
       ]
     },
@@ -7134,7 +5766,7 @@
       "role": "other",
       "label": "Other / Non-IT",
       "description": "Sales, general jobs, engineering/science and other non-IT roles.",
-      "count": 6,
+      "count": 5,
       "channels": [
         {
           "url": "https://t.me/forallsales",
@@ -7170,6 +5802,20 @@
           ]
         },
         {
+          "url": "https://t.me/sales_manager_job",
+          "handle": "sales_manager_job",
+          "telegram": "@sales_manager_job",
+          "title": "Менеджер по продажам в IT - вакансии",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Title only: Менеджер по продажам в IT - вакансии",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/south_work",
           "handle": "south_work",
           "telegram": "@south_work",
@@ -7199,602 +5845,6 @@
           "evidence": "Vacinartmsk.com / Интересные вакансии в Москве, Европе, в мире Размещение: advacinartmsk@gmail.com Больше https://boosty.to/vvvaaaccc",
           "sources": [
             "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://t.me/starbasepost/5160",
-          "handle": "starbasepost",
-          "telegram": "@starbasepost",
-          "title": "Техасский Вестник",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Ваш наблюдатель программы Starship Super Heavy и ключевых событий в мировой космической отрасли. Для коммуникации — https://t.me/starbasepost?direct",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/time2find",
-          "handle": "time2find",
-          "telegram": "@time2find",
-          "title": "Окна в Питер",
-          "type": "media",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Окна в Питер — городские новости Санкт-Петербурга, not a job channel.",
-          "sources": [
-            "https://habr.com/ru/articles/919520/"
-          ]
-        }
-      ]
-    },
-    {
-      "role": "unknown",
-      "label": "Unknown / Private",
-      "description": "Private invite links, folder lists, or channels with no public information.",
-      "count": 4,
-      "channels": [
-        {
-          "url": "https://t.me/addlist/CULqzEqRVS1iMjhi",
-          "handle": "folder:CULqzEqRVS1iMjhi",
-          "telegram": null,
-          "title": "Telegram folder list",
-          "type": "folder",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "A Telegram folder list, not an individual channel.",
-          "sources": [
-            "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
-          ]
-        },
-        {
-          "url": "https://t.me/addlist/YlFKTKFrX9wwYjQy",
-          "handle": "folder:YlFKTKFrX9wwYjQy",
-          "telegram": null,
-          "title": "Telegram folder list",
-          "type": "folder",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "A Telegram folder list, not an individual channel.",
-          "sources": [
-            "https://t-j.ru/short/tg-it-jobs/"
-          ]
-        },
-        {
-          "url": "https://t.me/DEJobs",
-          "handle": "DEJobs",
-          "telegram": "@DEJobs",
-          "title": "",
-          "type": "unknown",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "Username does not resolve to a public channel (generic contact page, no subscriber count).",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/vmv31",
-          "handle": "vmv31",
-          "telegram": "@vmv31",
-          "title": "",
-          "type": "unknown",
-          "status": "active",
-          "tags": [],
-          "confidence": "low",
-          "evidence": "Live title \"Maria Makazaria /AWA Бангкок\": personal account, not a public channel.",
-          "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
-          ]
-        }
-      ]
-    },
-    {
-      "role": "dead",
-      "label": "Dead / Unavailable",
-      "description": "Links confirmed dead on 2026-12-11: usernames that no longer resolve to a channel, or invalid/expired invite links.",
-      "count": 31,
-      "channels": [
-        {
-          "url": "https://t.me/algorithms_ru",
-          "handle": "algorithms_ru",
-          "telegram": null,
-          "title": "Telegram: Contact @algorithms_ru",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @algorithms_ru. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/backenddigest",
-          "handle": "backenddigest",
-          "telegram": null,
-          "title": "Telegram: Contact @backenddigest",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @backenddigest. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/Blockchain_geeklink",
-          "handle": "Blockchain_geeklink",
-          "telegram": null,
-          "title": "Telegram: Contact @Blockchain_geeklink",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @Blockchain_geeklink. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/devops_geeklink",
-          "handle": "devops_geeklink",
-          "telegram": null,
-          "title": "Telegram: Contact @devops_geeklink",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @devops_geeklink. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/divanjobs",
-          "handle": "divanjobs",
-          "telegram": null,
-          "title": "Telegram: Contact @divanjobs",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @divanjobs. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/dzen_rabota_digital",
-          "handle": "dzen_rabota_digital",
-          "telegram": null,
-          "title": "Telegram: Contact @dzen_rabota_digital",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @dzen_rabota_digital. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/edtechru",
-          "handle": "edtechru",
-          "telegram": null,
-          "title": "Telegram: Contact @edtechru",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @edtechru. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/hh_vacancy_development",
-          "handle": "hh_vacancy_development",
-          "telegram": null,
-          "title": "Telegram: Contact @hh_vacancy_development",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @hh_vacancy_development. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/hrithub",
-          "handle": "hrithub",
-          "telegram": null,
-          "title": "Telegram: Contact @hrithub",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @hrithub. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/hrstartup_ru",
-          "handle": "hrstartup_ru",
-          "telegram": null,
-          "title": "Telegram: Contact @hrstartup_ru",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @hrstartup_ru. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/inco_works",
-          "handle": "inco_works",
-          "telegram": null,
-          "title": "Telegram: Contact @inco_works",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @inco_works. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
-          ]
-        },
-        {
-          "url": "https://t.me/+G6lh0bKJk7gwZGYy",
-          "handle": "invite:G6lh0bKJk7gwZGYy",
-          "telegram": null,
-          "title": "Join group chat on Telegram",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "invalid/expired invite link Live title: Join group chat on Telegram. Checked 2026-12-11.",
-          "deadReason": "invalid/expired invite link",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+kAuaa-w9MdxlMzFi",
-          "handle": "invite:kAuaa-w9MdxlMzFi",
-          "telegram": null,
-          "title": "Join group chat on Telegram",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "invalid/expired invite link Live title: Join group chat on Telegram. Checked 2026-12-11.",
-          "deadReason": "invalid/expired invite link",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
-          ]
-        },
-        {
-          "url": "https://t.me/+KWPbozpAXp1iMjQy",
-          "handle": "invite:KWPbozpAXp1iMjQy",
-          "telegram": null,
-          "title": "Join group chat on Telegram",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "invalid/expired invite link Live title: Join group chat on Telegram. Checked 2026-12-11.",
-          "deadReason": "invalid/expired invite link",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
-          ]
-        },
-        {
-          "url": "https://t.me/it_career_hub",
-          "handle": "it_career_hub",
-          "telegram": null,
-          "title": "Telegram: Contact @it_career_hub",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @it_career_hub. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/itgrowth",
-          "handle": "itgrowth",
-          "telegram": null,
-          "title": "Telegram: Contact @itgrowth",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @itgrowth. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/itjobsby",
-          "handle": "itjobsby",
-          "telegram": null,
-          "title": "Telegram: Contact @itjobsby",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @itjobsby. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/itjobschina",
-          "handle": "itjobschina",
-          "telegram": null,
-          "title": "Telegram: Contact @itjobschina",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @itjobschina. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/itpm_ru",
-          "handle": "itpm_ru",
-          "telegram": null,
-          "title": "Telegram: Contact @itpm_ru",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @itpm_ru. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/need_a_writer",
-          "handle": "need_a_writer",
-          "telegram": null,
-          "title": "Telegram: Contact @need_a_writer",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @need_a_writer. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/Pentest_AppSec_DevSecOps_jobs",
-          "handle": "Pentest_AppSec_DevSecOps_jobs",
-          "telegram": null,
-          "title": "Telegram: Contact @Pentest_AppSec_DevSecOps_jobs",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @Pentest_AppSec_DevSecOps_jobs. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/product_project_hr_geeklink",
-          "handle": "product_project_hr_geeklink",
-          "telegram": null,
-          "title": "Telegram: Contact @product_project_hr_geeklink",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @product_project_hr_geeklink. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/productsense_ru",
-          "handle": "productsense_ru",
-          "telegram": null,
-          "title": "Telegram: Contact @productsense_ru",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @productsense_ru. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/pythonby",
-          "handle": "pythonby",
-          "telegram": null,
-          "title": "Telegram: Contact @pythonby",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @pythonby. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/pythonpython",
-          "handle": "pythonpython",
-          "telegram": null,
-          "title": "Telegram: Contact @pythonpython",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @pythonpython. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/qa_russia",
-          "handle": "qa_russia",
-          "telegram": null,
-          "title": "Telegram: Contact @qa_russia",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @qa_russia. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/rabota_jobsz",
-          "handle": "rabota_jobsz",
-          "telegram": null,
-          "title": "Telegram: Contact @rabota_jobsz",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @rabota_jobsz. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
-          ]
-        },
-        {
-          "url": "https://t.me/runello_rus_engineeringscience",
-          "handle": "runello_rus_engineeringscience",
-          "telegram": null,
-          "title": "Telegram: Contact @runello_rus_engineeringscience",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @runello_rus_engineeringscience. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
-          ]
-        },
-        {
-          "url": "https://t.me/testerby",
-          "handle": "testerby",
-          "telegram": null,
-          "title": "Telegram: Contact @testerby",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @testerby. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/testinchina",
-          "handle": "testinchina",
-          "telegram": null,
-          "title": "Telegram: Contact @testinchina",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @testinchina. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://ermita.one/spisok-poleznyh-telegram-kanalov-po-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/vakansii_stagirovki_it",
-          "handle": "vakansii_stagirovki_it",
-          "telegram": null,
-          "title": "Telegram: Contact @vakansii_stagirovki_it",
-          "type": "dead",
-          "status": "dead",
-          "tags": [],
-          "confidence": "verified",
-          "evidence": "username does not exist Live title: Telegram: Contact @vakansii_stagirovki_it. Checked 2026-12-11.",
-          "deadReason": "username does not exist",
-          "checkedAt": "2026-12-11",
-          "sources": [
-            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]

@@ -1,0 +1,1034 @@
+{
+  "note": "Каналы, удалённые из channels.json. scripts/extract-telegram-links.mjs не добавляет их обратно и вычищает из списка. Не удалять записи автоматически: это защита от повторного попадания мусора.",
+  "updatedAt": "2026-12-13",
+  "removed": [
+    {
+      "url": "https://t.me/+0nEh-CcmN5U1NTBi",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+0WdB4uvOwCY0Mjdi",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+A8jY79rcyKJlYWY6",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+G6lh0bKJk7gwZGYy",
+      "kind": "dead",
+      "reason": "invalid/expired invite link",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+iqf_L-lmNhpmMGY0",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+jMXUgGA-8NdlMWIy",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+kAuaa-w9MdxlMzFi",
+      "kind": "dead",
+      "reason": "invalid/expired invite link",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+KWPbozpAXp1iMjQy",
+      "kind": "dead",
+      "reason": "invalid/expired invite link",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+Mwv7DhEPNj5kODMy",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+RTziX6XCKy8wOWJi",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+TUFeUa6ygutAkcEG",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+y_viT9uBdftkZDFi",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/+zAIPzz2g29YxM2Uy",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/addlist/CULqzEqRVS1iMjhi",
+      "kind": "folder",
+      "reason": "Папка Remocate: заменена каналами remocatedevs и evacuatejobs.",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/addlist/YlFKTKFrX9wwYjQy",
+      "kind": "folder",
+      "reason": "Папка «Мир Т—Ж»: 19 медиа-чатов, бесполезны целиком.",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/ai_machinelearning_big_data",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/algorithms_ru",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/artificialintelligencedl",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/backenddigest",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/bigdatai",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/blender_ru",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/Blockchain_geeklink",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/books_englishhh",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/budujobs",
+      "kind": "service",
+      "reason": "Карьерный сервис/платформа: вакансии на сайте, не в канале (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/bykvaadm",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/careernoborders",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/chat_sql",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/chatcopywriters/1",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/cisoclub",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/codeforbeginners",
+      "kind": "placeholder",
+      "reason": "Пустая заглушка: только «Channel created».",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/coding_ru",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/cpluscsharp",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/cpluspluc",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/csharp_1001_notes",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/csharp_ci",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/dataleak",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/DEJobs",
+      "kind": "unusable",
+      "reason": "Username не резолвится в публичный канал.",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/desgangchat",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/devops_geeklink",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/devopsitsec",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/digitalbroccoli",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/digitalnomadsdv",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/divanjobs",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/dzen_rabota_digital",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/edtechru",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/ekspat_info",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/english_forprogrammers",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/ermita_one",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/exploitex",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/figmachat",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/forwebdev",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/freelance_vacancy",
+      "kind": "placeholder",
+      "reason": "Пустая заглушка: только «Channel created».",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/front_end_dev",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/front_tester",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/frontend_ru",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/frontendbooksit",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/frontendInterview",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/gamedev_vakansii",
+      "kind": "redirect",
+      "reason": "Переходник: канал переехал, вакансий нет.",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/GeorgiaRelocated",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/golang_books",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/golang_google",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/golang_interview",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/golang_ru",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/golangl",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/golangtests",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/happymonday",
+      "kind": "language",
+      "reason": "Не на русском языке (украинский канал) — решение пользователя, BL-1 review.",
+      "removedAt": "2026-12-13"
+    },
+    {
+      "url": "https://t.me/hashdev",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/helpemigrant",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/hh_vacancy_development",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/highloadtoday",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/HRArchitect",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/hrithub",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/hrstartup_ru",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/hrtechnology",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/HRTechRU",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/hub_cy",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/inco_works",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/it_career_hub",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/it_sobes",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itconnectbelgrade",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itgrowth",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itjobsby",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itjobschina",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itkazahstan",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itkotiki",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itpm_ru",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/itvdn1",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/java_library",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/java_quizes",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/javachats",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/javalib",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/javascript_jobs",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/javascriptv",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/javatg",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/jobsdevby",
+      "kind": "inactive",
+      "reason": "Мёртвый: давно нет постов — решение пользователя, BL-1 review.",
+      "removedAt": "2026-12-13"
+    },
+    {
+      "url": "https://t.me/jsspeak",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/jun_and_job",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/junior_dou_ua",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/kata_academy",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/kopirayt",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/linux_kal",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/linuxkalii",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/logic",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/machinee_learning",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/machinelearning_books",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/machinelearning_interview",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/machinelearning_ru",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/maed_online_marketeer",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/mobdevelop",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/montenegro_it_events",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/montenergo_it",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/need_a_writer",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/neural",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/newhr",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/nuancesprog",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/Pentest_AppSec_DevSecOps_jobs",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/phpshka",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/pravkiforyou",
+      "kind": "redirect",
+      "reason": "Переходник на закрытый преемник.",
+      "removedAt": "2026-12-12",
+      "replacedBy": "https://t.me/+pK3bY69vzClkZDdi"
+    },
+    {
+      "url": "https://t.me/pro_python_code",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/ProCxx",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/product_project_hr_geeklink",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/productsense_ru",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/progamedev",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/proglibrary",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/python_job_board",
+      "kind": "redirect",
+      "reason": "Переходник: «Python Jobs переехал».",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/python_job_interview",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/pythonby",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/pythonl",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/pythonlbooks",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/pythonpython",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/qa_automation",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/qa_russia",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/rabota_jobsz",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/relocate_easy",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/relocate_serbia",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/RelocationDEV",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/ru_python",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/runello_rus_engineeringscience",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/rust_chats",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/rust_code",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/saba_hunter",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/Serbian_QA_Hub",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/Solvery",
+      "kind": "education",
+      "reason": "Менторская платформа, вакансий нет — решение пользователя, BL-1 review.",
+      "removedAt": "2026-12-13"
+    },
+    {
+      "url": "https://t.me/sqlhub",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/starbasepost/5160",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/startupkitchen",
+      "kind": "placeholder",
+      "reason": "Пустая заглушка: только «Channel created».",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/studyqa",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/supapro",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/superjobhr",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/SuperJobKD",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/teamleadchat",
+      "kind": "community",
+      "reason": "Чат/сообщество: вакансии не формат канала (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/techchina",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/techrocks",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/testerby",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/testinchina",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/thegravityagency",
+      "kind": "service",
+      "reason": "Решение пользователя: не подходит по вакансиям — BL-1 review.",
+      "removedAt": "2026-12-13"
+    },
+    {
+      "url": "https://t.me/thepartnerkin?utm_source=blog&utm_medium=perelink&utm_campaign=tg_promo&utm_content=telegram-kanaly-it-vakancii",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/time2find",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/tproger_official",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/tractor_job",
+      "kind": "redirect",
+      "reason": "Переходник.",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/twcommunity",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/twhosting",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/uiux_jb",
+      "kind": "redirect",
+      "reason": "Переходник на закрытый преемник.",
+      "removedAt": "2026-12-12",
+      "replacedBy": "https://t.me/+t0FXfu2dPWQwMGEy"
+    },
+    {
+      "url": "https://t.me/unilecs",
+      "kind": "education",
+      "reason": "Обучение/книги/собеседования: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/vakansii_stagirovki_it",
+      "kind": "dead",
+      "reason": "username does not exist",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/vistehno",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/vmv31",
+      "kind": "unusable",
+      "reason": "Личный аккаунт, не канал.",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://telegram.me/+jw3MbIRCSMY2MjUy",
+      "kind": "community",
+      "reason": "HR-чат, не публикует вакансии — решение пользователя, BL-1 review.",
+      "removedAt": "2026-12-13"
+    },
+    {
+      "url": "https://telegram.me/tprogers",
+      "kind": "media",
+      "reason": "Медиа/новости: не публикует вакансии (BL-1 review).",
+      "removedAt": "2026-12-12"
+    },
+    {
+      "url": "https://t.me/digitalcv",
+      "kind": "resume",
+      "reason": "Канал с резюме, а не с вакансиями. Остаётся в POST-CV-HERE.md; используется как источник других каналов (решение пользователя, BL-1 review).",
+      "removedAt": "2026-12-13"
+    },
+    {
+      "url": "https://t.me/geeklink_ru",
+      "kind": "service",
+      "reason": "Хаб сети GeekLink: новости платформы, а не вакансии. Источник 42 профильных каналов сети (решение пользователя, BL-1 review).",
+      "removedAt": "2026-12-13"
+    }
+  ]
+}

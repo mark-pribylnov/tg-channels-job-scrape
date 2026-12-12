@@ -14,6 +14,12 @@ channels.json
   -> scripts/audit-channels.mjs           (verification -> evidence/channels-audit.md)
 ```
 
+Optional, on demand (BL-1 review is closed):
+
+```text
+scripts/generate-drop-list.mjs             (non-job candidates -> evidence/channels-drop-candidates.*, git-ignored)
+```
+
 Commands:
 
 ```powershell
@@ -71,7 +77,6 @@ Useful options:
 | `general-it` | Broad IT/digital or company-wide tech jobs |
 | `other` | Sales, general jobs, engineering/science, non-IT |
 | `unknown` | Private invites/folder lists with no usable metadata |
-| `dead` | Verified dead usernames or invalid/expired invites |
 
 Channels are grouped by **primary role**. Secondary signals are kept in `tags`
 in `evidence/channels-by-role.json`; they are not used for grouping.
@@ -96,12 +101,20 @@ Explicit overrides exist for mixed or misleading channels. Examples:
 
 - `gogetajob` -> `backend` (Go jobs, not career services)
 - `supapro` -> `backend` (C++ chat)
-- `time2find` -> `other` (St. Petersburg city news, not relocation)
-- `logic` -> `web3` (crypto channel, not a job board)
-- `DEJobs`, `vmv31` -> `unknown`
-- `startupkitchen`, `codeforbeginners`, `freelance_vacancy` -> inactive/low
-- `pravkiforyou` -> `content` + `redirect`
 - `jobforukrainians` -> `other` (broad jobs, not only relocation)
+- `remocatedevs` -> `general-it` (dev vacancies, despite "инфраструктура" in the description)
+- `digitaltender` -> `general-it` (freelance/gig board across design, copy and marketing, despite
+  "digital" in the handle; the heuristic would put it in `marketing`)
+
+Overrides for channels that have since been removed stay in the code but are harmless; the
+`evidence/removed-channels.json` entry is the source of truth for why a channel is gone.
+
+Publisher boilerplate is stripped from the description before matching. The GeekLink network
+(`*_job_geeklink` and friends) repeats «Разместить вакансию/резюме через бот …» in every
+channel; left in, «резюме» sent all of them to `career-services`, whatever they actually post.
+Their titles also enumerate several roles («… разработчиков, аналитиков, дизайнеров»), so the
+ordered heuristics pick the first match — each one has an explicit override mirroring the group
+it was imported into in `channels.json`.
 
 ## Confidence
 
@@ -110,10 +123,9 @@ Explicit overrides exist for mixed or misleading channels. Examples:
 - `medium` — little public data: handle/title only, or a short/ambiguous
   description.
 - `low` — no usable public metadata, empty placeholder, or a personal account.
-- `verified` — dead links confirmed by the live link check.
 
-Current review queue (from the audit): 5 medium and 8 low-confidence entries.
-They are listed in `evidence/channels-audit.md`.
+The audit lists every medium/low-confidence assignment under "Assignments without lexical
+support"; treat those roles as hypotheses.
 
 ## Dead links
 
@@ -123,9 +135,18 @@ A public username is dead when `t.me/<handle>` shows the generic
 An invite link is dead when it exposes no channel name and no member count and
 is listed as invalid/expired in `channels.json`.
 
-Dead links are moved to `role: dead` and excluded from active role groups.
-A re-scan leaves the `dead` group untouched; the dead list is maintained
-manually.
+Dead links are **removed from `channels.json`**, not kept in a `dead` group. The
+raw live check stays in `evidence/channels_check.json` as proof. `classify-channels.mjs`
+still understands a `dead` group (it reads `BROKEN` rows from the check file), so
+if a refresh finds new broken links, remove those URLs from `channels.json`
+before running the classifier — otherwise it rebuilds the group.
+
+Caveat: the source harvest is indiscriminate, so a dead username that still appears
+on a source page can come back on the next `extract-telegram-links` run. That is
+what `evidence/removed-channels.json` prevents: every removed URL (dead, stub, folder, redirect) is
+listed there with a reason, the extractor skips it and also strips it from
+`channels.json` if it is already present. Keep the file append-only and maintained
+by hand — do not let a re-scan prune it.
 
 ## Sources and the extractor
 
@@ -151,27 +172,32 @@ New channels that cannot be matched to an existing role go into
 
 ## Operational caveat
 
-`channels.json` contains `dead` and `unknown` groups. `node start.mjs --all`
-will try those links too: dead links fail, invites are rejected by the list
-parser, and folder lists are skipped. For a clean scraping run, select the
-active roles by name, e.g. `node start.mjs --role backend,qa,frontend`
-(anything except `dead` and `unknown`), or use an active-only list / remove
-the `dead`/`unknown` groups first.
+`channels.json` no longer contains `dead` or `unknown` groups. It still has
+private invite links, which the list parser rejects, so `node start.mjs --all`
+will report them as failures. For a clean scraping run, select roles by name,
+e.g. `node start.mjs --role backend,qa,frontend`, or use an active-only list and
+keep invite-only channels out until BL-2 lands.
 
 ## Refreshing the evidence
 
 1. Run `node scripts/fetch-channel-previews.mjs` to refresh `.cache/channels-raw.json`.
 2. Run `node scripts/check-channels.mjs` to refresh `evidence/channels_check.json`.
-3. Run `node scripts/classify-channels.mjs` to refresh `evidence/channels-by-role.json`.
-4. Run `node scripts/audit-channels.mjs` to refresh `evidence/channels-audit.md`.
-5. Confirm the SHA-256 in the audit matches `evidence/channels-by-role.json`.
-6. Run `node --test tests/*.test.mjs`.
+3. Remove every `BROKEN` URL from `channels.json` and add it to
+   `evidence/removed-channels.json` (reason + date) —
+   dead links are not kept in the list.
+4. Run `node scripts/classify-channels.mjs` to refresh `evidence/channels-by-role.json`.
+5. Run `node scripts/audit-channels.mjs` to refresh `evidence/channels-audit.md`.
+6. If new channels need a BL-1 review, run `node scripts/generate-drop-list.mjs` on demand; its
+   output (`evidence/channels-drop-candidates.md` + `.json`) is git-ignored.
+7. Confirm the SHA-256 in the audit matches `evidence/channels-by-role.json`.
+8. Run `node --test tests/*.test.mjs`.
 
 ## File map
 
 | File | Purpose |
 |---|---|
 | `channels.json` | Runtime role-grouped list with per-channel `sources` |
+| `evidence/removed-channels.json` | Removed channels; harvest skips them and strips them from the list |
 | `channels.example.json` | Minimal role-grouped example |
 | `evidence/channels-by-role.json` | Per-channel role, confidence, evidence, sources |
 | `evidence/channels-audit.md` | Aggregate verification report |
@@ -181,3 +207,4 @@ the `dead`/`unknown` groups first.
 | `scripts/check-channels.mjs` | Writes `channels_check.json` |
 | `scripts/classify-channels.mjs` | Writes `channels-by-role.json` |
 | `scripts/audit-channels.mjs` | Writes `channels-audit.md` |
+| `scripts/generate-drop-list.mjs` | On-demand BL-1 review list; writes git-ignored `channels-drop-candidates.md` + `.json` |

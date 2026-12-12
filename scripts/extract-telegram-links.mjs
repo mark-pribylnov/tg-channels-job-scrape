@@ -7,17 +7,19 @@ import { collectTelegramLinks, extractMentionedLinks, mergePages } from './teleg
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, 'channels.json');
+const DEFAULT_DENYLIST = path.join(ROOT, 'evidence', 'removed-channels.json');
 
 function usage() {
   console.log(`Собрать ссылки t.me со страниц и обновить channels.json.
 
 Использование:
-  node scripts/extract-telegram-links.mjs [--file sources.txt] [--out channels.json] [--headless] [URL ...]
+  node scripts/extract-telegram-links.mjs [--file sources.txt] [--out channels.json] [--denylist evidence/removed-channels.json] [--headless] [URL ...]
 
-  --file <файл>    список страниц, по одной в строке (# — комментарий)
-  --out <файл>     куда писать результат (по умолчанию channels.json)
-  --headless       без видимого окна браузера (по умолчанию окно видно)
-  -h, --help       эта справка
+  --file <файл>      список страниц, по одной в строке (# — комментарий)
+  --out <файл>       куда писать результат (по умолчанию channels.json)
+  --denylist <файл>  что не добавлять (по умолчанию evidence/removed-channels.json)
+  --headless         без видимого окна браузера (по умолчанию окно видно)
+  -h, --help         эта справка
 
 Форматы файла:
   - массив ссылок: ["https://t.me/канал"];
@@ -27,17 +29,21 @@ function usage() {
 Для ролевого формата источники обновляются в поле sources каждого канала.
 sources хранит, из каких страниц пришёл канал: поэтому повторный проход
 обновляет только просмотренные страницы и не теряет каналы из других подборок.
-Новые каналы, которых ещё нет в списке, попадают в группу role=unclassified.`);
+Новые каналы, которых ещё нет в списке, попадают в группу role=unclassified.
+
+evidence/removed-channels.json — список удалённых каналов. Всё, что в нём есть, не добавляется
+и вычищается из списка, даже если ссылка снова встретилась на странице.`);
 }
 
 function parseArgs(argv) {
-  const opts = { headed: true, file: null, out: DEFAULT_OUT, sources: [] };
+  const opts = { headed: true, file: null, out: DEFAULT_OUT, denylist: DEFAULT_DENYLIST, sources: [] };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--headed') opts.headed = true;
     else if (arg === '--headless') opts.headed = false;
     else if (arg === '--file') opts.file = argv[++index];
     else if (arg === '--out') opts.out = path.resolve(argv[++index]);
+    else if (arg === '--denylist') opts.denylist = path.resolve(argv[++index]);
     else if (arg === '--help' || arg === '-h') {
       usage();
       process.exit(0);
@@ -60,6 +66,21 @@ async function readSources(opts) {
   }
   list.push(...opts.sources);
   return [...new Set(list)];
+}
+
+async function loadDenylist(file) {
+  let text;
+  try {
+    text = (await readFile(file, 'utf8')).replace(/^\uFEFF/, '');
+  } catch (error) {
+    if (error?.code === 'ENOENT') return [];
+    throw new Error(`${file}: ${error.message}`);
+  }
+  const data = JSON.parse(text);
+  const list = Array.isArray(data) ? data : data.removed || [];
+  return list
+    .map((item) => (typeof item === 'string' ? item : item?.url))
+    .filter(Boolean);
 }
 
 async function settle(page) {
@@ -139,12 +160,14 @@ async function main() {
   const entries = JSON.parse((await readFile(opts.out, 'utf8')).replace(/^\uFEFF/, ''));
   if (!Array.isArray(entries)) throw new Error(`${opts.out}: ожидался массив записей`);
 
-  const result = mergePages(entries, pages);
+  const denylist = await loadDenylist(opts.denylist);
+  const result = mergePages(entries, pages, { denylist });
   await writeFile(opts.out, `${JSON.stringify(result.entries, null, 2)}\n`, 'utf8');
 
   const linkCount = pages.reduce((sum, page) => sum + page.channels.length, 0);
   console.log('');
   console.log(`Готово: ссылок ${linkCount}, страниц ${pages.length}, ошибок ${failures.length}.`);
+  console.log(`Отсеяно по evidence/removed-channels.json: ${result.skipped || 0} (в списке ${denylist.length}).`);
   if (result.mode === 'roles') {
     console.log(
       `channels.json: обновлено связей ${result.updated}, добавлено каналов ${result.appended}, удалено каналов ${result.removed}.`,

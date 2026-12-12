@@ -199,11 +199,15 @@ md.push('');
 md.push(`- Links in \`channels.json\`: **${sourceLinks.length}** unique`);
 md.push(`- Links in \`channels-by-role.json\`: **${outLinks.length}** (${outSet.size} unique)`);
 md.push(`- Active links: **${rows.length}**`);
-md.push(`- Dead links: **${deadRows.length}**`);
+if (deadRows.length) md.push(`- Dead links: **${deadRows.length}**`);
 md.push(`- Missing links: **${sourceLinks.filter((u) => !outSet.has(u)).length}**`);
 md.push(`- Extra links: **${outLinks.filter((u) => !sourceSet.has(u)).length}**`);
 md.push('');
-md.push('The dead links are not mixed into active role groups. They are verified live and kept in the **Dead / Unavailable** group.');
+md.push(
+  deadRows.length
+    ? 'The dead links are not mixed into active role groups. They are verified live and kept in the **Dead / Unavailable** group.'
+    : 'Dead links are removed from `channels.json` entirely; the list contains only links that resolve. The raw live-check data remains in `evidence/channels_check.json`.',
+);
 md.push('');
 md.push('## 2. Evidence coverage');
 md.push('');
@@ -211,7 +215,7 @@ md.push(`- Active entries with a fetched title: **${evidenceStats.withTitle}/${r
 md.push(`- Active entries with a fetched description: **${evidenceStats.withDescription}/${rows.length}**`);
 md.push(`- Active entries with at least one source: **${evidenceStats.withSources}/${rows.length}**`);
 md.push(`- Active private invites / folder lists without normal channel metadata: **${evidenceStats.privateOrFolder}**`);
-md.push(`- Dead entries with a live verification record: **${deadRows.length}/${deadRows.length}**`);
+if (deadRows.length) md.push(`- Dead entries with a live verification record: **${deadRows.length}/${deadRows.length}**`);
 md.push('');
 md.push('Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confidence`, `evidence` (a snippet of the fetched description or dead-check reason) and `sources`.');
 md.push('');
@@ -235,19 +239,21 @@ md.push(`SHA-256 of \`channels-by-role.json\`: \`${outputHash}\``);
 md.push('');
 md.push('Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.');
 md.push('');
-md.push('## 3c. Dead links verified');
-md.push('');
-md.push(`The ${deadRows.length} links in the \`DEAD CHANNELS\` block were re-checked live on ${deadVerification.checkedAt}.`);
-md.push('');
-md.push('| Link | Kind | Live result | Reason |');
-md.push('|---|---|---|---|');
-for (const r of [...deadRows].sort((a, b) => a.url.localeCompare(b.url))) {
-  const d = deadVerification.entries[r.url] || {};
-  md.push(`| ${r.url} | ${d.kind || '?'} | ${d.dead ? '**DEAD**' : 'ALIVE'} | ${esc(d.reason)} |`);
+if (deadRows.length) {
+  md.push('## 3c. Dead links verified');
+  md.push('');
+  md.push(`The ${deadRows.length} links in the \`DEAD CHANNELS\` block were re-checked live on ${deadVerification.checkedAt}.`);
+  md.push('');
+  md.push('| Link | Kind | Live result | Reason |');
+  md.push('|---|---|---|---|');
+  for (const r of [...deadRows].sort((a, b) => a.url.localeCompare(b.url))) {
+    const d = deadVerification.entries[r.url] || {};
+    md.push(`| ${r.url} | ${d.kind || '?'} | ${d.dead ? '**DEAD**' : 'ALIVE'} | ${esc(d.reason)} |`);
+  }
+  md.push('');
+  md.push('Detection rule: a public username is considered dead when `t.me/<handle>` shows the generic "Telegram: Contact @<handle>" page with no subscriber/member count. An invite link is considered dead when it exposes no channel name and no member count. This matches the manual check that found `@testinchina` not found.');
+  md.push('');
 }
-md.push('');
-md.push('Detection rule: a public username is considered dead when `t.me/<handle>` shows the generic "Telegram: Contact @<handle>" page with no subscriber/member count. An invite link is considered dead when it exposes no channel name and no member count. This matches the manual check that found `@testinchina` not found.');
-md.push('');
 md.push('## 4. Live spot-check');
 md.push('');
 md.push(`A deterministic sample of **${spot.length}** public channels was re-fetched live. Selection: SHA-256 of the URL, first ${spot.length} in hash order.`);
@@ -279,8 +285,9 @@ md.push('## 5. Known limitations');
 md.push('');
 md.push('- Role labels are a taxonomy choice. A channel can legitimately belong to two roles; the output stores secondary signals in `tags`.');
 md.push('- Some channels hide their preview. For those, the role is inferred from the handle/name and marked `medium` or `low` confidence when there is no description.');
-md.push(`- ${deadRows.length} links in the \`DEAD CHANNELS\` block were verified dead and moved to the separate **Dead / Unavailable** group; they are not counted as active role matches.`);
-md.push('- Two Telegram folder lists (`addlist`) cannot be visited like channels and remain `unknown`.');
+if (deadRows.length) md.push(`- ${deadRows.length} links in the \`DEAD CHANNELS\` block were verified dead and moved to the separate **Dead / Unavailable** group; they are not counted as active role matches.`);
+else md.push('- Dead links are removed from `channels.json` instead of being kept in a `dead` group. A future source harvest can re-add them, so revisit this when the harvest is tightened (BACKLOG BL-3).');
+md.push('- Telegram folder lists (`addlist`) are not channels: they cannot be scraped, so they are not kept in `channels.json`.');
 md.push('- A few channels are redirects/placeholders; they are marked `type: redirect`.');
 md.push('- Descriptions can change after the audit date. The live spot-check above shows how stable the fetched data was at audit time.');
 md.push('');
