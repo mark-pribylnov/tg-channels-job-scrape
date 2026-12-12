@@ -65,15 +65,20 @@ test('resolveWindow computes days and since cutoffs', () => {
   assert.equal(days.cutoffMs, now - 90 * 86400000);
   assert.equal(days.key, 'days:90');
   assert.equal(days.label, 'последние 90 дней');
+  assert.equal(days.phrase, 'за последние 90 дней');
   assert.equal(resolveWindow({ days: null, since: null }, now), null);
   const since = resolveWindow({ days: null, since: '2026-09-13' }, now);
   assert.equal(since.cutoffMs, Date.parse('2026-09-13T00:00:00Z'));
   assert.equal(since.key, 'since:2026-09-13');
   assert.equal(since.label, 'с 2026-09-13');
+  assert.equal(since.phrase, 'с 2026-09-13');
   assert.equal(resolveWindow({ days: 1, since: null }, now).label, 'последние 1 день');
   assert.equal(resolveWindow({ days: 2, since: null }, now).label, 'последние 2 дня');
   assert.equal(resolveWindow({ days: 5, since: null }, now).label, 'последние 5 дней');
   assert.equal(resolveWindow({ days: 21, since: null }, now).label, 'последние 21 день');
+  assert.equal(resolveWindow({ days: 1, since: null }, now).phrase, 'за последние 1 день');
+  assert.equal(resolveWindow({ days: 2, since: null }, now).phrase, 'за последние 2 дня');
+  assert.equal(resolveWindow({ days: 5, since: null }, now).phrase, 'за последние 5 дней');
 });
 
 const htmlPost = (id, iso) =>
@@ -172,6 +177,7 @@ test('post without a timestamp is kept and counted', async () => {
   );
   assert.deepEqual(result.posts.map((p) => p.id), [104]);
   assert.equal(result.undatedCount, 1);
+  assert.equal(result.empty, false);
 });
 
 test('resume keeps the stored cutoff', async () => {

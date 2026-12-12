@@ -60,10 +60,11 @@ explanation.
 - If every channel is empty, no run folder is created. The usual
   `Готово: <N> каналов, 0 с ошибкой.` line is followed by one short line so the
   user does not have to reread every channel line:
-  - `За последние 1 день постов не было ни в одном из 12 каналов.`
-  - `С 2026-09-13 постов не было ни в одном из 12 каналов.`
-  This extra line is printed only when every processed channel is empty; a mixed
-  run keeps the per-channel lines and the normal summary.
+  - `Итог: за последние 1 день постов не было ни в одном из 12 каналов.`
+  - `Итог: с 2026-09-13 постов не было ни в одном из 12 каналов.`
+  This extra line is printed only when every processed channel is empty and the
+  list itself had no errors; a mixed run keeps the per-channel lines and the
+  normal summary.
 
 ### Access message
 

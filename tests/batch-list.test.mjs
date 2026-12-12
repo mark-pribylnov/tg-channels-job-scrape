@@ -233,13 +233,13 @@ function sampleResult(channel, extra = {}) {
   };
 }
 
-function emptyResult(channel) {
+function emptyResult(channel, outDir = 'results') {
   return {
     stopped: false,
     title: 'Канал',
     posts: [],
     mode: '',
-    paths: checkpointPaths('results', channel, 'batch'),
+    paths: checkpointPaths(outDir, channel, 'batch'),
     undatedCount: 0,
     empty: true,
   };
@@ -345,6 +345,38 @@ test('runBatch prints one summary line when every channel is empty', async () =>
   assert.equal(result.empty, 2);
   assert.deepEqual(await readdir(dir), ['channels.json']);
   assert.ok(logs.some((line) => line === 'Итог: за последние 1 день постов не было ни в одном из 2 каналов.'));
+});
+
+test('runBatch keeps an empty channel out of the failure list and clears its checkpoint', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-empty-fail-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['empty', 'broken']), 'utf8');
+  const checkpoint = checkpointPaths(dir, 'empty', 'batch');
+  await mkdir(checkpoint.dir, { recursive: true });
+  await writeFile(checkpoint.posts, 'old');
+  await writeFile(checkpoint.state, '{}');
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+  let result;
+  try {
+    result = await runBatch(batchArgs(dir, listPath, { count: null, days: 1 }), {
+      scrapeChannel: async ({ channel }) => {
+        if (channel === 'empty') return emptyResult(channel, dir);
+        throw new Error('нет превью');
+      },
+    });
+  } finally {
+    console.log = original;
+  }
+  assert.equal(result.exitCode, 1);
+  assert.equal(result.empty, 1);
+  assert.deepEqual(result.failures.map((f) => f.raw), ['broken']);
+  assert.equal(result.runFolder, null);
+  assert.equal(await missing(checkpoint.posts), true);
+  assert.equal(await missing(checkpoint.state), true);
+  assert.ok(logs.some((line) => line.includes('@empty — нет постов за последние 1 день.')));
+  assert.ok(!logs.some((line) => line.startsWith('  empty:')));
 });
 
 test('runBatch stops on an interrupted channel and keeps its checkpoint', async () => {
@@ -483,6 +515,8 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /--role/);
   assert.match(text, /--role backend,qa/);
   assert.match(text, /только в режиме списка/);
+  assert.match(text, /нет постов/);
+  assert.match(text, /Итог:/);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
 });
 
@@ -542,6 +576,8 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /"role": "backend"/);
   assert.match(readme, /sources/);
   assert.match(readme, /--role backend,qa/);
+  assert.match(readme, /нет постов за <период>/);
+  assert.match(readme, /Итог: за последние/);
   assert.match(readme, /Только выбранные роли/);
   assert.match(readme, /работает только в режиме списка/);
   assert.doesNotMatch(readme, /канал скачивается целиком/);
