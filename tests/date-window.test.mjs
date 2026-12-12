@@ -133,19 +133,19 @@ test('no data-before ends the run', async () => {
   assert.equal(seen.length, 1);
 });
 
-test('window with no matching posts throws', async () => {
+test('window with no matching posts returns an empty result', async () => {
   const base = 'https://t.me/s/test';
   const pages = {
     [base]: htmlPost(99, '2026-11-01T00:00:00+00:00') + htmlPost(100, '2026-11-02T00:00:00+00:00'),
   };
   const outDir = await mkdtemp(join(tmpdir(), 'window-'));
-  await assert.rejects(
-    () => scrapeChannel(
-      { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir, delay: 0, fresh: true },
-      { fetchPage: pagesFetcher(pages) },
-    ),
-    /Сообщений не найдено/,
+  const result = await scrapeChannel(
+    { channel: 'test', limit: 100, all: false, window: { key: 'days:10', cutoffMs: Date.parse('2026-12-02T00:00:00Z'), label: 'последние 10 дней' }, outDir, delay: 0, fresh: true },
+    { fetchPage: pagesFetcher(pages) },
   );
+  assert.equal(result.empty, true);
+  assert.deepEqual(result.posts, []);
+  assert.equal(result.undatedCount, 0);
 });
 
 test('post without a timestamp is kept and counted', async () => {

@@ -1010,7 +1010,6 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
       return Number.isFinite(t) && t > max ? t : max;
     }, -Infinity);
     if (cutoffMs !== null && newestTs !== -Infinity && newestTs < cutoffMs) {
-      console.log('  Страница старее окна — останавливаюсь.');
       break;
     }
 
@@ -1035,9 +1034,12 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
     raw = numericLimit === Infinity ? allPosts : allPosts.slice(-numericLimit);
   }
   const undatedCount = raw.filter((p) => !p.iso).length;
-  if (raw.length === 0) throw new Error('Сообщений не найдено.');
+  if (raw.length === 0) {
+    if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения @${channel}.`);
+    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true };
+  }
 
-  return { stopped: stopping, title, posts: decorate(raw, channel), mode, paths, undatedCount };
+  return { stopped: stopping, title, posts: decorate(raw, channel), mode, paths, undatedCount, empty: false };
 }
 
 async function runBatch(args, deps = {}) {
