@@ -23,6 +23,7 @@ the post: the full text stays the source of truth.
 | `--jobs-only` keeps all posts: jobs first, other posts in a second section | confirmed | "no text is lost, only the flag/section changes" |
 | One deterministic rule set in `scripts/job-filter.mjs` | confirmed | acceptance: rules in one documented place |
 | High precision over recall; threshold 5 + a strong signal | confirmed | "false positives are worse than misses" |
+| Dangerous genres are vetoes, not just point penalties | confirmed | review found resume+salary and ad+format false positives |
 | Labeled sample stored in `evidence/`, metrics in `evidence/` | confirmed | acceptance criteria |
 | No channel drops and no `channels.json` change | confirmed | BL-4 says do not drop the channel |
 
@@ -33,9 +34,11 @@ No open gates. The human partner approved the work by asking to implement BL-4.
 One module, `scripts/job-filter.mjs`, owns the rules:
 
 - Fixed numeric weights, no randomness, no clock, no network: same post in, same verdict out.
-- A post is a job when `score >= 5` **and** at least one strong signal matched.
-- Strong signals: `vacancy_word`, `hiring`, `apply`, `apply_link`, `job_hashtag`,
-  `title_label`. A salary alone, a requirements block alone, or a link alone is not enough.
+- A post is a job when `score >= 5` **and** at least one strong signal matched **and** no
+  veto signal matched.
+- Strong signals: `vacancy_word`, `hiring`, `role_line`, `apply`, `apply_link`,
+  `job_hashtag`, `title_label`. A salary alone, a requirements block alone, or a link alone
+  is not enough.
 - Positive signals: explicit vacancy/hiring words, salary/currency, requirements and
   responsibilities blocks, work format/employment, apply link, company label, job hashtag,
   digest wording, contacts.
@@ -43,6 +46,14 @@ One module, `scripts/job-filter.mjs`, owns the rules:
   «откликнемся за вас», discounts), candidate resumes («ищу работу», «ищу компанию»),
   case studies and first-person past-tense stories, news/research/articles, course ads,
   community giveaways.
+- Vetoes, not point penalties: `candidate_resume` and `policy_news` always; `case_study`
+  and `service_ad` when the post is not a concrete vacancy. A resume with salary
+  expectations or a service ad with «удалёнка» must not cross the threshold on those words
+  alone. `service_ad` is softened to −1 only for a concrete vacancy (`apply_link`,
+  `job_hashtag`, or `title_label` + `salary` + `requirements`) that also has hiring +
+  salary + format. A real vacancy that mentions a case or carries an ad footer still wins.
+- `ищу` is a hiring word only in job phrasing. Candidate phrasing (`ищу работу/компанию/
+  проекты/команду`) is a veto, while «Ищу в команду разработчика» stays a job post.
 - A digest of vacancies is a job post: the digest wording is a positive signal, and the
   vacancy words/apply links carry it. Advice and news digests are not.
 - The verdict is `{ isJob, score, signals }`; `signals` are stable ids, sorted by weight

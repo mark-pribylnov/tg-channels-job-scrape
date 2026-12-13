@@ -11,7 +11,7 @@
 const wholeWord = (body) =>
   new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${body})(?=$|[^\\p{L}\\p{N}])`, 'iu');
 
-const any = (text, patterns) => patterns.some((pattern) => pattern.test(text));
+const STORY_WORD = wholeWord('истори[яи]|отзыв|поделил[а-яё]*|рассказал[а-яё]*|наняли|нанял');
 
 const SIGNALS = [
   {
@@ -149,7 +149,7 @@ const SIGNALS = [
     weight: -6,
     strong: false,
     test: (text) =>
-      /ищу\s+[^\n.!?]{0,50}?(?:работу|компанию|проект|команду|вакансию|позицию|роль)|в\s+поисках\s+(?:работы|проекта)|открыт[а]?\s+к\s+(?:предложениям|сотрудничеству)|рассматриваю\s+предложения|(?:^|\n)\s*откликаюсь\b|резюме\s*:/iu.test(
+      /ищу\s+(?:(?:нов|интересн|постоянн|удал[её]нн|классн|хорош|люб|крут)[а-яё]*\s+)*(?:работу|компанию|команду|проекты?|вакансию|позицию|роль)|в\s+поисках\s+(?:работы|проекта)|открыт[а]?\s+к\s+(?:предложениям|сотрудничеству)|рассматриваю\s+предложения|(?:^|\n)\s*откликаюсь\b|(?:^|\n)\s*резюме\s*:/iu.test(
         text,
       ),
   },
@@ -158,9 +158,9 @@ const SIGNALS = [
     weight: -5,
     strong: false,
     test: (text) =>
-      /(?:она|он|я|они)\s+(?:работал|работала|работали|хотел|хотела|хотели|откликал|откликалась|откликались|искал|искала|искали|получал|получала|получали|принял|приняла|прошёл|прошла)|истори[яи]|кейс|отзыв|поделил[а-яё]*|рассказал[а-яё]*|наняли|нанял/iu.test(
+      /(?:она|он|я|они)\s+(?:работал|работала|работали|хотел|хотела|хотели|откликал|откликалась|откликались|искал|искала|искали|получал|получала|получали|принял|приняла|прошёл|прошла)/iu.test(
         text,
-      ),
+      ) || STORY_WORD.test(text),
   },
   {
     id: 'news',
@@ -205,9 +205,12 @@ const SIGNALS = [
 ];
 
 const WEIGHTS = Object.fromEntries(SIGNALS.map((signal) => [signal.id, signal.weight]));
+const SOFTENED = Object.freeze(['service_ad', 'case_study', 'article', 'news', 'policy_news', 'community']);
+const VETOES = Object.freeze(['candidate_resume', 'policy_news']);
+const CONDITIONAL_VETOES = Object.freeze(['case_study', 'service_ad']);
 
 export const JOB_RULES = Object.freeze({
-  version: 1,
+  version: 2,
   threshold: 5,
   strong: Object.freeze(SIGNALS.filter((signal) => signal.strong).map((signal) => signal.id)),
   weights: Object.freeze(WEIGHTS),
@@ -215,8 +218,13 @@ export const JOB_RULES = Object.freeze({
   // hiring + salary + format and an apply path, the ad/story/news penalties are
   // softened so the vacancy itself still wins.
   contextual: Object.freeze({
-    jobContext: 'hiring + salary + format + (apply_link | job_hashtag | role_line)',
+    jobContext: 'concrete vacancy + hiring + salary + format',
+    concreteVacancy: 'apply_link | job_hashtag | (title_label + salary + requirements)',
+    softened: SOFTENED,
     softenedWeight: -1,
+    vetoes: VETOES,
+    conditionalVetoes: CONDITIONAL_VETOES,
+    conditionalVeto: 'case_study / service_ad unless the post is a concrete vacancy',
   }),
 });
 
@@ -226,22 +234,30 @@ export function classifyPost(post = {}) {
   const hints = post.hints ?? {};
   const matched = SIGNALS.filter((signal) => signal.test(text, links, hints));
   const ids = new Set(matched.map((signal) => signal.id));
+  // A concrete vacancy has a real apply path or a vacancy title with the body
+  // to back it up. A service ad may borrow the words, but it does not get the
+  // softening without one of these.
+  const concreteVacancy =
+    ids.has('apply_link') ||
+    ids.has('job_hashtag') ||
+    (ids.has('title_label') && ids.has('salary') && ids.has('requirements'));
   const jobContext =
+    concreteVacancy &&
     ids.has('hiring') &&
     ids.has('salary') &&
-    ids.has('format') &&
-    (ids.has('apply_link') || ids.has('job_hashtag') || ids.has('role_line'));
-  const weightOf = (signal) => {
-    const softened = ['service_ad', 'case_study', 'article', 'news', 'policy_news', 'community'];
-    return jobContext && softened.includes(signal.id) ? -1 : signal.weight;
-  };
+    ids.has('format');
+  const weightOf = (signal) =>
+    jobContext && SOFTENED.includes(signal.id) ? -1 : signal.weight;
   const score = matched.reduce((sum, signal) => sum + weightOf(signal), 0);
   const strong = matched.some((signal) => signal.strong);
+  const veto =
+    VETOES.some((id) => ids.has(id)) ||
+    (CONDITIONAL_VETOES.some((id) => ids.has(id)) && !concreteVacancy);
   const signals = matched
     .slice()
-    .sort((a, b) => weightOf(b) - weightOf(a) || a.id.localeCompare(b.id))
+    .sort((a, b) => weightOf(b) - weightOf(a) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((signal) => signal.id);
-  return { isJob: score >= JOB_RULES.threshold && strong, score, signals };
+  return { isJob: !veto && score >= JOB_RULES.threshold && strong, score, signals };
 }
 
 export function jobCounts(posts = []) {

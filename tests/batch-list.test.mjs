@@ -874,10 +874,8 @@ test('--jobs-only puts jobs first and keeps every other post in a second section
     jobsOnly: true,
   });
   assert.match(md, /# Вакансии: 2 из 3/);
-  assert.match(md, /## Вакансии \(2\)/);
-  assert.match(md, /## Остальные посты \(1\)/);
-  assert.match(md, /### 1\./);
-  assert.match(md, /### 3\./);
+  assert.match(md, /## Вакансии \(2\)\n\n### 1\./);
+  assert.match(md, /## Остальные посты \(1\)\n\n### 3\./);
   assert.ok(md.indexOf('job one') < md.indexOf('job two'));
   assert.ok(md.indexOf('job two') < md.indexOf('other one'));
   assert.ok(md.indexOf('## Остальные посты') < md.indexOf('other one'));

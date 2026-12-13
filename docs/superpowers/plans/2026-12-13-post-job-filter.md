@@ -34,14 +34,20 @@ and an evaluation script produce the precision/recall evidence.
 - Never remove or rewrite post text.
 - Same dump in → same flags out; no clock, network or randomness in the classifier.
 - One rule set: `scripts/job-filter.mjs` plus `docs/manuals/job-filter.md`.
+- Vetoes, not point penalties: `candidate_resume` and `policy_news` always; `case_study`
+  and `service_ad` only when the post is not a concrete vacancy. `ищу работу` and
+  «Ищу в команду разработчика» are different things.
 - No new dependency.
 - `README.md`, `usage()` and the usage/README contract tests change in the same commit.
 - BL-4 moves from `BACKLOG.md` to `docs/DONE.md` when acceptance is met.
 
 ## Review Focus
 
-- A service ad that mentions vacancies, resumes and applications must stay `other`.
-- A candidate resume («ищу работу», «ищу компанию») must stay `other`.
+- A service ad that mentions vacancies, resumes and applications must stay `other`, even
+  with a role-shaped headline, salary and «удалёнка».
+- A candidate resume («ищу работу», «ищу компанию») must stay `other`, even with salary
+  expectations and a reply contact.
+- «Ищу в команду backend-разработчика» must stay a job post, not a candidate resume.
 - A digest of vacancies is a job post; an advice/news digest is not.
 - A long case study with «вакансии», «отклики», «резюме» must stay `other`.
 - `--jobs-only` must keep every non-job card in the second section.

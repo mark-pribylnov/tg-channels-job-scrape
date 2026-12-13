@@ -542,10 +542,11 @@ the source of truth; the flag only helps downstream sorting and filtering.
 
 ### Result
 
-- **Rules:** `scripts/job-filter.mjs`, version 1. Twenty-one signals with fixed weights; a post is
-  a job when `job_score >= 5` and at least one strong signal matched. The full table and the
-  contextual softening for a real vacancy with a service ad in its footer are in
-  `docs/manuals/job-filter.md`.
+- **Rules:** `scripts/job-filter.mjs`, version 2. Twenty-one signals with fixed weights; a post is
+  a job when `job_score >= 5`, at least one strong signal matched, and no veto signal matched.
+  Vetoes: `candidate_resume` and `policy_news` always; `case_study` and `service_ad` when the post
+  is not a concrete vacancy. The full table, the veto list and the contextual softening for a real
+  vacancy with a service ad in its footer are in `docs/manuals/job-filter.md`.
 - **Output:** `--job-flags` adds `is_job`, `job_score` and `сигналы` to every card.
   `--jobs-only` adds those lines and writes two sections in the same file:
   `## Вакансии (N)` then `## Остальные посты (M)`. Every post stays in full. The single-channel
@@ -558,9 +559,11 @@ the source of truth; the flag only helps downstream sorting and filtering.
   **in-sample** measurement: the rules were tuned on the same sample, so it proves the rule set
   explains these posts, not that it generalizes to every channel. The numbers, method and
   limitation are in `evidence/job-filter-evaluation.md`.
-- **Dangerous cases checked:** a career-service ad that names vacancies and resumes stays `other`;
-  a candidate resume («ищу работу») stays `other`; a case study and a news article about resumes
-  stay `other`; a digest of vacancies stays `job`.
+- **Dangerous cases checked:** a career-service ad that names vacancies and resumes stays `other`,
+  including with a role-shaped headline, salary and «удалёнка»; a candidate resume («ищу работу»)
+  stays `other` even with salary expectations and a reply contact; «Ищу в команду
+  backend-разработчика» stays `job`; a case study and a news article about resumes stay `other`;
+  a digest of vacancies stays `job`; a real vacancy with a service-ad footer stays `job`.
 - **Live check 2026-12-13:** 15 newest posts of `@careerspace` scored 9 job / 6 other; the
   `--jobs-only` file had both sections and all 15 full texts.
 - **Docs and tests:** `README.md`, `usage()`, `tests/batch-list.test.mjs`,

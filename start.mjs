@@ -143,7 +143,9 @@ other.
 --job-flags и --jobs-only не выбрасывают посты: полный текст остаётся в файле.
 --jobs-only ставит вакансии первыми, остальные посты — во вторую секцию.
 Без флагов файл и вывод не меняются. С флагами печатается сводка
-«Вакансии: X, остальные: Y». Правила и порог — docs/manuals/job-filter.md.
+«Вакансии: X, остальные: Y». Резюме, кейсы и реклама сервиса не считаются
+вакансиями: это вето, а не просто минус баллы. Правила и порог —
+docs/manuals/job-filter.md.
 
 --days/--since взаимоисключающие: не сочетаются друг с другом, с числом постов,
 "all" и --limit. Они заменяют число постов — выберите что-то одно.
@@ -802,13 +804,17 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
   if (jobsOnly) {
     const jobs = posts.filter((p) => p.job?.isJob);
     const other = posts.filter((p) => !p.job?.isJob);
-    const sections = [
-      `## Вакансии (${jobs.length})`,
-      jobs.length ? jobs.map((p, idx) => card(p, idx, '###')).join('\n\n---\n\n') : '',
-      `## Остальные посты (${other.length})`,
-      other.length ? other.map((p, idx) => card(p, jobs.length + idx, '###')).join('\n\n---\n\n') : '',
-    ].filter(Boolean);
-    cards = sections.join('\n\n---\n\n');
+    const section = (heading, block) => (block ? `${heading}\n\n${block}` : heading);
+    cards = [
+      section(
+        `## Вакансии (${jobs.length})`,
+        jobs.map((p, idx) => card(p, idx, '###')).join('\n\n---\n\n'),
+      ),
+      section(
+        `## Остальные посты (${other.length})`,
+        other.map((p, idx) => card(p, jobs.length + idx, '###')).join('\n\n---\n\n'),
+      ),
+    ].join('\n\n---\n\n');
   } else {
     cards = posts.map((p, idx) => card(p, idx, '##')).join('\n\n---\n\n');
   }
@@ -1621,7 +1627,9 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
 
   const vacancies = result.posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
-  console.log(`\nГотово за ${seconds} c: ${result.posts.length} постов, вакансий (по разбору): ${vacancies}`);
+  const oldBreakdown =
+    args.jobFlags || args.jobsOnly ? '' : `, вакансий (по разбору): ${vacancies}`;
+  console.log(`\nГотово за ${seconds} c: ${result.posts.length} постов${oldBreakdown}`);
   console.log(`Диапазон: ${fmtDate(result.posts[0].iso)} → ${fmtDate(result.posts.at(-1).iso)}`);
   console.log(`\nФайл:\n  ${filePath}      <- давать ИИ`);
 }

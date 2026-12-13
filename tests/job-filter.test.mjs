@@ -9,15 +9,27 @@ const sample = JSON.parse(
   await readFile(new URL('../evidence/job-posts-labeled.json', import.meta.url), 'utf8'),
 );
 
-test('the manual documents every rule id and the threshold', async () => {
+test('the manual documents every rule id, weight and veto', async () => {
   const manual = await readFile(new URL('../docs/manuals/job-filter.md', import.meta.url), 'utf8');
   assert.match(manual, new RegExp(`\\*\\*${JOB_RULES.threshold}\\*\\*`));
-  for (const id of Object.keys(JOB_RULES.weights)) {
-    assert.ok(manual.includes(`\`${id}\``), `manual is missing signal ${id}`);
+  for (const [id, weight] of Object.entries(JOB_RULES.weights)) {
+    const mark = weight > 0 ? `+${weight}` : `−${Math.abs(weight)}`;
+    assert.ok(manual.includes(`| \`${id}\` | ${mark} |`), `manual is missing ${id} with weight ${mark}`);
   }
   for (const id of JOB_RULES.strong) {
     assert.ok(manual.includes(`\`${id}\``), `manual is missing strong signal ${id}`);
   }
+  for (const id of JOB_RULES.contextual.softened) {
+    assert.ok(manual.includes(`\`${id}\``), `manual is missing softened signal ${id}`);
+  }
+  assert.match(manual, /\*\*−1\*\*/);
+  for (const id of JOB_RULES.contextual.vetoes) {
+    assert.ok(manual.includes(`\`${id}\``), `manual is missing veto ${id}`);
+  }
+  for (const id of JOB_RULES.contextual.conditionalVetoes) {
+    assert.ok(manual.includes(`\`${id}\``), `manual is missing conditional veto ${id}`);
+  }
+  assert.match(manual, /вето/i);
 });
 
 test('a single vacancy is a job with explainable signals', () => {
@@ -91,16 +103,58 @@ test('a candidate looking for projects stays other even with a role hint', () =>
   assert.ok(result.signals.includes('candidate_resume'));
 });
 
-test('a case study about a successful search stays other', () => {
+test('a resume with salary expectations is vetoed even when it scores as a job', () => {
+  const result = classifyPost({
+    text: [
+      'Ищу работу: 3D Level Artist, Environment Artist, Tech Artist',
+      'Ожидания: от 200 000 ₽.',
+      'Удалёнка. Требования: опыт 3 года.',
+      'Контакты: @daniil_artist',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, false);
+  assert.ok(result.score >= JOB_RULES.threshold);
+  assert.ok(result.signals.includes('candidate_resume'));
+});
+
+test('a service ad with a role, salary and remote format is vetoed', () => {
+  const result = classifyPost({
+    text: [
+      'Карьерный консультант: подберём вакансии, откликнемся за вас.',
+      'Зарплата от 150 000 ₽, удалёнка. Приглашаем!',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, false);
+  assert.ok(result.signals.includes('service_ad'));
+});
+
+test('a service ad is not a veto when the post is a concrete vacancy with an ad footer', () => {
+  const post = sample.posts.find((item) => item.id === 15779);
+  const result = classifyPost(post);
+  assert.equal(result.isJob, true);
+  assert.ok(result.signals.includes('service_ad'));
+  assert.ok(result.signals.includes('apply_link'));
+});
+
+test('a hiring post with «Ищу в команду» is a job, not a candidate resume', () => {
+  const result = classifyPost({
+    text: 'Ищу в команду backend-разработчика. Удалёнка. 150 000 ₽. Отклик: @hr',
+  });
+  assert.equal(result.isJob, true);
+  assert.ok(!result.signals.includes('candidate_resume'));
+});
+
+test('a case study about a successful search is vetoed even with salary and a reply path', () => {
   const result = classifyPost({
     text: [
       'Все вакансии мимо!',
       'Ирина — тестировщица с пятилетним опытом. Она хотела больше автоматизации.',
       'Она откликалась на вакансии, но получала отказы.',
-      'Эксперты careerspace подобрали вакансии и откликнулись за неё. Скидка 50%.',
+      'Зарплата 200 000 ₽, удалёнка. Откликнуться: @hr.',
     ].join('\n'),
   });
   assert.equal(result.isJob, false);
+  assert.ok(result.signals.includes('case_study'));
 });
 
 test('a news article about resumes stays other', () => {
