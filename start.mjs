@@ -30,6 +30,7 @@ import { classifyPost, jobCounts } from './scripts/job-filter.mjs';
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
+import { buildEndBanner, runGate, servicesRegistryExists } from './scripts/service-gate.mjs';
 import { decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
 
 const DEFAULT_DELAY = 800;
@@ -142,6 +143,7 @@ other.
   --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       начать заново, не продолжая с сохранённого места
+  --no-service-check  не проверять сервисы перед запуском и не печатать баннер
   --links       скачать текст вакансий по внешним ссылкам из постов
   --links-fresh перекачать ссылки заново, не брать из кеша (только с --links)
   --help        эта справка
@@ -378,6 +380,7 @@ function parseArgs(argv) {
     roles: [],
     jobFlags: false,
     jobsOnly: false,
+    noServiceCheck: false,
   };
   const positional = [];
 
@@ -395,6 +398,7 @@ function parseArgs(argv) {
     else if (a === '--join') out.join = true;
     else if (a === '--job-flags') out.jobFlags = true;
     else if (a === '--jobs-only') out.jobsOnly = true;
+    else if (a === '--no-service-check') out.noServiceCheck = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
@@ -473,6 +477,39 @@ function parseArgs(argv) {
 }
 
 // ---------- HTML -> data ----------
+
+// The public preview carries the channel bio next to the posts: one HTML we
+// already have. Pinned messages are not marked there, so this reads the bio
+// only; a pin is added to the services registry by hand.
+function parseChannelMeta(html) {
+  const title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
+  const bioHtml = html.match(/<div class="tgme_channel_info_description">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  return { title, description: toPlainText(bioHtml) };
+}
+
+// results/.cache/channels.json is the bio the run saw, shared by later mining.
+// It is a merge, never an overwrite: a failed page must not erase a bio that an
+// earlier run captured.
+async function saveChannelMeta(outDir, channel, { title = '', description = '' } = {}) {
+  const file = join(outDir, '.cache', 'channels.json');
+  let saved = {};
+  try {
+    const parsed = JSON.parse(await readFile(file, 'utf8'));
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+  } catch {
+    saved = {};
+  }
+  const key = `https://t.me/${channel}`;
+  const previous = saved[key] ?? {};
+  saved[key] = {
+    ...previous,
+    title: title || previous.title || '',
+    description: description || previous.description || '',
+    savedAt: new Date().toISOString(),
+  };
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify(saved, null, 2)}\n`);
+}
 
 function parsePosts(html) {
   const posts = [];
@@ -1118,6 +1155,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
       const page = await deps.inviteSource.page(before ?? null);
       return {
         title: page.title ?? '',
+        description: '',
         posts: page.posts,
         cursor: page.nextBefore,
         end: page.end === true,
@@ -1125,8 +1163,10 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
       };
     }
     const html = await fetchPageFn(before ? `${baseUrl}?before=${before}` : baseUrl);
+    const meta = parseChannelMeta(html);
     return {
-      title: decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? ''),
+      title: meta.title,
+      description: meta.description,
       posts: parsePosts(html),
       cursor: html.match(/data-before="(\d+)"/)?.[1],
       end: false,
@@ -1154,6 +1194,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
 
   const seen = new Map();
   let title = '';
+  let description = '';
   let nextBefore = null;
   let hiddenPrehistory = false;
   let hiddenNoticePrinted = false;
@@ -1171,6 +1212,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     try {
       const newestPage = await readPage(null);
       if (!title) title = newestPage.title;
+      if (!description && newestPage.description) description = newestPage.description;
       const newest = newestPage.posts.filter((post) => !seen.has(post.id));
       for (const post of newest) seen.set(post.id, post);
       if (newest.length) {
@@ -1199,6 +1241,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     const pagePosts = pageData.posts;
     pages++;
     if (!title && pageData.title) title = pageData.title;
+    if (!description && pageData.description) description = pageData.description;
     if (pageData.hiddenPrehistory) {
       hiddenPrehistory = true;
       if (!hiddenNoticePrinted) {
@@ -1263,10 +1306,10 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   const undatedCount = raw.filter((p) => !p.iso).length;
   if (raw.length === 0) {
     if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения ${channelLabel}.`);
-    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory };
+    return { stopped: false, title, description, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory };
   }
 
-  return { stopped: stopping, title, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory };
+  return { stopped: stopping, title, description, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory };
 }
 
 // Resolve one invite entry into a stable folder key and a scrape ref. The
@@ -1461,6 +1504,9 @@ async function runBatch(args, deps = {}) {
         jobFlags: args.jobFlags,
         jobsOnly: args.jobsOnly,
       });
+      if (ref.kind !== 'invite') {
+        await saveChannelMeta(args.outDir, name, { title: result.title, description: result.description });
+      }
       succeeded++;
       printLinksSummary(ref.kind === 'invite' ? name : `@${name}`, linksStats);
 
@@ -1544,9 +1590,25 @@ async function main() {
   process.on('SIGINT', handleSignal);
   process.on('SIGTERM', handleSignal);
 
+  // The services gate: check what the scrape does not need, interrupt before
+  // the work starts if a human decision is overdue, repeat a short banner at
+  // the end. --no-service-check is for unattended runs.
+  let gate = { needsHuman: [], action: 'continue' };
+  if (!args.noServiceCheck && (await servicesRegistryExists())) {
+    gate = await runGate({});
+    if (gate.action === 'show') {
+      console.log(`Список: SERVICES-TO-CHECK.md`);
+      return;
+    }
+  }
+  const endBanner = () => {
+    if (gate.needsHuman.length) console.log(`\n${buildEndBanner(gate.needsHuman)}`);
+  };
+
   if (args.listPath) {
     const result = await runBatch({ ...args, notReadYet: unreadInvites() });
     process.exitCode = result.exitCode;
+    endBanner();
     return;
   }
 
@@ -1602,6 +1664,7 @@ async function main() {
       await api.disconnect().catch(() => {});
     }
   }
+  endBanner();
 }
 
 async function runSingle(args, { channel, ref, sourceDeps }) {
@@ -1694,6 +1757,9 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     jobFlags: args.jobFlags,
     jobsOnly: args.jobsOnly,
   });
+  if (ref.kind !== 'invite') {
+    await saveChannelMeta(args.outDir, channel, { title: result.title, description: result.description });
+  }
   if (args.jobFlags || args.jobsOnly) {
     const counts = jobCounts(result.posts);
     console.log(`\nВакансии: ${counts.jobs}, остальные: ${counts.other} (из ${result.posts.length}).`);
@@ -1738,6 +1804,8 @@ export {
   appendCheckpointPosts,
   saveCheckpointState,
   scrapeChannel,
+  parseChannelMeta,
+  saveChannelMeta,
   resolveInviteEntry,
   runBatch,
   writeOutputs,

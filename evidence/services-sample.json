@@ -1,0 +1,327 @@
+{
+  "sampledAt": "2026-12-13",
+  "source": "node scripts/find-services.mjs --sample 40 (first batch, before the vacancy veto)",
+  "reviewedBy": "user, comments in evidence/services-sample.md",
+  "rows": [
+    {
+      "id": "academy-openai-com",
+      "url": "https://academy.openai.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🤓 Натрапили на корисний допис зі структурованою дорожньою картою для переходу від початківця в ШІ до просунутих концепцій. 🧠 ЕТАП 1: РОЗУМІННЯ ОСНОВ ШІ Почніт…",
+      "label": "not-useful"
+    },
+    {
+      "id": "agency-choicy-work",
+      "url": "https://agency.choicy.work",
+      "channel": "choicy_work",
+      "foundIn": "bio",
+      "snippet": "й контент про развитие на глобальном рынке Собрать команду: https://agency.choicy.work Больше вакансий: https://choicy.work/ Support: @choicy_support Международный проект, услуги не оказываются на те…",
+      "label": "not-useful"
+    },
+    {
+      "id": "agents-md",
+      "url": "https://agents.md",
+      "channel": "itjobs_nocode",
+      "foundIn": "post #3980",
+      "snippet": "#middle #удаленка AYA Group AI Automation Engineer / Специалист по AI-автоматизации бизнес-процессов Опыт работы: 1–3 года Полная занятость График: 5/2 Формат р…",
+      "label": "not-useful"
+    },
+    {
+      "id": "aghanim-com",
+      "url": "https://aghanim.com",
+      "channel": "zarubezhom_jobs",
+      "foundIn": "post #4466",
+      "snippet": "Senior Frontend Engineer (Payments) в Aghanim 📍Белград/Лиссабон 💎5+ лет опыта работы, TypeScript, React, опыт повышения производительности веб-сайтов 🚀Фаунде…",
+      "label": "not-useful"
+    },
+    {
+      "id": "agima-ru",
+      "url": "https://agima.ru",
+      "channel": "myresume_ru",
+      "foundIn": "post #15438",
+      "snippet": "Team Lead Fullstack-разработчик в AGIMA 💰По итогам собеседования 📌Условия и бонусы: Фултайм, удаленно. 📌Наши ожидания: – От 5 лет опыта разработки. – Подтвер…",
+      "label": "not-useful"
+    },
+    {
+      "id": "ai-stanford-edu-stanford-ai-courses",
+      "url": "https://ai.stanford.edu/stanford-ai-courses",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "https://ai.stanford.edu/stanford-ai-courses/",
+      "label": "not-useful"
+    },
+    {
+      "id": "aimindset-org",
+      "url": "https://aimindset.org",
+      "channel": "zarubezhom_jobs",
+      "foundIn": "post #4449",
+      "snippet": "Product Marketing Manager в AI Mindset Ребята активно ищут 🔥 📍Remote 💸€3000 💎3+ лет в продуктовом маркетинге, growth или performance, опыт продвижения образ…",
+      "label": "not-useful"
+    },
+    {
+      "id": "aiscout-mellow-io-l",
+      "url": "https://aiscout.mellow.io/l",
+      "channel": "allgigs",
+      "foundIn": "post #1073",
+      "snippet": "Понедельник🔴30 ноября 📌 Разработка Веб-разработчик для работы над проектами на WordPress 🔥 Фулстек-разработчик в SUH TECH PRIVATE LIMITED для создания сайтов…",
+      "label": "not-useful"
+    },
+    {
+      "id": "amplifyarts-org-events-blog-ac-call",
+      "url": "https://amplifyarts.org/events-blog/ac-call",
+      "channel": "allgigs",
+      "foundIn": "post #1081",
+      "snippet": "Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A…",
+      "label": "not-useful"
+    },
+    {
+      "id": "apex-ru",
+      "url": "https://apex.ru",
+      "channel": "progjob",
+      "foundIn": "post #66086",
+      "snippet": "Требуется «Руководитель автосервиса (слесарного)» (Санкт-Петербург) Компания «APEX.RU» ищет хорошего специалиста на вакансию «Руководитель автосервиса (слесарно…",
+      "label": "not-useful"
+    },
+    {
+      "id": "artworkout-app",
+      "url": "https://artworkout.app",
+      "channel": "zarubezhom_jobs",
+      "foundIn": "post #4447",
+      "snippet": "QA Manual Engineer with Automation Experience в ArtWorkout 📍Remote 💎2–3 года опыта в области мобильного и/или веб-тестирования, XCUITest, Espresso, Playwright…",
+      "label": "not-useful"
+    },
+    {
+      "id": "asp-net",
+      "url": "https://asp.net",
+      "channel": "hiddengurus",
+      "foundIn": "post #3021",
+      "snippet": "BACKEND C# DEVELOPER 🏢 Компания: NEXTERS 🌍 Формат: Удалёнка (глобально) или релокация в Казахстан, Армения, Кипр 🕒 Занятость: Полная занятость О компании: Ne…",
+      "label": "not-useful"
+    },
+    {
+      "id": "attuni-live",
+      "url": "https://attuni.live",
+      "channel": "javascript_jobs_feed",
+      "foundIn": "post #45552",
+      "snippet": "🏆 Лучшие резюме и вакансии за 29 ноября (2/3) 🔥 Резюме Senior Full Stack Engineer от @sijuz, от $2 000, Сербия (Remote), фуллтайм ⭐ Конкретные метрики нагрузк…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bbc-co-uk-learningenglish",
+      "url": "https://bbc.co.uk/learningenglish",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10867",
+      "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …",
+      "label": "not-useful"
+    },
+    {
+      "id": "bellintegrator-ru",
+      "url": "https://bellintegrator.ru",
+      "channel": "myresume_ru",
+      "foundIn": "post #15494",
+      "snippet": "Автотестировщик (TypeScript) в Bell Integrator 💰150 000 ₽ – 180 000 ₽ на руки 📌Условия и бонусы: Фултайм, удаленно из РФ. 📌Наши ожидания: – Опыт автоматизаци…",
+      "label": "not-useful"
+    },
+    {
+      "id": "blasfora-cy",
+      "url": "https://blasfora.cy",
+      "channel": "cyithr",
+      "foundIn": "post #20331",
+      "snippet": "#vacancy #Cyprus #Paphos #SysAdmin #Windows BLASFORA HOLDINGS LTD ищет молодых системных администраторов L2! 📍 Пафос, Кипр - работа в офисе 💰 До $5000 на меся…",
+      "label": "not-useful"
+    },
+    {
+      "id": "blist-bet",
+      "url": "https://blist.bet",
+      "channel": "javascript_jobs_feed",
+      "foundIn": "post #45944",
+      "snippet": "🔥 Резюме Frontend-разработчик (Vue.js / Nuxt.js / React) от @ceo_kaizen, от $2 000, удалённо, полная занятость ⭐ Поднял производительность с 17% до 80% на Диви…",
+      "label": "not-useful"
+    },
+    {
+      "id": "boardoutsource-com",
+      "url": "https://boardoutsource.com",
+      "channel": "BoardOutsource",
+      "foundIn": "bio",
+      "snippet": "egram Channel for projects, leads, and resources exchange #1 in Eastern Europe https://boardoutsource.com/ Telegram BOT to publish your request @boardOutsourceBot Questions, ideas, proposals - @eskma…",
+      "label": "not-useful"
+    },
+    {
+      "id": "boosty-to-nobordersabroad",
+      "url": "https://boosty.to/nobordersabroad",
+      "channel": "rusukrjobs",
+      "foundIn": "post #1292",
+      "snippet": "🇪🇸 Вакансия Publisher Account Manager в Барселоне Компания: TwinRed Задачи: развивать отношения с рекламными партнёрами; искать новые бизнес-возможности и уве…",
+      "label": "not-useful"
+    },
+    {
+      "id": "boosty-to-vvvaaaccc",
+      "url": "https://boosty.to/vvvaaaccc",
+      "channel": "vacinartmsk",
+      "foundIn": "bio",
+      "snippet": "Vacinartmsk.com / Интересные вакансии в Москве, Европе, в мире Размещение: advacinartmsk@gmail.com Больше https://boosty.to/vvvaaaccc",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-adtgassetsbot",
+      "url": "https://t.me/adtgassetsbot",
+      "channel": "perezvonyu",
+      "foundIn": "bio",
+      "snippet": "edia с прямыми контактами работодателей Ссылка на канал: @perezvonyu Мы входим в сеть promopoisk.com Размещение вакансии: @perezvonyubot Реклама: @adtgassetsbot Ресурс включен в перечень Роскомнадзор…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-bloconomicabot",
+      "url": "https://t.me/Bloconomicabot",
+      "channel": "bloconomica",
+      "foundIn": "bio",
+      "snippet": "Crypto HeadHunter | Web 3 jobs - работа в Web 3.0 @Bloconomicabot",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-boardoutsourcebot",
+      "url": "https://t.me/boardOutsourceBot",
+      "channel": "BoardOutsource",
+      "foundIn": "bio",
+      "snippet": "egram Channel for projects, leads, and resources exchange #1 in Eastern Europe https://boardoutsource.com/ Telegram BOT to publish your request @boardOutsourceBot Questions, ideas, proposals - @eskma…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-brain-drain-feedback-bot",
+      "url": "https://t.me/brain_drain_feedback_bot",
+      "channel": "brain_drain_ru",
+      "foundIn": "bio",
+      "snippet": "в Европу&#33; ✈️ Оплачиваемые стажировки, волонтерство и работа за рубежом. Узнавайте о вакансиях первыми&#33; Реклама и сотрудничество — только @brain_drain_feedback_bot или в личные сообщения канал…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-cryptojobslistbot",
+      "url": "https://t.me/CryptoJobsListBot",
+      "channel": "cryptojobslist",
+      "foundIn": "bio",
+      "snippet": "Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume ✅ https://cjl.ist/post-jobs ← post jobs 📝 https://CryptoJobsList.com ← all jobs",
+      "label": "useful"
+    },
+    {
+      "id": "bot-design-rabota-vacansy-bot",
+      "url": "https://t.me/Design_rabota_vacansy_bot",
+      "channel": "designwork_vacansii",
+      "foundIn": "bio",
+      "snippet": "Лучший канал с вакансиями для дизайнеров. 💥 Найдите работу дизайнеров в нашем канале&#33; ➡️ Размещение вакансий и резюме: @Design_rabota_vacansy_bot ➡️ Реклама в канале: @Design_reklama_bot",
+      "label": "useful"
+    },
+    {
+      "id": "bot-design-reklama-bot",
+      "url": "https://t.me/Design_reklama_bot",
+      "channel": "designwork_vacansii",
+      "foundIn": "bio",
+      "snippet": "Лучший канал с вакансиями для дизайнеров. 💥 Найдите работу дизайнеров в нашем канале&#33; ➡️ Размещение вакансий и резюме: @Design_rabota_vacansy_bot ➡️ Реклама в канале: @Design_reklama_bot",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-digitaltenderbot",
+      "url": "https://t.me/digitaltenderbot",
+      "channel": "digitaltender",
+      "foundIn": "bio",
+      "snippet": "абота для фрилансеров РАЗМЕЩЕНИЕ БЕСПЛАТНО&#33; Разместить объявление: @digitaltenderbot Реклама https://telega.in/c/digitaltender Чат: @digitaltalks Блэклист: @digitalblacklist Вакансии в штат @seoh…",
+      "label": "useful"
+    },
+    {
+      "id": "bot-embeddedworkbot",
+      "url": "https://t.me/EmbeddedWorkBot",
+      "channel": "rabotaembedded",
+      "foundIn": "bio",
+      "snippet": "Вакансии для embedded-разработчиков и IT события. Бесплатно публикуем ваши вакансии —> Правила: https://t.me/rabotaembedded/1353 Бот для запроса на публикацию вакансий: @EmbeddedWorkBot",
+      "label": "useful"
+    },
+    {
+      "id": "bot-eth-jobs-bot",
+      "url": "https://t.me/eth_jobs_bot",
+      "channel": "ethereum_hh",
+      "foundIn": "bio",
+      "snippet": "Post vacancy @eth_jobs_bot Vacancies in the field of Blockchain, Ethereum, Smart Contracts, DeFi, etc. Full-time, part-time, remote, and one-time part-time jobs. Solidity Development - @dev_solidity",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-exploitex-bot",
+      "url": "https://t.me/exploitex_bot",
+      "channel": "exploitex",
+      "foundIn": "bio",
+      "snippet": "Главное медиа об интернет-культуре и технологиях. Больше интересного на https://exploit.media Написать в редакцию: @exploitex_bot Сотрудничество: @todaycast РКН: https://clck.ru/3FjURF",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-fastcodeim-bot",
+      "url": "https://t.me/FastCodeIM_Bot",
+      "channel": "FastCodeCareer",
+      "foundIn": "bio",
+      "snippet": "tCode 1C. В сообщество FastCode 1C входят: канал @FastCodeIM (>8К подписчиков) VK (>3.3К участников) Сайт >10К польз. @FastCodeIM_Bot >1К подписчиков Разместить вакансию https://t.me/FastCodeCareer/3…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-feedback-2-bot",
+      "url": "https://t.me/feedback_2_bot",
+      "channel": "helpemigrant",
+      "foundIn": "bio",
+      "snippet": "Пространство для тех, кто эмигрировал не имея удаленной работы или только планирует переезд. Делитесь своими историями ⬇️ 📲 Бот обратной связи: @feedback_2_bot 📲 По рекламе: @joy_telega",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-find-dream-offer-bot",
+      "url": "https://t.me/find_dream_offer_bot",
+      "channel": "jobs_in_it_remoute",
+      "foundIn": "bio",
+      "snippet": "e=channel Вопросы и реклама @negotiator_connector_bot Наш бот ищет вакансии за вас @find_dream_offer_bot Вакансии в IT. Все в одном месте. Мы мониторим сотни источников, все вакансии появляются у нас…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-gamedevhr-bot",
+      "url": "https://t.me/gamedevHR_bot",
+      "channel": "gamedevjob",
+      "foundIn": "bio",
+      "snippet": "Разместить вакансию/резюме: @gamedevHR_bot (оплата и продвижение доступны через бот) Важно: размещаем только коммерческие вакансии. Купить рекламу: @unreal_alesia (работаем официально, ставим маркиро…",
+      "label": "useful"
+    },
+    {
+      "id": "bot-gamedevjobbot",
+      "url": "https://t.me/gamedevjobBot",
+      "channel": "job_gamedev",
+      "foundIn": "bio",
+      "snippet": "://vk.com/gamedev_job Сайт gamedevjob.ru Бот для размещения @gamedevjobBot Канал для поиска работы в геймдеве для 3д художников, программистов, QA тестировщиков, геймдизайнеров, 3д аниматоров, тексту…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-getclient-tg-bot",
+      "url": "https://t.me/GetClient_TG_bot",
+      "channel": "Designs_job",
+      "foundIn": "bio",
+      "snippet": " по дизайну, а так же резюме от опытных специалистов. • Купить рекламу: https://t.me/+iVfQ8Iyk8Kg0ZTE6 • Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…",
+      "label": "useful"
+    },
+    {
+      "id": "bot-gezellignederlandsleren-bot",
+      "url": "https://t.me/GezelligNederlandsleren_bot",
+      "channel": "Relocats",
+      "foundIn": "post #5643",
+      "snippet": "🥰Достаточно открыть приложение в Telegram: @GezelligNederlandsleren_bot",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-happymonday-chatbot",
+      "url": "https://t.me/happymonday_chatbot",
+      "channel": "happymonday",
+      "foundIn": "bio",
+      "snippet": "ри, де зустрічаються сучасні й інноваційні компанії та свідомі мотивовані кандидати. Бот для пошуку вакансій → @happymonday_chatbot Розмістити вакансію: bit.ly/39jxm6X Для запитів: info@happymonday.u…",
+      "label": "not-useful"
+    },
+    {
+      "id": "bot-hexlet-help-bot",
+      "url": "https://t.me/hexlet_help_bot",
+      "channel": "junior_vacancies",
+      "foundIn": "bio",
+      "snippet": "Здесь мы публикуем вакансии наших партнёров и просто хороших компаний, которым нужны руки. Сообщество - @hexletcommunity . Помощь - @hexlet_help_bot",
+      "label": "not-useful"
+    }
+  ]
+}

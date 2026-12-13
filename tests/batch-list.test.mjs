@@ -1007,3 +1007,9 @@ test('an interrupted channel writes the partial card without expanding links', a
   assert.equal(result.exitCode, 130);
   assert.equal(expanded, 0);
 });
+
+test('usage documents --no-service-check', () => {
+  assert.match(usage(), /--no-service-check/);
+  assert.equal(parseArgs(['workvc', '--no-service-check']).noServiceCheck, true);
+  assert.equal(parseArgs(['workvc']).noServiceCheck, false);
+});

@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadRegistry, validateRegistry, REGISTRY_PATH } from '../scripts/services-registry.mjs';
+
+const seed = await loadRegistry();
+
+test('the seed registry is valid with 9 categories and the known services', () => {
+  assert.deepEqual(validateRegistry(seed), []);
+  assert.equal(seed.categories.length, 9);
+  assert.deepEqual(seed.services.map((s) => s.id), [...seed.services.map((s) => s.id)].sort());
+  for (const id of ['sofi', 'youngjunior', 'h-careers', 'bot-h4companies-bot', 'bot-it-jobs-resumes-bot', 'solvery']) {
+    assert.ok(seed.services.some((s) => s.id === id), id);
+  }
+});
+
+test('validateRegistry rejects duplicate ids and unknown categories', () => {
+  const dup = structuredClone(seed);
+  dup.services.push(structuredClone(dup.services[0]));
+  assert.match(validateRegistry(dup).join('\n'), /duplicate id/);
+  const bad = structuredClone(seed);
+  bad.services[0].category = 'nope';
+  assert.match(validateRegistry(bad).join('\n'), /unknown category/);
+});
+
+test('validateRegistry requires what, sources and checked on verified entries', () => {
+  // data/services.json gains mined candidates in Task 9; these rules apply to a
+  // verified entry, so pick one instead of assuming services[0].
+  const verified = () => seed.services.find((s) => s.status === 'verified');
+  const bad = structuredClone(seed);
+  bad.services.find((s) => s.status === 'verified').what = '';
+  assert.match(validateRegistry(bad).join('\n'), /what/);
+  const noSource = structuredClone(seed);
+  noSource.services.find((s) => s.status === 'verified').sources = [];
+  assert.match(validateRegistry(noSource).join('\n'), /source/);
+  const noDate = structuredClone(seed);
+  noDate.services.find((s) => s.status === 'verified').checked = '';
+  assert.match(validateRegistry(noDate).join('\n'), /checked/);
+  assert.ok(verified());
+});
+
+test('autoChecked is empty or a date', () => {
+  const ok = structuredClone(seed);
+  ok.services[0].autoChecked = '';
+  assert.deepEqual(validateRegistry(ok), []);
+  const bad = structuredClone(seed);
+  bad.services[0].autoChecked = 'вчера';
+  assert.match(validateRegistry(bad).join('\n'), /autoChecked/);
+});
+
+test('a bot needs a t.me handle and no website', () => {
+  const bot = seed.services.find((s) => s.kind === 'bot');
+  assert.match(bot.url, /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31}$/);
+  const bad = structuredClone(seed);
+  bad.services.find((s) => s.kind === 'bot').url = 'https://example.com';
+  assert.match(validateRegistry(bad).join('\n'), /bot url/);
+});
+
+test('a price carries the date it was checked', () => {
+  const bad = structuredClone(seed);
+  bad.services.find((s) => s.id === 'sofi').price = 'от 245 ₽/неделю';
+  assert.match(validateRegistry(bad).join('\n'), /price date/);
+});
+
+test('rejected, stale and dead need a reason', () => {
+  const bad = structuredClone(seed);
+  bad.services[0].status = 'dead';
+  bad.services[0].statusReason = '';
+  assert.match(validateRegistry(bad).join('\n'), /statusReason/);
+});
+
+test('REGISTRY_PATH points at data/services.json', () => {
+  assert.match(REGISTRY_PATH.replaceAll('\\', '/'), /data\/services\.json$/);
+});
+
+import { renderServices } from '../scripts/services-registry.mjs';
+import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+test('renderServices is deterministic and shows verified entries only', () => {
+  const data = structuredClone(seed);
+  data.services.push({
+    id: 'zz-candidate', name: 'Кандидат', kind: 'website', url: 'https://zz.test/',
+    category: 'other', what: '', price: '', language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'zz.test' }],
+    checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+  });
+  const text = renderServices(data);
+  assert.equal(renderServices(data), text);
+  assert.doesNotMatch(text, /Кандидат/);
+  assert.match(text, /h\.careers/);
+  assert.match(text, /@h4companies_bot/);
+  assert.match(text, /Доски и агрегаторы вакансий/);
+  assert.match(text, /Автопроверка/);
+  assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}T/);
+});
+
+test('stale and dead services are listed with a reason, never removed', () => {
+  const data = structuredClone(seed);
+  const dead = data.services.find((s) => s.id === 'sofi');
+  dead.status = 'dead';
+  dead.statusReason = 'домен не открывается';
+  const text = renderServices(data);
+  assert.match(text, /Устаревшие и закрытые/);
+  assert.match(text, /домен не открывается/);
+});
+
+test('build --check fails when SERVICES.md is stale and passes when fresh', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'build-services-'));
+  const out = join(dir, 'SERVICES.md');
+  const script = new URL('../scripts/build-services.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  await writeFile(out, 'старый файл\n');
+  assert.throws(() => execFileSync(process.execPath, [script, '--out', out, '--check'], { stdio: 'pipe' }));
+  execFileSync(process.execPath, [script, '--out', out], { stdio: 'pipe' });
+  assert.equal(await readFile(out, 'utf8'), renderServices(seed));
+  execFileSync(process.execPath, [script, '--out', out, '--check'], { stdio: 'pipe' });
+});
