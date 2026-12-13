@@ -1,5 +1,3 @@
-Русская версия (основная): [post-links.md](post-links.md)
-
 # Post link expansion (`--links`)
 
 **Audience:** maintainers and agents changing link selection, page extraction or the

@@ -1,5 +1,3 @@
-Русская версия (основная): [local-setup.md](local-setup.md)
-
 # Local setup: MTProto keys and the session (Windows)
 
 Read this before walking a partner through `node start.mjs --login`. Every pitfall below

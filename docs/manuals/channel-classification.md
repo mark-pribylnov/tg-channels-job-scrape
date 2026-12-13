@@ -1,4 +1,4 @@
-Английский оригинал: [channel-classification.en.md](channel-classification.en.md)
+Английский оригинал: [en/channel-classification.md](en/channel-classification.md). Если русский текст, написанный ИИ, читать неудобно — откройте оригинал: разделы и факты в нём те же.
 
 # Методология классификации каналов
 

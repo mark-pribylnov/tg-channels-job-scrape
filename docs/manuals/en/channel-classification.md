@@ -1,5 +1,3 @@
-Русская версия (основная): [channel-classification.md](channel-classification.md)
-
 # Channel classification methodology
 
 This document explains **how `channels.json` was produced**, how to re-run the

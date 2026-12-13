@@ -1,5 +1,3 @@
-Русская версия (основная): [channel-review.md](channel-review.md)
-
 # Channel keep/drop review
 
 **Audience:** maintainers and agents running a channel review. Follow the procedure as

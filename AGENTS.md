@@ -38,7 +38,7 @@ checked, not remembered by the next session.
 - Write user-facing docs in Russian, in the existing README voice; keep an English term only
   where it is the normal word (API, бот, канал), otherwise translate it. `README.md` and every
   file under `docs/manuals/` are user-facing and follow this rule, except the English originals
-  `<name>.en.md`.
+  under `docs/manuals/en/`.
 - Keep command examples copy-pasteable and show the real syntax.
 - Never document behavior that does not exist; never ship a command or option that the
   docs do not mention.
@@ -46,7 +46,7 @@ checked, not remembered by the next session.
 - For invites and channels kept for later, say «unread» / «not read yet»; never use a car metaphor.
 - On first use of a technical term, define it in one clause.
 - Each manual in `docs/manuals/` that came from English keeps the English text as
-  `<name>.en.md`; `job-filter.md` was written in Russian and has no such copy. A behavior change
+  `docs/manuals/en/<name>.md`; `job-filter.md` was written in Russian and has no such copy. A behavior change
   goes into the English file first. The Russian file is then written from scratch, in Russian,
   from that file's main points — never as a sentence-by-sentence translation, because
   agent-made translations read poorly. Both files keep the same sections, commands and facts;
