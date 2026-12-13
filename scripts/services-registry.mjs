@@ -46,6 +46,83 @@ const FOUND_IN_RES = [
   /^file \(manual\)$/,
 ];
 
+// Render SERVICES.md from the registry. Deterministic by design: only
+// checked/autoChecked dates appear, so the same registry gives the same bytes
+// and `build --check` can gate a stale file.
+function renderCell(value) {
+  return String(value ?? '').replace(/\|/g, '\\|').replace(/\s*\n\s*/g, ' ').trim();
+}
+
+function renderSource(source) {
+  const foundIn = String(source?.foundIn ?? '');
+  const channel = source?.channel;
+  if (foundIn === 'bio') return `@${channel}, bio`;
+  const post = foundIn.match(/^post #(\d+)$/);
+  if (post) return `@${channel}, пост #${post[1]}`;
+  if (foundIn === 'pinned (manual)') return 'вручную, закреп';
+  if (foundIn === 'chat (manual)') return 'вручную, чат';
+  if (foundIn === 'file (manual)') return 'вручную, файл';
+  return channel ? `@${channel}, ${foundIn}` : `вручную, ${foundIn}`;
+}
+
+export function renderServices(data) {
+  const services = Array.isArray(data?.services) ? data.services : [];
+  const categories = Array.isArray(data?.categories) ? data.categories : [];
+  const verified = services.filter((service) => service.status === 'verified');
+  const closed = services.filter((service) => service.status === 'stale' || service.status === 'dead');
+  const byId = (a, b) => a.id.localeCompare(b.id);
+
+  const lines = [
+    '# Сервисы для поиска работы',
+    '',
+    'Здесь собраны сервисы, которые помогают искать работу и откликаться: сайты и Telegram-боты.',
+    'Вакансии и каналы живут в `channels.json`; это отдельный справочник.',
+    '',
+    '- «сайт» открывается в браузере, «бот» — ссылка ведёт в Telegram.',
+    '- «Проверено человеком» — когда человек последний раз подтвердил, что сервис делает то, что',
+    '  написано. «Автопроверка» — когда сайт или бот последний раз ответил. Даты обновляются сами,',
+    '  кроме ручной проверки раз в 180 дней.',
+    '- Список пополняется вручную один раз; дальше за ним следит `scripts/check-services.mjs`.',
+    '',
+    '## Как добавить',
+    '',
+    '1. `node scripts/find-services.mjs` — найти кандидатов.',
+    '2. `node scripts/check-services.mjs` — проверить страницы и заполнить названия.',
+    '3. `node scripts/mark-service.mjs <id> --ok` — подтвердить запись.',
+    '4. `node scripts/build-services.mjs` — пересобрать этот файл.',
+    '',
+    'Закреплённые сообщения в публичном превью Telegram не помечены, поэтому сервис из закрепа',
+    'добавляется вручную с `foundIn: "pinned (manual)"`.',
+  ];
+
+  for (const category of categories) {
+    const rows = verified.filter((service) => service.category === category.id).sort(byId);
+    if (rows.length === 0) continue;
+    lines.push('', `## ${category.label}`, '');
+    lines.push('| Сервис | Что делает | Источник | Проверено человеком | Автопроверка |');
+    lines.push('|---|---|---|---|---|');
+    for (const service of rows) {
+      const kind = service.kind === 'bot' ? 'бот' : 'сайт';
+      const sources = (service.sources ?? []).map(renderSource).join('; ');
+      lines.push(`| [${renderCell(service.name)}](${service.url}) · ${kind} | ${renderCell(service.what)} | ${renderCell(sources)} | ${service.checked || ''} | ${service.autoChecked || ''} |`);
+    }
+  }
+
+  if (closed.length) {
+    lines.push('', '## Устаревшие и закрытые', '');
+    lines.push('| Сервис | Статус | Причина | Проверено человеком |');
+    lines.push('|---|---|---|---|');
+    for (const service of [...closed].sort(byId)) {
+      const kind = service.kind === 'bot' ? 'бот' : 'сайт';
+      const status = service.status === 'dead' ? 'закрыт' : 'устарел';
+      lines.push(`| [${renderCell(service.name)}](${service.url}) · ${kind} | ${status} | ${renderCell(service.statusReason)} | ${service.checked || ''} |`);
+    }
+  }
+
+  lines.push('', 'Машинный список: [data/services.json](data/services.json).', '');
+  return lines.join('\n');
+}
+
 export async function loadRegistry(file = REGISTRY_PATH) {
   return JSON.parse(await readFile(file, 'utf8'));
 }

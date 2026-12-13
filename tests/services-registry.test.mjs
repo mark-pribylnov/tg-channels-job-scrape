@@ -67,3 +67,48 @@ test('rejected, stale and dead need a reason', () => {
 test('REGISTRY_PATH points at data/services.json', () => {
   assert.match(REGISTRY_PATH.replaceAll('\\', '/'), /data\/services\.json$/);
 });
+
+import { renderServices } from '../scripts/services-registry.mjs';
+import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+test('renderServices is deterministic and shows verified entries only', () => {
+  const data = structuredClone(seed);
+  data.services.push({
+    id: 'zz-candidate', name: 'Кандидат', kind: 'website', url: 'https://zz.test/',
+    category: 'other', what: '', price: '', language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'zz.test' }],
+    checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+  });
+  const text = renderServices(data);
+  assert.equal(renderServices(data), text);
+  assert.doesNotMatch(text, /Кандидат/);
+  assert.match(text, /h\.careers/);
+  assert.match(text, /@h4companies_bot/);
+  assert.match(text, /Доски и агрегаторы вакансий/);
+  assert.match(text, /Автопроверка/);
+  assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}T/);
+});
+
+test('stale and dead services are listed with a reason, never removed', () => {
+  const data = structuredClone(seed);
+  const dead = data.services.find((s) => s.id === 'sofi');
+  dead.status = 'dead';
+  dead.statusReason = 'домен не открывается';
+  const text = renderServices(data);
+  assert.match(text, /Устаревшие и закрытые/);
+  assert.match(text, /домен не открывается/);
+});
+
+test('build --check fails when SERVICES.md is stale and passes when fresh', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'build-services-'));
+  const out = join(dir, 'SERVICES.md');
+  const script = new URL('../scripts/build-services.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  await writeFile(out, 'старый файл\n');
+  assert.throws(() => execFileSync(process.execPath, [script, '--out', out, '--check'], { stdio: 'pipe' }));
+  execFileSync(process.execPath, [script, '--out', out], { stdio: 'pipe' });
+  assert.equal(await readFile(out, 'utf8'), renderServices(seed));
+  execFileSync(process.execPath, [script, '--out', out, '--check'], { stdio: 'pipe' });
+});
