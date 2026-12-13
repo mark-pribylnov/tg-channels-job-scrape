@@ -517,7 +517,7 @@ node start.mjs workayte all --fresh
 | `evidence/removed-channels.json` | удалённые каналы: сборщик их пропускает и вычищает из списка |
 | `evidence/kept-channels.json` | проверенные каналы, оставленные несмотря на невакансийный тип: вердикты `keep` |
 | `POST-CV-HERE.md` | где опубликовать своё резюме: каналы, чаты, боты |
-| `DONE.md` | завершённые пункты бэклога (BL-1 и следующие): решения, доказательства, acceptance criteria |
+| `docs/DONE.md` | завершённые пункты бэклога (BL-1 и следующие): решения, доказательства, acceptance criteria |
 | `evidence/` | доказательства классификации и проверки ссылок |
 | `evidence/README.md` | что доказывает каждый файл и как проверять |
 | `evidence/channels-by-role.json` | роль, уверенность, evidence и sources каждого канала |
@@ -525,6 +525,7 @@ node start.mjs workayte all --fresh
 | `evidence/channels_check.json` | live-проверка всех ссылок (working/dead) |
 | `evidence/channel-sources.json` | старый список с разбивкой по источникам (справочник) |
 | `docs/channel-classification.md` | методология, правила ролей и пересборка |
+| `docs/channel-review.md` | как проверить канал и решить, оставить его или удалить |
 | `scripts/fetch-channel-previews.mjs` | кэш публичных превью для классификатора |
 | `scripts/check-channels.mjs` | live-проверка ссылок |
 | `scripts/classify-channels.mjs` | классификация каналов по ролям |
