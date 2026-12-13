@@ -31,8 +31,10 @@ import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/te
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
 import { buildEndBanner, runGate, servicesRegistryExists } from './scripts/service-gate.mjs';
+import { decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
 
 const DEFAULT_DELAY = 800;
+const POST_LINKS_CACHE = join('.cache', 'post-links');
 const HEADERS = {
   'user-agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
@@ -71,6 +73,8 @@ function usage() {
   node start.mjs --all --days 90
   node start.mjs --all --role backend,qa
   node start.mjs --role backend --days 90
+  node start.mjs hcareers_jobs 100 --links
+  node start.mjs --list channels.json 100 --links --links-fresh
   node start.mjs careerspace --job-flags
   node start.mjs --list channels.json --jobs-only
 
@@ -140,6 +144,8 @@ other.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       начать заново, не продолжая с сохранённого места
   --no-service-check  не проверять сервисы перед запуском и не печатать баннер
+  --links       скачать текст вакансий по внешним ссылкам из постов
+  --links-fresh перекачать ссылки заново, не брать из кеша (только с --links)
   --help        эта справка
 
 --job-flags и --jobs-only не выбрасывают посты: полный текст остаётся в файле.
@@ -154,6 +160,22 @@ docs/manuals/job-filter.md.
 Если в выбранном периоде постов нет, печатается "@канал — нет постов за <период>."
 и запуск продолжается. Если пусто во всех каналах списка, после "Готово:"
 печатается одна строка "Итог: ... постов не было ни в одном из N каналов."
+
+Ссылки-вакансии (--links):
+  В постах-подборках вакансии часто стоят ссылками на другие сайты, и текста
+  вакансии в самом посте нет. --links скачивает страницу по такой ссылке —
+  один переход, без перехода по ссылкам внутри страницы — и дописывает в
+  карточку раздел «Ссылки-вакансии»: заголовок, итоговый url, компанию, город
+  и очищенный текст страницы до 20 000 символов.
+  Скачиваются ссылки на конкретные вакансии (hh.ru/vacancy/…, h.careers/job/…
+  и другие известные сайты); t.me, сокращатели ссылок, профили соцсетей и
+  страницы поиска пропускаются. Ссылки скачиваются по очереди с паузой --delay;
+  число ссылок в посте не ограничено.
+  Скачанное кешируется в .cache/post-links/ (папка вне git): повторный запуск
+  берёт страницы из кеша и ничего не скачивает, отказ сайта (403/404, не HTML)
+  тоже запоминается и печатается с причиной. --links-fresh перекачивает всё
+  заново и работает только вместе с --links. Ошибка одной ссылки не роняет
+  канал и не меняет код выхода. Без --links файлы не меняются.
 
 Прерывание и продолжение:
   Ctrl+C останавливает скрипт после текущей страницы и запоминает прогресс.
@@ -349,6 +371,8 @@ function parseArgs(argv) {
     delay: DEFAULT_DELAY,
     help: false,
     fresh: false,
+    links: false,
+    linksFresh: false,
     login: false,
     loginQr: false,
     join: false,
@@ -367,6 +391,8 @@ function parseArgs(argv) {
     else if (a === '--days') out.days = parseDays(argv[++i]);
     else if (a === '--since') out.since = parseSince(argv[++i]);
     else if (a === '--fresh') out.fresh = true;
+    else if (a === '--links') out.links = true;
+    else if (a === '--links-fresh') out.linksFresh = true;
     else if (a === '--login') out.login = true;
     else if (a === '--login-qr') out.loginQr = true;
     else if (a === '--join') out.join = true;
@@ -395,6 +421,10 @@ function parseArgs(argv) {
 
   out.roles = [...new Set(out.roles)];
   if (out.jobsOnly) out.jobFlags = true;
+
+  if (out.linksFresh && !out.links) {
+    throw new Error('--links-fresh работает только вместе с --links.');
+  }
 
   if (out.allChannels) {
     if (out.listPath) throw new Error('--all уже означает все каналы из channels.json; --list не нужен.');
@@ -447,30 +477,6 @@ function parseArgs(argv) {
 }
 
 // ---------- HTML -> data ----------
-
-function decodeEntities(s) {
-  return s
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-}
-
-function toPlainText(html) {
-  return decodeEntities(
-    html
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(p|div)>/gi, '\n')
-      .replace(/<[^>]+>/g, ''),
-  )
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
 
 // The public preview carries the channel bio next to the posts: one HTML we
 // already have. Pinned messages are not marked there, so this reads the bio
@@ -534,7 +540,17 @@ function parsePosts(html) {
         .filter((h) => /^(https?:|tg:)/i.test(h)),
     )];
 
-    posts.push({ id: Number(id), iso, text, views, reactions, media, links });
+    // Anchor text per href, so link selection can tell «Откликнуться» from
+    // «Читать». `links` keeps its shape and order.
+    const linkTexts = {};
+    for (const m of raw.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const href = decodeEntities(m[1]);
+      if (/^(https?:|tg:)/i.test(href) && !(href in linkTexts)) {
+        linkTexts[href] = toPlainText(m[2]).trim();
+      }
+    }
+
+    posts.push({ id: Number(id), iso, text, views, reactions, media, links, linkTexts });
   }
   return posts;
 }
@@ -799,7 +815,24 @@ function fmtDate(iso) {
   return new Date(iso).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 }
 
-function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false, jobFlags = false, jobsOnly = false }) {
+function renderLinkedSection(entries) {
+  const blocks = entries.map((entry, idx) => {
+    const n = idx + 1;
+    if (!entry.ok) {
+      const reason = entry.reason || entry.status || 'не скачана';
+      return `**Ссылка ${n}:** не скачана — ${reason}\n- url: ${entry.url}\n~~~~text\n${reason}\n~~~~`;
+    }
+    const meta = [`- url: ${entry.url}`];
+    if (entry.finalUrl && entry.finalUrl !== entry.url) meta.push(`- итоговый url: ${entry.finalUrl}`);
+    if (entry.company) meta.push(`- компания: ${entry.company}`);
+    if (entry.location) meta.push(`- город: ${entry.location}`);
+    const head = `**Ссылка ${n}: ${entry.title || 'без названия'}**`;
+    return `${head}\n${meta.join('\n')}\n~~~~text\n${entry.text || '(текст не извлечён)'}\n~~~~`;
+  });
+  return `\n\n**Ссылки-вакансии:**\n\n${blocks.join('\n\n')}`;
+}
+
+function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false, links = false, jobFlags = false, jobsOnly = false }) {
   const isInvite = ref?.kind === 'invite';
   const withFlags = Boolean(jobFlags || jobsOnly);
   const counts = jobCounts(posts);
@@ -834,7 +867,8 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
     if (p.links.length) lines.push(`- ссылки: ${p.links.join(', ')}`);
 
     const body = p.text || '(нет текста — только медиа/стикер)';
-    return `${lines.join('\n')}\n\n**Текст (дословно):**\n~~~~text\n${body}\n~~~~`;
+    const linked = links && p.linked?.length ? renderLinkedSection(p.linked) : '';
+    return `${lines.join('\n')}\n\n**Текст (дословно):**\n~~~~text\n${body}\n~~~~${linked}`;
   };
 
   let cards;
@@ -880,6 +914,9 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
     '- «подсказка.*» — автоматический разбор, может ошибаться; проверяй по тексту.',
     '- «контакты» и «ссылки» вытащены из поста, могут дублировать текст.',
     '- Дата в заголовке карточки — время публикации (UTC).',
+    ...(links
+      ? ['- «Ссылки-вакансии» — текст страницы по ссылке из поста, скачанный один раз.']
+      : []),
     ...(withFlags
       ? [
           '- «is_job» — автоматическая оценка: вакансия или нет; проверяй по тексту.',
@@ -930,10 +967,10 @@ function decorate(rawPosts, ref) {
   });
 }
 
-async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory, jobFlags, jobsOnly }) {
+async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory, links = false, jobFlags, jobsOnly }) {
   await writeFile(
     `${base}.md`,
-    buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory, jobFlags, jobsOnly }),
+    buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory, links, jobFlags, jobsOnly }),
     'utf8',
   );
 }
@@ -1071,6 +1108,19 @@ function handleSignal() {
 async function writeMarkdownFile(filePath, payload) {
   await mkdir(dirname(filePath), { recursive: true });
   await writeFile(filePath, buildMarkdown(payload), 'utf8');
+}
+
+// One line per channel plus one line per failed link. A link failure is a
+// note, not a channel failure: it never reaches the batch `failures` list.
+function printLinksSummary(channelLabel, stats) {
+  if (!stats) return;
+  console.log(
+    `Ссылки-вакансии ${channelLabel}: ${stats.selected} отобрано, ${stats.cached} из кеша, ` +
+      `${stats.fetched} скачано, ${stats.failed} ошибок.`,
+  );
+  for (const failure of stats.failures) {
+    console.log(`  не скачано: ${failure.url} — ${failure.reason}`);
+  }
 }
 
 function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = [], interrupted }) {
@@ -1291,6 +1341,7 @@ async function resolveInviteEntry(entry, { api = null, join = false, cache = nul
 
 async function runBatch(args, deps = {}) {
   const scrape = deps.scrapeChannel ?? scrapeChannel;
+  const expand = deps.expandPostLinks ?? expandPostLinks;
   const statFn = deps.stat ?? stat;
   const now = deps.now ?? Date.now;
   const window = resolveWindow(args, now());
@@ -1424,19 +1475,32 @@ async function runBatch(args, deps = {}) {
         console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить период нельзя).`);
       }
 
+      let posts = result.posts;
+      let linksStats = null;
+      if (args.links && !result.stopped) {
+        const expanded = await expand(posts, {
+          cacheDir: POST_LINKS_CACHE,
+          delayMs: args.delay,
+          fresh: args.linksFresh,
+        });
+        posts = expanded.posts;
+        linksStats = expanded.stats;
+      }
+
       if (!runFolder) runFolder = await pickRunFolder(args.outDir, new Date());
       const mode = result.stopped
         ? window
-          ? `частично: ${result.posts.length} постов, остановлено пользователем`
-          : `частично: ${result.posts.length} из ${limit}, остановлено пользователем`
+          ? `частично: ${posts.length} постов, остановлено пользователем`
+          : `частично: ${posts.length} из ${limit}, остановлено пользователем`
         : result.mode;
       await writeMarkdownFile(join(runFolder, `${name}.md`), {
         channel: name,
         title: result.title,
-        posts: result.posts,
+        posts,
         mode,
         ref,
         hiddenPrehistory: result.hiddenPrehistory,
+        links: args.links,
         jobFlags: args.jobFlags,
         jobsOnly: args.jobsOnly,
       });
@@ -1444,6 +1508,7 @@ async function runBatch(args, deps = {}) {
         await saveChannelMeta(args.outDir, name, { title: result.title, description: result.description });
       }
       succeeded++;
+      printLinksSummary(ref.kind === 'invite' ? name : `@${name}`, linksStats);
 
       if (args.jobFlags || args.jobsOnly) {
         const counts = jobCounts(result.posts);
@@ -1631,23 +1696,28 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     console.log(`Постов без даты: ${result.undatedCount} (оставлены, проверить период нельзя).`);
   }
 
+  let posts = result.posts;
+  let linksStats = null;
+
   const now = new Date();
   await mkdir(args.outDir, { recursive: true });
 
+  // An interrupted run writes the partial card first: expanding links here
+  // would make Ctrl+C wait through up to 20 x 15 s of downloads.
   if (result.stopped) {
     const ymd = now.toISOString().slice(0, 10);
     const partialBase = join(args.outDir, `${channel}_${ymd}_partial`);
     await writeOutputs(partialBase, {
       channel,
       title: result.title,
-      posts: result.posts,
+      posts,
       ref,
       hiddenPrehistory: result.hiddenPrehistory,
       jobFlags: args.jobFlags,
       jobsOnly: args.jobsOnly,
       mode: window
-        ? `частично: ${result.posts.length} постов, остановлено пользователем`
-        : `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
+        ? `частично: ${posts.length} постов, остановлено пользователем`
+        : `частично: ${posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
     });
     if (args.jobFlags || args.jobsOnly) {
       const counts = jobCounts(result.posts);
@@ -1657,7 +1727,7 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     const partialPath = organized.folder
       ? join(organized.folder, `${basename(partialBase)}.md`)
       : `${partialBase}.md`;
-    console.log(`\nОстановлено. Уже скачано ${result.posts.length} постов.`);
+    console.log(`\nОстановлено. Уже скачано ${posts.length} постов.`);
     console.log(`Промежуточный результат: ${partialPath}`);
     console.log('Продолжить с того же места: запустите ту же команду снова.');
     console.log('Начать канал заново: добавьте --fresh.');
@@ -1665,13 +1735,24 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     return;
   }
 
+  if (args.links) {
+    const expanded = await expandPostLinks(posts, {
+      cacheDir: POST_LINKS_CACHE,
+      delayMs: args.delay,
+      fresh: args.linksFresh,
+    });
+    posts = expanded.posts;
+    linksStats = expanded.stats;
+  }
+
   const base = await pickBase(args.outDir, channel, now);
   await writeOutputs(base, {
     channel,
     title: result.title,
-    posts: result.posts,
+    posts,
     ref,
     hiddenPrehistory: result.hiddenPrehistory,
+    links: args.links,
     mode: result.mode,
     jobFlags: args.jobFlags,
     jobsOnly: args.jobsOnly,
@@ -1691,13 +1772,14 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     ? join(organized.folder, `${basename(base)}.md`)
     : `${base}.md`;
 
-  const vacancies = result.posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
+  const vacancies = posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
   const oldBreakdown =
     args.jobFlags || args.jobsOnly ? '' : `, вакансий (по разбору): ${vacancies}`;
-  console.log(`\nГотово за ${seconds} c: ${result.posts.length} постов${oldBreakdown}`);
-  console.log(`Диапазон: ${fmtDate(result.posts[0].iso)} → ${fmtDate(result.posts.at(-1).iso)}`);
+  console.log(`\nГотово за ${seconds} c: ${posts.length} постов${oldBreakdown}`);
+  console.log(`Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`);
   console.log(`\nФайл:\n  ${filePath}      <- давать ИИ`);
+  printLinksSummary(channelLabel, linksStats);
 }
 
 export {
@@ -1711,6 +1793,7 @@ export {
   resolveWindow,
   readChannelList,
   ONE_MODE_ERROR,
+  parsePosts,
   pickRunFolder,
   pickBase,
   removePartials,

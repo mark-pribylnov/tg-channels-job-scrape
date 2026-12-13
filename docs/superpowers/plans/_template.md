@@ -17,7 +17,7 @@
 
 ## Status and Decisions
 
-| Decision | Status | Gate / owner |
+| Decision | Status | Human approval / owner |
 |---|---|---|
 | <decision taken in the design> | confirmed | — |
 | <decision still waiting on the human partner> | open | explicit user approval before Task <N> |
@@ -85,5 +85,5 @@ git commit -m "<type>: <imperative summary>"
 - **Start with:** Task 1; merge current `main` first if it moved.
 - **Commands:** `<the exact test/verify/refresh commands>`
 - **Expected output:** `<counts or strings that mean success>`
-- **Open gates:** `<decisions that still need the human partner>`
+- **Human approval:** `<decisions that still need the human partner>`
 - **Files touched:** `<files the next agent will change>`

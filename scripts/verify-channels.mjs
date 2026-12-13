@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TME = /^https:\/\/(?:t\.me|telegram\.me)\/[^\s]+$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const CHECK_STATUSES = new Set(['OK', 'BROKEN', 'UNVERIFIED']);
 
 /**
  * Check the data invariants that the channel docs promise. Pure: returns errors
@@ -156,8 +157,15 @@ export function verifyChannels({
   }
 
   for (const row of check || []) {
+    if (!CHECK_STATUSES.has(row.status)) {
+      errors.push(`channels_check.json: ${row.url} has unknown status ${row.status}`);
+      continue;
+    }
     if (row.status === 'BROKEN' && live.has(row.url)) {
       errors.push(`channels_check.json: ${row.url} is BROKEN but still in channels.json`);
+    }
+    if (row.status === 'UNVERIFIED' && live.has(row.url)) {
+      warnings.push(`channels_check.json: ${row.url} is UNVERIFIED (${row.reason}) — recheck manually`);
     }
   }
   const checked = new Set((check || []).map((row) => row.url));

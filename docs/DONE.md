@@ -351,7 +351,7 @@ the raw client vs `createClientApi`, and `ChatInvitePeek` misclassified as a gro
 
 - `usage()` in `start.mjs` — the help text now documents `--login`, `--join` and the reasons.
 - `scripts/telegram-client.mjs` — the only module that touches the MTProto package.
-- `docs/manuals/channel-classification.md` § Operational caveat — invites are no longer rejected.
+- `docs/manuals/channel-classification.md` § Ограничения при работе — invites are no longer rejected.
 - BL-1 — more invite successors may appear as redirect stubs get resolved.
 
 ---
@@ -656,6 +656,225 @@ entry states `Закрыто` and `Причина`, and the file still says thes
   `docs/superpowers/plans/2026-12-13-post-cv-here.md` — the design and the plan.
 - https://t.me/digitalcv/11 — submission rules for `@digitalcv` (paused).
 - https://t.me/geeklink_ru/583 — GeekLink bot submission flow and pricing.
+
+---
+
+## BL-6 — Follow external links inside digest posts and fetch the vacancy text
+
+**Status:** done 2026-12-13. Shipped as the opt-in `--links` flag: the outbound vacancy
+links of a post are followed once, the pages are cached under `.cache/post-links/`, and the
+cleaned text is appended to the same post card. Without the flag the dump is unchanged.
+**Added:** 2026-12-13
+
+### Motivation
+
+Some channels that do publish jobs never publish the vacancy body. They post a digest where each
+vacancy is a hyperlink to an external site. `@hcareers_jobs` is the clearest case: «Подборка вакансий
+для продактов и проджект-менеджеров» lists company, role, grade and city, while the description,
+requirements and apply form live behind the link (hh.ru / h.careers). `start.mjs` already extracts
+`links` per post (`start.mjs:413`), but nothing follows them, so the dump is a list of titles
+without the vacancy text. The user asked to track this while reviewing `@hcareers_jobs`
+(2026-12-13): the jobs are posted as links to other websites, and the text behind those links
+should be fetchable.
+
+### Scope
+
+Follow the outbound vacancy links of a post and attach what is behind them (text, resolved URL,
+title) to that post. Not a general-purpose crawler: only links from job posts, only one hop, and a
+whitelist of known boards/ATS unless a custom career page proves worth it.
+
+### Open questions
+
+- **Which links:** all `http(s)` hrefs, or a whitelist (hh.ru, h.careers, LinkedIn, company ATS)?
+  A whitelist is safer but misses custom career pages; a score on the URL can combine both.
+- **Per post or per link:** a digest has N links, each a separate vacancy. Keep one post with a
+  `linked` array, or split it into per-vacancy entries? The digest post must survive either way.
+- **Depth:** one hop only; a board page that links on to the company site is a second hop and out of
+  scope until a case requires it.
+- **Rate limits / robots.txt / ToS:** throttle, cache the fetched text, skip login walls, record
+  403/404/paywall instead of failing the post.
+- **Output contract:** add a «Vacancy links» section (title, final URL, extracted text) to the
+  per-post Markdown; the original post text stays untouched. Same result folders as today.
+- **Text cleanup:** cap the fetched text (e.g. 20k chars), strip nav/boilerplate/footer, keep the
+  apply contact.
+
+### Result
+
+Decisions, all confirmed in the design spec
+(`docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`):
+
+- **Opt-in flag, not a separate script.** `node start.mjs <канал> 100 --links` and
+  `node start.mjs --list channels.json 100 --links` enrich the cards in place;
+  `--links-fresh` ignores the cache and requires `--links`. Without the flag `parseArgs`,
+  `buildMarkdown` and every result file are unchanged.
+- **Whitelist plus a job-signal score.** Known boards and ATS are followed by host + path
+  (`hh.ru/vacancy/<id>`, `h.careers/job/<id>`, Lever, Greenhouse, Ashby, Workable, SmartRecruiters,
+  Teamtailor, Recruitee, LinkedIn `/jobs/view/`, Indeed, Glassdoor, youngjunior, budu.jobs,
+  getmatch, geekjob, rabota/zarplata, superjob). An unknown host is followed only at score ≥ 3
+  (+2 path, +1 host, +1 anchor, +1 post text). `t.me`, shorteners, social profiles and board
+  index/search pages are skipped. There is no per-post link limit: a big digest
+  simply takes longer, one request at a time.
+- **Same card, not a sidecar.** One section `Ссылки-вакансии` after the post text: title, original
+  and final URL, company, city, cleaned page text; failed links are shown with their reason.
+- **One hop, no crawler, no login walls.** A fetched page is never rescanned; 403/404, non-HTML and
+  timeouts are recorded as values, never thrown, and never change the exit code.
+- **Cache.** One JSON file per canonical URL under `.cache/post-links/` (git-ignored), success or
+  failure; a re-run touches no network, `--links-fresh` rewrites the entry.
+- **Text extraction.** JSON-LD `JobPosting` first (covers h.careers and hh.ru), then
+  `main`/`article`/`body` with nav, header, footer and scripts removed; capped at 20 000 characters
+  with `[…обрезано: показаны первые 20000 символов]`.
+
+Code and docs: `scripts/post-links.mjs`, `start.mjs` (`--links`, `--links-fresh`, the card
+section, the per-channel summary), `docs/manuals/post-links.md`, `README.md` §4, §6, §8, §9, §10,
+`usage()`. Tests: `tests/post-links.test.mjs` (18 tests, including the stored `@hcareers_jobs`
+digest fixture and the two real job pages) and the `--links` contract tests in
+`tests/batch-list.test.mjs`.
+
+**Precision was not measured.** BL-6 does not require it; the selection rules were checked against
+the real `@hcareers_jobs` digest (4 concrete vacancies selected, `/search` and `/jobs` skipped) and
+the unit tests, not against a labelled sample of many channels.
+
+### Acceptance criteria
+
+- **Met.** Opt-in: default scraping output is unchanged; link expansion is the explicit `--links`
+  flag, and `buildMarkdown` renders no section without it (test
+  `buildMarkdown adds the section only when links is on`).
+- **Met.** Deterministic post → links → fetched text mapping, cached so a re-run does not
+  re-download (`the first run downloads and the second run is served from cache`; the canonical
+  URL is the cache key).
+- **Met.** Every failed link is reported with a reason and the run continues
+  (`a failed link is reported with a reason and does not stop the others`, `a non-HTML response is
+  recorded, not extracted`, `a cached failure is reported again without a retry`).
+- **Met.** The `@hcareers_jobs` digest is covered by a fixture and tests
+  (`tests/fixtures/hcareers_jobs.html`, `the @hcareers_jobs digest selects only concrete vacancy
+  links`, `parsePosts keeps the anchor text next to every link`).
+- **Met.** `README.md`, `usage()` in `start.mjs` and the usage/README contract tests are updated in
+  the same change (see `AGENTS.md`): `tests/batch-list.test.mjs` pins `--links`, `--links-fresh`,
+  `.cache/post-links`, `до 20 000 символов` and `один переход`.
+
+### Related
+
+- `start.mjs:413` — `links` is already extracted for every post.
+- BL-1 — `@hcareers_jobs` was kept as `service` on the strength of these digest posts.
+- BL-4 — post-level job filtering decides which posts are worth expanding.
+- `@refer_me_it` — keeps full vacancy text in the post, so it does not need this.
+- Spec: `docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`.
+- Plan: `docs/superpowers/plans/2026-12-13-post-link-expansion.md`.
+- Manual: `docs/manuals/post-links.md`.
+
+---
+
+## BL-8 — Live check false positives: batch `BROKEN` vs. transient Telegram `Contact` page
+
+**Status:** done 2026-12-13. A Contact page is no longer a verdict: `t.me/s/<handle>` confirms the
+channel, every `BROKEN`/`UNVERIFIED` row is rechecked at the end of the batch, and the new
+`UNVERIFIED` status covers the cases where Telegram gave no usable answer. The 2026-12-13 full
+batch: **365 links, 365 OK, 0 BROKEN, 0 UNVERIFIED**; `tests/check-channels.test.mjs` (20 tests)
+pins the rule on stored HTML fixtures.
+**Added:** 2026-12-13
+
+### Motivation
+
+During the 2026-12-13 tgstat import, a full `check-channels.mjs` run marked `@devjobs`,
+`@DevZoneGD` and `@forgamedev` as `BROKEN` with reason `username does not exist`. All three are
+live job channels: the user visited them manually, and targeted rechecks
+(`node scripts/check-channels.mjs --url <url>`) immediately returned `OK` / `public` with
+`Telegram: View @…`. Telegram intermittently serves the generic `Telegram: Contact @<handle>`
+page to a busy checker; `check-channels.mjs` treats that page as proof that the username does
+not exist.
+
+This matters because BL-1 turns a `BROKEN` row into a proposed drop. A false positive can
+silently remove a good channel, and the user explicitly asked to pin the lesson: a batch
+`BROKEN` is a hypothesis, not a verdict. The immediate guard is documented in
+`docs/manuals/channel-review.md` and `channel-classification.md`; this item makes the checker
+itself trustworthy.
+
+### What to investigate
+
+- Reproduce the generic Contact response: batch vs. single request, concurrency, the 800 ms
+  delay, response headers, and how long the state lasts.
+- Find a second signal that separates a missing username from a transient/preview-limited
+  response: `og:title`/`og:description` present, a subscriber count in `tgme_page_extra`, the
+  action button, or `t.me/s/<handle>`.
+- Decide the detection rule: a larger retry budget with backoff, a second pass over all
+  `BROKEN` rows at the end of the batch, or a distinct reason such as
+  `unverified-contact` instead of `BROKEN`.
+- Add fixtures/tests for the `View`, transient `Contact` and genuinely missing pages so the
+  classification of a check result is pinned.
+
+### Result
+
+The rule lives in `scripts/check-channels-core.mjs` (parsing and decisions, no network) and
+`scripts/check-channels.mjs` (the only file that touches the network, `channels.json` and the
+evidence file). A profile that answers with the generic `Telegram: Contact @…` page is no longer
+a verdict:
+
+- the public feed `t.me/s/<handle>` is the second signal: `tgme_channel_info` or a
+  `… – Telegram` title means the channel exists — `OK` with reason
+  `public (contact page, preview confirms)`; a Contact page on the feed means the username is
+  missing;
+- after the whole batch, every `BROKEN` and `UNVERIFIED` row is checked again — 5 s pause before
+  the first recheck, 1 s between rows. A row that turns into View is
+  `OK` / `public (contact page, recheck confirms)`, and the second verdict is recorded in
+  `recheck`;
+- a username is `BROKEN` / `username does not exist` when the profile and the feed both say
+  Contact in the round that produced the final verdict (the first pass or the recheck) and the
+  recheck does not contradict it. Invites and folders keep their old rules;
+- `UNVERIFIED` is the new third status: `unverified-contact` (Contact page, no clear answer from
+  the feed and the recheck), `fetch failed: …` (the profile never loaded after the retries),
+  `http <status>` and `unexpected page` (a redirect to `telegram.org`, or a public page that is
+  neither View nor Contact). `npm run verify` warns on such a row instead of failing, and
+  `classify-channels.mjs` and `audit-channels.mjs` still read only `BROKEN`, so `UNVERIFIED` never
+  lands in the `dead` group;
+- `--url` refuses to run without `--out`, so a targeted recheck cannot overwrite the shared
+  `evidence/channels_check.json` with one row.
+
+`tests/check-channels.test.mjs` pins the rule on stored HTML fixtures in
+`tests/fixtures/check-pages/`: `view.html` and `view-no-count.html` (a View page with and without
+a count), `contact.html` and `contact-tilde.html` (a real Contact page, including the
+`og:title` = `~` shape), `preview.html` and `preview-empty.html` (a public feed with posts and a
+zero-post preview), `telegram-org.html` (the unexpected redirect), `invite.html` and
+`folder.html` (the unchanged rules). A fake `getPage` covers the fetch-error recovery: a first
+failed request followed by a View page ends `OK`, not as a confirmed contact.
+
+The 2026-12-13 full batch: **365 links, 365 OK, 0 BROKEN, 0 UNVERIFIED**, every row
+`reason: "public"`. No profile returned a Contact page in that run (no row has `contact_check`),
+so nothing needed a recheck and the new path was exercised by the fixtures, not by the live run.
+The five false `BROKEN` rows that started this item (`@devjobs`, `@DevZoneGD`, `@forgamedev`,
+`@GameDev_and_Tech_vacancy`, `@gamedev_unity_unreal_engine_jobs`) all returned `OK` / `public`.
+
+Docs updated in the same change: `README.md` (the `channels_check.json` row and
+`check-channels-core.mjs`), `evidence/README.md` (status vocabulary, rechecks, the counts
+check), `docs/manuals/channel-classification.md` and `docs/manuals/channel-review.md` (what to do
+with `BROKEN` and `UNVERIFIED`), plus the usage/README contract assertions in
+`tests/batch-list.test.mjs`.
+
+### Required behavior before the fix
+
+- Never remove a pre-existing channel on one `BROKEN` row. Recheck with
+  `node scripts/check-channels.mjs --url <url> --out <tmp>`, open the link, and present it
+  to the user before removal (BL-1 human gate). The script now refuses `--url` without
+  `--out` and writes nothing.
+- A newly imported channel may be dropped on a failed check, but only after a recheck, and the
+  reason is recorded in `removed-channels.json`.
+
+### Acceptance criteria
+
+- One generic Contact page is not enough to call a live channel dead; a second signal or a
+  delayed recheck decides.
+- Tests cover `View`, transient `Contact` and a missing username; the false-positive case is
+  one of them.
+- A full batch run reports rechecked failures separately, and the manuals say what to do.
+- If the `status`/`reason` vocabulary changes, `README.md`, `evidence/README.md` and the
+  usage/README contract tests are updated in the same change.
+
+### Related
+
+- `scripts/check-channels-core.mjs`, `scripts/check-channels.mjs` — the rule and its I/O shell.
+- `tests/check-channels.test.mjs`, `tests/fixtures/check-pages/` — the classification contract.
+- `tests/verify-channels.test.mjs` — `verify` warns on `UNVERIFIED` and still fails on `BROKEN`.
+- `docs/superpowers/specs/2026-12-13-live-check-contact-design.md` and
+  `docs/superpowers/plans/2026-12-13-live-check-contact.md` — the design and the plan.
 
 ## BL-7 — Collect useful job-search services (websites and bots) advertised by channels
 

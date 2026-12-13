@@ -611,6 +611,7 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.doesNotMatch(readme, /поля `role`, `label` и `sources` игнорируются/);
   assert.match(readme, /evidence\/channels-by-role\.json/);
   assert.match(readme, /evidence\/channels_check\.json/);
+  assert.match(readme, /check-channels-core\.mjs/);
   assert.match(readme, /evidence\/channel-sources\.json/);
   assert.match(readme, /tgstat/);
   assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
@@ -624,6 +625,9 @@ test('evidence docs explain what each proof file is for', async () => {
   assert.match(doc, /channels-by-role\.json/);
   assert.match(doc, /channels-audit\.md/);
   assert.match(doc, /channels_check\.json/);
+  assert.match(doc, /UNVERIFIED/);
+  assert.match(doc, /unverified-contact/);
+  assert.match(doc, /t\.me\/s\//);
   assert.match(doc, /channel-sources\.json/);
   assert.match(doc, /channels-drop-candidates\.md/);
   assert.match(doc, /scripts\/generate-drop-list\.mjs/);
@@ -640,6 +644,9 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /scripts\/generate-drop-list\.mjs/);
   assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /dead/);
+  assert.match(doc, /UNVERIFIED/);
+  assert.match(doc, /t\.me\/s\//);
+  assert.match(doc, /--out/);
   assert.match(doc, /--role/);
   assert.match(doc, /tgstat/);
   assert.match(doc, /tgstat\.com\/ru/);
@@ -648,15 +655,16 @@ test('classification methodology documents the rules and refresh commands', asyn
 
 test('channel review manual documents the keep/drop rule and the human gate', async () => {
   const doc = await readFile(new URL('../docs/manuals/channel-review.md', import.meta.url), 'utf8');
-  assert.match(doc, /Keep.*publishes job posts/i);
-  assert.match(doc, /Drop.*never posts jobs/i);
-  assert.match(doc, /heuristics from the preview/);
-  assert.match(doc, /Every candidate must be confirmed by reading recent posts/);
-  assert.match(doc, /Human review gate/);
+  assert.match(doc, /Оставить.*публикует вакансии/);
+  assert.match(doc, /Удалить.*не публикует вакансии никогда/);
+  assert.match(doc, /эвристики по превью/);
+  assert.match(doc, /Каждого кандидата нужно подтвердить, прочитав последние посты/);
+  assert.match(doc, /Решение принимает человек/);
   assert.match(doc, /kept-channels\.json/);
   assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /tgstat/);
-  assert.match(doc, /generic .*Contact/i);
+  assert.match(doc, /общую страницу .*Contact/);
+  assert.match(doc, /UNVERIFIED/);
 });
 
 test('resume-posting doc lists verified publishing places', async () => {
@@ -931,6 +939,73 @@ test('readme documents the install step and the closed-channel path', async () =
   assert.match(readme, /TG_SESSION_PATH/);
   assert.match(readme, /SetEnvironmentVariable/);
   assert.match(readme, /\$null/);
+});
+
+test('parseArgs accepts --links and --links-fresh', () => {
+  const args = parseArgs(['workvc', '--links', '--links-fresh']);
+  assert.equal(args.links, true);
+  assert.equal(args.linksFresh, true);
+});
+
+test('parseArgs rejects --links-fresh without --links', () => {
+  assert.throws(() => parseArgs(['workvc', '--links-fresh']), {
+    message: '--links-fresh работает только вместе с --links.',
+  });
+});
+
+test('usage documents --links, the cache and the limits', () => {
+  const text = usage();
+  assert.match(text, /--links\b/);
+  assert.match(text, /--links-fresh/);
+  assert.match(text, /\.cache\/post-links/);
+  assert.match(text, /до 20 000 символов/);
+  assert.match(text, /один переход/);
+});
+
+test('readme documents --links and the manual', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /--links/);
+  assert.match(readme, /--links-fresh/);
+  assert.match(readme, /Ссылки-вакансии/);
+  assert.match(readme, /docs\/manuals\/post-links\.md/);
+});
+
+test('runBatch writes fetched link text into the card', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-links-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['hcareers_jobs']), 'utf8');
+  const result = await runBatch(batchArgs(dir, listPath, { links: true }), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel),
+    expandPostLinks: async (posts) => ({
+      posts: posts.map((post) => ({ ...post, linked: [
+        { url: 'https://h.careers/job/1', ok: true, status: 'ok', title: 'Dev', text: 'Текст вакансии', truncated: false },
+      ] })),
+      stats: { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] },
+    }),
+  });
+  assert.equal(result.exitCode, 0);
+  const md = await readFile(join(result.runFolder, 'hcareers_jobs.md'), 'utf8');
+  assert.match(md, /Ссылки-вакансии/);
+  assert.match(md, /Текст вакансии/);
+});
+
+test('an interrupted channel writes the partial card without expanding links', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-stop-links-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['one1']), 'utf8');
+  let expanded = 0;
+  const result = await runBatch(batchArgs(dir, listPath, { links: true }), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel, { stopped: true }),
+    expandPostLinks: async (posts) => {
+      expanded++;
+      return {
+        posts,
+        stats: { selected: 0, fetched: 0, cached: 0, failed: 0, failures: [] },
+      };
+    },
+  });
+  assert.equal(result.exitCode, 130);
+  assert.equal(expanded, 0);
 });
 
 test('usage documents --no-service-check', () => {

@@ -17,7 +17,7 @@
 
 ## Status and Decisions
 
-| Decision | Status | Gate / owner |
+| Decision | Status | Human approval / owner |
 |---|---|---|
 | Гибрид: авто-поиск, однократное одобрение, `SERVICES.md` из реестра | confirmed | — |
 | «Полезное» = фиксированные категории; остальное в `other` с человеческим «да» | confirmed 2026-12-13 | «да» = `status: verified` |
@@ -1351,8 +1351,8 @@ git branch -d feature/bl7-services-directory
 - **Expected output:** `npm test` all pass; `verify: OK`; `verify:services: OK (...)`.
 - **Before Task 9:** copy `.cache\channels-raw.json` and `results\` from the main checkout
   (Task 9, Step 1). Without them mining sees nothing.
-- **Open gates:** Task 9, Step 3 — the user labels the 40-row sample before any `verified`
-  verdict or precision number. Task 3 seed entries are `verified`; the user may veto a row.
+- **Human approval:** Task 9, Step 3 — the user labeled the 40-row sample on 2026-12-13; 6
+  rows accepted, 34 rejected with reasons. Task 3 seed entries are `verified`; the user may veto a row.
 - **Files touched:** `start.mjs`, `.gitignore`, `package.json`, `data/services.json`,
   `SERVICES.md`, `README.md`, `scripts/services-signals.mjs`, `scripts/find-services.mjs`,
   `scripts/check-services.mjs`, `scripts/mark-service.mjs`, `scripts/service-gate.mjs`,

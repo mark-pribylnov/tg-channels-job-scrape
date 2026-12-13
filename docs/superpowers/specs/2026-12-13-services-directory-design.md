@@ -7,9 +7,9 @@ the only open decision; the user labeled the 40-row sample on 2026-12-13.
 **Branch:** `feature/bl7-services-directory`
 **Plan:** `docs/superpowers/plans/2026-12-13-services-directory.md`
 
-## Decisions and gates
+## Decisions and human approval
 
-| Decision | Status | Gate / owner |
+| Decision | Status | Human approval / owner |
 |---|---|---|
 | Hybrid: auto-mine candidates, one-time human approval, `SERVICES.md` generated from the registry | confirmed | — |
 | «Useful» = fixed job-search categories; anything else goes to `other` and needs the human yes | confirmed by the user 2026-12-13 | the human yes is `status: verified` |
