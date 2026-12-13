@@ -339,8 +339,13 @@ async function joinInvite(client, hash) {
     await client.importChatInvite(inviteUrl(hash));
     return { status: 'joined' };
   } catch (err) {
+    // An approval-gated channel answers `INVITE_REQUEST_SENT`; teleproto can
+    // surface only the human wording instead of the code, so accept both.
+    const code = String(err?.errorMessage ?? '');
     const raw = redact(err);
-    if (/INVITE_REQUEST_SENT/i.test(raw)) return { status: 'request' };
+    if (/INVITE_REQUEST_SENT/i.test(code) || /requested to join/i.test(raw)) {
+      return { status: 'request' };
+    }
     throw toError(err);
   }
 }

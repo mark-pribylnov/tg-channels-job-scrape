@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi, inspectInvite } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi, inspectInvite, joinInvite } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -152,4 +152,37 @@ test('a peeked megagroup stays a group and is refused', async () => {
   };
   const info = await inspectInvite(client, 'h');
   assert.equal(info.type, 'group');
+});
+
+test('a join that needs admin approval is a pending request, not an error', async () => {
+  const client = {
+    importChatInvite: async () => {
+      const err = new Error('You have successfully requested to join this chat or channel. (caused by messages.ImportChatInvite)');
+      err.errorMessage = 'INVITE_REQUEST_SENT';
+      throw err;
+    },
+  };
+  const result = await joinInvite(client, 'h');
+  assert.equal(result.status, 'request');
+});
+
+test('the "requested to join" wording alone also counts as a pending request', async () => {
+  const client = {
+    importChatInvite: async () => {
+      throw new Error('You have successfully requested to join this chat or channel.');
+    },
+  };
+  const result = await joinInvite(client, 'h');
+  assert.equal(result.status, 'request');
+});
+
+test('a real join failure still becomes a readable error', async () => {
+  const client = {
+    importChatInvite: async () => {
+      const err = new Error('INVITE_HASH_EXPIRED');
+      err.errorMessage = 'INVITE_HASH_EXPIRED';
+      throw err;
+    },
+  };
+  await assert.rejects(() => joinInvite(client, 'h'), /недействительна|истекла/);
 });
