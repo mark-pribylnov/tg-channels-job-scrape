@@ -540,7 +540,8 @@ Decisions, all confirmed in the design spec
   Teamtailor, Recruitee, LinkedIn `/jobs/view/`, Indeed, Glassdoor, youngjunior, budu.jobs,
   getmatch, geekjob, rabota/zarplata, superjob). An unknown host is followed only at score ≥ 3
   (+2 path, +1 host, +1 anchor, +1 post text). `t.me`, shorteners, social profiles and board
-  index/search pages are skipped. At most 20 links per post.
+  index/search pages are skipped. There is no per-post link limit: a big digest
+  simply takes longer, one request at a time.
 - **Same card, not a sidecar.** One section `Ссылки-вакансии` after the post text: title, original
   and final URL, company, city, cleaned page text; failed links are shown with their reason.
 - **One hop, no crawler, no login walls.** A fetched page is never rescanned; 403/404, non-HTML and

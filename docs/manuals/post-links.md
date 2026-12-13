@@ -80,13 +80,10 @@ double-encoded), drops the fragment, drops tracking and search parameters (`utm_
 parameters, so the same page always has one spelling. The canonical URL is the dedupe
 key and the cache key.
 
-At most 20 links are followed per post (`MAX_LINKS_PER_POST`); the rest are counted
-in `overLimit` and the console summary prints them as
-`  сверх лимита: N ссылок не скачано (в посте больше 20)`. Nothing is lost: the
-skipped URLs stay in the post's own `- ссылки:` line in the card, so they can be
-opened by hand. A maintainer who needs a higher cap changes `MAX_LINKS_PER_POST` in
-`scripts/post-links.mjs` and the wording of this paragraph in the same commit.
-Unknown-host links that miss the score also count as `skipped`.
+Every selected link is followed; there is no per-post link limit. A digest with many
+vacancies simply takes longer: requests go one at a time, `--delay` apart. An
+interrupted run resumes from the cache, so the pages already downloaded are not
+fetched again. Unknown-host links that miss the score count as `skipped`.
 
 ## Text extraction
 
@@ -138,13 +135,10 @@ never sleeps and never touches the network.
   read/write error is printed for the channel and the run continues with the pages
   it has.
 - `expandPostLinks(posts, options)` attaches `linked` to every post and returns
-  `{ posts, stats }`, where
-  `stats = { selected, fetched, cached, failed, overLimit, failures }`.
+  `{ posts, stats }`, where `stats = { selected, fetched, cached, failed, failures }`.
   `failures` is `[{ url, reason }]`. `start.mjs` prints
   `Ссылки-вакансии @<channel>: <selected> отобрано, <cached> из кеша, <fetched> скачано, <failed> ошибок.`
-  followed by one `  не скачано: <url> — <reason>` line per failure and one
-  `  сверх лимита: N ссылок не скачано (в посте больше 20)` line when a post had
-  more than 20 vacancy links.
+  followed by one `  не скачано: <url> — <reason>` line per failure.
 
 ## One hop
 

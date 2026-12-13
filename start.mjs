@@ -29,7 +29,7 @@ import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex }
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
-import { MAX_LINKS_PER_POST, decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
+import { decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
 
 const DEFAULT_DELAY = 800;
 const POST_LINKS_CACHE = join('.cache', 'post-links');
@@ -155,7 +155,8 @@ other.
   и очищенный текст страницы до 20 000 символов.
   Скачиваются ссылки на конкретные вакансии (hh.ru/vacancy/…, h.careers/job/…
   и другие известные сайты); t.me, сокращатели ссылок, профили соцсетей и
-  страницы поиска пропускаются. Не больше 20 ссылок на пост.
+  страницы поиска пропускаются. Ссылки скачиваются по очереди с паузой --delay;
+  число ссылок в посте не ограничено.
   Скачанное кешируется в .cache/post-links/ (папка вне git): повторный запуск
   берёт страницы из кеша и ничего не скачивает, отказ сайта (403/404, не HTML)
   тоже запоминается и печатается с причиной. --links-fresh перекачивает всё
@@ -322,10 +323,6 @@ function daysWord(n) {
 
 function postsWord(n) {
   return pluralWord(n, 'пост', 'поста', 'постов');
-}
-
-function linksWord(n) {
-  return pluralWord(n, 'ссылка', 'ссылки', 'ссылок');
 }
 
 function resolveWindow({ days, since }, nowMs = Date.now()) {
@@ -1026,11 +1023,6 @@ function printLinksSummary(channelLabel, stats) {
   );
   for (const failure of stats.failures) {
     console.log(`  не скачано: ${failure.url} — ${failure.reason}`);
-  }
-  if (stats.overLimit) {
-    console.log(
-      `  сверх лимита: ${stats.overLimit} ${linksWord(stats.overLimit)} не скачано (в посте больше ${MAX_LINKS_PER_POST})`,
-    );
   }
 }
 

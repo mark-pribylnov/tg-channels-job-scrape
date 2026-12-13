@@ -119,8 +119,9 @@ Unknown host — fetch only when `score >= 3`:
   `отклик`, `job`, `vacancy`, `hiring`, `apply`, `зарплата`, `salary`,
   `требования`, `обязанности`.
 
-At most 20 links are followed per post; the rest are counted in the summary as
-`пропущено: сверх лимита`.
+Every selected link is followed: there is no per-post link cap, so a digest with
+many vacancies just takes longer. Requests go one at a time with `--delay` between
+real downloads; an interrupted run resumes without re-downloading cached pages.
 
 ### Fetch and cache
 

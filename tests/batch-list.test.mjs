@@ -843,28 +843,6 @@ test('runBatch writes fetched link text into the card', async () => {
   assert.match(md, /Текст вакансии/);
 });
 
-test('runBatch explains links left over the per-post cap', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'batch-over-limit-'));
-  const listPath = join(dir, 'channels.json');
-  await writeFile(listPath, JSON.stringify(['hcareers_jobs']), 'utf8');
-  const logs = [];
-  const original = console.log;
-  console.log = (...args) => logs.push(args.join(' '));
-  const result = await runBatch(batchArgs(dir, listPath, { links: true }), {
-    scrapeChannel: async ({ channel }) => sampleResult(channel),
-    expandPostLinks: async (posts) => ({
-      posts,
-      stats: { selected: 20, fetched: 20, cached: 0, failed: 0, overLimit: 5, failures: [] },
-    }),
-  });
-  console.log = original;
-  assert.equal(result.exitCode, 0);
-  assert.ok(
-    logs.some((line) => line.trim() === 'сверх лимита: 5 ссылок не скачано (в посте больше 20)'),
-    `missing over-limit line in: ${logs.join(' | ')}`,
-  );
-});
-
 test('an interrupted channel writes the partial card without expanding links', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'batch-stop-links-'));
   const listPath = join(dir, 'channels.json');
@@ -876,7 +854,7 @@ test('an interrupted channel writes the partial card without expanding links', a
       expanded++;
       return {
         posts,
-        stats: { selected: 0, fetched: 0, cached: 0, failed: 0, overLimit: 0, failures: [] },
+        stats: { selected: 0, fetched: 0, cached: 0, failed: 0, failures: [] },
       };
     },
   });

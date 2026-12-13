@@ -64,11 +64,11 @@ test('an unknown host is selected only with a job signal score of 3 or more', ()
   assert.equal(selectVacancyLinks(newsPost).links.length, 0);
 });
 
-test('a post is capped at 20 followed links', () => {
+test('every vacancy link in a post is selected, not just the first 20', () => {
   const links = Array.from({ length: 25 }, (_, i) => `https://hh.ru/vacancy/${i + 1}`);
   const { links: selected, skipped } = selectVacancyLinks({ text: 'Вакансии', links });
-  assert.equal(selected.length, 20);
-  assert.equal(skipped, 5);
+  assert.equal(selected.length, 25);
+  assert.equal(skipped, 0);
 });
 
 test('a JobPosting JSON-LD page yields title, company and description without the site chrome', async () => {
@@ -192,7 +192,7 @@ test('expandPostLinks attaches linked pages and a channel summary', async () => 
   const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
   const { posts, stats } = await expandPostLinks([postWith(['https://hh.ru/vacancy/1'])], { cacheDir, fetchImpl });
   assert.equal(posts[0].linked.length, 1);
-  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, overLimit: 0, failures: [] });
+  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] });
 });
 
 test('a page that cannot be parsed fails only that link', async () => {
@@ -266,14 +266,18 @@ test('a corrupt cache entry is treated as a miss and fetched again', async () =>
   assert.equal(result.links[0].title, 'Dev');
 });
 
-test('links over the per-post cap are counted in the summary', async () => {
-  const cacheDir = await mkdtemp(join(tmpdir(), 'links-cap-'));
-  const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
+test('all links of a large post are fetched, one after another', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-many-'));
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    calls++;
+    return { ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml };
+  };
   const urls = Array.from({ length: 25 }, (_, i) => `https://hh.ru/vacancy/${i + 1}`);
   const { posts, stats } = await expandPostLinks([postWith(urls)], { cacheDir, fetchImpl });
-  assert.equal(posts[0].linked.length, 20);
-  assert.equal(stats.selected, 20);
-  assert.equal(stats.overLimit, 5);
+  assert.equal(posts[0].linked.length, 25);
+  assert.equal(calls, 25);
+  assert.equal(stats.selected, 25);
 });
 
 test('buildMarkdown adds the section only when links is on', () => {

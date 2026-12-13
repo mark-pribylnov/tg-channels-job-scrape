@@ -37,8 +37,6 @@ export function toPlainText(html) {
 
 // ---------- which links ----------
 
-export const MAX_LINKS_PER_POST = 20;
-
 // Hosts where a link is never a vacancy: Telegram itself, shorteners, social
 // profiles and video. Matched against the hostname or a subdomain of it.
 export const SKIP_HOSTS = [
@@ -162,7 +160,6 @@ export function selectVacancyLinks(post) {
   const links = [];
   const seen = new Set();
   let skipped = 0;
-  let overLimit = 0;
 
   for (const raw of post?.links ?? []) {
     if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw)) {
@@ -191,16 +188,11 @@ export function selectVacancyLinks(post) {
       skipped++;
       continue;
     }
-    if (links.length >= MAX_LINKS_PER_POST) {
-      overLimit++;
-      skipped++;
-      continue;
-    }
     seen.add(canonical);
     links.push({ url: raw, canonical, anchor, reason: rule ? 'whitelist' : 'score' });
   }
 
-  return { links, skipped, overLimit };
+  return { links, skipped };
 }
 
 // ---------- page text ----------
@@ -538,13 +530,12 @@ export async function followPostLinks(post, options = {}) {
 }
 
 export async function expandPostLinks(posts, options = {}) {
-  const stats = { selected: 0, fetched: 0, cached: 0, failed: 0, overLimit: 0, failures: [] };
+  const stats = { selected: 0, fetched: 0, cached: 0, failed: 0, failures: [] };
   const expanded = [];
 
   for (const post of posts) {
     const selection = selectVacancyLinks(post);
     stats.selected += selection.links.length;
-    stats.overLimit += selection.overLimit;
 
     let result;
     try {

@@ -22,7 +22,7 @@
 | Fetched text in the same post card | confirmed | user approved 2026-12-13 |
 | One hop, no crawler, no login walls | confirmed | — |
 | Default output unchanged without `--links` | confirmed | — |
-| 20 links per post, 20 000 chars per page | confirmed | spec constants |
+| No per-post link limit; 20 000 chars per page | confirmed | user approved 2026-12-13 |
 
 ## Global Constraints
 
@@ -56,7 +56,6 @@
 **Interfaces:**
 - Consumes: nothing.
 - Produces:
-  - `MAX_LINKS_PER_POST = 20`
   - `canonicalUrl(raw) -> string` — decodes HTML entities once more, drops the fragment and tracking params (`utm_*`, `from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`), sorts the remaining params.
   - `selectVacancyLinks(post) -> { links: Array<{ url, canonical, anchor, reason }>, skipped: number }`, where `post` is `{ text: string, links: string[], linkTexts: Record<string, string> }`.
   - `parsePosts(html)` exported from `start.mjs`; each post gains `linkTexts` (href → anchor text) while `links` keeps its current shape and order.
@@ -170,7 +169,7 @@ In `scripts/post-links.mjs`, define:
 - `POST_WORDS = /ваканс|ищем|в поиске|найм|отклик|\bjob\b|vacancy|hiring|apply|зарплат|salary|требовани|обязанност/i`.
 - `canonicalUrl` — parse with `new URL`; return the original string when parsing fails; delete listed params; `url.hash = ''`; return `url.toString()` with a trailing `?` trimmed.
 - `linkScore(url, anchor, postText)` — the spec's +2/+1/+1/+1.
-- `selectVacancyLinks(post)` — iterate `post.links` in order; skip non-http(s), `SKIP_HOSTS`, `INDEX_PATH`, and unknown hosts with `score < 3`; dedupe by canonical; count skipped; stop at `MAX_LINKS_PER_POST` (the rest count as `skipped`); return `reason` = `'whitelist'` or `'score'`.
+- `selectVacancyLinks(post)` — iterate `post.links` in order; skip non-http(s), `SKIP_HOSTS`, `INDEX_PATH`, and unknown hosts with `score < 3`; dedupe by canonical; count skipped; return `reason` = `'whitelist'` or `'score'`.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
@@ -282,7 +281,7 @@ git commit -m "feat: extract vacancy text from JSON-LD or page body"
 - Produces:
   - `followPostLinks(post, options = {}) -> Promise<{ links, fetched, cached, failed }>`, with `options = { cacheDir, fetchImpl = fetch, delayMs = 0, fresh = false, maxChars = MAX_TEXT_CHARS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }`.
   - Each entry: `{ url, canonical, anchor, ok, status, reason, title, company, location, text, truncated, finalUrl, fetchedAt, cached }`. `status` is `'ok'` or a reason such as `'HTTP 403'`, `'не HTML: application/pdf'`, `'Ошибка сети: истекло время ожидания'`.
-  - `expandPostLinks(posts, options) -> Promise<{ posts, stats }>`: attaches `linked` to each post and returns `stats = { selected, fetched, cached, failed, overLimit, failures: [{ url, reason }] }`.
+  - `expandPostLinks(posts, options) -> Promise<{ posts, stats }>`: attaches `linked` to each post and returns `stats = { selected, fetched, cached, failed, failures: [{ url, reason }] }`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -375,7 +374,7 @@ test('expandPostLinks attaches linked pages and a channel summary', async () => 
   const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
   const { posts, stats } = await expandPostLinks([postWith(['https://hh.ru/vacancy/1'])], { cacheDir, fetchImpl });
   assert.equal(posts[0].linked.length, 1);
-  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, overLimit: 0, failures: [] });
+  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] });
 });
 ```
 
@@ -419,14 +418,13 @@ git commit -m "feat: cache fetched vacancy pages and report failures"
 - Test: `tests/post-links.test.mjs`, `tests/batch-list.test.mjs`
 
 **Interfaces:**
-- Consumes: `expandPostLinks`, `MAX_LINKS_PER_POST`, `MAX_TEXT_CHARS` from Task 3.
+- Consumes: `expandPostLinks`, `MAX_TEXT_CHARS` from Task 3.
 - Produces:
   - `parseArgs(...)` gains `links: boolean` and `linksFresh: boolean`; `--links-fresh` without `--links` throws `--links-fresh работает только вместе с --links.`
   - `buildMarkdown({ ..., links = false })`; a post with `linked` renders the section only when `links` is true.
   - `runBatch(args, deps)` accepts `deps.expandPostLinks` for tests; `runSingle` uses the real one.
   - Console summary: `Ссылки-вакансии @<channel>: <N> отобрано, <M> из кеша, <K> скачано, <F> ошибок.`
   - Failure line: `  не скачано: <url> — <reason>`
-  - Over-limit line: `  сверх лимита: <N> ссылок не скачано (в посте больше 20)`
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -581,7 +579,7 @@ git commit -m "feat: add opt-in --links vacancy text expansion"
 
 - [ ] **Step 1: Move BL-6 to `docs/DONE.md`**
 
-Cut the whole BL-6 item from `BACKLOG.md`. Append it to `docs/DONE.md` with `**Status:** done 2026-12-13` and a **Result** paragraph stating what shipped: `--links` / `--links-fresh`, `scripts/post-links.mjs`, whitelist + score, `.cache/post-links/`, 20 links/20 000 chars, the `Ссылки-вакансии` card section, the `@hcareers_jobs` fixture, the manual, precision not measured (BL-6 does not require it). Mark every acceptance criterion as met in place. Keep the `BL-6` id and the original motivation, plan, open questions and related links.
+Cut the whole BL-6 item from `BACKLOG.md`. Append it to `docs/DONE.md` with `**Status:** done 2026-12-13` and a **Result** paragraph stating what shipped: `--links` / `--links-fresh`, `scripts/post-links.mjs`, whitelist + score, `.cache/post-links/`, no per-post link cap / 20 000 chars, the `Ссылки-вакансии` card section, the `@hcareers_jobs` fixture, the manual, precision not measured (BL-6 does not require it). Mark every acceptance criterion as met in place. Keep the `BL-6` id and the original motivation, plan, open questions and related links.
 
 - [ ] **Step 2: Run the backlog test**
 
