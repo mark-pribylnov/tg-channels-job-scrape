@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | [budu.jobs](https://budu.jobs/) · сайт | Доска вакансий budu.jobs | @budujobs, bio | 2026-12-13 |  |
 | [h.careers](https://h.careers/) · сайт | Доска вакансий для продактов и проджект-менеджеров; размещение — h.careers/for-business | @hcareers_jobs, bio | 2026-12-13 |  |
-| [Young Junior](https://youngjunior.ru/) · сайт | Платформа вакансий и стажировок для начинающих в IT | @bigtechjobs, bio | 2026-12-13 |  |
+| [Young Junior](https://youngjunior.ru/) · сайт | Платформа вакансий и стажировок для начинающих в IT | @bigtechjobs, bio; @young_intern, bio; @yuniorapp, bio; @newdirections, bio; @young_june, bio; @it_interns, bio | 2026-12-13 |  |
 
 ## Поиск вакансий с ИИ и автоотклик
 
@@ -37,7 +37,7 @@
 
 | Сервис | Что делает | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|
-| [@it_jobs_resumes_bot](https://t.me/it_jobs_resumes_bot) · бот | GeekLink: размещение резюме кандидата | вручную, файл | 2026-12-13 |  |
+| [@it_jobs_resumes_bot](https://t.me/it_jobs_resumes_bot) · бот | GeekLink: размещение резюме кандидата | вручную, файл; @gamedev_unity_unreal_engine_jobs, bio; @teamlead_job_it, bio; @backend_job_geeklink, bio; @frontend_job_geeklink, bio; @analyst_job_geeklink, bio; @analyst_consultant_1c_job, bio; @qa_job_geeklink, bio; @js_node_typescript_vue_job, bio; @c_plus_plus_job_geeklink, bio; @net_c_sharp_job, bio; @java_spring_job_geeklink, bio; @python_django_job, bio; @php_symfony_laravel_job, bio; @golang_job_geeklink, bio; @ios_swift_job, bio; @ruby_on_rails_job_geeklink, bio; @android_kotlin_job_geeklink, bio; @flutter_react_native_job, bio; @devops_job_geeklink, bio; @pentest_appsec_devsecops_job, bio; @animator_modeller_2d_3d_job, bio; @database_administrator_job, bio; @ux_ui_graph_designers_job, bio; @product_project_job, bio; @manager_job_geeklink, bio; @hr_recruiter_job_geeklink, bio; @targeting_job, bio; @editor_job, bio; @marketing_job_geeklink, bio; @blockchain_solidity_job, bio; @smm_seo_serm_crm_job, bio; @relocate_job_geeklink, bio; @video_sound_job, bio; @bitrix_1c_job, bio; @junior_intern_job, bio; @developers_job_geeklink, bio; @fullstack_job_geeklink, bio; @remote_job_it_geeklink, bio; @senior_job_it, bio; @sales_manager_job, bio; @middle_job_it, bio; @otp_job_geeklink, bio | 2026-12-13 |  |
 
 ## Карьерные сообщества и менторинг
 
@@ -50,7 +50,7 @@
 
 | Сервис | Что делает | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|
-| [@h4companies_bot](https://t.me/h4companies_bot) · бот | Бот для размещения вакансий на h.careers | @hcareers_jobs, bio | 2026-12-13 |  |
-| [@habrcareer_bot](https://t.me/habrcareer_bot) · бот | Бот «Хабр Карьеры» для размещения вакансий | @habr_career, bio | 2026-12-13 |  |
+| [@h4companies_bot](https://t.me/h4companies_bot) · бот | Бот для размещения вакансий на h.careers | @hcareers_jobs, bio | 2026-12-13 | 2026-12-13 |
+| [@habrcareer_bot](https://t.me/habrcareer_bot) · бот | Бот «Хабр Карьеры» для размещения вакансий | @habr_career, bio | 2026-12-13 | 2026-12-13 |
 
 Машинный список: [data/services.json](data/services.json).
