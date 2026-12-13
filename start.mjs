@@ -29,7 +29,7 @@ import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex }
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
-import { decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
+import { MAX_LINKS_PER_POST, decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
 
 const DEFAULT_DELAY = 800;
 const POST_LINKS_CACHE = join('.cache', 'post-links');
@@ -322,6 +322,10 @@ function daysWord(n) {
 
 function postsWord(n) {
   return pluralWord(n, 'пост', 'поста', 'постов');
+}
+
+function linksWord(n) {
+  return pluralWord(n, 'ссылка', 'ссылки', 'ссылок');
 }
 
 function resolveWindow({ days, since }, nowMs = Date.now()) {
@@ -1024,7 +1028,9 @@ function printLinksSummary(channelLabel, stats) {
     console.log(`  не скачано: ${failure.url} — ${failure.reason}`);
   }
   if (stats.overLimit) {
-    console.log(`  пропущено: сверх лимита — ${stats.overLimit}`);
+    console.log(
+      `  сверх лимита: ${stats.overLimit} ${linksWord(stats.overLimit)} не скачано (в посте больше ${MAX_LINKS_PER_POST})`,
+    );
   }
 }
 

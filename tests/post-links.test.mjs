@@ -224,7 +224,7 @@ test('a thrown network error is reported with a readable reason', async () => {
   };
   const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1']), { cacheDir, fetchImpl });
   assert.equal(result.links[0].ok, false);
-  assert.equal(result.links[0].reason, 'сеть: fetch failed (ENOTFOUND)');
+  assert.equal(result.links[0].reason, 'сеть: сайт не найден (ENOTFOUND)');
 });
 
 test('a timeout is reported as timed out', async () => {

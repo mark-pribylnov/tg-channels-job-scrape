@@ -82,8 +82,8 @@ cache key.
 
 At most 20 links are followed per post (`MAX_LINKS_PER_POST`); the rest are counted
 in `overLimit` and the console summary prints them as
-`  пропущено: сверх лимита — N`. Unknown-host links that miss the score also count
-as `skipped`.
+`  сверх лимита: N ссылок не скачано (в посте больше 20)`. Unknown-host links that
+miss the score also count as `skipped`.
 
 ## Text extraction
 
@@ -120,8 +120,12 @@ never sleeps and never touches the network.
     is gone;
   - `не HTML: application/pdf` — the link is not an HTML page;
   - `сеть: timed out` — the request timed out;
-  - `сеть: <error> (CODE)` — another network error, e.g.
-    `сеть: fetch failed (ENOTFOUND)`;
+  - `сеть: сайт не найден (ENOTFOUND)`, `сеть: соединение отклонено
+    (ECONNREFUSED)`, `сеть: соединение оборвано (ECONNRESET)`, `сеть: нет сети
+    (ENETUNREACH)`, `сеть: сайт недоступен (EHOSTUNREACH)` — common network
+    failures, said in Russian with the technical code kept for debugging;
+  - `сеть: <error> (CODE)` — any other network error, e.g.
+    `сеть: fetch failed (ERR_INVALID_URL)`;
   - `разбор: <error>` — the page downloaded but could not be parsed; only that
     link fails.
 - A link failure never fails the channel and never changes the exit code. A cache
@@ -133,7 +137,8 @@ never sleeps and never touches the network.
   `failures` is `[{ url, reason }]`. `start.mjs` prints
   `Ссылки-вакансии @<channel>: <selected> отобрано, <cached> из кеша, <fetched> скачано, <failed> ошибок.`
   followed by one `  не скачано: <url> — <reason>` line per failure and one
-  `  пропущено: сверх лимита — N` line when a post had more than 20 vacancy links.
+  `  сверх лимита: N ссылок не скачано (в посте больше 20)` line when a post had
+  more than 20 vacancy links.
 
 ## One hop
 

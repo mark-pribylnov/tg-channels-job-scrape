@@ -426,7 +426,7 @@ git commit -m "feat: cache fetched vacancy pages and report failures"
   - `runBatch(args, deps)` accepts `deps.expandPostLinks` for tests; `runSingle` uses the real one.
   - Console summary: `Ссылки-вакансии @<channel>: <N> отобрано, <M> из кеша, <K> скачано, <F> ошибок.`
   - Failure line: `  не скачано: <url> — <reason>`
-  - Over-limit line: `  пропущено: сверх лимита — <N>`
+  - Over-limit line: `  сверх лимита: <N> ссылок не скачано (в посте больше 20)`
 
 - [ ] **Step 1: Write the failing tests**
 

@@ -355,11 +355,24 @@ function failureEntry(link, reason, { finalUrl = null, fetchedAt = new Date().to
   };
 }
 
+// Common network failure codes, said in Russian; the code stays for debugging.
+const NETWORK_REASONS = {
+  ENOTFOUND: 'сайт не найден',
+  EAI_AGAIN: 'не удалось найти сайт (DNS)',
+  ECONNREFUSED: 'соединение отклонено',
+  ECONNRESET: 'соединение оборвано',
+  ENETUNREACH: 'нет сети',
+  EHOSTUNREACH: 'сайт недоступен',
+  ETIMEDOUT: 'истекло время ожидания',
+  UND_ERR_CONNECT_TIMEOUT: 'истекло время ожидания',
+};
+
 function timeoutReason(err) {
   const name = String(err?.name ?? '');
   if (name === 'TimeoutError' || name === 'AbortError') return 'сеть: timed out';
-  const message = String(err?.message ?? err ?? 'ошибка').replace(/\s+/g, ' ').trim();
   const code = err?.cause?.code;
+  if (code && NETWORK_REASONS[code]) return `сеть: ${NETWORK_REASONS[code]} (${code})`;
+  const message = String(err?.message ?? err ?? 'ошибка').replace(/\s+/g, ' ').trim();
   return `сеть: ${message || 'ошибка'}${code ? ` (${code})` : ''}`;
 }
 
