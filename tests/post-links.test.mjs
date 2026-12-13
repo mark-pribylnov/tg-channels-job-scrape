@@ -191,7 +191,61 @@ test('expandPostLinks attaches linked pages and a channel summary', async () => 
   const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
   const { posts, stats } = await expandPostLinks([postWith(['https://hh.ru/vacancy/1'])], { cacheDir, fetchImpl });
   assert.equal(posts[0].linked.length, 1);
-  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] });
+  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, overLimit: 0, failures: [] });
+});
+
+test('a page that cannot be parsed fails only that link', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-parse-'));
+  const badHtml = '<html><body><script type="application/ld+json">{"@type":"JobPosting","title":"Bad","description":"x &#x110000; y"}</script></body></html>';
+  const fetchImpl = async (url) => ({
+    ok: true,
+    status: 200,
+    url,
+    headers: new Map([['content-type', 'text/html']]),
+    text: async () => (url.endsWith('/2') ? badHtml : jobHtml),
+  });
+  const { posts, stats } = await expandPostLinks(
+    [postWith(['https://hh.ru/vacancy/1', 'https://hh.ru/vacancy/2'])],
+    { cacheDir, fetchImpl },
+  );
+  assert.equal(posts[0].linked.length, 2);
+  assert.equal(posts[0].linked[0].ok, true);
+  assert.equal(posts[0].linked[1].ok, false);
+  assert.match(posts[0].linked[1].reason, /^разбор: /);
+  assert.equal(stats.failed, 1);
+});
+
+test('a thrown network error is reported with a readable reason', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-net-'));
+  const fetchImpl = async () => {
+    const err = new TypeError('fetch failed');
+    err.cause = { code: 'ENOTFOUND' };
+    throw err;
+  };
+  const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1']), { cacheDir, fetchImpl });
+  assert.equal(result.links[0].ok, false);
+  assert.equal(result.links[0].reason, 'сеть: fetch failed (ENOTFOUND)');
+});
+
+test('a timeout is reported as timed out', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-timeout-'));
+  const fetchImpl = async () => {
+    const err = new Error('The operation was aborted due to timeout');
+    err.name = 'TimeoutError';
+    throw err;
+  };
+  const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1']), { cacheDir, fetchImpl });
+  assert.equal(result.links[0].reason, 'сеть: timed out');
+});
+
+test('links over the per-post cap are counted in the summary', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-cap-'));
+  const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
+  const urls = Array.from({ length: 25 }, (_, i) => `https://hh.ru/vacancy/${i + 1}`);
+  const { posts, stats } = await expandPostLinks([postWith(urls)], { cacheDir, fetchImpl });
+  assert.equal(posts[0].linked.length, 20);
+  assert.equal(stats.selected, 20);
+  assert.equal(stats.overLimit, 5);
 });
 
 test('buildMarkdown adds the section only when links is on', () => {

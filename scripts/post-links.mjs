@@ -161,6 +161,7 @@ export function selectVacancyLinks(post) {
   const links = [];
   const seen = new Set();
   let skipped = 0;
+  let overLimit = 0;
 
   for (const raw of post?.links ?? []) {
     if (typeof raw !== 'string' || !/^https?:\/\//i.test(raw)) {
@@ -190,6 +191,7 @@ export function selectVacancyLinks(post) {
       continue;
     }
     if (links.length >= MAX_LINKS_PER_POST) {
+      overLimit++;
       skipped++;
       continue;
     }
@@ -197,7 +199,7 @@ export function selectVacancyLinks(post) {
     links.push({ url: raw, canonical, anchor, reason: rule ? 'whitelist' : 'score' });
   }
 
-  return { links, skipped };
+  return { links, skipped, overLimit };
 }
 
 // ---------- page text ----------
@@ -357,7 +359,18 @@ function timeoutReason(err) {
   const name = String(err?.name ?? '');
   if (name === 'TimeoutError' || name === 'AbortError') return 'сеть: timed out';
   const message = String(err?.message ?? err ?? 'ошибка').replace(/\s+/g, ' ').trim();
-  return `сеть: ${name || message}`;
+  const code = err?.cause?.code;
+  return `сеть: ${message || 'ошибка'}${code ? ` (${code})` : ''}`;
+}
+
+// A page that cannot be parsed is this link's failure, not the post's.
+function extractPage(link, html, { maxChars, finalUrl }) {
+  try {
+    return { page: extractJobPage(html, { maxChars }) };
+  } catch (err) {
+    const message = String(err?.message ?? err).replace(/\s+/g, ' ').trim();
+    return failureEntry(link, `разбор: ${message || 'ошибка страницы'}`, { finalUrl });
+  }
 }
 
 // One GET per link. Every outcome — page, HTTP error, non-HTML, network error
@@ -391,7 +404,9 @@ async function fetchLink(link, { fetchImpl, maxChars }) {
     return failureEntry(link, timeoutReason(err), { finalUrl });
   }
 
-  const page = extractJobPage(html, { maxChars });
+  const page = extractPage(link, html, { maxChars, finalUrl });
+  if (page.reason) return page;
+  const job = page.page;
   return {
     url: link.url,
     canonical: link.canonical,
@@ -399,11 +414,11 @@ async function fetchLink(link, { fetchImpl, maxChars }) {
     ok: true,
     status: 'ok',
     reason: '',
-    title: page.title,
-    company: page.company,
-    location: page.location,
-    text: page.text,
-    truncated: page.truncated,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    text: job.text,
+    truncated: job.truncated,
     finalUrl,
     fetchedAt: new Date().toISOString(),
     cached: false,
@@ -473,12 +488,13 @@ export async function followPostLinks(post, options = {}) {
 }
 
 export async function expandPostLinks(posts, options = {}) {
-  const stats = { selected: 0, fetched: 0, cached: 0, failed: 0, failures: [] };
+  const stats = { selected: 0, fetched: 0, cached: 0, failed: 0, overLimit: 0, failures: [] };
   const expanded = [];
 
   for (const post of posts) {
     const selection = selectVacancyLinks(post);
     stats.selected += selection.links.length;
+    stats.overLimit += selection.overLimit;
 
     let result;
     try {

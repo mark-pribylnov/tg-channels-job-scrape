@@ -76,11 +76,14 @@ A link from a host outside the table is followed only when its score is 3 or mor
 
 `canonicalUrl(raw)` decodes HTML entities once more (the preview stores hrefs
 double-encoded), drops the fragment, drops tracking and search parameters (`utm_*`,
-`from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`, `query`) and sorts the remaining
-parameters. The canonical URL is the dedupe key and the cache key.
+`from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`, `query`) and keeps the remaining
+parameters in their original order. The canonical URL is the dedupe key and the
+cache key.
 
-At most 20 links are followed per post (`MAX_LINKS_PER_POST`); the rest count as
-`skipped`. Unknown-host links that miss the score also count as `skipped`.
+At most 20 links are followed per post (`MAX_LINKS_PER_POST`); the rest are counted
+in `overLimit` and the console summary prints them as
+`  пропущено: сверх лимита — N`. Unknown-host links that miss the score also count
+as `skipped`.
 
 ## Text extraction
 
@@ -117,15 +120,20 @@ never sleeps and never touches the network.
     is gone;
   - `не HTML: application/pdf` — the link is not an HTML page;
   - `сеть: timed out` — the request timed out;
-  - `сеть: <error>` — another network error.
+  - `сеть: <error> (CODE)` — another network error, e.g.
+    `сеть: fetch failed (ENOTFOUND)`;
+  - `разбор: <error>` — the page downloaded but could not be parsed; only that
+    link fails.
 - A link failure never fails the channel and never changes the exit code. A cache
   read/write error is printed for the channel and the run continues with the pages
   it has.
 - `expandPostLinks(posts, options)` attaches `linked` to every post and returns
-  `{ posts, stats }`, where `stats = { selected, fetched, cached, failed, failures }`.
+  `{ posts, stats }`, where
+  `stats = { selected, fetched, cached, failed, overLimit, failures }`.
   `failures` is `[{ url, reason }]`. `start.mjs` prints
   `Ссылки-вакансии @<channel>: <selected> отобрано, <cached> из кеша, <fetched> скачано, <failed> ошибок.`
-  followed by one `  не скачано: <url> — <reason>` line per failure.
+  followed by one `  не скачано: <url> — <reason>` line per failure and one
+  `  пропущено: сверх лимита — N` line when a post had more than 20 vacancy links.
 
 ## One hop
 

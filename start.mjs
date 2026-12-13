@@ -1023,6 +1023,9 @@ function printLinksSummary(channelLabel, stats) {
   for (const failure of stats.failures) {
     console.log(`  не скачано: ${failure.url} — ${failure.reason}`);
   }
+  if (stats.overLimit) {
+    console.log(`  пропущено: сверх лимита — ${stats.overLimit}`);
+  }
 }
 
 function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = [], interrupted }) {

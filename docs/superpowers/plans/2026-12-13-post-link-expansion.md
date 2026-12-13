@@ -57,7 +57,7 @@
 - Consumes: nothing.
 - Produces:
   - `MAX_LINKS_PER_POST = 20`
-  - `canonicalUrl(raw) -> string` — decodes HTML entities once more, drops the fragment and tracking params (`utm_*`, `from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`), sorts the remaining params.
+  - `canonicalUrl(raw) -> string` — decodes HTML entities once more, drops the fragment and tracking params (`utm_*`, `from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`), keeps the remaining params.
   - `selectVacancyLinks(post) -> { links: Array<{ url, canonical, anchor, reason }>, skipped: number }`, where `post` is `{ text: string, links: string[], linkTexts: Record<string, string> }`.
   - `parsePosts(html)` exported from `start.mjs`; each post gains `linkTexts` (href → anchor text) while `links` keeps its current shape and order.
   - `decodeEntities` and `toPlainText` moved into `scripts/post-links.mjs` and imported by `start.mjs`.
@@ -282,7 +282,7 @@ git commit -m "feat: extract vacancy text from JSON-LD or page body"
 - Produces:
   - `followPostLinks(post, options = {}) -> Promise<{ links, fetched, cached, failed }>`, with `options = { cacheDir, fetchImpl = fetch, delayMs = 0, fresh = false, maxChars = MAX_TEXT_CHARS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }`.
   - Each entry: `{ url, canonical, anchor, ok, status, reason, title, company, location, text, truncated, finalUrl, fetchedAt, cached }`. `status` is `'ok'` or a reason such as `'HTTP 403'`, `'не HTML: application/pdf'`, `'сеть: timed out'`.
-  - `expandPostLinks(posts, options) -> Promise<{ posts, stats }>`: attaches `linked` to each post and returns `stats = { selected, fetched, cached, failed, failures: [{ url, reason }] }`.
+  - `expandPostLinks(posts, options) -> Promise<{ posts, stats }>`: attaches `linked` to each post and returns `stats = { selected, fetched, cached, failed, overLimit, failures: [{ url, reason }] }`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -375,7 +375,7 @@ test('expandPostLinks attaches linked pages and a channel summary', async () => 
   const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
   const { posts, stats } = await expandPostLinks([postWith(['https://hh.ru/vacancy/1'])], { cacheDir, fetchImpl });
   assert.equal(posts[0].linked.length, 1);
-  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] });
+  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, overLimit: 0, failures: [] });
 });
 ```
 
@@ -426,6 +426,7 @@ git commit -m "feat: cache fetched vacancy pages and report failures"
   - `runBatch(args, deps)` accepts `deps.expandPostLinks` for tests; `runSingle` uses the real one.
   - Console summary: `Ссылки-вакансии @<channel>: <N> отобрано, <M> из кеша, <K> скачано, <F> ошибок.`
   - Failure line: `  не скачано: <url> — <reason>`
+  - Over-limit line: `  пропущено: сверх лимита — <N>`
 
 - [ ] **Step 1: Write the failing tests**
 
