@@ -5,3 +5,5 @@ SERVICES-TO-CHECK.md
 .opencode/opencode.json
 evidence/channels-drop-candidates.md
 evidence/channels-drop-candidates.json
+# jsdoc output
+doc/

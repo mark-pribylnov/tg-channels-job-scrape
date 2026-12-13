@@ -1,4 +1,5 @@
-> Это перевод. Оригинал: [en/channel-classification.md](en/channel-classification.md) (на случай, если русский перевод от ИИ получился некачественный)
+> Это перевод.  
+> Оригинал: [en/channel-classification.md](en/channel-classification.md) (на случай, если русский перевод от ИИ получился некачественный)
 
 # Методология классификации каналов
 
