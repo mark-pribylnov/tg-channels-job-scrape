@@ -50,7 +50,7 @@
 
 | Сервис | Что делает | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|
-| [@h4companies_bot](https://t.me/h4companies_bot) · бот | Бот для размещения вакансий на h.careers | @hcareers_jobs, bio | 2026-12-13 | 2026-12-13 |
-| [@habrcareer_bot](https://t.me/habrcareer_bot) · бот | Бот «Хабр Карьеры» для размещения вакансий | @habr_career, bio | 2026-12-13 | 2026-12-13 |
+| [@h4companies_bot](https://t.me/h4companies_bot) · бот | Бот для размещения вакансий на h.careers | @hcareers_jobs, bio | 2026-12-13 |  |
+| [@habrcareer_bot](https://t.me/habrcareer_bot) · бот | Бот «Хабр Карьеры» для размещения вакансий | @habr_career, bio | 2026-12-13 |  |
 
 Машинный список: [data/services.json](data/services.json).
