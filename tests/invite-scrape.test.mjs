@@ -68,3 +68,93 @@ test('a dead session stops the batch instead of burning every channel', async ()
   );
   assert.equal(calls, 1);
 });
+
+test('hidden pre-history reaches the dump and the result', async () => {
+  const md = buildMarkdown({
+    ref: { kind: 'invite', channelId: 5 },
+    channel: 'invite_5',
+    title: 'Закрытый',
+    posts: decorate([{ id: 1, iso: '2026-12-13T10:00:00.000Z', text: 'x', views: '', reactions: [], media: [], links: [] }],
+      { kind: 'invite', channelId: 5 }),
+    mode: 'весь архив',
+    hiddenPrehistory: true,
+  });
+  assert.match(md, /история до вступления скрыта/);
+  const deps = { inviteSource: { page: async () => ({
+    title: 'Закрытый',
+    posts: [{ id: 2, iso: '2026-12-13T10:00:00.000Z', text: 'y' }],
+    nextBefore: 2,
+    end: true,
+    hiddenPrehistory: true,
+  }) } };
+  const result = await scrapeChannel({
+    ref: { kind: 'invite', channelId: 5 }, channel: 'invite_5',
+    limit: 10, outDir: await mkTemp(), delay: 0, checkpointKind: 'single',
+  }, deps);
+  assert.equal(result.hiddenPrehistory, true);
+});
+
+test('a revoked invite still resolves from the cached channel id', async () => {
+  const entry = { kind: 'invite', hash: 'aaaa', url: 'https://t.me/+aaaa', raw: 'https://t.me/+aaaa' };
+  const cache = { aaaa: { id: 77, accessHash: 5, title: 'Cached', hiddenPrehistory: false } };
+  const api = {
+    inspectInvite: async () => {
+      throw new Error('ссылка-приглашение недействительна или истекла — возьмите новую у админа канала');
+    },
+  };
+  const resolved = await resolveInviteEntry(entry, { api, join: false, cache });
+  assert.equal(resolved.channel, 'invite_77');
+  assert.equal(resolved.ref.channelId, 77);
+});
+
+test('a dead session stops the batch at the first invite, not after all of them', async () => {
+  const dir = await mkTemp();
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['https://t.me/+aaaa', 'https://t.me/+bbbb']));
+  let attempts = 0;
+  const api = {
+    inspectInvite: async () => {
+      attempts++;
+      throw new Error('сессия недействительна — выполните node start.mjs --login');
+    },
+    disconnect: async () => {},
+  };
+  await assert.rejects(
+    () => runBatch({ listPath, outDir: dir, count: 1, roles: [] }, { inviteApi: api }),
+    /сессия недействительна/,
+  );
+  assert.equal(attempts, 1);
+});
+
+test('missing credentials are reported as credentials, not as a missing session', async () => {
+  const dir = await mkTemp();
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['https://t.me/+aaaa']));
+  const sessionFile = join(dir, 'telegram.session');
+  await writeFile(sessionFile, 'stub');
+  const result = await runBatch({ listPath, outDir: dir, count: 1, roles: [] }, {
+    env: { TG_SESSION_PATH: sessionFile },
+  });
+  assert.equal(result.exitCode, 0);
+  assert.match(result.ignored.map((item) => item.reason).join('\n'), /нет TG_API_ID\/TG_API_HASH/);
+});
+
+test('the client is disconnected when the batch ends', async () => {
+  const dir = await mkTemp();
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['https://t.me/+aaaa']));
+  let closed = 0;
+  const api = {
+    inspectInvite: async () => ({ type: 'already' }),
+    resolveChannel: async () => ({ id: 5, accessHash: 1, title: 'Jobs', hiddenPrehistory: false }),
+    disconnect: async () => {
+      closed++;
+    },
+  };
+  const result = await runBatch(
+    { listPath, outDir: dir, count: 1, days: 30, roles: [] },
+    { inviteApi: api, scrapeChannel: async () => ({ empty: true, posts: [], title: 'Jobs' }) },
+  );
+  assert.equal(result.exitCode, 0);
+  assert.equal(closed, 1);
+});

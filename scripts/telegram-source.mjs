@@ -50,7 +50,8 @@ function createInviteSource({ api, hash, channelId, join = false, cache = null, 
         });
       } catch (err) {
         const seconds = floodWaitSeconds(err);
-        if (seconds === null || attempt >= MAX_RETRIES) throw err;
+        if (seconds === null) throw err;
+        if (attempt >= MAX_RETRIES) throw new Error(`Telegram просит подождать ${seconds} с`);
         await sleep(seconds * 1000);
       }
     }

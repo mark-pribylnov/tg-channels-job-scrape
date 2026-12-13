@@ -8,9 +8,10 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
+import { LogLevel } from 'teleproto/extensions/Logger';
 import teleproto from 'teleproto';
 
-const { TelegramClient, Api } = teleproto;
+const { TelegramClient, Api, Logger } = teleproto;
 const { StringSession } = teleproto.sessions;
 const { FloodWaitError } = teleproto.errors;
 
@@ -82,6 +83,41 @@ function friendlyError(err) {
   return message;
 }
 
+function floodWaitSeconds(err) {
+  if (Number.isFinite(err?.seconds)) return err.seconds;
+  const match = /FLOOD_WAIT[_:]?(\d+)/i.exec(String(err?.message ?? ''));
+  return match ? Number(match[1]) : null;
+}
+
+// A flood wait must stay retryable: the page source needs .seconds, not a
+// sentence. Everything else becomes a readable reason.
+function toError(err) {
+  const seconds = floodWaitSeconds(err);
+  if (seconds !== null) {
+    const retryable = new Error(`FLOOD_WAIT_${seconds}`);
+    retryable.seconds = seconds;
+    return retryable;
+  }
+  return new Error(friendlyError(err));
+}
+
+// No library chatter in the CLI's output: the docs promise a single line.
+function clientParams() {
+  return { ...CLIENT_OPTIONS, baseLogger: new Logger(LogLevel.ERROR) };
+}
+
+// Keystrokes for a hidden prompt: no echo, backspace works, Ctrl+C cancels.
+function applyKeystrokes(buffer, chunk) {
+  let value = buffer;
+  for (const ch of String(chunk)) {
+    if (ch === '\r' || ch === '\n') return { value, done: true, cancel: false };
+    if (ch === '\u0003') return { value, done: false, cancel: true };
+    if (ch === '\u007f' || ch === '\b') value = value.slice(0, -1);
+    else value += ch;
+  }
+  return { value, done: false, cancel: false };
+}
+
 // A connected client for the saved session. Public channels never come here.
 async function connect({ env = process.env } = {}) {
   const creds = credentials(env);
@@ -91,12 +127,12 @@ async function connect({ env = process.env } = {}) {
     new StringSession(readSession(env)),
     creds.apiId,
     creds.apiHash,
-    CLIENT_OPTIONS,
+    clientParams(),
   );
   try {
     await client.connect();
   } catch (err) {
-    throw new Error(friendlyError(err));
+    throw toError(err);
   }
   return client;
 }
@@ -139,20 +175,48 @@ async function askCode(prompt, info) {
   }
 }
 
+// A hidden prompt: the 2FA password and the login code are never echoed.
+async function askHidden(question) {
+  if (!process.stdin.isTTY) return terminalPrompt(question);
+  process.stdout.write(question);
+  return new Promise((resolve, reject) => {
+    const { stdin } = process;
+    stdin.resume();
+    stdin.setRawMode(true);
+    let buffer = '';
+    const finish = (err) => {
+      stdin.removeListener('data', onData);
+      stdin.setRawMode(false);
+      stdin.pause();
+      process.stdout.write('\n');
+      if (err) reject(err);
+      else resolve(buffer.trim());
+    };
+    const onData = (chunk) => {
+      const state = applyKeystrokes(buffer, chunk);
+      buffer = state.value;
+      if (state.cancel) finish(new Error('вход отменён'));
+      else if (state.done) finish(null);
+    };
+    stdin.on('data', onData);
+  });
+}
+
 // The one-time interactive login. Prints nothing itself: the caller prints
 // the path. Returns the path the session was stored at.
 async function login({ env = process.env, prompt = terminalPrompt } = {}) {
   const creds = credentials(env);
   if (!creds) throw new Error(NO_CREDENTIALS);
   const target = sessionPath(env);
-  const client = new TelegramClient(new StringSession(''), creds.apiId, creds.apiHash, CLIENT_OPTIONS);
+  const client = new TelegramClient(new StringSession(''), creds.apiId, creds.apiHash, clientParams());
+  const hidden = prompt === terminalPrompt ? askHidden : prompt;
   try {
     await client.connect();
     await client.start({
       phoneNumber: async () => prompt('Номер телефона (в формате +7...): '),
       phoneCode: async (isCodeViaApp, info) =>
-        askCode(prompt, info ?? (isCodeViaApp ? { type: 'app' } : undefined)),
-      password: async (hint) => prompt(`Пароль 2FA${hint ? ` (${hint})` : ''}: `),
+        askCode(hidden, info ?? (isCodeViaApp ? { type: 'app' } : undefined)),
+      password: async (hint) => hidden(`Пароль 2FA${hint ? ` (${hint})` : ''}: `),
       onError: (err) => {
         throw err;
       },
@@ -160,7 +224,7 @@ async function login({ env = process.env, prompt = terminalPrompt } = {}) {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, client.session.save(), { mode: 0o600 });
   } catch (err) {
-    throw new Error(friendlyError(err));
+    throw toError(err);
   } finally {
     await client.disconnect().catch(() => {});
   }
@@ -179,7 +243,7 @@ async function inspectInvite(client, hash) {
   try {
     invite = await client.checkChatInvite(inviteUrl(hash));
   } catch (err) {
-    throw new Error(friendlyError(err));
+    throw toError(err);
   }
   if (invite.className === 'ChatInviteAlready') {
     const chat = invite.chat;
@@ -208,7 +272,7 @@ async function joinInvite(client, hash) {
   } catch (err) {
     const raw = redact(err);
     if (/INVITE_REQUEST_SENT/i.test(raw)) return { status: 'request' };
-    throw new Error(friendlyError(err));
+    throw toError(err);
   }
 }
 
@@ -232,7 +296,7 @@ async function resolveChannel(client, { hash, channelId, cache } = {}) {
   try {
     invite = await client.checkChatInvite(inviteUrl(hash));
   } catch (err) {
-    throw new Error(friendlyError(err));
+    throw toError(err);
   }
   const chat = invite.chat;
   if (!chat || chat.className !== 'Channel') {
@@ -278,7 +342,7 @@ async function fetchHistory(client, { id, accessHash, offsetId = 0, limit = 100 
       }),
     );
   } catch (err) {
-    throw new Error(friendlyError(err));
+    throw toError(err);
   }
   const messages = (result.messages ?? []).filter((m) => m.className === 'Message');
   return { messages, count: result.count ?? messages.length };
@@ -306,8 +370,11 @@ export {
   NO_CREDENTIALS,
   NO_SESSION,
   FloodWaitError,
+  applyKeystrokes,
   askCode,
+  askHidden,
   cachePath,
+  clientParams,
   connect,
   credentials,
   fetchHistory,
@@ -321,5 +388,6 @@ export {
   redact,
   resolveChannel,
   sessionPath,
+  toError,
   writeCache,
 };

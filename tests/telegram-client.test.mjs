@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -53,4 +53,22 @@ test('the login code prompt says where the code arrives and can request a resend
 
 test('a code that never arrived asks for a new login instead of hanging', async () => {
   await assert.rejects(() => askCode(async () => 'resend', {}), /повторите node start\.mjs --login/);
+});
+
+test('a flood wait keeps its seconds across the wrapper, so the source can retry', () => {
+  const raw = Object.assign(new Error('FLOOD_WAIT_120'), { seconds: 120 });
+  const wrapped = toError(raw);
+  assert.equal(wrapped.seconds, 120);
+  assert.match(wrapped.message, /FLOOD_WAIT_120/);
+});
+
+test('the client never writes library chatter to the console', () => {
+  assert.equal(clientParams().baseLogger.logLevel, 'error');
+});
+
+test('a hidden prompt buffers keystrokes and never echoes the password', () => {
+  assert.deepEqual(applyKeystrokes('', 'ab'), { value: 'ab', done: false, cancel: false });
+  assert.deepEqual(applyKeystrokes('ab', '\u007fc'), { value: 'ac', done: false, cancel: false });
+  assert.deepEqual(applyKeystrokes('secret', '\r'), { value: 'secret', done: true, cancel: false });
+  assert.deepEqual(applyKeystrokes('x', '\u0003'), { value: 'x', done: false, cancel: true });
 });

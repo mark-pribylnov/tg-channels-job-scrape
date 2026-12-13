@@ -57,3 +57,17 @@ test('FLOOD_WAIT is waited out, then retried', async () => {
   assert.deepEqual(waits, [3000]);
   assert.equal(page.hiddenPrehistory, true);
 });
+
+test('a flood wait that never clears becomes the documented reason', async () => {
+  const api = {
+    inspectInvite: async () => ({ type: 'already' }),
+    resolveChannel: async () => ({ id: 99, accessHash: 5, title: 'Jobs', hiddenPrehistory: false }),
+    fetchHistory: async () => {
+      const e = new Error('FLOOD_WAIT_9');
+      e.seconds = 9;
+      throw e;
+    },
+  };
+  const source = createInviteSource({ api, hash: 'h', sleep: async () => {} });
+  await assert.rejects(() => source.page(null), /Telegram просит подождать 9 с/);
+});

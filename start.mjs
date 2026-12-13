@@ -735,7 +735,7 @@ function fmtDate(iso) {
   return new Date(iso).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 }
 
-function buildMarkdown({ channel, title, posts, mode, ref }) {
+function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false }) {
   const isInvite = ref?.kind === 'invite';
   const cards = posts.map((p, idx) => {
     const lines = [
@@ -770,6 +770,9 @@ function buildMarkdown({ channel, title, posts, mode, ref }) {
           `# ${title || 'Закрытый канал'}`,
           '# Источник: закрытый канал (MTProto)',
           `# Ссылка: t.me/c/${ref.channelId}`,
+          ...(hiddenPrehistory
+            ? ['# Внимание: история до вступления скрыта — видно только то, что доступно аккаунту']
+            : []),
         ]
       : [
           `# t.me/${channel}${title ? ` — ${title}` : ''}`,
@@ -824,8 +827,8 @@ function decorate(rawPosts, ref) {
   }));
 }
 
-async function writeOutputs(base, { channel, title, posts, mode, ref }) {
-  await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode, ref }), 'utf8');
+async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory }) {
+  await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory }), 'utf8');
 }
 
 async function pickBase(outDir, channel, now, existsFn = exists) {
@@ -993,7 +996,13 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   async function readPage(before) {
     if (isInvite) {
       const page = await deps.inviteSource.page(before ?? null);
-      return { title: page.title ?? '', posts: page.posts, cursor: page.nextBefore, end: page.end === true };
+      return {
+        title: page.title ?? '',
+        posts: page.posts,
+        cursor: page.nextBefore,
+        end: page.end === true,
+        hiddenPrehistory: page.hiddenPrehistory === true,
+      };
     }
     const html = await fetchPageFn(before ? `${baseUrl}?before=${before}` : baseUrl);
     return {
@@ -1026,6 +1035,8 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   const seen = new Map();
   let title = '';
   let nextBefore = null;
+  let hiddenPrehistory = false;
+  let hiddenNoticePrinted = false;
 
   if (checkpoint) {
     for (const post of checkpoint.posts) seen.set(post.id, post);
@@ -1068,6 +1079,13 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     const pagePosts = pageData.posts;
     pages++;
     if (!title && pageData.title) title = pageData.title;
+    if (pageData.hiddenPrehistory) {
+      hiddenPrehistory = true;
+      if (!hiddenNoticePrinted) {
+        console.log('история до вступления скрыта — видно только то, что доступно аккаунту');
+        hiddenNoticePrinted = true;
+      }
+    }
     if (pages === 1 && pagePosts.length === 0 && !checkpoint && !isInvite) {
       throw new Error(noPreviewMessage(channel));
     }
@@ -1125,16 +1143,25 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   const undatedCount = raw.filter((p) => !p.iso).length;
   if (raw.length === 0) {
     if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения ${channelLabel}.`);
-    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true, ref };
+    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory };
   }
 
-  return { stopped: stopping, title, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref };
+  return { stopped: stopping, title, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory };
 }
 
 // Resolve one invite entry into a stable folder key and a scrape ref. The
 // readable reasons follow the spec table; the caller decides skip vs failure.
 async function resolveInviteEntry(entry, { api = null, join = false, cache = null } = {}) {
   if (!api) throw new Error(NO_SESSION);
+  // The cache is what keeps invite_<id> stable, and it is the fallback when
+  // the invite itself was revoked but the account is still a member.
+  const cached = cache?.[entry.hash];
+  if (cached?.id != null) {
+    return {
+      channel: inviteFolderKey(cached.id),
+      ref: { kind: 'invite', channelId: cached.id, title: cached.title },
+    };
+  }
   const info = await api.inspectInvite(entry.hash);
   if (info.type === 'group') throw new Error('это группа — не вступаю');
   if (info.type !== 'already') {
@@ -1195,15 +1222,19 @@ async function runBatch(args, deps = {}) {
 
   // The MTProto client is opened at most once per batch, and only when a
   // session and credentials exist. `deps.inviteApi` lets tests inject one.
+  const env = deps.env ?? process.env;
   let inviteApi = deps.inviteApi ?? null;
-  const inviteCache = deps.inviteCache ?? null;
+  const cacheFile = cachePath(env);
+  const ownCache = deps.inviteCache === undefined;
+  const inviteCache = deps.inviteCache ?? readCache(cacheFile);
   async function inviteClient() {
     if (deps.inviteApi !== undefined) return deps.inviteApi;
-    if (!hasSession(process.env) || !credentials(process.env)) return null;
-    if (!inviteApi) inviteApi = await connect({ env: process.env });
+    if (!hasSession(env) || !credentials(env)) return null;
+    if (!inviteApi) inviteApi = await connect({ env });
     return inviteApi;
   }
 
+  async function runEntries() {
   for (let i = 0; i < parsed.channels.length; i++) {
     if (stopping) {
       printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
@@ -1219,13 +1250,15 @@ async function runBatch(args, deps = {}) {
       // Waiting invites never break a default --all exit code: no session and
       // no credentials are skips, only channel-specific problems fail.
       if (!api) {
-        parsed.ignored.push({ raw: item.raw, reason: NO_SESSION });
+        const reason = hasSession(env) ? NO_CREDENTIALS : NO_SESSION;
+        parsed.ignored.push({ raw: item.raw, reason });
         continue;
       }
       try {
         const resolved = await resolveInviteEntry(item, { api, join: args.join, cache: inviteCache });
         name = resolved.channel;
         ref = resolved.ref;
+        if (ownCache) writeCache(cacheFile, inviteCache);
         sourceDeps = {
           inviteSource: createInviteSource({
             api,
@@ -1236,6 +1269,11 @@ async function runBatch(args, deps = {}) {
           }),
         };
       } catch (err) {
+        // A dead session fails every following invite the same way.
+        if (/сессия недействительна/.test(String(err.message))) {
+          printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
+          throw err;
+        }
         if (err.message === NO_SESSION || err.message === NO_CREDENTIALS || /заявка отправлена/.test(err.message)) {
           parsed.ignored.push({ raw: item.raw, reason: err.message });
         } else {
@@ -1285,6 +1323,7 @@ async function runBatch(args, deps = {}) {
         posts: result.posts,
         mode,
         ref,
+        hiddenPrehistory: result.hiddenPrehistory,
       });
       succeeded++;
 
@@ -1307,6 +1346,19 @@ async function runBatch(args, deps = {}) {
         printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
         return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true, empty: emptyCount };
       }
+    }
+  }
+  return null;
+  }
+
+  // One client per batch, and it is always closed: teleproto's socket keeps
+  // Node alive, so a forgotten disconnect looks like a frozen run.
+  try {
+    const early = await runEntries();
+    if (early) return early;
+  } finally {
+    if (typeof inviteApi?.disconnect === 'function') {
+      await inviteApi.disconnect().catch(() => {});
     }
   }
 
@@ -1356,11 +1408,12 @@ async function main() {
   let channel = inputRef.kind === 'public' ? inputRef.handle : '';
   let ref = inputRef;
   let sourceDeps = {};
+  let api = null;
 
   if (inputRef.kind === 'invite') {
     if (!hasSession(process.env)) throw new Error(NO_SESSION);
     if (!credentials(process.env)) throw new Error(NO_CREDENTIALS);
-    const api = await connect({ env: process.env });
+    api = await connect({ env: process.env });
     const cacheFile = cachePath(process.env);
     const cache = readCache(cacheFile);
     let resolved;
@@ -1390,6 +1443,19 @@ async function main() {
     };
   }
 
+  // The client is closed on every path (success, empty period, interrupt,
+  // error): its socket keeps Node alive and a forgotten disconnect looks like
+  // a frozen run.
+  try {
+    await runSingle(args, { channel, ref, sourceDeps });
+  } finally {
+    if (typeof api?.disconnect === 'function') {
+      await api.disconnect().catch(() => {});
+    }
+  }
+}
+
+async function runSingle(args, { channel, ref, sourceDeps }) {
   const limit = args.all ? Infinity : args.count ?? 100;
   const started = Date.now();
   const window = resolveWindow(args, Date.now());
@@ -1429,6 +1495,7 @@ async function main() {
       title: result.title,
       posts: result.posts,
       ref,
+      hiddenPrehistory: result.hiddenPrehistory,
       mode: window
         ? `частично: ${result.posts.length} постов, остановлено пользователем`
         : `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
@@ -1451,6 +1518,7 @@ async function main() {
     title: result.title,
     posts: result.posts,
     ref,
+    hiddenPrehistory: result.hiddenPrehistory,
     mode: result.mode,
   });
   await clearCheckpoint(result.paths);
