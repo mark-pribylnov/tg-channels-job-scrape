@@ -76,3 +76,32 @@ test('the CLI writes the registry and --dry-run does not', async () => {
   execFileSync(process.execPath, [script, '--channels', channels, '--results', join(dir, 'results'), '--registry', registry, '--dry-run'], { stdio: 'pipe' });
   assert.deepEqual(JSON.parse(await readFile(registry, 'utf8')), written);
 });
+
+test('the CLI ignores company links inside vacancy posts but keeps posting bots', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'find-services-jobs-'));
+  const channels = join(dir, 'raw.json');
+  await writeFile(channels, '{}');
+  const registry = join(dir, 'services.json');
+  await writeFile(registry, JSON.stringify(base(), null, 2));
+  const results = join(dir, 'results');
+  await mkdir(results, { recursive: true });
+  await writeFile(join(results, 'jobfeed.md'), [
+    '# t.me/jobfeed — Jobs',
+    '',
+    '## 1. 2026-12-02 10:00 UTC | #5',
+    '- url: https://t.me/jobfeed/5',
+    '- ссылки: https://company.test/career, https://t.me/jobs_bot',
+    '',
+    '**Текст (дословно):**',
+    '~~~~text',
+    'Вакансия Senior QA. Зарплата 200 000. Отклик: https://company.test/career',
+    'Разместить вакансию: @jobs_bot',
+    '~~~~',
+    '',
+  ].join('\n'));
+  const script = new URL('../scripts/find-services.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  execFileSync(process.execPath, [script, '--channels', channels, '--results', results, '--registry', registry], { stdio: 'pipe' });
+  const written = JSON.parse(await readFile(registry, 'utf8'));
+  assert.ok(!written.services.some((s) => s.url.includes('company.test')));
+  assert.ok(written.services.some((s) => s.url === 'https://t.me/jobs_bot'));
+});

@@ -105,3 +105,14 @@ test('deep career, job and blog pages are not services', () => {
   assert.equal(isExcludedServiceUrl('https://jobs.dou.ua/'), false);
   assert.equal(isExcludedServiceUrl('https://h.careers/for-business'), false);
 });
+
+test('a vacancy post proposes a bot but not its company website', () => {
+  const posts = [{ id: 5, text: 'Вакансия: Senior QA. Зарплата 200000. Отклик: https://company.test/career', links: ['https://company.test/career'] }];
+  assert.equal(extractCandidates({ channel: 'x', description: '', posts }).length, 1);
+  assert.deepEqual(extractCandidates({ channel: 'x', description: '', posts, isJobPost: () => true }), []);
+  const bot = extractCandidates({
+    channel: 'x', description: '', posts: [{ id: 6, text: 'Разместить вакансию: @jobs_bot', links: [] }],
+    isJobPost: () => true,
+  });
+  assert.equal(bot[0].url, 'https://t.me/jobs_bot');
+});

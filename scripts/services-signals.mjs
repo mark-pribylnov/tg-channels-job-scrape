@@ -122,7 +122,7 @@ function trimUrl(raw) {
   return raw.replace(/[),.;:!?»"'`]+$/u, '');
 }
 
-export function extractCandidates({ channel, description = '', posts = [] }) {
+export function extractCandidates({ channel, description = '', posts = [], isJobPost = () => false }) {
   const own = String(channel ?? '').toLowerCase();
   const byKey = new Map();
 
@@ -174,11 +174,13 @@ export function extractCandidates({ channel, description = '', posts = [] }) {
     if (/bot$/i.test(match[1])) addBot(match[1], 'bio', description);
   }
 
-  // Posts: a URL needs a service phrase, a bot handle does not.
+  // Posts: a URL needs a service phrase AND a post that is not a vacancy — a
+  // company link inside a vacancy is not a service. A bot handle is always a
+  // candidate: «разместить вакансию: @bot» is exactly the posting service.
   for (const post of posts ?? []) {
     const foundIn = `post #${post.id}`;
     const text = String(post.text ?? '');
-    if (SERVICE_PHRASES.test(text)) {
+    if (!isJobPost(post) && SERVICE_PHRASES.test(text)) {
       for (const link of post.links ?? []) addUrl(link, foundIn, text);
       for (const match of text.matchAll(URL_RE)) addUrl(match[0], foundIn, text);
     }

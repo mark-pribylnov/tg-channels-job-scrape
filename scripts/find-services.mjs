@@ -4,6 +4,7 @@ import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractCandidates, parseResultDump, serviceKey, slugifyServiceId } from './services-signals.mjs';
+import { classifyPost } from './job-filter.mjs';
 import { CATEGORIES, REGISTRY_PATH, loadRegistry, validateRegistry } from './services-registry.mjs';
 
 export function parseArgs(argv) {
@@ -186,6 +187,9 @@ export async function main(argv = process.argv.slice(2)) {
       channel: dump.channel,
       description: descriptions.get(dump.channel) ?? '',
       posts: dump.posts,
+      // A company link inside a vacancy is not a service; the job filter is the
+      // single place that decides what a vacancy is.
+      isJobPost: (post) => classifyPost(post).isJob,
     }));
   }
 

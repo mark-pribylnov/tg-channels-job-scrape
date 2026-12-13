@@ -1,42 +1,266 @@
-| id | сервис | тип | категория | источник | фрагмент |
-|---|---|---|---|---|---|
-| academy-openai-com | academy.openai.com | сайт | other | @Job_IT_Junior, post #10848 | 🤓 Натрапили на корисний допис зі структурованою дорожньою картою для переходу від початківця в ШІ до просунутих концепцій. 🧠 ЕТАП 1: РОЗУМІННЯ ОСНОВ ШІ Почніт… |
-| agency-choicy-work | agency.choicy.work | сайт | boards | @choicy_work, bio | й контент про развитие на глобальном рынке Собрать команду: https://agency.choicy.work Больше вакансий: https://choicy.work/ Support: @choicy_support Международный проект, услуги не оказываются на те… |
-| agents-md | agents.md | сайт | ai-search | @itjobs_nocode, post #3980 | #middle #удаленка AYA Group AI Automation Engineer / Специалист по AI-автоматизации бизнес-процессов Опыт работы: 1–3 года Полная занятость График: 5/2 Формат р… |
-| aghanim-com | aghanim.com | сайт | other | @zarubezhom_jobs, post #4466 | Senior Frontend Engineer (Payments) в Aghanim 📍Белград/Лиссабон 💎5+ лет опыта работы, TypeScript, React, опыт повышения производительности веб-сайтов 🚀Фаунде… |
-| agima-ru | agima.ru | сайт | interview | @myresume_ru, post #15438 | Team Lead Fullstack-разработчик в AGIMA 💰По итогам собеседования 📌Условия и бонусы: Фултайм, удаленно. 📌Наши ожидания: – От 5 лет опыта разработки. – Подтвер… |
-| ai-stanford-edu-stanford-ai-courses | ai.stanford.edu | сайт | ai-search | @Job_IT_Junior, post #10876 | https://ai.stanford.edu/stanford-ai-courses/ |
-| aimindset-org | aimindset.org | сайт | ai-search | @zarubezhom_jobs, post #4449 | Product Marketing Manager в AI Mindset Ребята активно ищут 🔥 📍Remote 💸€3000 💎3+ лет в продуктовом маркетинге, growth или performance, опыт продвижения образ… |
-| aiscout-mellow-io-l | aiscout.mellow.io | сайт | other | @allgigs, post #1073 | Понедельник🔴30 ноября 📌 Разработка Веб-разработчик для работы над проектами на WordPress 🔥 Фулстек-разработчик в SUH TECH PRIVATE LIMITED для создания сайтов… |
-| amplifyarts-org-events-blog-ac-call | amplifyarts.org | сайт | other | @allgigs, post #1081 | Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A… |
-| apex-ru | apex.ru | сайт | boards | @progjob, post #66086 | Требуется «Руководитель автосервиса (слесарного)» (Санкт-Петербург) Компания «APEX.RU» ищет хорошего специалиста на вакансию «Руководитель автосервиса (слесарно… |
-| artworkout-app | artworkout.app | сайт | other | @zarubezhom_jobs, post #4447 | QA Manual Engineer with Automation Experience в ArtWorkout 📍Remote 💎2–3 года опыта в области мобильного и/или веб-тестирования, XCUITest, Espresso, Playwright… |
-| asp-net | asp.net | сайт | relocation | @hiddengurus, post #3021 | BACKEND C# DEVELOPER 🏢 Компания: NEXTERS 🌍 Формат: Удалёнка (глобально) или релокация в Казахстан, Армения, Кипр 🕒 Занятость: Полная занятость О компании: Ne… |
-| attuni-live | attuni.live | сайт | resume | @javascript_jobs_feed, post #45552 | 🏆 Лучшие резюме и вакансии за 29 ноября (2/3) 🔥 Резюме Senior Full Stack Engineer от @sijuz, от $2 000, Сербия (Remote), фуллтайм ⭐ Конкретные метрики нагрузк… |
-| bbc-co-uk-learningenglish | bbc.co.uk | сайт | resume | @Job_IT_Junior, post #10867 | 🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, … |
-| bellintegrator-ru | bellintegrator.ru | сайт | other | @myresume_ru, post #15494 | Автотестировщик (TypeScript) в Bell Integrator 💰150 000 ₽ – 180 000 ₽ на руки 📌Условия и бонусы: Фултайм, удаленно из РФ. 📌Наши ожидания: – Опыт автоматизаци… |
-| blasfora-cy | blasfora.cy | сайт | other | @cyithr, post #20331 | #vacancy #Cyprus #Paphos #SysAdmin #Windows BLASFORA HOLDINGS LTD ищет молодых системных администраторов L2! 📍 Пафос, Кипр - работа в офисе 💰 До $5000 на меся… |
-| blist-bet | blist.bet | сайт | resume | @javascript_jobs_feed, post #45944 | 🔥 Резюме Frontend-разработчик (Vue.js / Nuxt.js / React) от @ceo_kaizen, от $2 000, удалённо, полная занятость ⭐ Поднял производительность с 17% до 80% на Диви… |
-| boardoutsource-com | boardoutsource.com | сайт | other | @BoardOutsource, bio | egram Channel for projects, leads, and resources exchange #1 in Eastern Europe https://boardoutsource.com/ Telegram BOT to publish your request @boardOutsourceBot Questions, ideas, proposals - @eskma… |
-| boosty-to-nobordersabroad | boosty.to | сайт | boards | @rusukrjobs, post #1292 | 🇪🇸 Вакансия Publisher Account Manager в Барселоне Компания: TwinRed Задачи: развивать отношения с рекламными партнёрами; искать новые бизнес-возможности и уве… |
-| boosty-to-vvvaaaccc | boosty.to | сайт | posting | @vacinartmsk, bio | Vacinartmsk.com / Интересные вакансии в Москве, Европе, в мире Размещение: advacinartmsk@gmail.com Больше https://boosty.to/vvvaaaccc |
-| bot-adtgassetsbot | @adtgassetsbot | бот | posting | @perezvonyu, bio | edia с прямыми контактами работодателей Ссылка на канал: @perezvonyu Мы входим в сеть promopoisk.com Размещение вакансии: @perezvonyubot Реклама: @adtgassetsbot Ресурс включен в перечень Роскомнадзор… |
-| bot-bloconomicabot | @Bloconomicabot | бот | other | @bloconomica, bio | Crypto HeadHunter \| Web 3 jobs - работа в Web 3.0 @Bloconomicabot |
-| bot-boardoutsourcebot | @boardOutsourceBot | бот | other | @BoardOutsource, bio | egram Channel for projects, leads, and resources exchange #1 in Eastern Europe https://boardoutsource.com/ Telegram BOT to publish your request @boardOutsourceBot Questions, ideas, proposals - @eskma… |
-| bot-brain-drain-feedback-bot | @brain_drain_feedback_bot | бот | boards | @brain_drain_ru, bio | в Европу&#33; ✈️ Оплачиваемые стажировки, волонтерство и работа за рубежом. Узнавайте о вакансиях первыми&#33; Реклама и сотрудничество — только @brain_drain_feedback_bot или в личные сообщения канал… |
-| bot-cryptojobslistbot | @CryptoJobsListBot | бот | community | @cryptojobslist, bio | Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume ✅ https://cjl.ist/post-jobs ← post jobs 📝 https://CryptoJobsList.com ← all jobs |
-| bot-design-rabota-vacansy-bot | @Design_rabota_vacansy_bot | бот | posting | @designwork_vacansii, bio | Лучший канал с вакансиями для дизайнеров. 💥 Найдите работу дизайнеров в нашем канале&#33; ➡️ Размещение вакансий и резюме: @Design_rabota_vacansy_bot ➡️ Реклама в канале: @Design_reklama_bot |
-| bot-design-reklama-bot | @Design_reklama_bot | бот | posting | @designwork_vacansii, bio | Лучший канал с вакансиями для дизайнеров. 💥 Найдите работу дизайнеров в нашем канале&#33; ➡️ Размещение вакансий и резюме: @Design_rabota_vacansy_bot ➡️ Реклама в канале: @Design_reklama_bot |
-| bot-digitaltenderbot | @digitaltenderbot | бот | posting | @digitaltender, bio | абота для фрилансеров РАЗМЕЩЕНИЕ БЕСПЛАТНО&#33; Разместить объявление: @digitaltenderbot Реклама https://telega.in/c/digitaltender Чат: @digitaltalks Блэклист: @digitalblacklist Вакансии в штат @seoh… |
-| bot-embeddedworkbot | @EmbeddedWorkBot | бот | boards | @rabotaembedded, bio | Вакансии для embedded-разработчиков и IT события. Бесплатно публикуем ваши вакансии —> Правила: https://t.me/rabotaembedded/1353 Бот для запроса на публикацию вакансий: @EmbeddedWorkBot |
-| bot-eth-jobs-bot | @eth_jobs_bot | бот | other | @ethereum_hh, bio | Post vacancy @eth_jobs_bot Vacancies in the field of Blockchain, Ethereum, Smart Contracts, DeFi, etc. Full-time, part-time, remote, and one-time part-time jobs. Solidity Development - @dev_solidity |
-| bot-exploitex-bot | @exploitex_bot | бот | other | @exploitex, bio | Главное медиа об интернет-культуре и технологиях. Больше интересного на https://exploit.media Написать в редакцию: @exploitex_bot Сотрудничество: @todaycast РКН: https://clck.ru/3FjURF |
-| bot-fastcodeim-bot | @FastCodeIM_Bot | бот | community | @FastCodeCareer, bio | tCode 1C. В сообщество FastCode 1C входят: канал @FastCodeIM (>8К подписчиков) VK (>3.3К участников) Сайт >10К польз. @FastCodeIM_Bot >1К подписчиков Разместить вакансию https://t.me/FastCodeCareer/3… |
-| bot-feedback-2-bot | @feedback_2_bot | бот | relocation | @helpemigrant, bio | Пространство для тех, кто эмигрировал не имея удаленной работы или только планирует переезд. Делитесь своими историями ⬇️ 📲 Бот обратной связи: @feedback_2_bot 📲 По рекламе: @joy_telega |
-| bot-find-dream-offer-bot | @find_dream_offer_bot | бот | boards | @jobs_in_it_remoute, bio | e=channel Вопросы и реклама @negotiator_connector_bot Наш бот ищет вакансии за вас @find_dream_offer_bot Вакансии в IT. Все в одном месте. Мы мониторим сотни источников, все вакансии появляются у нас… |
-| bot-gamedevhr-bot | @gamedevHR_bot | бот | posting | @gamedevjob, bio | Разместить вакансию/резюме: @gamedevHR_bot (оплата и продвижение доступны через бот) Важно: размещаем только коммерческие вакансии. Купить рекламу: @unreal_alesia (работаем официально, ставим маркиро… |
-| bot-gamedevjobbot | @gamedevjobBot | бот | posting | @job_gamedev, bio | ://vk.com/gamedev_job Сайт gamedevjob.ru Бот для размещения @gamedevjobBot Канал для поиска работы в геймдеве для 3д художников, программистов, QA тестировщиков, геймдизайнеров, 3д аниматоров, тексту… |
-| bot-getclient-tg-bot | @GetClient_TG_bot | бот | resume | @Designs_job, bio |  по дизайну, а так же резюме от опытных специалистов. • Купить рекламу: https://t.me/+iVfQ8Iyk8Kg0ZTE6 • Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699… |
-| bot-gezellignederlandsleren-bot | @GezelligNederlandsleren_bot | бот | other | @Relocats, post #5643 | 🥰Достаточно открыть приложение в Telegram: @GezelligNederlandsleren_bot |
-| bot-happymonday-chatbot | @happymonday_chatbot | бот | other | @happymonday, bio | ри, де зустрічаються сучасні й інноваційні компанії та свідомі мотивовані кандидати. Бот для пошуку вакансій → @happymonday_chatbot Розмістити вакансію: bit.ly/39jxm6X Для запитів: info@happymonday.u… |
-| bot-hexlet-help-bot | @hexlet_help_bot | бот | community | @junior_vacancies, bio | Здесь мы публикуем вакансии наших партнёров и просто хороших компаний, которым нужны руки. Сообщество - @hexletcommunity . Помощь - @hexlet_help_bot |
+# Выборка сервисов: 40 строк и что за каждой ссылкой
+
+> Это запись **первого** прогона (2026-12-13). После разбора правила ужесточены: ссылки из
+> вакансий больше не считаются кандидатами (`scripts/job-filter.mjs`), плюс исключены ссылки на
+> одну вакансию и статьи. Следующий прогон даёт другую, более короткую выборку; этот файл
+> остаётся доказательством того, как выглядел первый.
+
+Собрана `node scripts/find-services.mjs --sample 40` из первого прогона (2026-12-13).
+Проверка ссылок — 2026-12-13: я открывал каждую страницу и читаю здесь её заголовок и
+описание. Для Telegram-ботов — карточку `t.me`.
+
+Как читать:
+
+- **Что там** — что реально отдаёт страница (заголовок/описание), а не догадка.
+- **Моя проверка** — годится ли это в справочник «сервисы для поиска работы».
+- **Статус** — `отклонено` только там, где вы уже сказали «нет»; остальное ждёт вашего
+  подтверждения. Моя рекомендация не меняет статус сама.
+
+---
+
+1. **[academy.openai.com](https://academy.openai.com)** — `academy-openai-com`
+   - Что там: OpenAI Academy — учебная платформа OpenAI, курсы и материалы по ИИ.
+   - Источник: @Job_IT_Junior, пост #10848.
+   - Моя проверка: не про поиск работы; это обучение, а не сервис.
+   - Статус: **отклонено** (ваше решение) — «не про вакансии».
+
+2. **[agency.choicy.work](https://agency.choicy.work)** — `agency-choicy-work`
+   - Что там: ChoicyWork — рекрутинговое агентство для продуктовых команд.
+   - Источник: @choicy_work, bio.
+   - Моя проверка: сайт рекрутингового агентства из Европы, не сервис для соискателя.
+   - Статус: **отклонено** (ваше решение).
+
+3. **[agents.md](https://agents.md)** — `agents-md`
+   - Что там: AGENTS.md — открытый формат-инструкция для кодинг-агентов.
+   - Источник: @itjobs_nocode, пост #3980 (в тексте вакансии).
+   - Моя проверка: это имя файла/формат, а не сервис. Вы правы.
+   - Статус: **отклонено** (ваше решение).
+
+4. **[aghanim.com](https://aghanim.com)** — `aghanim-com`
+   - Что там: Aghanim — платформа для мобильных игр (коммерция, платежи, liveops).
+   - Источник: @zarubezhom_jobs, пост #4466 (текст вакансии).
+   - Моя проверка: сайт компании-работодателя.
+   - Статус: **отклонено** (ваше решение).
+
+5. **[agima.ru](https://www.agima.ru/)** — `agima-ru`
+   - Что там: AGIMA — digital-агентство, «здесь работают агенты».
+   - Источник: @myresume_ru, пост #15438 (текст вакансии Team Lead).
+   - Моя проверка: сайт компании-работодателя, не сервис.
+   - Моя рекомендация: нет.
+
+6. **[ai.stanford.edu/stanford-ai-courses](https://ai.stanford.edu/stanford-ai-courses/)** — `ai-stanford-edu-stanford-ai-courses`
+   - Что там: Stanford A.I. Courses — страница курсов Stanford AI Lab.
+   - Источник: @Job_IT_Junior, пост #10876.
+   - Моя проверка: курсы, не сервис поиска работы.
+   - Моя рекомендация: нет.
+
+7. **[aimindset.org](https://aimindset.org/)** — `aimindset-org`
+   - Что там: AI Mindset — образовательные лаборатории, сообщество и продукты про ИИ.
+   - Источник: @zarubezhom_jobs, пост #4449 (текст вакансии).
+   - Моя проверка: образовательное сообщество, не про найм.
+   - Моя рекомендация: нет.
+
+8. **[aiscout.mellow.io/l](https://aiscout.mellow.io/l)** — `aiscout-mellow-io-l`
+   - Что там: страница отдаёт только «AI Scout»; содержимое рисуется скриптом.
+   - Источник: @allgigs, пост #1073.
+   - Моя проверка: по названию — AI-инструмент подбора; без содержимого не берусь судить.
+   - Моя рекомендация: спорно, нужен ваш взгляд.
+
+9. **[amplifyarts.org/events-blog/ac-call](https://www.amplifyarts.org/events-blog/ac-call)** — `amplifyarts-org-events-blog-ac-call`
+   - Что там: Call for Alternate Currents Contributors — приём заявок арт-организации.
+   - Источник: @allgigs, пост #1081.
+   - Моя проверка: не сервис поиска работы.
+   - Моя рекомендация: нет.
+
+10. **[apex.ru](https://apex.ru/)** — `apex-ru`
+    - Что там: APEX.RU — магазин автозапчастей.
+    - Источник: @progjob, пост #66086 (вакансия руководителя автосервиса).
+    - Моя проверка: магазин, не сервис.
+    - Моя рекомендация: нет.
+
+11. **[artworkout.app](https://artworkout.app/)** — `artworkout-app`
+    - Что там: ArtWorkout — интерактивное приложение для рисования.
+    - Источник: @zarubezhom_jobs, пост #4447 (текст вакансии QA).
+    - Моя проверка: продукт-приложение, не сервис поиска работы.
+    - Моя рекомендация: нет.
+
+12. **[asp.net](https://dotnet.microsoft.com/en-us/apps/aspnet)** — `asp-net`
+    - Что там: ASP.NET Core — фреймворк для веб-разработки.
+    - Источник: @hiddengurus, пост #3021 (упомянут в тексте вакансии C#).
+    - Моя проверка: фреймворк. Конечно, не сервис.
+    - Статус: **отклонено** (ваше решение).
+
+13. **[attuni.live](https://attuni.live/)** — `attuni-live`
+    - Что там: Attuni — синхронный перевод речи для встреч.
+    - Источник: @javascript_jobs_feed, пост #45552.
+    - Моя проверка: продукт для переводов, не про поиск работы.
+    - Моя рекомендация: нет.
+
+14. **[bbc.co.uk/learningenglish](https://www.bbc.co.uk/learningenglish)** — `bbc-co-uk-learningenglish`
+    - Что там: BBC Learning English — обучение английскому.
+    - Источник: @Job_IT_Junior, пост #10867.
+    - Моя проверка: обучение языку, не сервис поиска работы.
+    - Моя рекомендация: нет.
+
+15. **[bellintegrator.ru](https://bellintegrator.ru/)** — `bellintegrator-ru`
+    - Что там: Bell Integrator — разработка цифровых сервисов (ИТ-компания).
+    - Источник: @myresume_ru, пост #15494 (текст вакансии).
+    - Моя проверка: сайт компании-работодателя.
+    - Моя рекомендация: нет.
+
+16. **[blasfora.cy](https://blasfora.cy/)** — `blasfora-cy`
+    - Что там: Blasfora — «Solutions that make business smarter» (ИТ-компания на Кипре).
+    - Источник: @cyithr, пост #20331 (текст вакансии сисадмина).
+    - Моя проверка: сайт компании-работодателя.
+    - Моя рекомендация: нет.
+
+17. **[blist.bet](https://blist.bet)** — `blist-bet`
+    - Что там: не открылась при проверке (таймаут); домен похож на беттинг-сайт.
+    - Источник: @javascript_jobs_feed, пост #45944 (резюме frontend).
+    - Моя проверка: не сервис поиска работы.
+    - Моя рекомендация: нет.
+
+18. **[boardoutsource.com](https://boardoutsource.com)** — `boardoutsource-com`
+    - Что там: не открылась при проверке (таймаут).
+    - Источник: @BoardOutsource, bio: биржа проектов, лидов и ресурсов.
+    - Моя проверка: биржа заявок/фриланса, не вакансии; и страница не отвечает.
+    - Моя рекомендация: нет.
+
+19. **[boosty.to/nobordersabroad](https://boosty.to/nobordersabroad)** — `boosty-to-nobordersabroad`
+    - Что там: Boosty — платформа донатов и платного контента (аналог Patreon).
+    - Источник: @rusukrjobs, пост #1292.
+    - Моя проверка: платформа донатов. Не сервис.
+    - Статус: **отклонено** (ваше решение).
+
+20. **[boosty.to/vvvaaaccc](https://boosty.to/vvvaaaccc)** — `boosty-to-vvvaaaccc`
+    - Что там: Boosty-страница автора (платный контент).
+    - Источник: @vacinartmsk, bio.
+    - Моя проверка: платформа донатов, не сервис поиска работы.
+    - Моя рекомендация: нет.
+
+21. **[@adtgassetsbot](https://t.me/adtgassetsbot)** — `bot-adtgassetsbot`
+    - Что там: «You can contact @adtgassetsbot right away» — карточка без описания.
+    - Источник: @perezvonyu, bio: реклама и размещение.
+    - Моя проверка: бот для рекламы/связи, не поиск работы.
+    - Моя рекомендация: нет.
+
+22. **[@Bloconomicabot](https://t.me/Bloconomicabot)** — `bot-bloconomicabot`
+    - Что там: карточка без описания; по bio канала — «Crypto HeadHunter».
+    - Источник: @bloconomica, bio.
+    - Моя проверка: похоже на бота канала, а не на самостоятельный сервис.
+    - Моя рекомендация: спорно.
+
+23. **[@boardOutsourceBot](https://t.me/boardOutsourceBot)** — `bot-boardoutsourcebot`
+    - Что там: «Manage resources requests on @BoardOutsource and boardoutsource.com».
+    - Источник: @BoardOutsource, bio.
+    - Моя проверка: бот заявок на бирже, не вакансии.
+    - Моя рекомендация: нет.
+
+24. **[@brain_drain_feedback_bot](https://t.me/brain_drain_feedback_bot)** — `bot-brain-drain-feedback-bot`
+    - Что там: карточка без описания; в bio — реклама и сотрудничество.
+    - Источник: @brain_drain_ru, bio.
+    - Моя проверка: бот обратной связи.
+    - Моя рекомендация: нет.
+
+25. **[@CryptoJobsListBot](https://t.me/CryptoJobsListBot)** — `bot-cryptojobslistbot`
+    - Что там: «Latest jobs in crypto & web3»; бот проекта CryptoJobsList.
+    - Источник: @cryptojobslist, bio.
+    - Моя проверка: да, бот вакансий в крипте/web3.
+    - Моя рекомендация: да (категория `boards`).
+
+26. **[@Design_rabota_vacansy_bot](https://t.me/Design_rabota_vacansy_bot)** — `bot-design-rabota-vacansy-bot`
+    - Что там: «Напишите, чтобы разместить резюме или вакансию дизайнера».
+    - Источник: @designwork_vacansii, bio.
+    - Моя проверка: да, размещение вакансий и резюме для дизайнеров.
+    - Моя рекомендация: да (`posting` или `resume`).
+
+27. **[@Design_reklama_bot](https://t.me/Design_reklama_bot)** — `bot-design-reklama-bot`
+    - Что там: «Напишите, чтобы разместить рекламу в наших каналах».
+    - Источник: @designwork_vacansii, bio.
+    - Моя проверка: реклама, не сервис поиска работы.
+    - Моя рекомендация: нет.
+
+28. **[@digitaltenderbot](https://t.me/digitaltenderbot)** — `bot-digitaltenderbot`
+    - Что там: бот подачи заявок на публикацию в @digitaltender (фриланс-заказы).
+    - Источник: @digitaltender, bio.
+    - Моя проверка: заказы/тендеры, не вакансии.
+    - Моя рекомендация: нет.
+
+29. **[@EmbeddedWorkBot](https://t.me/EmbeddedWorkBot)** — `bot-embeddedworkbot`
+    - Что там: «Бот для отправки вакансий в канал Embedded Work».
+    - Источник: @rabotaembedded, bio.
+    - Моя проверка: да, размещение вакансий.
+    - Моя рекомендация: да (`posting`).
+
+30. **[@eth_jobs_bot](https://t.me/eth_jobs_bot)** — `bot-eth-jobs-bot`
+    - Что там: «makes posting job vacancies in Blockchain, Ethereum… easier».
+    - Источник: @ethereum_hh, bio.
+    - Моя проверка: да, размещение вакансий.
+    - Моя рекомендация: да (`posting`).
+
+31. **[@exploitex_bot](https://t.me/exploitex_bot)** — `bot-exploitex-bot`
+    - Что там: карточка без описания; в bio — связь с редакцией.
+    - Источник: @exploitex, bio.
+    - Моя проверка: бот обратной связи издания.
+    - Моя рекомендация: нет.
+
+32. **[@FastCodeIM_Bot](https://t.me/FastCodeIM_Bot)** — `bot-fastcodeim-bot`
+    - Что там: «Здесь можно найти работу, разместить вакансию или задачу» (сообщество 1С).
+    - Источник: @FastCodeCareer, bio.
+    - Моя проверка: да, работа и размещение вакансий.
+    - Моя рекомендация: да (`boards`).
+
+33. **[@feedback_2_bot](https://t.me/feedback_2_bot)** — `bot-feedback-2-bot`
+    - Что там: карточка без описания; в bio — бот обратной связи.
+    - Источник: @helpemigrant, bio.
+    - Моя проверка: обратная связь, не сервис.
+    - Моя рекомендация: нет.
+
+34. **[@find_dream_offer_bot](https://t.me/find_dream_offer_bot)** — `bot-find-dream-offer-bot`
+    - Что там: «Бот, отправляющий вакансии» (рассылка вакансий).
+    - Источник: @jobs_in_it_remoute, bio.
+    - Моя проверка: да, бот присылает вакансии.
+    - Моя рекомендация: да (`boards`).
+
+35. **[@gamedevHR_bot](https://t.me/gamedevHR_bot)** — `bot-gamedevhr-bot`
+    - Что там: «Бот для публикации вакансий и резюме в канале @gamedevjob».
+    - Источник: @gamedevjob, bio.
+    - Моя проверка: да, размещение вакансий и резюме.
+    - Моя рекомендация: да (`posting`).
+
+36. **[@gamedevjobBot](https://t.me/gamedevjobBot)** — `bot-gamedevjobbot`
+    - Что там: карточка без описания; в bio — «Бот для размещения».
+    - Источник: @job_gamedev, bio.
+    - Моя проверка: вероятно, размещение вакансий; карточка пустая.
+    - Моя рекомендация: спорно.
+
+37. **[@GetClient_TG_bot](https://t.me/GetClient_TG_bot)** — `bot-getclient-tg-bot`
+    - Что там: карточка без описания; в bio канала — «Бот с вакансиями».
+    - Источник: @Designs_job, bio.
+    - Моя проверка: вероятно, бот вакансий; карточка пустая.
+    - Моя рекомендация: спорно.
+
+38. **[@GezelligNederlandsleren_bot](https://t.me/GezelligNederlandsleren_bot)** — `bot-gezellignederlandsleren-bot`
+    - Что там: приложение для изучения нидерландского (грамматика A1–B2, тесты).
+    - Источник: @Relocats, пост #5643.
+    - Моя проверка: обучение языку, не поиск работы.
+    - Моя рекомендация: нет.
+
+39. **[@happymonday_chatbot](https://t.me/happymonday_chatbot)** — `bot-happymonday-chatbot`
+    - Что там: «Чат-бот пошуку вакансій від @HappyMonday» (Украина и за границей).
+    - Источник: @happymonday, bio.
+    - Моя проверка: да, бот поиска вакансий.
+    - Моя рекомендация: да (`boards`).
+
+40. **[@hexlet_help_bot](https://t.me/hexlet_help_bot)** — `bot-hexlet-help-bot`
+    - Что там: бот поддержки школы Hexlet (help.hexlet.io).
+    - Источник: @junior_vacancies, bio.
+    - Моя проверка: поддержка, не поиск работы.
+    - Моя рекомендация: нет.
+
+---
+
+Итог на 2026-12-13: из 40 строк **6 отклонено вами**, **8 предложены как «да»**
+(25, 26, 29, 30, 32, 34, 35, 39), **4 спорных** (8, 22, 36, 37), остальные 22 — «нет».
+Точность будет посчитана только после того, как вы подтвердите или поправите эти
+пометки; сейчас это не измерение, а черновик разбора.
