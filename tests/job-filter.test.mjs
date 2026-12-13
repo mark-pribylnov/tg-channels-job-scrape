@@ -1,0 +1,144 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { classifyPost, jobCounts, JOB_RULES } from '../scripts/job-filter.mjs';
+
+const sample = JSON.parse(
+  await readFile(new URL('../evidence/job-posts-labeled.json', import.meta.url), 'utf8'),
+);
+
+test('a single vacancy is a job with explainable signals', () => {
+  const result = classifyPost({
+    text: [
+      'Вакансия: Senior Python-разработчик',
+      'Компания: Acme',
+      'Зарплата: от 250 000 ₽',
+      'Удалёнка, full-time',
+      'Требования: опыт Python от 3 лет',
+      'Откликнуться: @hr_acme',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, true);
+  assert.ok(result.score >= JOB_RULES.threshold);
+  assert.ok(result.signals.includes('vacancy_word'));
+  assert.ok(result.signals.includes('salary'));
+  assert.ok(result.signals.includes('requirements'));
+});
+
+test('a digest of vacancies is a job post', () => {
+  const result = classifyPost({
+    text: [
+      'Вакансии в разработке на Хабр Карьере.',
+      'Python-разработчик в Acme. Можно удаленно. 200 000 — 220 000 ₽.',
+      'Откликнуться на Хабр Карьере.',
+    ].join('\n'),
+    links: ['https://career.habr.com/vacancies/123'],
+  });
+  assert.equal(result.isJob, true);
+  assert.ok(result.signals.includes('digest'));
+  assert.ok(result.signals.includes('apply_link'));
+});
+
+test('a career-service advertisement stays other even when it names vacancies', () => {
+  const result = classifyPost({
+    text: [
+      'Новая работа в планах на 2027 год? Поиск возьмём на себя.',
+      'Мы подготовим резюме и сопроводительные, подберём вакансии и сами на них откликнемся.',
+      'В careerspace действуют новогодние скидки до 50% на карьерную поддержку.',
+      'Напишите нам, чтобы забрать место.',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, false);
+  assert.ok(result.signals.includes('service_ad'));
+});
+
+test('a candidate resume is not a job post', () => {
+  const result = classifyPost({
+    text: [
+      'Ищу работу: 3D Level Artist, Environment Artist, Tech Artist',
+      'Меня зовут Даниил, художник. 7 лет опыта работы в мобильных и PC играх.',
+      'Навыки: полный цикл создания локаций.',
+      'Контакты: @daniil_artist',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, false);
+  assert.ok(result.signals.includes('candidate_resume'));
+});
+
+test('a case study about a successful search stays other', () => {
+  const result = classifyPost({
+    text: [
+      'Все вакансии мимо!',
+      'Ирина — тестировщица с пятилетним опытом. Она хотела больше автоматизации.',
+      'Она откликалась на вакансии, но получала отказы.',
+      'Эксперты careerspace подобрали вакансии и откликнулись за неё. Скидка 50%.',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, false);
+});
+
+test('a news article about resumes stays other', () => {
+  const result = classifyPost({
+    text: [
+      'Резюме начнут сверять с трудовой. Больше всех пострадают не те, кто врёт.',
+      'В сентябре правительство разрешило сайтам по поиску работы получать данные через Госуслуги.',
+      'Разбираем, что это значит для рынка труда.',
+    ].join('\n'),
+  });
+  assert.equal(result.isJob, false);
+});
+
+test('a course advertisement stays other', () => {
+  const result = classifyPost({
+    text: 'Собрали курсы от проверенных школ, выбирайте что больше понравится. Яндекс Практикум, Нетология, MBA Академия.',
+  });
+  assert.equal(result.isJob, false);
+});
+
+test('an empty or media-only post is other with score 0', () => {
+  const result = classifyPost({ text: '' });
+  assert.deepEqual(result, { isJob: false, score: 0, signals: [] });
+});
+
+test('the classifier is deterministic and returns stable signal ids', () => {
+  const post = {
+    text: 'Ищем backend-разработчика. Удалёнка. Зарплата от 200 000 ₽. Требования: Python. Отклик: @hr.',
+    links: ['https://hh.ru/vacancy/123'],
+  };
+  const first = classifyPost(post);
+  const second = classifyPost(post);
+  assert.deepEqual(first, second);
+  assert.deepEqual(first.signals, [...new Set(first.signals)]);
+  assert.equal(first.isJob, true);
+});
+
+test('jobCounts counts jobs and other posts', () => {
+  assert.deepEqual(
+    jobCounts([{ job: { isJob: true } }, { job: { isJob: false } }, { job: { isJob: true } }]),
+    { jobs: 2, other: 1 },
+  );
+});
+
+test('the labeled sample is stored with both verdicts', () => {
+  assert.equal(sample.posts.length, 166);
+  assert.equal(sample.posts.filter((post) => post.label === 'job').length, 96);
+  assert.equal(sample.posts.filter((post) => post.label === 'other').length, 70);
+  for (const post of sample.posts) {
+    assert.ok(post.channel && Number.isFinite(post.id), `bad sample entry: ${JSON.stringify(post).slice(0, 80)}`);
+    assert.ok(post.label === 'job' || post.label === 'other');
+    assert.equal(typeof post.text, 'string');
+  }
+});
+
+test('the evaluation script reports precision and recall for the stored sample', () => {
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const output = execFileSync(process.execPath, ['scripts/evaluate-job-filter.mjs'], {
+    cwd: root,
+    encoding: 'utf8',
+  });
+  assert.match(output, /precision/i);
+  assert.match(output, /recall/i);
+  assert.match(output, /166/);
+});
