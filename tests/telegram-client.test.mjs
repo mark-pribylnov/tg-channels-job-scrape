@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -107,4 +107,26 @@ test('QR login needs credentials, like the phone login', async () => {
     () => loginQr({ env: {}, renderQr: () => {} }),
     /нет TG_API_ID\/TG_API_HASH/,
   );
+});
+
+test('createClientApi binds the invite wrappers to a raw client', async () => {
+  const seen = [];
+  const client = {
+    checkChatInvite: async (url) => {
+      seen.push(['checkChatInvite', url]);
+      return { className: 'ChatInviteChannel', title: 'Jobs', broadcast: true, participantsCount: 5 };
+    },
+    invoke: async (request) => {
+      seen.push(['invoke', request.className]);
+      return { messages: [], count: 0, fullChat: { hiddenPrehistory: false } };
+    },
+  };
+  const api = createClientApi(client);
+  for (const name of ['inspectInvite', 'joinInvite', 'resolveChannel', 'fetchHistory', 'disconnect']) {
+    assert.equal(typeof api[name], 'function', name);
+  }
+  const info = await api.inspectInvite('abc');
+  assert.equal(info.type, 'channel');
+  assert.equal(info.title, 'Jobs');
+  assert.deepEqual(seen[0], ['checkChatInvite', 'https://t.me/+abc']);
 });

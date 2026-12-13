@@ -27,7 +27,7 @@ import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
-import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
+import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
 
 const DEFAULT_DELAY = 800;
@@ -1238,7 +1238,7 @@ async function runBatch(args, deps = {}) {
   async function inviteClient() {
     if (deps.inviteApi !== undefined) return deps.inviteApi;
     if (!hasSession(env) || !credentials(env)) return null;
-    if (!inviteApi) inviteApi = await connect({ env });
+    if (!inviteApi) inviteApi = createClientApi(await connect({ env }));
     return inviteApi;
   }
 
@@ -1428,7 +1428,7 @@ async function main() {
   if (inputRef.kind === 'invite') {
     if (!hasSession(process.env)) throw new Error(NO_SESSION);
     if (!credentials(process.env)) throw new Error(NO_CREDENTIALS);
-    api = await connect({ env: process.env });
+    api = createClientApi(await connect({ env: process.env }));
     const cacheFile = cachePath(process.env);
     const cache = readCache(cacheFile);
     let resolved;

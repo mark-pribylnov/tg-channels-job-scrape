@@ -410,6 +410,22 @@ async function fetchHistory(client, { id, accessHash, offsetId = 0, limit = 100 
   return { messages, count: result.count ?? messages.length };
 }
 
+// The raw client only has the low-level calls. The invite code (and its tests)
+// work against one small `api` object, so bind the four wrappers to the client
+// exactly once here. Passing a bare `connect()` result where this object is
+// expected is what produced "api.inspectInvite is not a function".
+function createClientApi(client) {
+  return {
+    inspectInvite: (hash) => inspectInvite(client, hash),
+    joinInvite: (hash) => joinInvite(client, hash),
+    resolveChannel: (options) => resolveChannel(client, options),
+    fetchHistory: (options) => fetchHistory(client, options),
+    // start.mjs closes the client on every path; keep that working through
+    // the wrapper so the MTProto socket never keeps Node alive.
+    disconnect: () => client.disconnect(),
+  };
+}
+
 function cachePath(env = process.env) {
   return join(dirname(sessionPath(env)), 'invites.json');
 }
@@ -439,6 +455,7 @@ export {
   cachePath,
   clientParams,
   connect,
+  createClientApi,
   credentials,
   fetchHistory,
   friendlyError,
