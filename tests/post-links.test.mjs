@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { buildMarkdown, parsePosts } from '../start.mjs';
 import { canonicalUrl, expandPostLinks, extractJobPage, followPostLinks, selectVacancyLinks } from '../scripts/post-links.mjs';
 
@@ -224,10 +225,10 @@ test('a thrown network error is reported with a readable reason', async () => {
   };
   const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1']), { cacheDir, fetchImpl });
   assert.equal(result.links[0].ok, false);
-  assert.equal(result.links[0].reason, 'сеть: сайт не найден (ENOTFOUND)');
+  assert.equal(result.links[0].reason, 'Ошибка сети: сайт не найден (ENOTFOUND)');
 });
 
-test('a timeout is reported as timed out', async () => {
+test('a timeout is reported as an expired wait', async () => {
   const cacheDir = await mkdtemp(join(tmpdir(), 'links-timeout-'));
   const fetchImpl = async () => {
     const err = new Error('The operation was aborted due to timeout');
@@ -235,7 +236,34 @@ test('a timeout is reported as timed out', async () => {
     throw err;
   };
   const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1']), { cacheDir, fetchImpl });
-  assert.equal(result.links[0].reason, 'сеть: timed out');
+  assert.equal(result.links[0].reason, 'Ошибка сети: истекло время ожидания');
+});
+
+test('canonicalUrl sorts parameters so one page has one spelling', () => {
+  assert.equal(
+    canonicalUrl('https://hh.ru/vacancy/1?b=2&a=1'),
+    canonicalUrl('https://hh.ru/vacancy/1?a=1&b=2'),
+  );
+});
+
+test('a corrupt cache entry is treated as a miss and fetched again', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-corrupt-'));
+  const canonical = 'https://hh.ru/vacancy/1';
+  const file = join(cacheDir, `${createHash('sha256').update(canonical).digest('hex')}.json`);
+  await writeFile(file, JSON.stringify({ ok: 'yes', text: 42 }), 'utf8');
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    calls++;
+    return { ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml };
+  };
+  const original = console.error;
+  console.error = () => {};
+  const result = await followPostLinks(postWith([canonical]), { cacheDir, fetchImpl });
+  console.error = original;
+  assert.equal(calls, 1);
+  assert.equal(result.fetched, 1);
+  assert.equal(result.links[0].ok, true);
+  assert.equal(result.links[0].title, 'Dev');
 });
 
 test('links over the per-post cap are counted in the summary', async () => {

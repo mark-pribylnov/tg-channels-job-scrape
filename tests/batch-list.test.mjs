@@ -864,3 +864,22 @@ test('runBatch explains links left over the per-post cap', async () => {
     `missing over-limit line in: ${logs.join(' | ')}`,
   );
 });
+
+test('an interrupted channel writes the partial card without expanding links', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-stop-links-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['one1']), 'utf8');
+  let expanded = 0;
+  const result = await runBatch(batchArgs(dir, listPath, { links: true }), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel, { stopped: true }),
+    expandPostLinks: async (posts) => {
+      expanded++;
+      return {
+        posts,
+        stats: { selected: 0, fetched: 0, cached: 0, failed: 0, overLimit: 0, failures: [] },
+      };
+    },
+  });
+  assert.equal(result.exitCode, 130);
+  assert.equal(expanded, 0);
+});

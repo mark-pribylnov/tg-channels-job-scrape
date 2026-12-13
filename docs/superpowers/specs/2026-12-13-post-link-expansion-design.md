@@ -3,9 +3,9 @@
 Date: 2026-12-13
 Status: approved
 
-## Decisions and gates
+## Decisions and human approval
 
-| Decision | Status | Gate / owner |
+| Decision | Status | Human approval / owner |
 |---|---|---|
 | Opt-in CLI flag `--links`, not a separate script | confirmed | user approved 2026-12-13 |
 | Whitelist of boards/ATS plus a job-signal score for unknown hosts | confirmed | user approved 2026-12-13 |
@@ -135,7 +135,8 @@ At most 20 links are followed per post; the rest are counted in the summary as
   rewrites the entry.
 - HTTP 403/404/429/5xx, a non-HTML content type, a network error and a timeout
   are recorded as `ok: false` with a readable reason (`HTTP 404`,
-  `не HTML: application/pdf`, `сеть: timed out`). They are not thrown.
+  `не HTML: application/pdf`, `Ошибка сети: истекло время ожидания`). They are not
+  thrown.
 - The function never rejects because of one link; it returns
   `{ links, fetched, cached, failed }`.
 

@@ -1382,7 +1382,7 @@ async function runBatch(args, deps = {}) {
 
       let posts = result.posts;
       let linksStats = null;
-      if (args.links) {
+      if (args.links && !result.stopped) {
         const expanded = await expand(posts, {
           cacheDir: POST_LINKS_CACHE,
           delayMs: args.delay,
@@ -1576,19 +1576,12 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
 
   let posts = result.posts;
   let linksStats = null;
-  if (args.links) {
-    const expanded = await expandPostLinks(posts, {
-      cacheDir: POST_LINKS_CACHE,
-      delayMs: args.delay,
-      fresh: args.linksFresh,
-    });
-    posts = expanded.posts;
-    linksStats = expanded.stats;
-  }
 
   const now = new Date();
   await mkdir(args.outDir, { recursive: true });
 
+  // An interrupted run writes the partial card first: expanding links here
+  // would make Ctrl+C wait through up to 20 x 15 s of downloads.
   if (result.stopped) {
     const ymd = now.toISOString().slice(0, 10);
     const partialBase = join(args.outDir, `${channel}_${ymd}_partial`);
@@ -1598,7 +1591,6 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
       posts,
       ref,
       hiddenPrehistory: result.hiddenPrehistory,
-      links: args.links,
       mode: window
         ? `частично: ${posts.length} постов, остановлено пользователем`
         : `частично: ${posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
@@ -1611,9 +1603,18 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     console.log(`Промежуточный результат: ${partialPath}`);
     console.log('Продолжить с того же места: запустите ту же команду снова.');
     console.log('Начать канал заново: добавьте --fresh.');
-    printLinksSummary(channelLabel, linksStats);
     process.exitCode = 130;
     return;
+  }
+
+  if (args.links) {
+    const expanded = await expandPostLinks(posts, {
+      cacheDir: POST_LINKS_CACHE,
+      delayMs: args.delay,
+      fresh: args.linksFresh,
+    });
+    posts = expanded.posts;
+    linksStats = expanded.stats;
   }
 
   const base = await pickBase(args.outDir, channel, now);

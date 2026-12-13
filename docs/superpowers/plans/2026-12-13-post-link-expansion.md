@@ -15,7 +15,7 @@
 
 ## Status and Decisions
 
-| Decision | Status | Gate / owner |
+| Decision | Status | Human approval / owner |
 |---|---|---|
 | Opt-in `--links`, not a separate script | confirmed | user approved 2026-12-13 |
 | Whitelist + job-signal score for unknown hosts | confirmed | user approved 2026-12-13 |
@@ -57,7 +57,7 @@
 - Consumes: nothing.
 - Produces:
   - `MAX_LINKS_PER_POST = 20`
-  - `canonicalUrl(raw) -> string` — decodes HTML entities once more, drops the fragment and tracking params (`utm_*`, `from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`), keeps the remaining params.
+  - `canonicalUrl(raw) -> string` — decodes HTML entities once more, drops the fragment and tracking params (`utm_*`, `from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`), sorts the remaining params.
   - `selectVacancyLinks(post) -> { links: Array<{ url, canonical, anchor, reason }>, skipped: number }`, where `post` is `{ text: string, links: string[], linkTexts: Record<string, string> }`.
   - `parsePosts(html)` exported from `start.mjs`; each post gains `linkTexts` (href → anchor text) while `links` keeps its current shape and order.
   - `decodeEntities` and `toPlainText` moved into `scripts/post-links.mjs` and imported by `start.mjs`.
@@ -281,7 +281,7 @@ git commit -m "feat: extract vacancy text from JSON-LD or page body"
 - Consumes: `selectVacancyLinks`, `extractJobPage`, `canonicalUrl`.
 - Produces:
   - `followPostLinks(post, options = {}) -> Promise<{ links, fetched, cached, failed }>`, with `options = { cacheDir, fetchImpl = fetch, delayMs = 0, fresh = false, maxChars = MAX_TEXT_CHARS, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }`.
-  - Each entry: `{ url, canonical, anchor, ok, status, reason, title, company, location, text, truncated, finalUrl, fetchedAt, cached }`. `status` is `'ok'` or a reason such as `'HTTP 403'`, `'не HTML: application/pdf'`, `'сеть: timed out'`.
+  - Each entry: `{ url, canonical, anchor, ok, status, reason, title, company, location, text, truncated, finalUrl, fetchedAt, cached }`. `status` is `'ok'` or a reason such as `'HTTP 403'`, `'не HTML: application/pdf'`, `'Ошибка сети: истекло время ожидания'`.
   - `expandPostLinks(posts, options) -> Promise<{ posts, stats }>`: attaches `linked` to each post and returns `stats = { selected, fetched, cached, failed, overLimit, failures: [{ url, reason }] }`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -391,7 +391,7 @@ Expected: FAIL — `followPostLinks` and `expandPostLinks` are not exported.
 - Fetch with the scraper UA, `accept-language: ru-RU`, `redirect: 'follow'`, `AbortSignal.timeout(15000)`.
 - `!res.ok` → `ok: false`, `reason: 'HTTP ' + res.status`, `status` the same.
 - Content type without `text/html` or `application/xhtml+xml` → `'не HTML: <type>'`.
-- A thrown error or timeout → `'сеть: <err.name or message>'`.
+- A thrown error or timeout → `'Ошибка сети: <message>'`.
 - Call `sleep(delayMs)` only after a real download when `delayMs > 0`.
 - `followPostLinks` never throws for one link; `expandPostLinks` also catches a per-post cache I/O error, records it as a failure on the first link and continues.
 - Mark all cache entries with `fetchedAt` (ISO string) and `cached` excluded from the file.
@@ -573,7 +573,7 @@ git commit -m "feat: add opt-in --links vacancy text expansion"
 
 ---
 
-### Task 5: Close BL-6 and run the full gate
+### Task 5: Close BL-6 and run the full check
 
 **Files:**
 - Modify: `BACKLOG.md` (remove BL-6), `docs/DONE.md` (append BL-6)
@@ -619,6 +619,6 @@ git commit -m "docs: close BL-6 with link expansion"
 - **Start with:** Task 1. Run `npm ci` before the first full test run; `git merge main` if `main` moved.
 - **Commands:** `node --test tests/post-links.test.mjs` per task; `node --test "tests/*.test.mjs"`; `npm run verify`; `node start.mjs --help`; `node start.mjs hcareers_jobs 1 --links --out results`
 - **Expected output:** new tests pass; the full suite is green; `verify: OK`; the real digest card contains four h.careers vacancy pages and skips `/search` and `/jobs`; the second run reports cache hits.
-- **Open gates:** none.
+- **Human approval:** none.
 - **Finish:** BL-6 is in `docs/DONE.md`, `BACKLOG.md` has no BL-6, and `npm test` plus `npm run verify` pass in the worktree.
 - **Files touched:** `start.mjs`, `scripts/post-links.mjs`, `README.md`, `docs/manuals/post-links.md`, `tests/post-links.test.mjs`, `tests/batch-list.test.mjs`, `tests/fixtures/{hcareers_jobs,hcareers-job,hh-vacancy}.html`, `docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`, `docs/superpowers/plans/2026-12-13-post-link-expansion.md`, `BACKLOG.md`, `docs/DONE.md`.

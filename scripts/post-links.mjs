@@ -129,6 +129,7 @@ export function canonicalUrl(raw) {
       url.searchParams.delete(name);
     }
   }
+  url.searchParams.sort();
   return url.toString().replace(/\?$/, '');
 }
 
@@ -327,13 +328,49 @@ function cachePath(cacheDir, canonical) {
   return join(cacheDir, `${createHash('sha256').update(canonical).digest('hex')}.json`);
 }
 
-// A missing or unreadable entry is a cache miss: the page is fetched again.
+// A cache entry is trusted only when it has the shape this module writes: an
+// older or damaged file would otherwise render `undefined` in the card.
+function validCacheEntry(entry) {
+  return (
+    entry !== null &&
+    typeof entry === 'object' &&
+    !Array.isArray(entry) &&
+    typeof entry.ok === 'boolean' &&
+    typeof entry.url === 'string' &&
+    typeof entry.status === 'string' &&
+    typeof entry.reason === 'string' &&
+    typeof entry.title === 'string' &&
+    typeof entry.company === 'string' &&
+    typeof entry.location === 'string' &&
+    typeof entry.text === 'string' &&
+    typeof entry.truncated === 'boolean' &&
+    typeof entry.fetchedAt === 'string'
+  );
+}
+
+// A missing entry is a normal cache miss; anything else is logged and refetched.
 async function readCacheEntry(file) {
+  let text;
   try {
-    return JSON.parse(await readFile(file, 'utf8'));
-  } catch {
+    text = await readFile(file, 'utf8');
+  } catch (err) {
+    if (err.code !== 'ENOENT') {
+      console.error(`  кеш ссылок не прочитан: ${err.code ?? err.message}`);
+    }
     return null;
   }
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    console.error(`  кеш ссылок повреждён, качаю заново: ${file}`);
+    return null;
+  }
+  if (!validCacheEntry(parsed)) {
+    console.error(`  кеш ссылок повреждён, качаю заново: ${file}`);
+    return null;
+  }
+  return parsed;
 }
 
 function failureEntry(link, reason, { finalUrl = null, fetchedAt = new Date().toISOString(), cached = false } = {}) {
@@ -369,11 +406,11 @@ const NETWORK_REASONS = {
 
 function timeoutReason(err) {
   const name = String(err?.name ?? '');
-  if (name === 'TimeoutError' || name === 'AbortError') return 'сеть: timed out';
+  if (name === 'TimeoutError' || name === 'AbortError') return 'Ошибка сети: истекло время ожидания';
   const code = err?.cause?.code;
-  if (code && NETWORK_REASONS[code]) return `сеть: ${NETWORK_REASONS[code]} (${code})`;
+  if (code && NETWORK_REASONS[code]) return `Ошибка сети: ${NETWORK_REASONS[code]} (${code})`;
   const message = String(err?.message ?? err ?? 'ошибка').replace(/\s+/g, ' ').trim();
-  return `сеть: ${message || 'ошибка'}${code ? ` (${code})` : ''}`;
+  return `Ошибка сети: ${message || 'ошибка'}${code ? ` (${code})` : ''}`;
 }
 
 // A page that cannot be parsed is this link's failure, not the post's.

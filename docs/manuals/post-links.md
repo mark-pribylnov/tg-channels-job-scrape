@@ -76,14 +76,17 @@ A link from a host outside the table is followed only when its score is 3 or mor
 
 `canonicalUrl(raw)` decodes HTML entities once more (the preview stores hrefs
 double-encoded), drops the fragment, drops tracking and search parameters (`utm_*`,
-`from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`, `query`) and keeps the remaining
-parameters in their original order. The canonical URL is the dedupe key and the
-cache key.
+`from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`, `query`) and sorts the remaining
+parameters, so the same page always has one spelling. The canonical URL is the dedupe
+key and the cache key.
 
 At most 20 links are followed per post (`MAX_LINKS_PER_POST`); the rest are counted
 in `overLimit` and the console summary prints them as
-`  сверх лимита: N ссылок не скачано (в посте больше 20)`. Unknown-host links that
-miss the score also count as `skipped`.
+`  сверх лимита: N ссылок не скачано (в посте больше 20)`. Nothing is lost: the
+skipped URLs stay in the post's own `- ссылки:` line in the card, so they can be
+opened by hand. A maintainer who needs a higher cap changes `MAX_LINKS_PER_POST` in
+`scripts/post-links.mjs` and the wording of this paragraph in the same commit.
+Unknown-host links that miss the score also count as `skipped`.
 
 ## Text extraction
 
@@ -114,18 +117,21 @@ never sleeps and never touches the network.
   URL, final URL, status, reason, title, company, location, text, `truncated` and
   `fetchedAt`; `cached` is not stored (it is set on read).
 - A cache hit, success or failure, is reported again on the next run without a
-  retry. `--links-fresh` skips the read and rewrites the entry.
+  retry. `--links-fresh` skips the read and rewrites the entry. A cache file that is
+  unreadable or does not have the expected shape is logged and treated as a miss:
+  the page is fetched and the entry rewritten.
 - Failure reasons are values, never exceptions:
   - `HTTP 403`, `HTTP 404`, `HTTP 429`, `HTTP 5xx` — the site refused or the page
     is gone;
   - `не HTML: application/pdf` — the link is not an HTML page;
-  - `сеть: timed out` — the request timed out;
-  - `сеть: сайт не найден (ENOTFOUND)`, `сеть: соединение отклонено
-    (ECONNREFUSED)`, `сеть: соединение оборвано (ECONNRESET)`, `сеть: нет сети
-    (ENETUNREACH)`, `сеть: сайт недоступен (EHOSTUNREACH)` — common network
+  - `Ошибка сети: истекло время ожидания` — the request timed out;
+  - `Ошибка сети: сайт не найден (ENOTFOUND)`,
+    `Ошибка сети: соединение отклонено (ECONNREFUSED)`,
+    `Ошибка сети: соединение оборвано (ECONNRESET)`, `Ошибка сети: нет сети
+    (ENETUNREACH)`, `Ошибка сети: сайт недоступен (EHOSTUNREACH)` — common network
     failures, said in Russian with the technical code kept for debugging;
-  - `сеть: <error> (CODE)` — any other network error, e.g.
-    `сеть: fetch failed (ERR_INVALID_URL)`;
+  - `Ошибка сети: <error> (CODE)` — any other network error, e.g.
+    `Ошибка сети: fetch failed (ERR_INVALID_URL)`;
   - `разбор: <error>` — the page downloaded but could not be parsed; only that
     link fails.
 - A link failure never fails the channel and never changes the exit code. A cache

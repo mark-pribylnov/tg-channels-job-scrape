@@ -39,7 +39,7 @@ Commands and expected output:
      fetched, h.careers/search and h.careers/jobs are skipped; second run
      reports cache hits and downloads nothing
 
-Gates: none. All design decisions are confirmed in the spec.
+Human approval: none. All design decisions are confirmed in the spec.
 
 Finish when:
 - BL-6 is removed from BACKLOG.md and appended to docs/DONE.md with
