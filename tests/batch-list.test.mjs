@@ -14,6 +14,7 @@ import {
   clearCheckpoint,
   runBatch,
   writeOutputs,
+  buildMarkdown,
   usage,
   organizeChannelResults,
   pickBase,
@@ -505,6 +506,20 @@ test('single-channel outputs are Markdown only', async () => {
   assert.deepEqual(await readdir(dir), ['workvc_2026-12-11.md']);
 });
 
+test('writeOutputs keeps job flags in a single-channel file', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'single-jobs-'));
+  await writeOutputs(join(dir, 'mixx_2026-12-13'), {
+    channel: 'mixx',
+    title: 'Mix',
+    posts: jobSample('mixx').posts,
+    mode: 'последние 5',
+    jobFlags: true,
+  });
+  const md = await readFile(join(dir, 'mixx_2026-12-13.md'), 'utf8');
+  assert.match(md, /- is_job: да/);
+  assert.doesNotMatch(md, /## Вакансии/);
+});
+
 test('usage tells a new user how to run a list', () => {
   const text = usage();
   assert.match(text, /--list <файл> \[сколько\]/);
@@ -518,6 +533,11 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /только в режиме списка/);
   assert.match(text, /нет постов/);
   assert.match(text, /Итог:/);
+  assert.match(text, /--job-flags/);
+  assert.match(text, /--jobs-only/);
+  assert.match(text, /is_job/);
+  assert.match(text, /Вакансии: X, остальные: Y/);
+  assert.match(text, /docs\/manuals\/job-filter\.md/);
   assert.doesNotMatch(text, /jsonl|\.csv/i);
   assert.doesNotMatch(text, /дамп/i);
 });
@@ -582,6 +602,11 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /Итог: за последние/);
   assert.match(readme, /Только выбранные роли/);
   assert.match(readme, /работает только в режиме списка/);
+  assert.match(readme, /--job-flags/);
+  assert.match(readme, /--jobs-only/);
+  assert.match(readme, /is_job/);
+  assert.match(readme, /## Вакансии \(N\)/);
+  assert.match(readme, /docs\/manuals\/job-filter\.md/);
   assert.doesNotMatch(readme, /канал скачивается целиком/);
   assert.doesNotMatch(readme, /поля `role`, `label` и `sources` игнорируются/);
   assert.match(readme, /evidence\/channels-by-role\.json/);
@@ -781,6 +806,121 @@ test('usage documents closed channels, --login and --join', () => {
   assert.match(text, /не участник/);
   assert.match(text, /заявка отправлена/);
   assert.match(text, /это группа — не вступаю/);
+});
+
+test('parseArgs accepts --job-flags and --jobs-only; jobs-only implies flags', () => {
+  const flags = parseArgs(['workvc', '--job-flags']);
+  assert.equal(flags.jobFlags, true);
+  assert.equal(flags.jobsOnly, false);
+
+  const split = parseArgs(['--list', 'channels.json', '--jobs-only']);
+  assert.equal(split.jobsOnly, true);
+  assert.equal(split.jobFlags, true);
+});
+
+function jobSample(channel) {
+  const base = {
+    iso: '2026-11-30T00:00:00.000Z',
+    views: '10',
+    reactions: [],
+    media: [],
+    links: [],
+    hints: { title: '', company: '', salary: '', location: '' },
+    contacts: { phones: [], emails: [], mentions: [] },
+  };
+  return {
+    stopped: false,
+    title: 'Канал',
+    posts: [
+      { ...base, id: 1, url: `https://t.me/${channel}/1`, text: 'job one', job: { isJob: true, score: 8, signals: ['hiring', 'salary'] } },
+      { ...base, id: 2, url: `https://t.me/${channel}/2`, text: 'other one', job: { isJob: false, score: 1, signals: ['news'] } },
+      { ...base, id: 3, url: `https://t.me/${channel}/3`, text: 'job two', job: { isJob: true, score: 6, signals: ['vacancy_word'] } },
+    ],
+    mode: 'последние 5',
+    paths: null,
+  };
+}
+
+test('default Markdown has no job flags and no job sections', () => {
+  const md = buildMarkdown({
+    channel: 'mix',
+    title: 'Mix',
+    posts: jobSample('mix').posts,
+    mode: 'последние 5',
+  });
+  assert.doesNotMatch(md, /is_job|job_score|сигналы|## Вакансии|## Остальные посты/);
+  assert.match(md, /job one/);
+  assert.match(md, /other one/);
+});
+
+test('--job-flags adds a explainable verdict to every card', () => {
+  const md = buildMarkdown({
+    channel: 'mix',
+    title: 'Mix',
+    posts: jobSample('mix').posts,
+    mode: 'последние 5',
+    jobFlags: true,
+  });
+  assert.match(md, /- is_job: да\n- job_score: 8\n- сигналы: hiring, salary/);
+  assert.match(md, /- is_job: нет\n- job_score: 1\n- сигналы: news/);
+});
+
+test('--jobs-only puts jobs first and keeps every other post in a second section', () => {
+  const md = buildMarkdown({
+    channel: 'mix',
+    title: 'Mix',
+    posts: jobSample('mix').posts,
+    mode: 'последние 5',
+    jobsOnly: true,
+  });
+  assert.match(md, /# Вакансии: 2 из 3/);
+  assert.match(md, /## Вакансии \(2\)/);
+  assert.match(md, /## Остальные посты \(1\)/);
+  assert.match(md, /### 1\./);
+  assert.match(md, /### 3\./);
+  assert.ok(md.indexOf('job one') < md.indexOf('job two'));
+  assert.ok(md.indexOf('job two') < md.indexOf('other one'));
+  assert.ok(md.indexOf('## Остальные посты') < md.indexOf('other one'));
+  assert.match(md, /- is_job: нет/);
+});
+
+test('runBatch prints a per-channel job summary only when flags are requested', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-jobs-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['mixx']), 'utf8');
+  const logs = [];
+  const original = console.log;
+  let result;
+  try {
+    console.log = (...args) => logs.push(args.join(' '));
+    result = await runBatch(batchArgs(dir, listPath, { jobsOnly: true, jobFlags: true }), {
+      scrapeChannel: async ({ channel }) => jobSample(channel),
+    });
+  } finally {
+    console.log = original;
+  }
+  assert.equal(result.exitCode, 0);
+  assert.ok(logs.includes('  @mixx — вакансии: 2, остальные: 1.'));
+  const md = await readFile(join(result.runFolder, 'mixx.md'), 'utf8');
+  assert.match(md, /## Вакансии \(2\)/);
+  assert.match(md, /## Остальные посты \(1\)/);
+});
+
+test('default runBatch does not print a job summary', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-nojobs-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['mixx']), 'utf8');
+  const logs = [];
+  const original = console.log;
+  try {
+    console.log = (...args) => logs.push(args.join(' '));
+    await runBatch(batchArgs(dir, listPath), {
+      scrapeChannel: async ({ channel }) => jobSample(channel),
+    });
+  } finally {
+    console.log = original;
+  }
+  assert.ok(!logs.some((line) => line.includes('вакансии:')));
 });
 
 test('readme documents the install step and the closed-channel path', async () => {
