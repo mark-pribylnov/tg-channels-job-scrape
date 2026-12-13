@@ -1,3 +1,5 @@
+Английский оригинал: [local-setup.en.md](local-setup.en.md)
+
 # Локальная настройка: ключи MTProto и сессия (Windows)
 
 Прочитай это, прежде чем объяснять партнёру вход `node start.mjs --login`. Каждая

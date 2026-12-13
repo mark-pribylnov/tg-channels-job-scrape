@@ -44,6 +44,9 @@ checked, not remembered by the next session.
 - Prefer a plain description over an invented metaphor; a file or flag is named after what it does.
 - For invites and channels kept for later, say «unread» / «not read yet»; never use a car metaphor.
 - On first use of a technical term, define it in one clause.
+- Each Russian manual in `docs/manuals/` keeps an English counterpart `<name>.en.md` for
+  reference, and the Russian file is the current one: when behavior changes, update the Russian
+  file first and let the English one follow.
 - When the user says they do not understand, use the `explain-plainly` skill (`.opencode/skills/explain-plainly/SKILL.md`).
 
 ## Parallel development: one feature per worktree

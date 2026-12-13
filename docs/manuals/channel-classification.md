@@ -1,3 +1,5 @@
+Английский оригинал: [channel-classification.en.md](channel-classification.en.md)
+
 # Методология классификации каналов
 
 Этот документ объясняет, **как получился `channels.json`**, как повторить
