@@ -127,3 +127,33 @@ A plan written for another session must be self-contained: the worktree path and
 the exact commands, the expected counts or output, the open decisions and their gate, and
 the files the next agent will touch. Never assume the next session has this conversation,
 the other agent's context, or an uncommitted working tree.
+
+### Required: a handoff message after plan approval
+
+The moment a plan is approved, and before the session ends, write a handoff in the chat —
+not only inside the plan. Worktrees are the hardest thing to keep track of: several exist
+at once, the harness may show a different one, and an agent that guesses the path works in
+the wrong checkout or in `main`. The handoff is how the next session avoids that.
+
+Start from real output, never from memory:
+
+```powershell
+git worktree list
+git -C <worktree> status --short
+git -C <worktree> log --oneline -3
+```
+
+Then post these blocks, in this order:
+
+- **Worktree:** the absolute path, copied from `git worktree list`. Say explicitly whether
+  it exists and is clean, or must be created.
+- **Branch:** the branch checked out in that worktree and the commit it is based on.
+- **Already done:** commits already in the worktree, so the next session does not redo them.
+- **Start:** the first task number, and `git merge main` if `main` moved.
+- **Commands:** the test, verify and data-refresh commands with their expected output.
+- **Gates:** every open decision, who must answer it, and which task it blocks.
+- **Finish:** what "done" looks like — the acceptance line that closes the item.
+
+If the worktree is gone or the branch is already merged, say so instead of handing over a
+path that does not exist. When the feature is finished, the same message lists the cleanup:
+worktree removed, branch deleted, verification run on `main`.
