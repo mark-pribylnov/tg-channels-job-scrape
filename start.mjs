@@ -25,8 +25,10 @@
 import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir, stat, rename } from 'node:fs/promises';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { channelRefFromInput, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
+import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
 import { login as telegramLogin } from './scripts/telegram-client.mjs';
+import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
+import { createInviteSource } from './scripts/telegram-source.mjs';
 
 const DEFAULT_DELAY = 800;
 const HEADERS = {
@@ -95,6 +97,8 @@ other.
   --list FILE   файл со списком каналов
   --login       войти в Telegram один раз и сохранить сессию для закрытых
                 каналов по ссылке-приглашению (нужны TG_API_ID и TG_API_HASH)
+  --join        вступить в закрытый канал, если аккаунт ещё не участник:
+                единственная опция, которая меняет ваш аккаунт
   --all         все каналы из channels.json (то же, что --list channels.json)
   --role РОЛИ   только эти роли из списка: backend,qa,frontend (без --list — channels.json)
   --days N      все посты за последние N суток (период от момента запуска)
@@ -305,6 +309,7 @@ function parseArgs(argv) {
     help: false,
     fresh: false,
     login: false,
+    join: false,
     listPath: null,
     roles: [],
   };
@@ -318,6 +323,7 @@ function parseArgs(argv) {
     else if (a === '--since') out.since = parseSince(argv[++i]);
     else if (a === '--fresh') out.fresh = true;
     else if (a === '--login') out.login = true;
+    else if (a === '--join') out.join = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
@@ -710,7 +716,8 @@ function fmtDate(iso) {
   return new Date(iso).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 }
 
-function buildMarkdown({ channel, title, posts, mode }) {
+function buildMarkdown({ channel, title, posts, mode, ref }) {
+  const isInvite = ref?.kind === 'invite';
   const cards = posts.map((p, idx) => {
     const lines = [
       `## ${idx + 1}. ${fmtDate(p.iso)} | #${p.id}`,
@@ -739,8 +746,16 @@ function buildMarkdown({ channel, title, posts, mode }) {
   });
 
   const head = [
-    `# t.me/${channel}${title ? ` — ${title}` : ''}`,
-    `# Ссылка: https://t.me/${channel}`,
+    ...(isInvite
+      ? [
+          `# ${title || 'Закрытый канал'}`,
+          '# Источник: закрытый канал (MTProto)',
+          `# Ссылка: t.me/c/${ref.channelId}`,
+        ]
+      : [
+          `# t.me/${channel}${title ? ` — ${title}` : ''}`,
+          `# Ссылка: https://t.me/${channel}`,
+        ]),
     `# Дата парсинга: ${fmtDate(new Date().toISOString())}`,
     `# Постов: ${posts.length} (${mode})`,
     `# Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`,
@@ -773,17 +788,25 @@ const noPreviewMessage = (channel) =>
   'Приватный канал/группа, неверное имя или превью отключено.\n' +
   'Такие чаты читаются только со своего аккаунта (MTProto) — скрипт так не умеет.';
 
-function decorate(rawPosts, channel) {
+function postUrl(ref, postId) {
+  if (ref && typeof ref === 'object' && ref.kind === 'invite') {
+    return `https://t.me/c/${ref.channelId}/${postId}`;
+  }
+  const handle = ref && typeof ref === 'object' ? ref.handle : ref;
+  return `https://t.me/${handle}/${postId}`;
+}
+
+function decorate(rawPosts, ref) {
   return rawPosts.map((p) => ({
     ...p,
-    url: `https://t.me/${channel}/${p.id}`,
+    url: postUrl(ref, p.id),
     hints: analyze(p.text),
     contacts: extractContacts(p.text),
   }));
 }
 
-async function writeOutputs(base, { channel, title, posts, mode }) {
-  await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode }), 'utf8');
+async function writeOutputs(base, { channel, title, posts, mode, ref }) {
+  await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode, ref }), 'utf8');
 }
 
 async function pickBase(outDir, channel, now, existsFn = exists) {
@@ -935,14 +958,32 @@ function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = 
   }
 }
 
-async function scrapeChannel({ channel, limit, all = false, window = null, outDir, delay, fresh, checkpointKind = 'single' }, deps = {}) {
+async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = false, window = null, outDir, delay, fresh, checkpointKind = 'single' }, deps = {}) {
   const fetchPageFn = deps.fetchPage ?? fetchPage;
+  const isInvite = ref.kind === 'invite';
   const numericLimit = window || all ? Infinity : limit;
   const mode = window ? window.label : all ? 'весь архив' : `последние ${numericLimit}`;
   const requestedKey = window ? window.key : all ? 'all' : `count:${limit}`;
   const baseUrl = `https://t.me/s/${channel}`;
   const paths = checkpointPaths(outDir, channel, checkpointKind);
   const started = Date.now();
+  const channelLabel = isInvite ? channel : `@${channel}`;
+
+  // One page source for both kinds: the public preview keeps fetchPage +
+  // parsePosts + data-before, an invite asks the MTProto source for a page.
+  async function readPage(before) {
+    if (isInvite) {
+      const page = await deps.inviteSource.page(before ?? null);
+      return { title: page.title ?? '', posts: page.posts, cursor: page.nextBefore, end: page.end === true };
+    }
+    const html = await fetchPageFn(before ? `${baseUrl}?before=${before}` : baseUrl);
+    return {
+      title: decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? ''),
+      posts: parsePosts(html),
+      cursor: html.match(/data-before="(\d+)"/)?.[1],
+      end: false,
+    };
+  }
 
   let checkpoint = null;
   if (fresh) await clearCheckpoint(paths);
@@ -971,16 +1012,16 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
     for (const post of checkpoint.posts) seen.set(post.id, post);
     title = checkpoint.state.title || '';
     nextBefore = checkpoint.state.nextBefore ?? null;
-    console.log(`Найден сохранённый прогресс @${channel}: ${seen.size} ${postsWord(seen.size)} уже скачано. Продолжаю...`);
+    console.log(`Найден сохранённый прогресс ${channelLabel}: ${seen.size} ${postsWord(seen.size)} уже скачано. Продолжаю...`);
   }
 
-  console.log(`Канал: @${channel} | ${mode}`);
+  console.log(`Канал: ${channelLabel} | ${mode}`);
 
   if (checkpoint && nextBefore && seen.size < numericLimit) {
     try {
-      const html = await fetchPageFn(baseUrl);
-      if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
-      const newest = parsePosts(html).filter((post) => !seen.has(post.id));
+      const newestPage = await readPage(null);
+      if (!title) title = newestPage.title;
+      const newest = newestPage.posts.filter((post) => !seen.has(post.id));
       for (const post of newest) seen.set(post.id, post);
       if (newest.length) {
         await appendCheckpointPosts(paths, newest);
@@ -991,30 +1032,31 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
     }
   }
 
-  let url = nextBefore ? `${baseUrl}?before=${nextBefore}` : baseUrl;
   let pages = 0;
   let prevCursor = null;
   const stopAfterPages = Number(process.env.START_STOP_AFTER_PAGES || 0) || 0;
 
   while (seen.size < numericLimit && !stopping) {
-    let html;
+    let pageData;
     try {
-      html = await fetchPageFn(url);
+      pageData = await readPage(nextBefore);
     } catch (err) {
-      if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${baseUrl}: ${err.message}`);
+      if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${isInvite ? channelLabel : baseUrl}: ${err.message}`);
       console.log(`  Ошибка на странице ${pages + 1} (${err.message}), сохраняю что есть.`);
       break;
     }
 
-    const pagePosts = parsePosts(html);
+    const pagePosts = pageData.posts;
     pages++;
-    if (!title) title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
-    if (pages === 1 && pagePosts.length === 0 && !checkpoint) throw new Error(noPreviewMessage(channel));
+    if (!title && pageData.title) title = pageData.title;
+    if (pages === 1 && pagePosts.length === 0 && !checkpoint && !isInvite) {
+      throw new Error(noPreviewMessage(channel));
+    }
 
     const freshPosts = pagePosts.filter((post) => !seen.has(post.id));
     for (const post of freshPosts) seen.set(post.id, post);
 
-    const cursor = html.match(/data-before="(\d+)"/)?.[1];
+    const cursor = pageData.cursor;
     if (cursor) nextBefore = cursor;
 
     await appendCheckpointPosts(paths, freshPosts);
@@ -1049,9 +1091,8 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
         (cursor ? '' : ' — конец архива'),
     );
 
-    if (seen.size >= numericLimit || pagePosts.length === 0 || !cursor || cursor === prevCursor) break;
+    if (seen.size >= numericLimit || pagePosts.length === 0 || !cursor || pageData.end || cursor === prevCursor) break;
     prevCursor = cursor;
-    url = `${baseUrl}?before=${cursor}`;
     if (delay > 0 && !stopping) await sleep(delay);
   }
 
@@ -1064,11 +1105,29 @@ async function scrapeChannel({ channel, limit, all = false, window = null, outDi
   }
   const undatedCount = raw.filter((p) => !p.iso).length;
   if (raw.length === 0) {
-    if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения @${channel}.`);
-    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true };
+    if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения ${channelLabel}.`);
+    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true, ref };
   }
 
-  return { stopped: stopping, title, posts: decorate(raw, channel), mode, paths, undatedCount, empty: false };
+  return { stopped: stopping, title, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref };
+}
+
+// Resolve one invite entry into a stable folder key and a scrape ref. The
+// readable reasons follow the spec table; the caller decides skip vs failure.
+async function resolveInviteEntry(entry, { api = null, join = false, cache = null } = {}) {
+  if (!api) throw new Error(NO_SESSION);
+  const info = await api.inspectInvite(entry.hash);
+  if (info.type === 'group') throw new Error('это группа — не вступаю');
+  if (info.type !== 'already') {
+    if (!join) throw new Error('не участник — добавьте --join или вступите вручную');
+    const result = await api.joinInvite(entry.hash);
+    if (result?.status === 'request') throw new Error('заявка отправлена, нужно одобрение админа');
+  }
+  const channel = await api.resolveChannel({ hash: entry.hash, cache });
+  return {
+    channel: inviteFolderKey(channel.id),
+    ref: { kind: 'invite', channelId: channel.id, title: channel.title },
+  };
 }
 
 async function runBatch(args, deps = {}) {
@@ -1115,6 +1174,17 @@ async function runBatch(args, deps = {}) {
   let emptyCount = 0;
   let runFolder = null;
 
+  // The MTProto client is opened at most once per batch, and only when a
+  // session and credentials exist. `deps.inviteApi` lets tests inject one.
+  let inviteApi = deps.inviteApi ?? null;
+  const inviteCache = deps.inviteCache ?? null;
+  async function inviteClient() {
+    if (deps.inviteApi !== undefined) return deps.inviteApi;
+    if (!hasSession(process.env) || !credentials(process.env)) return null;
+    if (!inviteApi) inviteApi = await connect({ env: process.env });
+    return inviteApi;
+  }
+
   for (let i = 0; i < parsed.channels.length; i++) {
     if (stopping) {
       printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
@@ -1122,20 +1192,47 @@ async function runBatch(args, deps = {}) {
     }
 
     const item = parsed.channels[i];
+    let name = item.name;
+    let ref = { kind: 'public', handle: item.name };
+    let sourceDeps = {};
     if (item.kind === 'invite') {
-      // Invite entries cannot be resolved until the MTProto source lands
-      // (Task 6); until then they are skipped with the documented reason.
-      parsed.ignored.push({ raw: item.raw, reason: 'нет сессии — node start.mjs --login' });
-      continue;
+      const api = await inviteClient();
+      // Waiting invites never break a default --all exit code: no session and
+      // no credentials are skips, only channel-specific problems fail.
+      if (!api) {
+        parsed.ignored.push({ raw: item.raw, reason: NO_SESSION });
+        continue;
+      }
+      try {
+        const resolved = await resolveInviteEntry(item, { api, join: args.join, cache: inviteCache });
+        name = resolved.channel;
+        ref = resolved.ref;
+        sourceDeps = {
+          inviteSource: createInviteSource({
+            api,
+            hash: item.hash,
+            channelId: resolved.ref.channelId,
+            join: args.join,
+            cache: inviteCache,
+          }),
+        };
+      } catch (err) {
+        if (err.message === NO_SESSION || err.message === NO_CREDENTIALS || /заявка отправлена/.test(err.message)) {
+          parsed.ignored.push({ raw: item.raw, reason: err.message });
+        } else {
+          failures.push({ raw: item.raw, reason: err.message });
+        }
+        continue;
+      }
     }
-    const name = item.name;
-    console.log(`\n[${i + 1}/${parsed.channels.length}] @${name}`);
+    console.log(`\n[${i + 1}/${parsed.channels.length}] ${ref.kind === 'invite' ? name : `@${name}`}`);
     const paths = checkpointPaths(args.outDir, name, 'batch');
     if (args.fresh) await clearCheckpoint(paths);
 
     try {
       const result = await scrape({
         channel: name,
+        ref,
         limit,
         all: false,
         window,
@@ -1143,10 +1240,10 @@ async function runBatch(args, deps = {}) {
         delay: args.delay,
         fresh: false,
         checkpointKind: 'batch',
-      });
+      }, sourceDeps);
 
       if (result.empty) {
-        console.log(`  @${name} — нет постов ${window.phrase}.`);
+        console.log(`  ${ref.kind === 'invite' ? name : `@${name}`} — нет постов ${window.phrase}.`);
         emptyCount++;
         succeeded++;
         await clearCheckpoint(paths);
@@ -1168,6 +1265,7 @@ async function runBatch(args, deps = {}) {
         title: result.title,
         posts: result.posts,
         mode,
+        ref,
       });
       succeeded++;
 
@@ -1226,18 +1324,52 @@ async function main() {
     return;
   }
 
-  const ref = channelRefFromInput(args.channel);
-  // A single invite is wired to the MTProto source in Task 6; until then it
-  // keeps today's message instead of scraping a bogus public preview.
-  if (!ref || ref.kind !== 'public') {
+  const inputRef = channelRefFromInput(args.channel);
+  if (!inputRef) {
     throw new Error(`Не похоже на имя канала: "${args.channel}". Пример: workvc`);
   }
-  const channel = ref.handle;
+  let channel = inputRef.kind === 'public' ? inputRef.handle : '';
+  let ref = inputRef;
+  let sourceDeps = {};
+
+  if (inputRef.kind === 'invite') {
+    if (!hasSession(process.env)) throw new Error(NO_SESSION);
+    if (!credentials(process.env)) throw new Error(NO_CREDENTIALS);
+    const api = await connect({ env: process.env });
+    const cacheFile = cachePath(process.env);
+    const cache = readCache(cacheFile);
+    let resolved;
+    try {
+      resolved = await resolveInviteEntry(
+        { hash: inputRef.hash, url: inputRef.url },
+        { api, join: args.join, cache },
+      );
+    } catch (err) {
+      if (/заявка отправлена/.test(err.message)) {
+        console.log(err.message);
+        return;
+      }
+      throw err;
+    }
+    writeCache(cacheFile, cache);
+    channel = resolved.channel;
+    ref = resolved.ref;
+    sourceDeps = {
+      inviteSource: createInviteSource({
+        api,
+        hash: inputRef.hash,
+        channelId: resolved.ref.channelId,
+        join: args.join,
+        cache,
+      }),
+    };
+  }
 
   const limit = args.all ? Infinity : args.count ?? 100;
   const started = Date.now();
   const window = resolveWindow(args, Date.now());
   const result = await scrapeChannel({
+    ref,
     channel,
     limit,
     all: args.all,
@@ -1246,10 +1378,12 @@ async function main() {
     delay: args.delay,
     fresh: args.fresh,
     checkpointKind: 'single',
-  });
+  }, sourceDeps);
+
+  const channelLabel = ref.kind === 'invite' ? channel : `@${channel}`;
 
   if (result.empty) {
-    console.log(`@${channel} — нет постов ${window.phrase}.`);
+    console.log(`${channelLabel} — нет постов ${window.phrase}.`);
     await clearCheckpoint(result.paths);
     await rmdir(result.paths.dir).catch(() => {});
     return;
@@ -1269,6 +1403,7 @@ async function main() {
       channel,
       title: result.title,
       posts: result.posts,
+      ref,
       mode: window
         ? `частично: ${result.posts.length} постов, остановлено пользователем`
         : `частично: ${result.posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
@@ -1290,6 +1425,7 @@ async function main() {
     channel,
     title: result.title,
     posts: result.posts,
+    ref,
     mode: result.mode,
   });
   await clearCheckpoint(result.paths);
@@ -1309,6 +1445,8 @@ async function main() {
 
 export {
   analyze,
+  buildMarkdown,
+  decorate,
   extractContacts,
   normalizeChannel,
   CHANNEL_RE,
@@ -1326,6 +1464,7 @@ export {
   appendCheckpointPosts,
   saveCheckpointState,
   scrapeChannel,
+  resolveInviteEntry,
   runBatch,
   writeOutputs,
   usage,
