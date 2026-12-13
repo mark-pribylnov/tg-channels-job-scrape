@@ -606,7 +606,7 @@ test('evidence docs explain what each proof file is for', async () => {
 });
 
 test('classification methodology documents the rules and refresh commands', async () => {
-  const doc = await readFile(new URL('../docs/channel-classification.md', import.meta.url), 'utf8');
+  const doc = await readFile(new URL('../docs/manuals/channel-classification.md', import.meta.url), 'utf8');
   assert.match(doc, /php_jobs/);
   assert.match(doc, /jobs1c/);
   assert.match(doc, /scripts\/classify-channels\.mjs/);
@@ -616,6 +616,17 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /dead/);
   assert.match(doc, /--role/);
   assert.doesNotMatch(doc, /игнорирует `role`/);
+});
+
+test('channel review manual documents the keep/drop rule and the human gate', async () => {
+  const doc = await readFile(new URL('../docs/manuals/channel-review.md', import.meta.url), 'utf8');
+  assert.match(doc, /Keep.*publishes job posts/i);
+  assert.match(doc, /Drop.*never posts jobs/i);
+  assert.match(doc, /heuristics from the preview/);
+  assert.match(doc, /Every candidate must be confirmed by reading recent posts/);
+  assert.match(doc, /Human review gate/);
+  assert.match(doc, /kept-channels\.json/);
+  assert.match(doc, /removed-channels\.json/);
 });
 
 test('resume-posting doc lists verified publishing places', async () => {

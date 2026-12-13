@@ -1,5 +1,8 @@
 # Channel keep/drop review
 
+**Audience:** maintainers and agents running a channel review. Follow the procedure as
+written; if it and the repository disagree, fix this manual in the same change.
+
 This document is the standing procedure for deciding whether a channel stays in
 `channels.json` at all. It complements `channel-classification.md`, which explains how a
 channel is assigned a role, and `docs/DONE.md` §BL-1, which records the original review that

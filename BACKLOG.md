@@ -63,7 +63,7 @@ Drive a real browser with Playwright + Chromium, log in to Telegram Web once, op
 - `start.mjs:117` — usage text that promises only public previews.
 - `start.mjs:914` — `https://t.me/s/${channel}` is the only data source today.
 - `scripts/extract-telegram-links.mjs:118` — existing `chromium.launch` precedent.
-- `docs/channel-classification.md` § Operational caveat — invites are rejected by the list parser.
+- `docs/manuals/channel-classification.md` § Operational caveat — invites are rejected by the list parser.
 - BL-1 — more invite successors may appear as redirect stubs get resolved.
 
 ## BL-3 — Denylist for removed channels so the harvest does not bring them back
@@ -98,7 +98,7 @@ next run. The old `dead` group was silently acting as a denylist; deleting it re
   denylisted channels (with their `sources`) from an existing list.
 - `extract-telegram-links.mjs` loads `evidence/removed-channels.json` by default (override with `--denylist FILE`)
   and prints how many links were filtered.
-- Documented in `README.md`, `docs/channel-classification.md` and `evidence/README.md`;
+- Documented in `README.md`, `docs/manuals/channel-classification.md` and `evidence/README.md`;
   5 new tests cover skipping, stripping, alias matching, the file format, and the no-provenance
   regression (`jobsdevby` used to be silently deleted because its `sources` array was empty).
 
@@ -106,7 +106,7 @@ next run. The old `dead` group was silently acting as a denylist; deleting it re
 
 - Re-running `extract-telegram-links` against the old sources does not re-add any denylisted URL.
 - The denylist survives a re-scan and is documented in `evidence/README.md` and
-  `docs/channel-classification.md`.
+  `docs/manuals/channel-classification.md`.
 - Tests cover "harvested link on the denylist is skipped".
 - `README.md`, `usage()` and the contract tests are updated if the user-visible list behavior changes.
 

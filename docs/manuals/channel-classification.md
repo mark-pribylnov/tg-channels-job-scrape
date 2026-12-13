@@ -205,7 +205,7 @@ keep invite-only channels out until BL-2 lands.
 | `evidence/removed-channels.json` | Removed channels; harvest skips them and strips them from the list |
 | `evidence/kept-channels.json` | Reviewed non-job channels kept as job sources; `generate-drop-list.mjs` reads their `keep` verdicts |
 | `docs/DONE.md` | Completed backlog items (BL-1, …) moved out of `BACKLOG.md` |
-| `docs/channel-review.md` | Keep/drop review: rule, evidence, verdicts, human gate |
+| `docs/manuals/channel-review.md` | Keep/drop review: rule, evidence, verdicts, human gate |
 | `channels.example.json` | Minimal role-grouped example |
 | `evidence/channels-by-role.json` | Per-channel role, confidence, evidence, sources |
 | `evidence/channels-audit.md` | Aggregate verification report |

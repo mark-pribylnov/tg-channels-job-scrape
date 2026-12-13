@@ -95,7 +95,7 @@ notepad channels.json
 
 Старый список с разбивкой по источникам сохранён в `evidence/channel-sources.json` — это справочник для сверки, команды его не читают.
 
-Методология, правила ролей и команды пересборки — в `docs/channel-classification.md`.
+Методология, правила ролей и команды пересборки — в `docs/manuals/channel-classification.md`.
 
 Принимается только JSON. Файлы .txt не читаются. Каждый элемент — ссылка вида
 `https://t.me/имя`; подходят `workvc`, `@workvc`, `t.me/workvc` и полная ссылка.
@@ -524,8 +524,8 @@ node start.mjs workayte all --fresh
 | `evidence/channels-audit.md` | аудит полноты и live spot-check |
 | `evidence/channels_check.json` | live-проверка всех ссылок (working/dead) |
 | `evidence/channel-sources.json` | старый список с разбивкой по источникам (справочник) |
-| `docs/channel-classification.md` | методология, правила ролей и пересборка |
-| `docs/channel-review.md` | как проверить канал и решить, оставить его или удалить |
+| `docs/manuals/channel-classification.md` | методология, правила ролей и пересборка |
+| `docs/manuals/channel-review.md` | как проверить канал и решить, оставить его или удалить |
 | `scripts/fetch-channel-previews.mjs` | кэш публичных превью для классификатора |
 | `scripts/check-channels.mjs` | live-проверка ссылок |
 | `scripts/classify-channels.mjs` | классификация каналов по ролям |

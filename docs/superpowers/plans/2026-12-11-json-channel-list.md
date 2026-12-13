@@ -366,5 +366,5 @@ git commit -m "docs: describe the JSON-only channel list"
 - The legacy `{ source, channels }` merge behavior is unchanged; new tests cover both modes.
 - `evidence/channel-sources.json` preserves the previous source-grouped list for reference.
 - `evidence/` contains the proof artifacts; `start.mjs` does not read them.
-- Maintenance tooling lives in `scripts/`; methodology is in `docs/channel-classification.md`.
+- Maintenance tooling lives in `scripts/`; methodology is in `docs/manuals/channel-classification.md`.
 

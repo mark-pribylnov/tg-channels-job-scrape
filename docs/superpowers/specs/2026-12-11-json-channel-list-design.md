@@ -106,6 +106,6 @@ The `source` field of that console output is irrelevant and is ignored.
 - `evidence/` holds the proof artifacts (`channels-by-role.json`, `channels-audit.md`, `channels_check.json`, `channel-sources.json`); they are not runtime inputs.
 - `evidence/README.md` explains what each artifact proves and how to inspect it.
 - Tooling lives in `scripts/fetch-channel-previews.mjs`, `scripts/check-channels.mjs`, `scripts/classify-channels.mjs`, `scripts/audit-channels.mjs`.
-- `docs/channel-classification.md` documents the taxonomy, confidence rules, overrides, dead-link rule and refresh commands.
+- `docs/manuals/channel-classification.md` documents the taxonomy, confidence rules, overrides, dead-link rule and refresh commands.
 - The example JSON now demonstrates the role-grouped shape.
 - Tests cover role-aware merges, source replacement, pruning orphan channels, new-channel classification and URL aliases.
