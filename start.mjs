@@ -29,6 +29,7 @@ import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex }
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
+import { decodeEntities, toPlainText } from './scripts/post-links.mjs';
 
 const DEFAULT_DELAY = 800;
 const HEADERS = {
@@ -427,30 +428,6 @@ function parseArgs(argv) {
 
 // ---------- HTML -> data ----------
 
-function decodeEntities(s) {
-  return s
-    .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16)))
-    .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(Number(dec)))
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&');
-}
-
-function toPlainText(html) {
-  return decodeEntities(
-    html
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<\/(p|div)>/gi, '\n')
-      .replace(/<[^>]+>/g, ''),
-  )
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
-
 function parsePosts(html) {
   const posts = [];
   for (const block of html.split('js-widget_message_wrap').slice(1)) {
@@ -480,7 +457,17 @@ function parsePosts(html) {
         .filter((h) => /^(https?:|tg:)/i.test(h)),
     )];
 
-    posts.push({ id: Number(id), iso, text, views, reactions, media, links });
+    // Anchor text per href, so link selection can tell «Откликнуться» from
+    // «Читать». `links` keeps its shape and order.
+    const linkTexts = {};
+    for (const m of raw.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+      const href = decodeEntities(m[1]);
+      if (/^(https?:|tg:)/i.test(href) && !(href in linkTexts)) {
+        linkTexts[href] = toPlainText(m[2]).trim();
+      }
+    }
+
+    posts.push({ id: Number(id), iso, text, views, reactions, media, links, linkTexts });
   }
   return posts;
 }
@@ -1564,6 +1551,7 @@ export {
   resolveWindow,
   readChannelList,
   ONE_MODE_ERROR,
+  parsePosts,
   pickRunFolder,
   pickBase,
   removePartials,
