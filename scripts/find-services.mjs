@@ -3,15 +3,63 @@
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractCandidates, parseResultDump, serviceKey, slugifyServiceId } from './services-signals.mjs';
+import { extractCandidates, parseResultDump, serviceKey, slugifyServiceId, botHandle, normalizeServiceUrl } from './services-signals.mjs';
 import { classifyPost } from './job-filter.mjs';
 import { CATEGORIES, REGISTRY_PATH, loadRegistry, validateRegistry } from './services-registry.mjs';
+
+const DENYLIST_PATH = fileURLToPath(new URL('../evidence/removed-services.json', import.meta.url));
+
+// A separate list of what is not a service, the same idea as
+// evidence/removed-channels.json for channels: the miner skips these hosts and
+// bot handles, so a rejected site never comes back in the next batch.
+export function validateDenylist(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || !Array.isArray(data.removed)) {
+    return ['removed-services: expected an object with a removed array'];
+  }
+  const seen = new Set();
+  for (const item of data.removed) {
+    if (!item || (item.kind !== 'host' && item.kind !== 'bot')) {
+      errors.push(`removed-services: unknown kind ${item?.kind}`);
+      continue;
+    }
+    const value = String(item.value ?? '').trim().toLowerCase();
+    if (!value) errors.push(`removed-services: ${item.kind} without a value`);
+    if (!String(item.reason ?? '').trim()) errors.push(`removed-services: ${item.value} without a reason`);
+    const key = `${item.kind}:${value}`;
+    if (seen.has(key)) errors.push(`removed-services: duplicate ${key}`);
+    seen.add(key);
+  }
+  return errors;
+}
+
+export function applyDenylist(candidates, denylist) {
+  const hosts = new Set();
+  const bots = new Set();
+  for (const item of denylist?.removed ?? []) {
+    const value = String(item?.value ?? '').trim();
+    if (!value) continue;
+    if (item.kind === 'bot') bots.add(value.replace(/^@/, '').toLowerCase());
+    else hosts.add(value.toLowerCase());
+  }
+  return candidates.filter((candidate) => {
+    if (candidate.kind === 'bot') {
+      const handle = botHandle(candidate.url)?.toLowerCase();
+      return !(handle && bots.has(handle));
+    }
+    const normalized = normalizeServiceUrl(candidate.url);
+    if (!normalized) return true;
+    const host = new URL(normalized).hostname;
+    return ![...hosts].some((denied) => host === denied || host.endsWith(`.${denied}`));
+  });
+}
 
 export function parseArgs(argv) {
   const out = {
     channels: '.cache/channels-raw.json',
     results: 'results',
     registry: REGISTRY_PATH,
+    denylist: DENYLIST_PATH,
     sample: 0,
     out: '',
     dryRun: false,
@@ -26,6 +74,7 @@ export function parseArgs(argv) {
     if (arg === '--channels') out.channels = value();
     else if (arg === '--results') out.results = value();
     else if (arg === '--registry') out.registry = value();
+    else if (arg === '--denylist') out.denylist = value();
     else if (arg === '--sample') out.sample = Number(value());
     else if (arg === '--out') out.out = value();
     else if (arg === '--dry-run') out.dryRun = true;
@@ -193,7 +242,17 @@ export async function main(argv = process.argv.slice(2)) {
     }));
   }
 
-  const merged = mergeCandidates(registry, candidates);
+  const denylist = await readJson(resolve(args.denylist));
+  if (denylist) {
+    const denylistErrors = validateDenylist(denylist);
+    if (denylistErrors.length) {
+      for (const error of denylistErrors) console.error(`  ${error}`);
+      throw new Error(`список непригодных сервисов не прошёл проверку: ${denylistErrors.length}`);
+    }
+  }
+
+  const filtered = applyDenylist(candidates, denylist);
+  const merged = mergeCandidates(registry, filtered);
   const result = merged.registry;
   const errors = validateRegistry(result);
   if (errors.length) {
@@ -206,7 +265,7 @@ export async function main(argv = process.argv.slice(2)) {
     await writeFile(registryFile, `${JSON.stringify(result, null, 2)}\n`, 'utf8');
   }
 
-  console.log(`каналов: ${channelCount}, кандидатов: ${candidates.length}, новых: ${merged.added}, дополнено: ${merged.updated}`);
+  console.log(`каналов: ${channelCount}, кандидатов: ${filtered.length}, новых: ${merged.added}, дополнено: ${merged.updated}`);
 
   if (args.sample > 0) {
     const rows = result.services.filter((s) => s.status === 'candidate').slice(0, args.sample);

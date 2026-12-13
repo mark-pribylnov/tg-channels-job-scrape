@@ -690,6 +690,7 @@ node start.mjs --list channels.json --jobs-only
 | `channels.example.json`                  | образец формата JSON-списка каналов                                                         |
 | `channels.json`                          | список каналов, сгруппированный по ролям                                                    |
 | `evidence/removed-channels.json`         | удалённые каналы: сборщик их пропускает и вычищает из списка                                |
+| `evidence/removed-services.json`         | сервисы, которые не подходят: майнер пропускает эти хосты и ботов                          |
 | `evidence/kept-channels.json`            | проверенные каналы, оставленные несмотря на невакансийный тип: вердикты `keep`              |
 | `POST-CV-HERE.md`                        | где опубликовать своё резюме: каналы, чаты, боты                                            |
 | `docs/DONE.md`                           | завершённые пункты бэклога (BL-1 и следующие): решения, доказательства, acceptance criteria |

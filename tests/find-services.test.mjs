@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, readFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { mergeCandidates } from '../scripts/find-services.mjs';
+import { mergeCandidates, applyDenylist, validateDenylist } from '../scripts/find-services.mjs';
 
 const base = () => ({
   version: 1,
@@ -104,4 +104,30 @@ test('the CLI ignores company links inside vacancy posts but keeps posting bots'
   const written = JSON.parse(await readFile(registry, 'utf8'));
   assert.ok(!written.services.some((s) => s.url.includes('company.test')));
   assert.ok(written.services.some((s) => s.url === 'https://t.me/jobs_bot'));
+});
+
+test('the denylist drops a whole host and a bot handle, keeps the rest', () => {
+  const kept = candidate({ key: 'web:kept.test', url: 'https://kept.test' });
+  const deniedHost = candidate({ key: 'web:apex.ru', url: 'https://apex.ru' });
+  const deniedBot = candidate({ key: 'bot:dead_bot', kind: 'bot', url: 'https://t.me/dead_bot', name: '@dead_bot' });
+  const out = applyDenylist([deniedHost, deniedBot, kept], {
+    removed: [
+      { kind: 'host', value: 'apex.ru', reason: 'магазин' },
+      { kind: 'bot', value: 'Dead_Bot', reason: 'мёртвый' },
+    ],
+  });
+  assert.deepEqual(out.map((c) => c.url), ['https://kept.test']);
+  assert.equal(applyDenylist([kept], {}).length, 1);
+});
+
+test('validateDenylist rejects a bad kind, an empty value and a missing reason', () => {
+  assert.deepEqual(validateDenylist({ removed: [{ kind: 'host', value: 'apex.ru', reason: 'магазин' }] }), []);
+  assert.match(validateDenylist({}).join('\n'), /removed array/);
+  assert.match(validateDenylist({ removed: [{ kind: 'car', value: 'x', reason: 'y' }] }).join('\n'), /unknown kind/);
+  assert.match(validateDenylist({ removed: [{ kind: 'host', value: '', reason: 'y' }] }).join('\n'), /without a value/);
+  assert.match(validateDenylist({ removed: [{ kind: 'bot', value: 'x', reason: '' }] }).join('\n'), /without a reason/);
+  assert.match(validateDenylist({ removed: [
+    { kind: 'host', value: 'apex.ru', reason: 'a' },
+    { kind: 'host', value: 'APEX.RU', reason: 'b' },
+  ] }).join('\n'), /duplicate/);
 });

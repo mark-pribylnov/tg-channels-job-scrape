@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from './services-registry.mjs';
+import { validateDenylist } from './find-services.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const HUMAN_TTL_DAYS = 180;
@@ -21,6 +22,12 @@ export async function main() {
   }
 
   errors.push(...validateRegistry(registry));
+
+  try {
+    errors.push(...validateDenylist(JSON.parse(await readFile(join(ROOT, 'evidence/removed-services.json'), 'utf8'))));
+  } catch (error) {
+    errors.push(`evidence/removed-services.json: ${error.message}`);
+  }
 
   let current = '';
   try {
