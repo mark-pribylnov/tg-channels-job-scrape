@@ -144,9 +144,30 @@
         }
       ],
       "checked": "",
-      "autoChecked": "2026-12-13",
+      "autoChecked": "",
       "status": "rejected",
-      "statusReason": "сайт компании (платформа для мобильных игр)"
+      "statusReason": "сайт компании-работодателя"
+    },
+    {
+      "id": "agima-ru",
+      "name": "agima.ru",
+      "kind": "website",
+      "url": "https://agima.ru",
+      "category": "interview",
+      "what": "AGIMA — ваш надежный партнер в цифровой трансформации. Мы предлагаем комплексные решения для бизнеса, которые помогают достигать новых высот. Присоединяйтесь к числу успешных компаний, которые доверя…",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "myresume_ru",
+          "foundIn": "post #15438",
+          "snippet": "Team Lead Fullstack-разработчик в AGIMA 💰По итогам собеседования 📌Условия и бонусы: Фултайм, удаленно. 📌Наши ожидания: – От 5 лет опыта разработки. – Подтвер…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "сайт компании-работодателя"
     },
     {
       "id": "ai-stanford-edu-stanford-ai-courses",
@@ -166,8 +187,29 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "курсы, не сервис поиска работы"
+    },
+    {
+      "id": "aimindset-org",
+      "name": "aimindset.org",
+      "kind": "website",
+      "url": "https://aimindset.org",
+      "category": "ai-search",
+      "what": "мы проводим образовательные лаборатории, создаем платформу, продукты, сообщество и спец проекты. это среда для тех, кто исследует возможности AI и хочет сохранить авторство, внимание и собственный р…",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "zarubezhom_jobs",
+          "foundIn": "post #4449",
+          "snippet": "Product Marketing Manager в AI Mindset Ребята активно ищут 🔥 📍Remote 💸€3000 💎3+ лет в продуктовом маркетинге, growth или performance, опыт продвижения образ…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "образовательное сообщество, не про найм"
     },
     {
       "id": "aiscout-mellow-io-l",
@@ -187,8 +229,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "пустой сайт без содержимого"
     },
     {
       "id": "amplifyarts-org-events-blog-ac-call",
@@ -208,8 +250,50 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "не сервис поиска работы"
+    },
+    {
+      "id": "apex-ru",
+      "name": "apex.ru",
+      "kind": "website",
+      "url": "https://apex.ru",
+      "category": "boards",
+      "what": "Купить запчасти для автомобилей оптом и в розницу, круглосуточно. Подбор запчастей в каталогах и помощь онлайн менеджеров.",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "progjob",
+          "foundIn": "post #66086",
+          "snippet": "Требуется «Руководитель автосервиса (слесарного)» (Санкт-Петербург) Компания «APEX.RU» ищет хорошего специалиста на вакансию «Руководитель автосервиса (слесарно…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "магазин автозапчастей"
+    },
+    {
+      "id": "artworkout-app",
+      "name": "artworkout.app",
+      "kind": "website",
+      "url": "https://artworkout.app",
+      "category": "other",
+      "what": "Unlike videos, ArtWorkout is interactive. We give you instant feedback on your accuracy and guide your hand, so you don't have to constantly pause or rewind.",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "zarubezhom_jobs",
+          "foundIn": "post #4447",
+          "snippet": "QA Manual Engineer with Automation Experience в ArtWorkout 📍Remote 💎2–3 года опыта в области мобильного и/или веб-тестирования, XCUITest, Espresso, Playwright…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "приложение для рисования"
     },
     {
       "id": "asp-net",
@@ -263,7 +347,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "2026-12-13",
+      "autoChecked": "",
       "status": "rejected",
       "statusReason": "ASP.NET — фреймворк, упомянут в тексте вакансии"
     },
@@ -290,8 +374,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "продукт для перевода речи, не поиск работы"
     },
     {
       "id": "bbc-co-uk-learningenglish",
@@ -311,8 +395,81 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "обучение английскому, не сервис поиска работы"
+    },
+    {
+      "id": "bellintegrator-ru",
+      "name": "bellintegrator.ru",
+      "kind": "website",
+      "url": "https://bellintegrator.ru",
+      "category": "other",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "myresume_ru",
+          "foundIn": "post #15494",
+          "snippet": "Автотестировщик (TypeScript) в Bell Integrator 💰150 000 ₽ – 180 000 ₽ на руки 📌Условия и бонусы: Фултайм, удаленно из РФ. 📌Наши ожидания: – Опыт автоматизаци…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "сайт компании-работодателя"
+    },
+    {
+      "id": "blasfora-cy",
+      "name": "blasfora.cy",
+      "kind": "website",
+      "url": "https://blasfora.cy",
+      "category": "other",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "cyithr",
+          "foundIn": "post #20331",
+          "snippet": "#vacancy #Cyprus #Paphos #SysAdmin #Windows BLASFORA HOLDINGS LTD ищет молодых системных администраторов L2! 📍 Пафос, Кипр - работа в офисе 💰 До $5000 на меся…"
+        },
+        {
+          "channel": "cyithr",
+          "foundIn": "post #20455",
+          "snippet": "#vacancy #Cyprus #Paphos #SysAdmin #Windows BLASFORA HOLDINGS LTD ищет молодых системных администраторов L2! 📍 Пафос, Кипр - работа в офисе 💰 До $5000 на меся…"
+        },
+        {
+          "channel": "jobs_in_it_remoute",
+          "foundIn": "post #39502",
+          "snippet": "Новая вакансия 👇👇👇👇👇 #vacancy #Cyprus #Paphos #SysAdmin #Windows BLASFORA HOLDINGS LTD ищет молодых системных администраторов L2! 📍 Пафос, Кипр - работа в…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "сайт компании-работодателя"
+    },
+    {
+      "id": "blist-bet",
+      "name": "blist.bet",
+      "kind": "website",
+      "url": "https://blist.bet",
+      "category": "resume",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "javascript_jobs_feed",
+          "foundIn": "post #45944",
+          "snippet": "🔥 Резюме Frontend-разработчик (Vue.js / Nuxt.js / React) от @ceo_kaizen, от $2 000, удалённо, полная занятость ⭐ Поднял производительность с 17% до 80% на Диви…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "не открывается; не сервис поиска работы"
     },
     {
       "id": "boardoutsource-com",
@@ -332,8 +489,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "биржа заказов, а не вакансий; страница не открывается"
     },
     {
       "id": "boosty-to-nobordersabroad",
@@ -387,9 +544,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "2026-12-13",
+      "autoChecked": "",
       "status": "rejected",
-      "statusReason": "Boosty — платформа донатов, не сервис поиска работы"
+      "statusReason": "Boosty — платформа донатов"
     },
     {
       "id": "boosty-to-vvvaaaccc",
@@ -409,8 +566,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Boosty — платформа донатов"
     },
     {
       "id": "bot-adtgassetsbot",
@@ -430,8 +587,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "мёртвый бот, не отвечает"
     },
     {
       "id": "bot-bloconomicabot",
@@ -451,8 +608,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот с вопросами, не сервис"
     },
     {
       "id": "bot-boardoutsourcebot",
@@ -472,8 +629,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот для зарубежного рынка на английском"
     },
     {
       "id": "bot-brain-drain-feedback-bot",
@@ -493,18 +650,18 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот обратной связи"
     },
     {
       "id": "bot-cryptojobslistbot",
       "name": "@CryptoJobsListBot",
       "kind": "bot",
       "url": "https://t.me/CryptoJobsListBot",
-      "category": "community",
-      "what": "",
+      "category": "boards",
+      "what": "Бот проекта CryptoJobsList: свежие вакансии в крипте и web3",
       "price": "",
-      "language": "ru",
+      "language": "en",
       "sources": [
         {
           "channel": "cryptojobslist",
@@ -512,9 +669,9 @@
           "snippet": "Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume ✅ https://cjl.ist/post-jobs ← post jobs 📝 https://CryptoJobsList.com ← all jobs"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -523,7 +680,7 @@
       "kind": "bot",
       "url": "https://t.me/Design_rabota_vacansy_bot",
       "category": "posting",
-      "what": "",
+      "what": "Размещение резюме и вакансий для дизайнеров",
       "price": "",
       "language": "ru",
       "sources": [
@@ -533,9 +690,9 @@
           "snippet": "Лучший канал с вакансиями для дизайнеров. 💥 Найдите работу дизайнеров в нашем канале&#33; ➡️ Размещение вакансий и резюме: @Design_rabota_vacansy_bot ➡️ Реклама в канале: @Design_reklama_bot"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -556,8 +713,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот для рекламы"
     },
     {
       "id": "bot-digitaltenderbot",
@@ -565,7 +722,7 @@
       "kind": "bot",
       "url": "https://t.me/digitaltenderbot",
       "category": "posting",
-      "what": "",
+      "what": "Бесплатное размещение вакансий в канале @digitaltender: разовая, проектная и постоянная удалённая работа",
       "price": "",
       "language": "ru",
       "sources": [
@@ -575,9 +732,9 @@
           "snippet": "абота для фрилансеров РАЗМЕЩЕНИЕ БЕСПЛАТНО&#33; Разместить объявление: @digitaltenderbot Реклама https://telega.in/c/digitaltender Чат: @digitaltalks Блэклист: @digitalblacklist Вакансии в штат @seoh…"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -585,8 +742,8 @@
       "name": "@EmbeddedWorkBot",
       "kind": "bot",
       "url": "https://t.me/EmbeddedWorkBot",
-      "category": "boards",
-      "what": "",
+      "category": "posting",
+      "what": "Публикация вакансий для электронщиков и разработчиков встраиваемых систем",
       "price": "",
       "language": "ru",
       "sources": [
@@ -596,9 +753,9 @@
           "snippet": "Вакансии для embedded-разработчиков и IT события. Бесплатно публикуем ваши вакансии —> Правила: https://t.me/rabotaembedded/1353 Бот для запроса на публикацию вакансий: @EmbeddedWorkBot"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -619,8 +776,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "мёртвый бот, не отвечает"
     },
     {
       "id": "bot-exploitex-bot",
@@ -640,8 +797,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот для рекламы"
     },
     {
       "id": "bot-fastcodeim-bot",
@@ -661,8 +818,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "медленный бот, нельзя разместить вакансию; канал постит раз в две недели"
     },
     {
       "id": "bot-feedback-2-bot",
@@ -682,8 +839,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот обратной связи"
     },
     {
       "id": "bot-find-dream-offer-bot",
@@ -703,8 +860,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "нельзя разместить резюме, только смотреть вакансии; связанный канал не постит год"
     },
     {
       "id": "bot-gamedevhr-bot",
@@ -712,7 +869,7 @@
       "kind": "bot",
       "url": "https://t.me/gamedevHR_bot",
       "category": "posting",
-      "what": "",
+      "what": "Публикация вакансий и резюме для gamedev в канале @gamedevjob",
       "price": "",
       "language": "ru",
       "sources": [
@@ -722,9 +879,9 @@
           "snippet": "Разместить вакансию/резюме: @gamedevHR_bot (оплата и продвижение доступны через бот) Важно: размещаем только коммерческие вакансии. Купить рекламу: @unreal_alesia (работаем официально, ставим маркиро…"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -745,16 +902,16 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "описание пустое, назначение бота не подтверждено"
     },
     {
       "id": "bot-getclient-tg-bot",
       "name": "@GetClient_TG_bot",
       "kind": "bot",
       "url": "https://t.me/GetClient_TG_bot",
-      "category": "resume",
-      "what": "",
+      "category": "other",
+      "what": "Поиск клиентов фрилансерами",
       "price": "",
       "language": "ru",
       "sources": [
@@ -764,9 +921,9 @@
           "snippet": " по дизайну, а так же резюме от опытных специалистов. • Купить рекламу: https://t.me/+iVfQ8Iyk8Kg0ZTE6 • Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -792,8 +949,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "обучение языкам, не сервис поиска работы"
     },
     {
       "id": "bot-h4companies-bot",
@@ -855,8 +1012,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "украиноязычный сервис, не берём"
     },
     {
       "id": "bot-hexlet-help-bot",
@@ -876,8 +1033,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот поддержки, не поиск работы"
     },
     {
       "id": "bot-internsgo-admin-bot",
@@ -1510,6 +1667,27 @@
       ],
       "checked": "2026-12-13",
       "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "bot-resume-help-bot",
+      "name": "@Resume_help_bot",
+      "kind": "bot",
+      "url": "https://t.me/Resume_help_bot",
+      "category": "resume",
+      "what": "Помогает фрилансерам составить резюме для предложения своих услуг",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": null,
+          "foundIn": "chat (manual)",
+          "snippet": "пользователь предложил бота: @Resume_help_bot"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "2026-12-13",
       "status": "verified",
       "statusReason": null
     },
