@@ -37,16 +37,18 @@ checked, not remembered by the next session.
 
 - Write user-facing docs in Russian, in the existing README voice; keep an English term only
   where it is the normal word (API, бот, канал), otherwise translate it. `README.md` and every
-  file under `docs/manuals/` are user-facing and follow this rule.
+  file under `docs/manuals/` are user-facing and follow this rule, except the reference copies
+  `<name>.en.md`.
 - Keep command examples copy-pasteable and show the real syntax.
 - Never document behavior that does not exist; never ship a command or option that the
   docs do not mention.
 - Prefer a plain description over an invented metaphor; a file or flag is named after what it does.
 - For invites and channels kept for later, say «unread» / «not read yet»; never use a car metaphor.
 - On first use of a technical term, define it in one clause.
-- Each Russian manual in `docs/manuals/` keeps an English counterpart `<name>.en.md` for
-  reference, and the Russian file is the current one: when behavior changes, update the Russian
-  file first and let the English one follow.
+- Each manual in `docs/manuals/` that was translated from English keeps its English original
+  as `<name>.en.md` for reference; `job-filter.md` was written in Russian and has no such copy.
+  The Russian file is the current one: when behavior changes, update it first and let the
+  English copy follow.
 - When the user says they do not understand, use the `explain-plainly` skill (`.opencode/skills/explain-plainly/SKILL.md`).
 
 ## Parallel development: one feature per worktree
