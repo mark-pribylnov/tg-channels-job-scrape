@@ -1,5 +1,5 @@
-// Page parser and profile rules for scripts/check-channels.mjs.
-// Pure functions only: no network, no filesystem and no process state.
+// Page parser, profile rules and orchestration for scripts/check-channels.mjs.
+// No network, no filesystem and no process state: fetch and sleep are injected.
 
 export const STATUS = Object.freeze({
   OK: 'OK',
@@ -95,4 +95,242 @@ export function classifyProfile(url, page) {
     return null;
   }
   return { status: STATUS.UNVERIFIED, reason: 'unexpected page' };
+}
+
+const TELEGRAM_HOSTS = new Set(['t.me', 'telegram.me', 'telegram.dog']);
+
+// Fetch results are only trusted from Telegram itself: a redirect elsewhere is
+// an error page, not a dead channel.
+function isTelegramHost(finalUrl) {
+  try {
+    const host = new URL(finalUrl).hostname.replace(/^www\./i, '').toLowerCase();
+    return TELEGRAM_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+}
+
+function buildRow(url, { httpStatus, finalUrl, page, status, reason, contactCheck }) {
+  const row = {
+    url,
+    checked_url: url,
+    http_status: httpStatus ?? 0,
+    final_url: finalUrl || url,
+    status,
+    reason,
+    title: page ? page.title : '',
+    extra: page && page.extra ? page.extra : null,
+  };
+  if (page && page.description) row.description = page.description;
+  if (page && page.action) row.action = page.action;
+  if (page && page.pageTitle) row.page_title = page.pageTitle;
+  if (contactCheck) row.contact_check = contactCheck;
+  return row;
+}
+
+// Retries a thrown request and an unresolved Contact page, then classifies the
+// last page so a permanently missing username is still reported.
+async function getProfileWithRetry(url, { getPage, sleep, retryCount, retryDelay }) {
+  const attempts = Math.max(1, Number(retryCount) || 0);
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const last = attempt + 1 >= attempts;
+    const wait = () => sleep(retryDelay * (attempt + 1));
+    let fetched;
+    try {
+      fetched = await getPage(url);
+    } catch (error) {
+      if (last) return { error };
+      await wait();
+      continue;
+    }
+    const page = readPage(fetched.html || '');
+    const verdict = classifyProfile(url, page);
+    const retryable =
+      verdict === null ||
+      (classifyKind(url) === 'invite' && verdict.reason === 'invalid/expired invite link');
+    if (retryable && !last) {
+      await wait();
+      continue;
+    }
+    return { fetched, page, verdict };
+  }
+  return { error: new Error('no attempt was made') };
+}
+
+// Confirms a Contact page against the public feed. The feed is the only page
+// that shows whether the handle exists; a failure to read it proves nothing.
+async function probePreview(url, { getPage, sleep, previewDelay }) {
+  const target = previewUrl(url);
+  if (!target) return 'error';
+  await sleep(previewDelay);
+  let fetched;
+  try {
+    fetched = await getPage(target);
+  } catch {
+    return 'error';
+  }
+  const httpStatus = fetched.httpStatus ?? 0;
+  if (httpStatus < 200 || httpStatus >= 300) return 'error';
+  if (!isTelegramHost(fetched.finalUrl || target)) return 'error';
+  const page = readPage(fetched.html || '');
+  if (page.isView || page.isPreview) return 'alive';
+  if (page.isContact) return 'missing';
+  return 'error';
+}
+
+export async function checkChannel(
+  url,
+  { getPage, sleep, retryCount = 4, retryDelay = 1200, previewDelay = 1200 } = {},
+) {
+  const result = await getProfileWithRetry(url, { getPage, sleep, retryCount, retryDelay });
+
+  if (result.error) {
+    return buildRow(url, {
+      httpStatus: 0,
+      finalUrl: url,
+      page: null,
+      status: STATUS.UNVERIFIED,
+      reason: `fetch failed: ${result.error.message}`,
+    });
+  }
+
+  const { fetched, page, verdict } = result;
+  const httpStatus = fetched.httpStatus ?? 0;
+  const finalUrl = fetched.finalUrl || url;
+
+  if (httpStatus < 200 || httpStatus >= 300) {
+    return buildRow(url, {
+      httpStatus,
+      finalUrl,
+      page,
+      status: STATUS.UNVERIFIED,
+      reason: `http ${httpStatus}`,
+    });
+  }
+  if (!isTelegramHost(finalUrl)) {
+    return buildRow(url, {
+      httpStatus,
+      finalUrl,
+      page,
+      status: STATUS.UNVERIFIED,
+      reason: 'unexpected page',
+    });
+  }
+  if (verdict) {
+    return buildRow(url, {
+      httpStatus,
+      finalUrl,
+      page,
+      status: verdict.status,
+      reason: verdict.reason,
+    });
+  }
+
+  const preview = await probePreview(url, { getPage, sleep, previewDelay });
+  const contactCheck = { preview, recheck: null };
+  if (preview === 'alive') {
+    return buildRow(url, {
+      httpStatus,
+      finalUrl,
+      page,
+      status: STATUS.OK,
+      reason: 'public (contact page, preview confirms)',
+      contactCheck,
+    });
+  }
+  if (preview === 'missing') {
+    return buildRow(url, {
+      httpStatus,
+      finalUrl,
+      page,
+      status: STATUS.BROKEN,
+      reason: 'username does not exist',
+      contactCheck,
+    });
+  }
+  return buildRow(url, {
+    httpStatus,
+    finalUrl,
+    page,
+    status: STATUS.UNVERIFIED,
+    reason: 'unverified-contact',
+    contactCheck,
+  });
+}
+
+const RECHECK_CONTACT = {
+  [STATUS.OK]: 'alive',
+  [STATUS.BROKEN]: 'missing',
+  [STATUS.UNVERIFIED]: 'error',
+};
+
+// Rechecks everything that is not OK once more before the result is written.
+// A row keeps its first source and URL; only the verdict fields move.
+export async function recheckRows(
+  rows,
+  { getPage, sleep, recheckDelay = 5000, betweenDelay = 1000, log = () => {} } = {},
+) {
+  const suspects = rows.filter(
+    (row) => row.status === STATUS.BROKEN || row.status === STATUS.UNVERIFIED,
+  );
+  if (suspects.length === 0) return;
+
+  await sleep(recheckDelay);
+  for (let index = 0; index < suspects.length; index += 1) {
+    const row = suspects[index];
+    const again = await checkChannel(row.url, { getPage, sleep });
+    const hadContact = row.contact_check !== undefined;
+
+    for (const field of [
+      'status',
+      'title',
+      'extra',
+      'http_status',
+      'final_url',
+      'description',
+      'action',
+      'page_title',
+    ]) {
+      if (again[field] === undefined) delete row[field];
+      else row[field] = again[field];
+    }
+    if (hadContact) {
+      row.contact_check = {
+        preview: row.contact_check.preview,
+        recheck: RECHECK_CONTACT[again.status] || 'error',
+      };
+    }
+    row.reason =
+      hadContact && again.status === STATUS.OK
+        ? 'public (contact page, recheck confirms)'
+        : again.reason;
+    row.recheck = { status: again.status, reason: again.reason };
+    log(`RECHECK ${row.status} ${row.url} | ${row.reason}`);
+    if (index + 1 < suspects.length) await sleep(betweenDelay);
+  }
+}
+
+export function summarize(rows) {
+  const summary = {
+    total: rows.length,
+    ok: 0,
+    broken: 0,
+    unverified: 0,
+    rechecked: 0,
+    recheckedOk: 0,
+    recheckedBroken: 0,
+    recheckedUnverified: 0,
+  };
+  for (const row of rows) {
+    if (row.status === STATUS.OK) summary.ok += 1;
+    else if (row.status === STATUS.BROKEN) summary.broken += 1;
+    else if (row.status === STATUS.UNVERIFIED) summary.unverified += 1;
+    if (row.recheck) {
+      summary.rechecked += 1;
+      if (row.recheck.status === STATUS.OK) summary.recheckedOk += 1;
+      else if (row.recheck.status === STATUS.BROKEN) summary.recheckedBroken += 1;
+      else if (row.recheck.status === STATUS.UNVERIFIED) summary.recheckedUnverified += 1;
+    }
+  }
+  return summary;
 }
