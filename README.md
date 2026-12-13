@@ -522,6 +522,7 @@ node start.mjs workayte all --fresh
 | `evidence/kept-channels.json` | проверенные каналы, оставленные несмотря на невакансийный тип: вердикты `keep` |
 | `POST-CV-HERE.md` | где опубликовать своё резюме: каналы, чаты, боты |
 | `docs/DONE.md` | завершённые пункты бэклога (BL-1 и следующие): решения, доказательства, acceptance criteria |
+| `docs/comprehension-log.md` | журнал непонятных слов и неудачных переводов: как сказать понятнее |
 | `evidence/` | доказательства классификации и проверки ссылок |
 | `evidence/README.md` | что доказывает каждый файл и как проверять |
 | `evidence/channels-by-role.json` | роль, уверенность, evidence и sources каждого канала |
