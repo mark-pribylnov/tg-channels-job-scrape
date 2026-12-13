@@ -659,6 +659,111 @@ entry states `Закрыто` and `Причина`, and the file still says thes
 
 ---
 
+## BL-6 — Follow external links inside digest posts and fetch the vacancy text
+
+**Status:** done 2026-12-13. Shipped as the opt-in `--links` flag: the outbound vacancy
+links of a post are followed once, the pages are cached under `.cache/post-links/`, and the
+cleaned text is appended to the same post card. Without the flag the dump is unchanged.
+**Added:** 2026-12-13
+
+### Motivation
+
+Some channels that do publish jobs never publish the vacancy body. They post a digest where each
+vacancy is a hyperlink to an external site. `@hcareers_jobs` is the clearest case: «Подборка вакансий
+для продактов и проджект-менеджеров» lists company, role, grade and city, while the description,
+requirements and apply form live behind the link (hh.ru / h.careers). `start.mjs` already extracts
+`links` per post (`start.mjs:413`), but nothing follows them, so the dump is a list of titles
+without the vacancy text. The user asked to track this while reviewing `@hcareers_jobs`
+(2026-12-13): the jobs are posted as links to other websites, and the text behind those links
+should be fetchable.
+
+### Scope
+
+Follow the outbound vacancy links of a post and attach what is behind them (text, resolved URL,
+title) to that post. Not a general-purpose crawler: only links from job posts, only one hop, and a
+whitelist of known boards/ATS unless a custom career page proves worth it.
+
+### Open questions
+
+- **Which links:** all `http(s)` hrefs, or a whitelist (hh.ru, h.careers, LinkedIn, company ATS)?
+  A whitelist is safer but misses custom career pages; a score on the URL can combine both.
+- **Per post or per link:** a digest has N links, each a separate vacancy. Keep one post with a
+  `linked` array, or split it into per-vacancy entries? The digest post must survive either way.
+- **Depth:** one hop only; a board page that links on to the company site is a second hop and out of
+  scope until a case requires it.
+- **Rate limits / robots.txt / ToS:** throttle, cache the fetched text, skip login walls, record
+  403/404/paywall instead of failing the post.
+- **Output contract:** add a «Vacancy links» section (title, final URL, extracted text) to the
+  per-post Markdown; the original post text stays untouched. Same result folders as today.
+- **Text cleanup:** cap the fetched text (e.g. 20k chars), strip nav/boilerplate/footer, keep the
+  apply contact.
+
+### Result
+
+Decisions, all confirmed in the design spec
+(`docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`):
+
+- **Opt-in flag, not a separate script.** `node start.mjs <канал> 100 --links` and
+  `node start.mjs --list channels.json 100 --links` enrich the cards in place;
+  `--links-fresh` ignores the cache and requires `--links`. Without the flag `parseArgs`,
+  `buildMarkdown` and every result file are unchanged.
+- **Whitelist plus a job-signal score.** Known boards and ATS are followed by host + path
+  (`hh.ru/vacancy/<id>`, `h.careers/job/<id>`, Lever, Greenhouse, Ashby, Workable, SmartRecruiters,
+  Teamtailor, Recruitee, LinkedIn `/jobs/view/`, Indeed, Glassdoor, youngjunior, budu.jobs,
+  getmatch, geekjob, rabota/zarplata, superjob). An unknown host is followed only at score ≥ 3
+  (+2 path, +1 host, +1 anchor, +1 post text). `t.me`, shorteners, social profiles and board
+  index/search pages are skipped. There is no per-post link limit: a big digest
+  simply takes longer, one request at a time.
+- **Same card, not a sidecar.** One section `Ссылки-вакансии` after the post text: title, original
+  and final URL, company, city, cleaned page text; failed links are shown with their reason.
+- **One hop, no crawler, no login walls.** A fetched page is never rescanned; 403/404, non-HTML and
+  timeouts are recorded as values, never thrown, and never change the exit code.
+- **Cache.** One JSON file per canonical URL under `.cache/post-links/` (git-ignored), success or
+  failure; a re-run touches no network, `--links-fresh` rewrites the entry.
+- **Text extraction.** JSON-LD `JobPosting` first (covers h.careers and hh.ru), then
+  `main`/`article`/`body` with nav, header, footer and scripts removed; capped at 20 000 characters
+  with `[…обрезано: показаны первые 20000 символов]`.
+
+Code and docs: `scripts/post-links.mjs`, `start.mjs` (`--links`, `--links-fresh`, the card
+section, the per-channel summary), `docs/manuals/post-links.md`, `README.md` §4, §6, §8, §9, §10,
+`usage()`. Tests: `tests/post-links.test.mjs` (18 tests, including the stored `@hcareers_jobs`
+digest fixture and the two real job pages) and the `--links` contract tests in
+`tests/batch-list.test.mjs`.
+
+**Precision was not measured.** BL-6 does not require it; the selection rules were checked against
+the real `@hcareers_jobs` digest (4 concrete vacancies selected, `/search` and `/jobs` skipped) and
+the unit tests, not against a labelled sample of many channels.
+
+### Acceptance criteria
+
+- **Met.** Opt-in: default scraping output is unchanged; link expansion is the explicit `--links`
+  flag, and `buildMarkdown` renders no section without it (test
+  `buildMarkdown adds the section only when links is on`).
+- **Met.** Deterministic post → links → fetched text mapping, cached so a re-run does not
+  re-download (`the first run downloads and the second run is served from cache`; the canonical
+  URL is the cache key).
+- **Met.** Every failed link is reported with a reason and the run continues
+  (`a failed link is reported with a reason and does not stop the others`, `a non-HTML response is
+  recorded, not extracted`, `a cached failure is reported again without a retry`).
+- **Met.** The `@hcareers_jobs` digest is covered by a fixture and tests
+  (`tests/fixtures/hcareers_jobs.html`, `the @hcareers_jobs digest selects only concrete vacancy
+  links`, `parsePosts keeps the anchor text next to every link`).
+- **Met.** `README.md`, `usage()` in `start.mjs` and the usage/README contract tests are updated in
+  the same change (see `AGENTS.md`): `tests/batch-list.test.mjs` pins `--links`, `--links-fresh`,
+  `.cache/post-links`, `до 20 000 символов` and `один переход`.
+
+### Related
+
+- `start.mjs:413` — `links` is already extracted for every post.
+- BL-1 — `@hcareers_jobs` was kept as `service` on the strength of these digest posts.
+- BL-4 — post-level job filtering decides which posts are worth expanding.
+- `@refer_me_it` — keeps full vacancy text in the post, so it does not need this.
+- Spec: `docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`.
+- Plan: `docs/superpowers/plans/2026-12-13-post-link-expansion.md`.
+- Manual: `docs/manuals/post-links.md`.
+
+---
+
 ## BL-8 — Live check false positives: batch `BROKEN` vs. transient Telegram `Contact` page
 
 **Status:** done 2026-12-13. A Contact page is no longer a verdict: `t.me/s/<handle>` confirms the

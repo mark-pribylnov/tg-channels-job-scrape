@@ -107,7 +107,7 @@ git branch -d feature/<name>
 - [ ] The docs listed above are updated, including the counts and dates in
       `evidence/README.md` when channel data changed.
 - [ ] The design or plan status is `approved`, and every open decision is resolved or
-      explicitly gated rather than silently assumed.
+      explicitly marked as needing human approval rather than silently assumed.
 - [ ] Destructive data changes (channel drops, denylist entries) have explicit user
       approval; the procedure is in `docs/manuals/channel-review.md`.
 - [ ] Every finished backlog item has been moved to `docs/DONE.md` and removed from
@@ -123,12 +123,13 @@ still in `channels.json`. While a batch is still being sorted, run it with
 ## Specs and decisions
 
 Every file in `docs/superpowers/specs/` starts with `Status: proposed` or
-`Status: approved` and a short "Decisions and gates" table. A decision that needs the
-human partner (a drop, a destructive data change, a scope change) gets `Status: open` and
-names the gate. Do not implement past an open gate; ask.
+`Status: approved` and a short "Decisions and human approval" table. A decision only
+the human partner can make (a drop, a destructive data change, a scope change) gets
+`Status: open` and names the person who must answer it in the "Human approval / owner"
+column. Do not implement past an open decision; ask.
 
 Write plans from `docs/superpowers/plans/_template.md` and fill in its handoff section:
-worktree, branch, exact commands, expected output and open gates.
+worktree, branch, exact commands, expected output and open decisions.
 
 ## Where the procedures live
 
@@ -143,8 +144,8 @@ worktree, branch, exact commands, expected output and open gates.
 ## Handoffs between sessions
 
 A plan written for another session must be self-contained: the worktree path and branch,
-the exact commands, the expected counts or output, the open decisions and their gate, and
-the files the next agent will touch. Never assume the next session has this conversation,
+the exact commands, the expected counts or output, the open decisions and who must
+approve them, and the files the next agent will touch. Never assume the next session has this conversation,
 the other agent's context, or an uncommitted working tree.
 
 ### Required: a handoff message after plan approval
@@ -170,7 +171,7 @@ Then post these blocks, in this order:
 - **Already done:** commits already in the worktree, so the next session does not redo them.
 - **Start:** the first task number, and `git merge main` if `main` moved.
 - **Commands:** the test, verify and data-refresh commands with their expected output.
-- **Gates:** every open decision, who must answer it, and which task it blocks.
+- **Human approval:** every open decision, who must answer it, and which task it blocks.
 - **Finish:** what "done" looks like — the acceptance line that closes the item.
 
 If the worktree is gone or the branch is already merged, say so instead of handing over a
