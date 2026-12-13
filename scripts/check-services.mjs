@@ -1,0 +1,285 @@
+// Automatic health check for services: the routine maintenance the human must
+// not do. A successful page bumps autoChecked; a hard 404/410/451 twice at
+// least 24h apart means dead; anything else goes to the human list.
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { REGISTRY_PATH, loadRegistry, validateRegistry } from './services-registry.mjs';
+
+export const AUTO_TTL_DAYS = 30;
+export const HUMAN_TTL_DAYS = 180;
+const HARD_STATUSES = new Set([404, 410, 451]);
+const SOFT_404_RE = /(^|\s)(404|not found|domain for sale|for sale|parked)(\s|$)/i;
+const TELEGRAM_CONTACT_RE = /^Telegram:\s*Contact @/i;
+const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+
+const isoDate = (date) => new Date(date).toISOString().slice(0, 10);
+const daysSince = (dateString, now) => {
+  const then = Date.parse(`${dateString}T00:00:00Z`);
+  if (!Number.isFinite(then)) return Infinity;
+  return Math.floor((now.getTime() - then) / 86400000);
+};
+
+export async function defaultFetchText(url) {
+  const response = await fetch(url, {
+    headers: { 'user-agent': UA, 'accept-language': 'ru,en;q=0.8' },
+    redirect: 'follow',
+    signal: AbortSignal.timeout(10000),
+  });
+  const html = await response.text();
+  return { status: response.status, finalUrl: response.url || url, html };
+}
+
+function pageText(html, pattern) {
+  return String(html ?? '').match(pattern)?.[1]?.trim() ?? '';
+}
+
+function inspectHtml(kind, html) {
+  const title = pageText(html, /<title[^>]*>([\s\S]*?)<\/title>/i);
+  const description = pageText(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
+  if (!title) return { ok: false, title, description, reason: 'страница открылась, но заголовок пустой' };
+  if (kind === 'bot' && TELEGRAM_CONTACT_RE.test(title)) {
+    return { ok: false, title, description, reason: 'страница бота выглядит как общая заглушка Telegram: Contact @' };
+  }
+  if (kind !== 'bot' && SOFT_404_RE.test(title)) {
+    return { ok: false, title, description, reason: `страница открылась, но похожа на 404 или заглушку: «${title}»` };
+  }
+  return { ok: true, title, description };
+}
+
+export async function checkServices({
+  registry,
+  cache = {},
+  fetchText = defaultFetchText,
+  now = new Date(),
+  limit = 15,
+  force = false,
+} = {}) {
+  const today = isoDate(now);
+  const next = structuredClone(registry);
+  const nextCache = structuredClone(cache ?? {});
+  const needsHuman = [];
+  let failed = 0;
+
+  const isAllowed = (service) => force || (service.status !== 'dead' && service.status !== 'rejected');
+  const isDue = (service) => force || !service.autoChecked || daysSince(service.autoChecked, now) >= AUTO_TTL_DAYS;
+
+  const queue = next.services.filter((service) => isAllowed(service) && isDue(service)).slice(0, Math.max(0, limit));
+  const outcomes = new Map();
+
+  async function inspect(service) {
+    const key = service.url;
+    const previous = nextCache[key] ?? { failures: [] };
+    try {
+      const page = await fetchText(service.url);
+      const hard = HARD_STATUSES.has(page.status);
+      const html = page.html ?? '';
+
+      if (hard) {
+        const failures = [...(previous.failures ?? []), { at: today, reason: `HTTP ${page.status}` }];
+        nextCache[key] = { ...previous, ok: false, status: page.status, finalUrl: page.finalUrl, failures, lastError: `HTTP ${page.status}` };
+        const confirmed = failures.length >= 2 && Date.parse(`${failures[0].at}T00:00:00Z`) <= now.getTime() - 86400000;
+        return { hard, confirmed, status: page.status, failures, reason: `не открылась: HTTP ${page.status}` };
+      }
+
+      if (page.status < 200 || page.status >= 300) {
+        nextCache[key] = { ...previous, ok: false, status: page.status, finalUrl: page.finalUrl, lastError: `HTTP ${page.status}` };
+        return { hard, confirmed: false, status: page.status, reason: `не открылась: HTTP ${page.status}` };
+      }
+
+      const inspected = inspectHtml(service.kind, html);
+      if (!inspected.ok) {
+        nextCache[key] = { ...previous, ok: false, status: page.status, finalUrl: page.finalUrl, title: inspected.title, description: inspected.description, lastError: inspected.reason };
+        return { hard, confirmed: false, status: page.status, reason: inspected.reason, inspected };
+      }
+
+      nextCache[key] = {
+        ok: true,
+        status: page.status,
+        finalUrl: page.finalUrl,
+        title: inspected.title,
+        description: inspected.description,
+        failures: [],
+        lastError: null,
+        checkedAt: today,
+      };
+      return { hard, confirmed: false, status: page.status, inspected, reason: null };
+    } catch (error) {
+      nextCache[key] = { ...previous, ok: false, lastError: error.message };
+      return { hard: false, confirmed: false, reason: `не удалось открыть: ${error.message}` };
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
+    while (queue.length) {
+      const service = queue.shift();
+      outcomes.set(service.id, await inspect(service));
+    }
+  }));
+
+  for (const service of next.services) {
+    const outcome = outcomes.get(service.id);
+    const reasons = [];
+    const wasPublic = ['verified', 'stale'].includes(service.status);
+
+    if (wasPublic && daysSince(service.checked, now) >= HUMAN_TTL_DAYS) {
+      reasons.push(`больше ${HUMAN_TTL_DAYS} дней с ручной проверки`);
+    }
+
+    if (outcome) {
+      if (outcome.hard && outcome.confirmed) {
+        service.status = 'dead';
+        service.statusReason = `автопроверка: ${outcome.reason} (2 проверки)`;
+      }
+
+      if (outcome.inspected?.ok) {
+        service.autoChecked = today;
+        if (!service.name && outcome.inspected.title) service.name = outcome.inspected.title;
+        if (!service.what && outcome.inspected.description) service.what = outcome.inspected.description;
+      } else {
+        failed++;
+        if (wasPublic && !outcome.confirmed && outcome.reason) reasons.push(outcome.reason);
+      }
+    }
+
+    if (reasons.length) {
+      needsHuman.push({
+        id: service.id,
+        url: service.url,
+        kind: service.kind,
+        status: service.status,
+        checked: service.checked,
+        autoChecked: service.autoChecked,
+        reason: reasons.join('; '),
+        what: service.what,
+      });
+    }
+  }
+
+  return { registry: next, cache: nextCache, needsHuman, checked: outcomes.size, failed };
+}
+
+export function markService(registry, id, { verdict, reason = '', today = new Date() } = {}) {
+  const next = structuredClone(registry);
+  const entry = next.services.find((service) => service.id === id);
+  if (!entry) throw new Error(`нет сервиса с id ${id}`);
+  const date = isoDate(today);
+
+  if (verdict === 'ok') {
+    entry.checked = date;
+    entry.autoChecked = date;
+    if (entry.status === 'dead' || entry.status === 'stale') entry.status = 'verified';
+    entry.statusReason = null;
+    return { registry: next, entry };
+  }
+  if (verdict === 'dead' || verdict === 'stale') {
+    if (!String(reason).trim()) throw new Error(`для вывода ${verdict} нужен --reason`);
+    entry.status = verdict;
+    entry.statusReason = String(reason).trim();
+    return { registry: next, entry };
+  }
+  throw new Error(`вердикт должен быть ok, dead или stale, получено: ${verdict}`);
+}
+
+export function renderCheckReport(needsHuman) {
+  const rows = [...needsHuman].sort((a, b) => a.id.localeCompare(b.id));
+  const lines = [
+    '# Сервисы, которые ждут человека',
+    '',
+    'Файл создан `scripts/check-services.mjs`; он локальный и не коммитится.',
+    'Откройте ссылку, сравните с описанием и ответьте одной командой.',
+    '',
+  ];
+  for (const item of rows) {
+    lines.push(`## ${item.id}`);
+    lines.push('');
+    lines.push(`- Ссылка: ${item.url}`);
+    lines.push(`- Тип: ${item.kind === 'bot' ? 'бот' : 'сайт'}`);
+    lines.push(`- Почему: ${item.reason}`);
+    if (item.what) lines.push(`- Что делает: ${item.what}`);
+    lines.push(`- Проверено человеком: ${item.checked || 'ещё нет'}; автопроверка: ${item.autoChecked || 'ещё не было'}`);
+    lines.push('');
+    lines.push(`Если всё в порядке: \`node scripts/mark-service.mjs ${item.id} --ok\``);
+    lines.push(`Если закрылся: \`node scripts/mark-service.mjs ${item.id} --dead --reason "…"\``);
+    lines.push('');
+  }
+  return `${lines.join('\n').trimEnd()}\n`;
+}
+
+// Persist the automatic dates and the local report. Called by the CLI and by
+// the pre-run gate; the caller decides whether the registry is written.
+export async function saveCheckState({ registry, cache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', needsHuman = [] } = {}) {
+  await mkdir(dirname(resolve(registryPath)), { recursive: true });
+  await writeFile(resolve(registryPath), `${JSON.stringify(registry, null, 2)}\n`, 'utf8');
+  await mkdir(dirname(resolve(cachePath)), { recursive: true });
+  await writeFile(resolve(cachePath), `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
+  await mkdir(dirname(resolve(reportPath)), { recursive: true });
+  await writeFile(resolve(reportPath), renderCheckReport(needsHuman), 'utf8');
+}
+
+function parseArgs(argv) {
+  const out = {
+    registry: REGISTRY_PATH,
+    cache: '.cache/services-health.json',
+    report: 'SERVICES-TO-CHECK.md',
+    limit: 15,
+    force: false,
+  };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    const value = () => {
+      const next = argv[++i];
+      if (next === undefined || next.startsWith('-')) throw new Error(`${arg} требует значение`);
+      return next;
+    };
+    if (arg === '--registry') out.registry = value();
+    else if (arg === '--cache') out.cache = value();
+    else if (arg === '--report') out.report = value();
+    else if (arg === '--limit') out.limit = Number(value());
+    else if (arg === '--force') out.force = true;
+    else throw new Error(`Неизвестная опция: ${arg}`);
+  }
+  if (!Number.isFinite(out.limit) || out.limit < 0) throw new Error('--limit должен быть неотрицательным числом');
+  return out;
+}
+
+async function readJson(file) {
+  try {
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
+  const registryPath = resolve(args.registry);
+  const registry = await loadRegistry(registryPath);
+  const cache = await readJson(resolve(args.cache));
+  const result = await checkServices({ registry, cache, limit: args.limit, force: args.force });
+
+  const errors = validateRegistry(result.registry);
+  if (errors.length) {
+    for (const error of errors) console.error(`  ${error}`);
+    throw new Error(`реестр не прошёл проверку: ${errors.length}`);
+  }
+
+  await saveCheckState(result, {
+    registryPath,
+    cachePath: args.cache,
+    reportPath: args.report,
+    needsHuman: result.needsHuman,
+  });
+
+  console.log(`проверено: ${result.checked}, с ошибкой: ${result.failed}, ждут человека: ${result.needsHuman.length}`);
+  for (const item of result.needsHuman) console.log(`  ${item.id}: ${item.reason}`);
+  if (result.needsHuman.length) console.log(`Список: ${args.report}`);
+  return result;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(`Ошибка: ${error.message}`);
+    process.exit(1);
+  });
+}
