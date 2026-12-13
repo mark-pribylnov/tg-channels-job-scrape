@@ -1,7 +1,8 @@
 # Invite-only channels via MTProto — design
 
 **Date:** 2026-12-13
-**Status:** proposed; every open gate is listed below and is not to be implemented past.
+**Status:** approved 2026-12-13 by the user. The implementation plan is
+`docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md`.
 **Worktree:** `C:\Users\marug\.local\share\opencode\worktree\9ed0e2\invite-channels-mtproto`
 **Branch:** `feature/invite-channels-mtproto`
 **Plan:** `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md` (to be written after approval)
@@ -12,17 +13,18 @@
 |---|---|---|
 | Read invites with an MTProto user client (GramJS), not the browser | confirmed 2026-12-13 | — |
 | Public channels keep the `t.me/s` preview path | confirmed | — |
-| New dependency `telegram` (GramJS), pinned | proposed | user approves the dependency |
-| Session file lives outside the repo, path override by env | proposed | — |
-| Joining an invite is opt-in (`--join`) | proposed | — |
-| `--list` reads invites automatically when a session exists | proposed | — |
+| New dependency `telegram` (GramJS), pinned | confirmed 2026-12-13 | — |
+| Session file lives outside the repo, path override by env | confirmed 2026-12-13 | — |
+| Joining an invite is opt-in (`--join`) | confirmed 2026-12-13 | — |
+| `--list` reads invites automatically when a session exists | confirmed 2026-12-13 | — |
 | Remove the 7 invite URLs from `channels.json`, record them in BL-2 | approved 2026-12-13 | — |
-| Do not denylist those 7 URLs (not read yet, not rejected) | proposed | — |
-| Output links use `t.me/c/<channelId>`, never the invite hash | proposed (builder call) | — |
+| Do not denylist those 7 URLs (not read yet, not rejected) | confirmed 2026-12-13 | — |
+| Output links use `t.me/c/<channelId>`, never the invite hash | confirmed 2026-12-13 (builder call) | — |
 | GramJS is a normal dependency; `npm install` is expected | confirmed 2026-12-13 | — |
-| An invite not read yet and without a session is skipped (exit 0), not a failure | proposed (builder call) | — |
+| An invite not read yet and without a session is skipped (exit 0), not a failure | confirmed 2026-12-13 (builder call) | — |
 | Group/chat invites are refused before joining | approved 2026-12-13 | — |
 | Group and pending invite links live in `evidence/invites-not-read-yet.json` | approved 2026-12-13 | — |
+| MTProto package: GramJS (`telegram`) or the maintained fork `teleproto` | open | plan Task 3 asks the user before installing |
 
 ## Intent
 
