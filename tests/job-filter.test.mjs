@@ -78,6 +78,19 @@ test('a candidate resume is not a job post', () => {
   assert.ok(result.signals.includes('candidate_resume'));
 });
 
+test('a candidate looking for projects stays other even with a role hint', () => {
+  const result = classifyPost({
+    text: [
+      'Приветствую! Меня зовут Игорь Цыба — 3D-аниматор / VFX-артист.',
+      'Ищу интересные проекты. Открыт к сотрудничеству!',
+      'E-mail: igr6@yandex.ru',
+    ].join('\n'),
+    hints: { title: 'Приветствую! Меня зовут Игорь Цыба', company: '3D-аниматор / VFX-артист' },
+  });
+  assert.equal(result.isJob, false);
+  assert.ok(result.signals.includes('candidate_resume'));
+});
+
 test('a case study about a successful search stays other', () => {
   const result = classifyPost({
     text: [

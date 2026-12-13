@@ -7,13 +7,15 @@
 
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { analyze } from '../start.mjs';
 import { classifyPost } from './job-filter.mjs';
 
 const SAMPLE = fileURLToPath(new URL('../evidence/job-posts-labeled.json', import.meta.url));
 
 export function evaluate(sample) {
   const rows = sample.posts.map((post) => {
-    const prediction = classifyPost(post);
+    // Same input shape as start.mjs: hints are part of the post contract.
+    const prediction = classifyPost({ ...post, hints: analyze(post.text) });
     return {
       channel: post.channel,
       id: post.id,
