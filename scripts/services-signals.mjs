@@ -1,0 +1,191 @@
+// Rules for what counts as a service worth putting in SERVICES.md. One file, no
+// imports: scripts/find-services.mjs writes candidates, docs/manuals/services-directory.md
+// repeats these rules for a human reader, and this module is the source of truth.
+
+// A URL inside a post is a candidate only when the post talks about a service.
+// `бот` needs a word boundary on the left, otherwise «работа» matches.
+export const SERVICE_PHRASES = /(разместить|размещени|опублик|(?<![\p{L}])бот|сервис|платформ|отклик|резюме|подписк|бесплатн)/iu;
+
+// Short links are dropped, not followed (BL-6 owns link expansion). Socials and
+// Telegram are places a service is announced, not services themselves.
+export const EXCLUDED_HOSTS = [
+  'clck.ru', 'bit.ly', 'goo.gl', 'tinyurl.com', 'cutt.ly', 'u.habr.com',
+  'vk.com', 'instagram.com', 'youtube.com', 'youtu.be', 'facebook.com',
+  'x.com', 'twitter.com', 'linkedin.com', 't.me', 'telegram.me', 'telegram.dog',
+];
+
+const CATEGORY_RULES = [
+  ['resume', /резюме|сопроводительн|(?<![\p{L}])cv(?![a-z])/iu],
+  ['salary', /зарплат|оклад|(?<![\p{L}])salary(?![a-z])/iu],
+  ['interview', /собеседован|интервью|(?<![\p{L}])interview(?![a-z])/iu],
+  ['relocation', /релокац|переезд|виз[аыу]|(?<![\p{L}])relocat/iu],
+  ['community', /ментор|карьерн|сообществ|консультац|(?<![\p{L}])community/iu],
+  ['ai-search', /искусственн|нейросет|автоотклик|(?<![\p{L}])ии(?![а-я])|(?<![\p{L}])ai(?![a-z])/iu],
+];
+const POSTING_RE = /размещ|опублик/i;
+const BOARDS_RE = /доск[аи]|агрегатор|ваканси|подборк/i;
+
+const URL_RE = /https?:\/\/[^\s<>"'`]+/giu;
+const MENTION_RE = /@([A-Za-z][A-Za-z0-9_]{3,31})/g;
+
+// Canonical form used for dedupe: https, lowercase host, no `www.`, no query,
+// no hash, no trailing slash.
+export function normalizeServiceUrl(raw) {
+  let url;
+  try {
+    url = new URL(String(raw ?? '').trim());
+  } catch {
+    return null;
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
+  if (!host) return null;
+  const port = url.port && url.port !== '80' && url.port !== '443' ? `:${url.port}` : '';
+  return `https://${host}${port}${url.pathname.replace(/\/+$/, '')}`;
+}
+
+export function isExcludedServiceUrl(url) {
+  const normalized = normalizeServiceUrl(url);
+  if (!normalized) return true;
+  const parsed = new URL(normalized);
+  const host = parsed.hostname;
+  if (host === 'hh.ru') return /^\/(vacancy|employer)\b/i.test(parsed.pathname);
+  return EXCLUDED_HOSTS.some((excluded) => host === excluded || host.endsWith(`.${excluded}`));
+}
+
+export function botHandle(value) {
+  const text = String(value ?? '').trim();
+  const fromUrl = text.match(/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z][A-Za-z0-9_]{3,31})\/?$/i);
+  const handle = fromUrl?.[1] ?? text.match(/^@?([A-Za-z][A-Za-z0-9_]{3,31})$/)?.[1];
+  if (!handle || !/bot$/i.test(handle)) return null;
+  return handle;
+}
+
+export function serviceKey({ kind, url }) {
+  if (kind === 'bot') {
+    const handle = botHandle(url);
+    if (!handle) throw new Error(`не похоже на бота: ${url}`);
+    return `bot:${handle.toLowerCase()}`;
+  }
+  const normalized = normalizeServiceUrl(url);
+  if (!normalized) throw new Error(`некорректная ссылка сервиса: ${url}`);
+  const parsed = new URL(normalized);
+  return `web:${parsed.hostname}${parsed.pathname}`;
+}
+
+export function slugifyServiceId(key) {
+  return String(key)
+    .toLowerCase()
+    .replace(/^web:/, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+export function guessCategory(text, kind = 'website') {
+  const source = String(text ?? '');
+  if (kind === 'bot' && POSTING_RE.test(source)) return 'posting';
+  for (const [id, re] of CATEGORY_RULES) if (re.test(source)) return id;
+  if (POSTING_RE.test(source)) return 'posting';
+  if (BOARDS_RE.test(source)) return 'boards';
+  return 'other';
+}
+
+export function snippetAround(text, needle, max = 200) {
+  const source = String(text ?? '');
+  const wanted = String(needle ?? '');
+  const line = wanted ? source.split('\n').find((entry) => entry.includes(wanted)) : undefined;
+  const flat = (line ?? source).replace(/\s+/g, ' ').trim();
+  if (!line) return flat.length > 160 ? `${flat.slice(0, 160)}…` : flat;
+  if (flat.length <= max) return flat;
+  const at = flat.indexOf(wanted);
+  const start = Math.max(0, Math.min(at - 60, flat.length - max));
+  return `${flat.slice(start, start + max - 1)}…`;
+}
+
+function trimUrl(raw) {
+  return raw.replace(/[),.;:!?»"'`]+$/u, '');
+}
+
+export function extractCandidates({ channel, description = '', posts = [] }) {
+  const own = String(channel ?? '').toLowerCase();
+  const byKey = new Map();
+
+  function upsert({ key, kind, url, name, category, source }) {
+    let entry = byKey.get(key);
+    if (!entry) {
+      entry = { key, kind, url, name, category, sources: [] };
+      byKey.set(key, entry);
+    }
+    if (!entry.sources.some((s) => s.foundIn === source.foundIn && s.channel === source.channel)) {
+      entry.sources.push(source);
+    }
+    return entry;
+  }
+
+  function addUrl(raw, foundIn, text) {
+    const clean = trimUrl(raw);
+    const normalized = normalizeServiceUrl(clean);
+    if (!normalized || isExcludedServiceUrl(normalized)) return;
+    const parsed = new URL(normalized);
+    if (parsed.hostname === 't.me' && parsed.pathname.slice(1).toLowerCase() === own) return;
+    const snippet = snippetAround(text, clean);
+    upsert({
+      key: `web:${parsed.hostname}${parsed.pathname}`,
+      kind: 'website',
+      url: normalized,
+      name: parsed.hostname,
+      category: guessCategory(snippet),
+      source: { channel: channel ?? null, foundIn, snippet },
+    });
+  }
+
+  function addBot(handle, foundIn, text) {
+    const canonical = botHandle(handle);
+    if (!canonical || canonical.toLowerCase() === own) return;
+    upsert({
+      key: `bot:${canonical.toLowerCase()}`,
+      kind: 'bot',
+      url: `https://t.me/${canonical}`,
+      name: `@${canonical}`,
+      category: guessCategory(snippetAround(text, `@${canonical}`), 'bot'),
+      source: { channel: channel ?? null, foundIn, snippet: snippetAround(text, `@${canonical}`) },
+    });
+  }
+
+  // Bio: every non-excluded URL and every @…bot handle is a candidate.
+  for (const match of String(description ?? '').matchAll(URL_RE)) addUrl(match[0], 'bio', description);
+  for (const match of String(description ?? '').matchAll(MENTION_RE)) {
+    if (/bot$/i.test(match[1])) addBot(match[1], 'bio', description);
+  }
+
+  // Posts: a URL needs a service phrase, a bot handle does not.
+  for (const post of posts ?? []) {
+    const foundIn = `post #${post.id}`;
+    const text = String(post.text ?? '');
+    if (SERVICE_PHRASES.test(text)) {
+      for (const link of post.links ?? []) addUrl(link, foundIn, text);
+      for (const match of text.matchAll(URL_RE)) addUrl(match[0], foundIn, text);
+    }
+    for (const match of text.matchAll(MENTION_RE)) {
+      if (/bot$/i.test(match[1])) addBot(match[1], foundIn, text);
+    }
+  }
+
+  return [...byKey.values()];
+}
+
+export function parseResultDump(markdown) {
+  const text = String(markdown ?? '').replace(/\r\n/g, '\n');
+  const channel = text.match(/^#\s+t\.me\/([A-Za-z0-9_]+)/m)?.[1] ?? '';
+  const posts = [];
+  for (const block of text.split(/^##\s+/m).slice(1)) {
+    const head = block.split('\n', 1)[0] ?? '';
+    const id = Number(head.match(/#(\d+)/)?.[1]);
+    if (!Number.isFinite(id)) continue;
+    const linksCell = block.match(/^-\s+ссылки:\s*(.*)$/m)?.[1]?.trim() ?? '';
+    const links = !linksCell || linksCell === 'нет' ? [] : linksCell.split(',').map((s) => s.trim()).filter(Boolean);
+    const body = block.match(/~~~~text\n([\s\S]*?)\n~~~~/)?.[1] ?? block.match(/```text\n([\s\S]*?)\n```/)?.[1] ?? '';
+    posts.push({ id, links, text: body.trim() });
+  }
+  return { channel, posts };
+}
