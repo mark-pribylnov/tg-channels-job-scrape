@@ -233,7 +233,7 @@ async function login({ env = process.env, prompt = terminalPrompt } = {}) {
   try {
     await client.connect();
     await client.start({
-      phoneNumber: async () => prompt('Номер телефона (в формате +7...): '),
+      phoneNumber: async () => prompt('Номер телефона (международный формат, например +375…): '),
       phoneCode: async (isCodeViaApp, info) =>
         askCode(hidden, info ?? (isCodeViaApp ? { type: 'app' } : undefined)),
       password: async (hint) => hidden(`Пароль 2FA${hint ? ` (${hint})` : ''}: `),
