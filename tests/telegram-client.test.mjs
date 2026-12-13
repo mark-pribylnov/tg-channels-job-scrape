@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -29,4 +29,28 @@ test('known Telegram failures become readable reasons', () => {
     'в аккаунте слишком много каналов — лимит Telegram');
   assert.equal(friendlyError(new Error('FLOOD_WAIT_42')), 'Telegram просит подождать 42 с');
   assert.match(friendlyError(new Error('что-то другое')), /что-то другое/);
+});
+
+test('the login code prompt says where the code arrives and can request a resend', async () => {
+  const asked = [];
+  const prompt = async (question) => {
+    asked.push(question);
+    return asked.length === 1 ? 'resend' : '12345';
+  };
+  let resent = 0;
+  const info = {
+    type: 'sms',
+    resend: async () => {
+      resent++;
+      return { type: 'call', resend: async () => { resent++; return { type: 'sms' }; } };
+    },
+  };
+  assert.equal(await askCode(prompt, info), '12345');
+  assert.equal(resent, 1);
+  assert.match(asked[0], /SMS/);
+  assert.match(asked[1], /звонок/);
+});
+
+test('a code that never arrived asks for a new login instead of hanging', async () => {
+  await assert.rejects(() => askCode(async () => 'resend', {}), /повторите node start\.mjs --login/);
 });

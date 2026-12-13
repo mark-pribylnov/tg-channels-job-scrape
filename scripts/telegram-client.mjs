@@ -111,6 +111,34 @@ async function terminalPrompt(question) {
   }
 }
 
+const DELIVERY_TYPE = {
+  sms: 'SMS',
+  call: 'звонок',
+  flashCall: 'флеш-звонок',
+  missedCall: 'пропущенный звонок',
+  app: 'приложение Telegram',
+  fragment: 'Fragment',
+};
+
+function codeQuestion(info) {
+  const where = info?.type ? DELIVERY_TYPE[info.type] ?? info.type : 'Telegram';
+  return `Код из Telegram (${where}):${info?.resend ? ' не пришёл — введите resend.' : ''} `;
+}
+
+// The code arrives in the Telegram app more often than by SMS; say which one
+// it is and let the user ask for another delivery instead of guessing.
+async function askCode(prompt, info) {
+  let current = info;
+  for (;;) {
+    const answer = String(await prompt(codeQuestion(current))).trim();
+    if (!/^resend$/i.test(answer)) return answer;
+    if (!current?.resend) {
+      throw new Error('код не пришёл — повторите node start.mjs --login позже');
+    }
+    current = await current.resend();
+  }
+}
+
 // The one-time interactive login. Prints nothing itself: the caller prints
 // the path. Returns the path the session was stored at.
 async function login({ env = process.env, prompt = terminalPrompt } = {}) {
@@ -122,7 +150,8 @@ async function login({ env = process.env, prompt = terminalPrompt } = {}) {
     await client.connect();
     await client.start({
       phoneNumber: async () => prompt('Номер телефона (в формате +7...): '),
-      phoneCode: async () => prompt('Код из Telegram: '),
+      phoneCode: async (isCodeViaApp, info) =>
+        askCode(prompt, info ?? (isCodeViaApp ? { type: 'app' } : undefined)),
       password: async (hint) => prompt(`Пароль 2FA${hint ? ` (${hint})` : ''}: `),
       onError: (err) => {
         throw err;
@@ -277,6 +306,7 @@ export {
   NO_CREDENTIALS,
   NO_SESSION,
   FloodWaitError,
+  askCode,
   cachePath,
   connect,
   credentials,
