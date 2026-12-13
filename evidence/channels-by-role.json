@@ -3,44 +3,45 @@
   "sourceFile": "channels.json",
   "method": "Each active public channel was visited through its t.me preview page (title, description, recent posts). Roles were assigned from the channel name, title, description and content. Private invite links were checked through their invite preview; links with no public metadata are marked unknown. The DEAD CHANNELS block from channels.json was verified live and is kept in a separate dead group.",
   "summary": {
-    "totalLinks": 358,
-    "activeLinks": 358,
+    "totalLinks": 372,
+    "activeLinks": 372,
     "deadLinks": 0,
-    "publicChannels": 351,
+    "publicChannels": 365,
     "privateInvites": 7,
     "folderLinks": 0,
     "deadPublicChannels": 0,
     "deadInviteLinks": 0,
-    "deadCheckedAt": "2026-12-11",
+    "deadCheckedAt": "2026-12-13",
     "byRole": {
       "gamedev": 17,
-      "qa": 5,
-      "business-analysis": 5,
-      "data-ai": 22,
+      "qa": 6,
+      "business-analysis": 6,
+      "data-ai": 23,
       "frontend": 17,
-      "backend": 64,
+      "backend": 65,
       "mobile": 19,
-      "devops": 11,
+      "devops": 12,
       "security": 6,
       "design": 17,
-      "product": 7,
+      "product": 9,
       "project": 5,
       "leadership": 5,
-      "hr": 5,
+      "hr": 7,
       "marketing": 19,
       "content": 11,
       "web3": 12,
-      "onec-bitrix": 11,
+      "onec-bitrix": 13,
       "embedded": 2,
       "junior": 18,
-      "relocation": 16,
+      "relocation": 17,
       "career-services": 5,
-      "general-it": 54,
+      "general-it": 56,
       "other": 5
     },
     "byType": {
-      "vacancies": 342,
+      "vacancies": 355,
       "mixed": 12,
+      "community": 1,
       "service": 4
     }
   },
@@ -65,7 +66,8 @@
           "confidence": "high",
           "evidence": "GameDev вакансии и не только. Размещение резюме и рекламы. Пиши @StetsMedia @unrealenginecis @UnrealEngine4 @ue_pub @Art2D @unityjobs_pub @DevJobs_Resume https://clck.ru/3GDPYZ",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -98,7 +100,8 @@
           "confidence": "high",
           "evidence": "Вакансии в Геймдеве. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -147,7 +150,8 @@
           "confidence": "high",
           "evidence": "Разместить вакансию/резюме: @gamedevHR_bot (оплата и продвижение доступны через бот) Важно: размещаем только коммерческие вакансии. Купить рекламу: @unreal_alesia (работаем официал",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -325,7 +329,8 @@
           "confidence": "high",
           "evidence": "Работа в геймдеве. Разместить вакансию: @opento_pro или на сайте https://wantapply.com/pricing По рекламе: @Ruzvels Сеньорам, мидлам, джунам&#33; Аниматорам, гейм дизам, level, vfx",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]
@@ -334,7 +339,7 @@
       "role": "qa",
       "label": "QA / Testing",
       "description": "Manual and automated testing, QA engineering, test management.",
-      "count": 5,
+      "count": 6,
       "channels": [
         {
           "url": "https://t.me/forallqa",
@@ -350,7 +355,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Тестировщиков (Ручных и автоматизаторов), QA и TestOps. По вопросам рекламы и размещения вакансий: ad@new.hr № 5212686876",
           "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -400,6 +406,20 @@
           ]
         },
         {
+          "url": "https://t.me/runello_jobs_qa",
+          "handle": "runello_jobs_qa",
+          "telegram": "@runello_jobs_qa",
+          "title": "QA / Testing Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии: QA / Testing",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
           "url": "https://t.me/chursovQA",
           "handle": "chursovQA",
           "telegram": "@chursovQA",
@@ -419,7 +439,7 @@
       "role": "business-analysis",
       "label": "Business / System Analysis",
       "description": "Business analysts, system analysts, requirements, BPMN.",
-      "count": 5,
+      "count": 6,
       "channels": [
         {
           "url": "https://t.me/analyst_consultant_1c_job",
@@ -486,6 +506,20 @@
           ]
         },
         {
+          "url": "https://t.me/runello_jobs_analyst",
+          "handle": "runello_jobs_analyst",
+          "telegram": "@runello_jobs_analyst",
+          "title": "Business / System Analyst Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии: Business / System Analyst",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
           "url": "https://t.me/tzprofi_job",
           "handle": "tzprofi_job",
           "telegram": "@tzprofi_job",
@@ -510,7 +544,7 @@
       "role": "data-ai",
       "label": "Data Science / ML / AI",
       "description": "Data science, machine learning, AI, analytics, data engineering, SQL/BI.",
-      "count": 22,
+      "count": 23,
       "channels": [
         {
           "url": "https://t.me/analyst_job_geeklink",
@@ -576,12 +610,15 @@
           "url": "https://t.me/data_vacancies",
           "handle": "data_vacancies",
           "telegram": "@data_vacancies",
-          "title": "",
+          "title": "Data & ML jobs | Вакансии🧑‍💻",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "ba",
+            "devops"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Вакансии по Data Science, Data Engineering, Machine Learning и все что связанно с данными. Системный аналитик | Вакансии @bussines_analyst MLOps и DevOps вакансии @devops_engineer_",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
@@ -607,12 +644,12 @@
           "url": "https://t.me/datajobs",
           "handle": "datajobs",
           "telegram": "@datajobs",
-          "title": "",
+          "title": "Data jobs",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Data Engineers related вакансии и обсуждение; взаимное уважение Фид: @datajobschannel Основная группа: @hadoopusers Чат для новичков, где любые вопросы - нестыдные: @datalearn_comm",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
@@ -642,7 +679,8 @@
           "confidence": "high",
           "evidence": "Лучшие вакансии по темам Data Science, машинного обучения, нейросетей, искусственного интеллекта, компьютерного зрения, сбора, обработки и анализа данных. 🗄 Мы в реестре РКН: http",
           "sources": [
-            "https://gb.ru/blog/telegram-kanaly-s-vakansiyami/"
+            "https://gb.ru/blog/telegram-kanaly-s-vakansiyami/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -676,6 +714,20 @@
           ]
         },
         {
+          "url": "https://t.me/dev_connectablejobs",
+          "handle": "dev_connectablejobs",
+          "telegram": "@dev_connectablejobs",
+          "title": "Dev & ML Connectable Jobs",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии от 450+ зарубежных компаний с русскоговорящими фаундерами или командами. Наши читатели уже получили офферы в JetBrains, 1inch, Neon и др 💙 Разместить вакансию: https://ww",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
           "url": "https://t.me/foranalysts",
           "handle": "foranalysts",
           "telegram": "@foranalysts",
@@ -690,19 +742,22 @@
           "confidence": "high",
           "evidence": "Вакансии для Digital-аналитиков и Data scientists. По вопросам рекламы и размещения вакансий: ad@new.hr № 5208083692",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
           "url": "https://t.me/machinelearning_jobs",
           "handle": "machinelearning_jobs",
           "telegram": "@machinelearning_jobs",
-          "title": "",
+          "title": "Machine Learning Jobs",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "backend"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "@haarrp по всем вопросам @ai_machinelearning_big_data - Machine learning @itchannels_telegram - 🔥лучшие ит-каналы @pythonl - Python @pythonlbooks- python книги📚 @datascienceiot -",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -806,12 +861,12 @@
           "url": "https://t.me/sql_jobs",
           "handle": "sql_jobs",
           "telegram": "@sql_jobs",
-          "title": "",
+          "title": "SQL JOBS",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "@sql_jobs_channel - вакансии тут (автопубликация сюда) Опубликовать бесплатно с вилкой ОТ и ДО - в пм @lestvt Опубликовать БЕЗ вилки - можете сами сюда @sql_jobs_channel за 250 ⭐️ ",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -858,12 +913,14 @@
           "url": "https://t.me/angular_jobs",
           "handle": "angular_jobs",
           "telegram": "@angular_jobs",
-          "title": "",
+          "title": "Angular Jobs — чат для поиска работы и людей",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "career"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Вакансии и резюме по Angular и фронтенду. Публикация бесплатная, оформление по правилам: t.me/angular_jobs/27018 Выделить вакансию: закреп здесь и пятничная подборка в @angular_fox",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -899,7 +956,8 @@
           "confidence": "high",
           "evidence": "Вакансии JavaScript, Node.js разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr № 5334283085",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -975,7 +1033,8 @@
           "confidence": "high",
           "evidence": "Другие каналы с вакансиям - @best_ITjob Разместить вакансию или рекламу - @hr_ru telega.in/channels/job_react/card Роскомнадзор - https://knd.gov.ru/license?id=675531c99d804a279b1f",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1022,7 +1081,8 @@
           "confidence": "high",
           "evidence": "Вакансии отобраны из проверенных IT-компаний Все каналы с вакансиям - @best_ITjob Разместить вакансии и рекламу - @hr_rus или telega.in/channels/JScript_jobs/card https://knd.gov.r",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1055,7 +1115,7 @@
             "remote"
           ],
           "confidence": "high",
-          "evidence": "Вакансии и резюме связанные c React JS/NextJS (web) проектами (full/part-time,remote и подработки). Указание размера оплаты обязательно! ! React-native сюда: @react_native_jobs Обс",
+          "evidence": "Вакансии и резюме связанные c React JS/NextJS (web) проектами (full/part-time,remote и подработки). Указание размера оплаты обязательно&#33; &#33; React-native сюда: @react_native_",
           "sources": [
             "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
@@ -1071,7 +1131,8 @@
           "confidence": "high",
           "evidence": "Вакансии: Frontend",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1087,7 +1148,8 @@
           "confidence": "high",
           "evidence": "💼 Поиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присыл",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1103,19 +1165,22 @@
           "confidence": "high",
           "evidence": "💼 Поиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присыл",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
           "url": "https://t.me/vuejs_jobs",
           "handle": "vuejs_jobs",
           "telegram": "@vuejs_jobs",
-          "title": "",
+          "title": "Vue/React/Angular JS Jobs - работа/вакансии/резюме",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "career"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "18+ Основной канал: @vuejs_jobs_feed IT вакансии: @itjobs_ru Негатив: @jobs_negative Правила оформления: https://specialistoff.net/page/627",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1126,7 +1191,7 @@
       "role": "backend",
       "label": "Backend",
       "description": "Backend engineering and language-specific channels: Java, Python, PHP, Go, C/C++, C#, Ruby, Rust, Scala, etc.",
-      "count": 64,
+      "count": 65,
       "channels": [
         {
           "url": "https://t.me/alljvmjobs",
@@ -1142,7 +1207,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Java, Scala, Kotlin, Clojure разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1187,19 +1253,20 @@
           "confidence": "high",
           "evidence": "Лучшие вакансии для шарпистов. №6204684525 По рекламе: @tproger_sales_bot Учиться у нас: https://proglib.io/w/9433a352 Для обратной связи: @proglibrary_feeedback_bot Наши каналы: h",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
           "url": "https://t.me/django_jobs",
           "handle": "django_jobs",
           "telegram": "@django_jobs",
-          "title": "",
+          "title": "django_jobs",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Поиск и предложения работы (только связанные с Django) Правила: https://t.me/django_jobs/4 Сообщения с тегом #job или #cv улетают в канал @django_jobs_board Вопросы к @amureki Осно",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1224,12 +1291,15 @@
           "url": "https://t.me/DotNetRuJobs",
           "handle": "DotNetRuJobs",
           "telegram": "@DotNetRuJobs",
-          "title": "",
+          "title": "Вакансии .NET",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "data-ai",
+            "junior"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Правила: https://t.me/DotNetRuJobs/468682 Канал - https://t.me/DotNetRuJobsFeed См. также: @dotnetruchat, @pro_net, @AvaloniaRU, @pro_llm_coding <- AI обсуждать тут Оплачиваемые ст",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
@@ -1276,7 +1346,8 @@
           "confidence": "high",
           "evidence": "Вакансии для C и C++ разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1293,7 +1364,8 @@
           "confidence": "high",
           "evidence": "Вакансии для C#, .NET разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1310,7 +1382,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Go, Rust разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1327,7 +1400,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Python разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1344,14 +1418,15 @@
           "confidence": "high",
           "evidence": "Вакансии для Ruby, Elixir разработчиков. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
           "url": "https://t.me/gogetajob",
           "handle": "gogetajob",
           "telegram": "@gogetajob",
-          "title": "",
+          "title": "Go Get A Job",
           "type": "vacancies",
           "status": "active",
           "tags": [],
@@ -1379,12 +1454,14 @@
           "url": "https://t.me/golang_jobs",
           "handle": "golang_jobs",
           "telegram": "@golang_jobs",
-          "title": "",
+          "title": "Golang — вакансии и аналитика",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "ba"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Общение по теме: @golang_ru",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1393,12 +1470,14 @@
           "url": "https://t.me/golang_jobsgo",
           "handle": "golang_jobsgo",
           "telegram": "@golang_jobsgo",
-          "title": "",
+          "title": "Golang Jobs",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "qa"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "admin - @haarrp https://t.me/Golang_google - Golang разработка https://t.me/golangl - golang чат https://t.me/golangtests go тесты https://t.me/ai_machinelearning_big_data машинное",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1465,12 +1544,14 @@
           "url": "https://t.me/java_jobs",
           "handle": "java_jobs",
           "telegram": "@java_jobs",
-          "title": "",
+          "title": "Java Jobs",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "marketing"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Rules: ✅ Java/Kotlin jobs ✅ 7 days between postings ✅ English only 💰 Ads, courses, and trainings – message @igorz for paid options ❌ Cross-posting from other channels ❌ Fake docum",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
@@ -1517,7 +1598,7 @@
             "career"
           ],
           "confidence": "high",
-          "evidence": "Наш канал по Java @javalib По рекламе: @NadikaKir Вакансии Java, также можете скидывать свои резюме! Разместить вакансию или резюме вы теперь можете всего за 10 звёзд без очереди и",
+          "evidence": "Наш канал по Java @javalib По рекламе: @NadikaKir Вакансии Java, также можете скидывать свои резюме&#33; Разместить вакансию или резюме вы теперь можете всего за 10 звёзд без очере",
           "sources": [
             "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
@@ -1535,7 +1616,8 @@
           "confidence": "high",
           "evidence": "Все каналы и цены - @best_ITjob Разместить вакансию или рекламу - @hr_rus telega.in/channels/job_javadevs/card https://knd.gov.ru/license?id=67552e8e9d804a279b1f7f7c #5MHNM @Spiral",
           "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1552,7 +1634,8 @@
           "confidence": "high",
           "evidence": "Все каналы и цены - @best_ITjob / neironka.ru Разместить вакансию или рекламу - @hr_rus http://telega.in/channels/job_python/card https://knd.gov.ru/license?id=675827470acf9c1f42e2",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1586,7 +1669,8 @@
           "confidence": "high",
           "evidence": "Вакансии для PHP разработчиков По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1649,12 +1733,14 @@
           "url": "https://t.me/nodejs_jobs",
           "handle": "nodejs_jobs",
           "telegram": "@nodejs_jobs",
-          "title": "",
+          "title": "Node.js Jobs. Stop the war&#33;",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "frontend"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Публикуем вакансии и запросы на поиск работы для разработчиков на Node.js (back-end). Правила оформления вакансий и остальная информация в закрепленном сообщении https://t.me/nodej",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1679,12 +1765,15 @@
           "url": "https://t.me/php_jobs",
           "handle": "php_jobs",
           "telegram": "@php_jobs",
-          "title": "",
+          "title": "PHP — вакансии, поиск работы и аналитика",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "ba",
+            "remote"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Публикуем вакансии и запросы на поиск работы по направлению PHP, Laravel, Symfony, Yii etc. Full/par-time, remote и т.д. ПРАВИЛА: https://t.me/php_jobs/45345 Флудильня: @phpimhorus",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1751,12 +1840,12 @@
           "url": "https://t.me/python_django_work",
           "handle": "python_django_work",
           "telegram": "@python_django_work",
-          "title": "",
+          "title": "Python Django Jobs",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "admin- @haarrp @pro_python_code - python канал @itchannels_telegram - 🔥лучшие ит-каналы @ai_machinelearning_big_data - машинное обучение @programming_books_it - бесплатные it книг",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1779,12 +1868,15 @@
           "url": "https://t.me/python_jobs",
           "handle": "python_jobs",
           "telegram": "@python_jobs",
-          "title": "",
+          "title": "Python — вакансии и аналитика",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "ba",
+            "remote"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Публикуем вакансии и запросы на поиск работы по направлению Python, Flask и т.д. Здесь всё: full-time, part-time, remote и разовые подработки. См. также: @golang_jobs, @qa_jobs, @d",
           "sources": [
             "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
           ]
@@ -1793,12 +1885,14 @@
           "url": "https://t.me/python_vacancy",
           "handle": "python_vacancy",
           "telegram": "@python_vacancy",
-          "title": "",
+          "title": "Python vacancy | python вакансии | python工作 | trabajos en python",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "remote"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Python-vacancy|python工作|trabajos en python full-time, part-time, remote, e.t.c... rules chat | правила чата: https://t.me/python_vacancy/70 flood box | флудилка: https://t.me/pytho",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -1817,7 +1911,8 @@
           "confidence": "high",
           "evidence": "Вакансии по Python. Только новые и только те, где можно связаться напрямую с HR или начальником. Реклама и размещение вакансий- @anothertechrock РКН: https://clck.ru/3R3tsD",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1897,6 +1992,20 @@
           ]
         },
         {
+          "url": "https://t.me/runello_jobs_java",
+          "handle": "runello_jobs_java",
+          "telegram": "@runello_jobs_java",
+          "title": "Java / Kotlin / JVM Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии: Java / Kotlin / JVM",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
           "url": "https://t.me/runello_rus_backend",
           "handle": "runello_rus_backend",
           "telegram": "@runello_rus_backend",
@@ -1907,7 +2016,8 @@
           "confidence": "high",
           "evidence": "Вакансии: Backend",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1923,7 +2033,8 @@
           "confidence": "high",
           "evidence": "💼 Поиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присыл",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1939,7 +2050,8 @@
           "confidence": "high",
           "evidence": "💼 Поиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присыл",
           "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1955,7 +2067,8 @@
           "confidence": "high",
           "evidence": "Вакансии: PHP / Laravel / Bitrix",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1969,7 +2082,8 @@
           "confidence": "high",
           "evidence": "Вакансии: Python",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -1986,19 +2100,24 @@
           "confidence": "high",
           "evidence": "💼 Поиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присыл",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
           "url": "https://t.me/rust_jobs",
           "handle": "rust_jobs",
           "telegram": "@rust_jobs",
-          "title": "",
+          "title": "Rust Jobs - вакансии & резюме",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "hr",
+            "marketing",
+            "career"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Это группа, где происходит обсуждение вакансий, резюме и жизни, связанных с языком программирования Rust ⚠️ Без рекламы ⚠️ Не является рекрутинговым агентством 🦀 Лента с вакансиям",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -2025,12 +2144,12 @@
           "url": "https://t.me/scala_jobs",
           "handle": "scala_jobs",
           "telegram": "@scala_jobs",
-          "title": "",
+          "title": "Scala Jobs",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Чтобы попасть в канал вакансий, необходимо указать в описании вакансии компанию, стек и вилку и запостить в эту группу. Потом админы в ручном режиме, форварднут позицию в канал. Ка",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -2109,12 +2228,14 @@
           "url": "https://t.me/android_jobs",
           "handle": "android_jobs",
           "telegram": "@android_jobs",
-          "title": "",
+          "title": "Android JOB",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "remote"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Публикуем вакансии и запросы на поиск работы по направлению Android (full-time, part-time, remote и разовые подработки)",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -2133,6 +2254,23 @@
           "evidence": "Title only: Вакансии Android, Kotlin разработчиков",
           "sources": [
             "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
+          "url": "https://t.me/androidev",
+          "handle": "androidev",
+          "telegram": "@androidev",
+          "title": "AndroidDev Pro:: Профессиональная разработка. It's Android time now&#33;",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing",
+            "career"
+          ],
+          "confidence": "high",
+          "evidence": "Чат разработчиков Android. Вакансии, резюме и информацию о митапах размещать можно #vacancy. Публикацию скрытой и явной рекламы ваших каналов и сайтов после получения разрешения от",
+          "sources": [
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
         },
         {
@@ -2215,7 +2353,8 @@
           "confidence": "high",
           "evidence": "Вакансии для мобильных разработчиков: iOS, Android, React Native. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -2285,12 +2424,14 @@
           "url": "https://t.me/mobile_vacancies",
           "handle": "mobile_vacancies",
           "telegram": "@mobile_vacancies",
-          "title": "",
+          "title": "Mobile jobs | Вакансии/Резюме",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "career"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Вакансии и резюме по направлению iOS, Android, Xamarin и т.д. 📲 Разместить вакансию - @Iwantmt",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
@@ -2315,14 +2456,16 @@
           "url": "https://t.me/react_native_jobs",
           "handle": "react_native_jobs",
           "telegram": "@react_native_jobs",
-          "title": "",
+          "title": "React Native & Expo Jobs - работа связанная с react-native",
           "type": "vacancies",
           "status": "active",
           "tags": [
-            "frontend"
+            "frontend",
+            "career",
+            "remote"
           ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Вакансии и резюме связанные c Expo & React Native проектами (full/part-time, remote и просто подработки). Указание размера оплаты обязательно&#33; &#33; React JS сюда: @react_js_jo",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -2340,19 +2483,22 @@
           "confidence": "high",
           "evidence": "💼 Поиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присыл",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
           "url": "https://t.me/xamarin_jobs",
           "handle": "xamarin_jobs",
           "telegram": "@xamarin_jobs",
-          "title": "",
+          "title": "MAUI/Xamarin/C# Jobs (Работа, вакансии, фриланс)",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "backend"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Поиск работы, исполнители и вакансии для Xamarin/MAUI/C# - разработчиков. Для таких направлений разработки как Android, iOS, MacOS, UWP Чат для общения Xamarin/MAUI разработчиков: ",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
           ]
@@ -2369,20 +2515,6 @@
           ],
           "confidence": "high",
           "evidence": "все о Android разработке @itchannels_telegram - 🔥 лучшие it каналы @ai_machinelearning_big_data -ML @ArtificialIntelligencedl -AI @datascienceiot - ml 📚 @pythonlbooks - 📚 books",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/androidev",
-          "handle": "androidev",
-          "telegram": "@androidev",
-          "title": "",
-          "type": "mixed",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "No public description (preview disabled).",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
           ]
@@ -2409,7 +2541,7 @@
       "role": "devops",
       "label": "DevOps / SRE / Sysadmin",
       "description": "DevOps, SRE, system administration, Linux, cloud, infrastructure.",
-      "count": 11,
+      "count": 12,
       "channels": [
         {
           "url": "https://t.me/database_administrator_job",
@@ -2468,7 +2600,8 @@
           "confidence": "high",
           "evidence": "Вакансии из @devops_jobs Остальные каналы: @nodejs_jobs_feed , @mobile_jobs_feed , @javascript_jobs_feed",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -2517,7 +2650,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Сисадминов, DevOps & SRE. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -2537,10 +2671,24 @@
           ]
         },
         {
+          "url": "https://t.me/runello_jobs_devops",
+          "handle": "runello_jobs_devops",
+          "telegram": "@runello_jobs_devops",
+          "title": "DevOps / SRE / Cloud Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии: DevOps / SRE / Cloud",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
           "url": "https://t.me/sysadm_in_job",
           "handle": "sysadm_in_job",
           "telegram": "@sysadm_in_job",
-          "title": "",
+          "title": "Sys-Admin Job",
           "type": "vacancies",
           "status": "active",
           "tags": [],
@@ -2962,7 +3110,7 @@
       "role": "product",
       "label": "Product Management",
       "description": "Product managers/owners, CPO, product analytics and product jobs.",
-      "count": 7,
+      "count": 9,
       "channels": [
         {
           "url": "https://t.me/forproducts",
@@ -2979,7 +3127,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Продакт менеджеров, продакт овнеров и проджект менеджеров, CPO. По вопросам рекламы и размещения вакансий: ad@new.hr № 5208124887",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -3079,6 +3228,36 @@
           "evidence": "Работа для людей, которые отвечают за успех цифрового продукта на рынке При размещении вакансии обязательно указывайте зарплатную вилку.",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+          ]
+        },
+        {
+          "url": "https://t.me/runello_jobs_product",
+          "handle": "runello_jobs_product",
+          "telegram": "@runello_jobs_product",
+          "title": "Product / Project / Delivery Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "project"
+          ],
+          "confidence": "high",
+          "evidence": "Вакансии: Product / Project / Delivery",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
+          "url": "https://t.me/product_work",
+          "handle": "product_work",
+          "telegram": "@product_work",
+          "title": "Product Work",
+          "type": "community",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Канал для продуктовых специалистов. Делимся возможностями, опытом и результатами Чат канала: @product_work_chat По всем вопросам: @arg000n",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]
@@ -3207,7 +3386,7 @@
             "career"
           ],
           "confidence": "high",
-          "evidence": "Группа только(!) для публикации резюме и вакансий ИТ-архитекторов. Правила см. закреп. Чтобы ускорить запрос на вход → ЛС любому из админов: @alexander_derzhavin @viktorkho @Alexan",
+          "evidence": "Группа только(&#33;) для публикации резюме и вакансий ИТ-архитекторов. Правила см. закреп. Чтобы ускорить запрос на вход → ЛС любому из админов: @alexander_derzhavin @viktorkho @Al",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
@@ -3228,7 +3407,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Технических руководителей: CTO, CIO, Head of Development/QA/Devops. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -3269,7 +3449,7 @@
       "role": "hr",
       "label": "HR / Recruiting",
       "description": "HR, recruiting, talent acquisition, HR tech and HR careers.",
-      "count": 5,
+      "count": 7,
       "channels": [
         {
           "url": "https://t.me/digital_hr",
@@ -3285,7 +3465,8 @@
           "confidence": "high",
           "evidence": "Канал рекрутингового агентства DigitalHR (ДиджиталлЭйчАр). Новости вакансий в ИТ, диджитал, продукте, маркетинге и дизайне Для связи с нами: @DigitalHRAgency Наш сайт: https://digi",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -3338,14 +3519,49 @@
           "url": "https://t.me/itrecruit_ua",
           "handle": "itrecruit_ua",
           "telegram": "@itrecruit_ua",
-          "title": "",
+          "title": "IT Recruitment UA",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "🇺🇦Україна🇺🇦 В цьому чаті ви зможете знайти цікаві вакансії та рекомендації кандидатів 📬З приводу питань 👇 @workituarecruit",
           "sources": [
             "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
+          ]
+        },
+        {
+          "url": "https://t.me/pythonpythonjobs",
+          "handle": "pythonpythonjobs",
+          "telegram": "@pythonpythonjobs",
+          "title": "Python — вакансии и стажировки",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "backend",
+            "marketing",
+            "junior"
+          ],
+          "confidence": "high",
+          "evidence": "Стажировки и вакансии Python: https://youngjunior.ru/python/internships Стажировки и вакансии для Python разработчиков с прямыми контактами HR от компаний, которые ищут разработчик",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
+          "url": "https://t.me/vacancy_it_ulbitv",
+          "handle": "vacancy_it_ulbitv",
+          "telegram": "@vacancy_it_ulbitv",
+          "title": "Вакансии в IT (Айти) | Рефералки в IT | By Ulbi TV",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing",
+            "career"
+          ],
+          "confidence": "high",
+          "evidence": "Канал для поиска работы в IT (Вакансии в IT). Здесь ты можешь откликнуться на вакансию и пообщаться с HR напрямую&#33; Также ты можешь использовать систему рекомендаций (рефералок)",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]
@@ -3964,7 +4180,8 @@
           "confidence": "high",
           "evidence": "№ 8076301751 • Jobs are hand-picked • Verified IT-employers Другие каналы с вакансиям - @best_ITjob Разместить рекламу - @hr_rus Разместить вакансию - @hr_rus",
           "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4031,8 +4248,24 @@
       "role": "onec-bitrix",
       "label": "1C / Bitrix / ERP",
       "description": "1C and Bitrix developers, ERP implementation and support.",
-      "count": 11,
+      "count": 13,
       "channels": [
+        {
+          "url": "https://t.me/ADina_1C",
+          "handle": "ADina_1C",
+          "telegram": "@ADina_1C",
+          "title": "Работа 1С (аутстаф и штат) | Дина Астахова",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "ba"
+          ],
+          "confidence": "high",
+          "evidence": "🚀 Вакансии 1С: Аутстаффинг & Штат 🚀 Только актуальные вакансии для разработчиков, консультантов, аналитиков и руководителей проектов 1С&#33; Подписывайся ➡️ Сотрудничество: @Dina",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
         {
           "url": "https://t.me/bitrix_1c_job",
           "handle": "bitrix_1c_job",
@@ -4136,7 +4369,8 @@
           "confidence": "high",
           "evidence": "Вакансии 1С для синьоров № 7322196714 https://t.me/r1job - для джунов и мидлов https://t.me/r1_Management_job - для менеджеров Правила каналов: https://t.me/joboneC/11865 По всем в",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4151,6 +4385,20 @@
           "evidence": "No public description (preview disabled).",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
+          ]
+        },
+        {
+          "url": "https://t.me/runello_jobs_erp_crm",
+          "handle": "runello_jobs_erp_crm",
+          "telegram": "@runello_jobs_erp_crm",
+          "title": "1C / ERP / CRM / SAP Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии: 1C / ERP / CRM / SAP",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4230,7 +4478,8 @@
           "confidence": "high",
           "evidence": "Вакансии: C++ / Embedded",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]
@@ -4332,7 +4581,8 @@
           "confidence": "high",
           "evidence": "Вакансии для начинающих специалистов в IT&Digital. По вопросам рекламы и размещения вакансий: ad@new.hr №5208103265",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4349,7 +4599,8 @@
           "confidence": "high",
           "evidence": "Вакансии на удалёнку для джунов и стажеров в IT & Digital с различных работных сайтов 🐱 Разместить вакансию: @irademidovna Реклама: @irademidovna Регистрация в перечне РКН: https:",
           "sources": [
-            "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it"
+            "https://tproger.ru/articles/top-10-telegram-kanalov-dlya-poiska-raboty-v-it",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4418,7 +4669,8 @@
           "confidence": "high",
           "evidence": "Вакансии и стажировки в IT & Digital 💚 Разместить вакансию @irademidovna Вакансии https://www.vseti.app Поддержка @vsetisupport_bot Реклама @irademidovna Регистрация в РКН https:/",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4435,7 +4687,8 @@
           "confidence": "high",
           "evidence": "Удалёнка для джунов: https://youngjunior.ru/location/remote Вакансии и стажировки для junior и intern it-специалистов на удаленке. По вопросам рекламы/размещения вакансий @ads_youn",
           "sources": [
-            "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
+            "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4538,7 +4791,7 @@
       "role": "relocation",
       "label": "Relocation / Jobs Abroad",
       "description": "Relocation, emigration, expat life, jobs abroad and location-specific job channels.",
-      "count": 16,
+      "count": 17,
       "channels": [
         {
           "url": "https://t.me/brain_drain_ru",
@@ -4651,6 +4904,22 @@
           ]
         },
         {
+          "url": "https://t.me/puniapple_findjob",
+          "handle": "puniapple_findjob",
+          "telegram": "@puniapple_findjob",
+          "title": "Можно найти работу",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "remote"
+          ],
+          "confidence": "high",
+          "evidence": "Вакансии в IT и диджитал с релокацией, удалёнкой и не только Опубликовать вакансию — @puniapple",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
           "url": "https://t.me/relocate_job_geeklink",
           "handle": "relocate_job_geeklink",
           "telegram": "@relocate_job_geeklink",
@@ -4730,14 +4999,12 @@
           "url": "https://t.me/serbia_jobs",
           "handle": "serbia_jobs",
           "telegram": "@serbia_jobs",
-          "title": "Serbia IT Jobs [RU/UA/ENG]",
+          "title": "",
           "type": "vacancies",
           "status": "active",
-          "tags": [
-            "marketing"
-          ],
+          "tags": [],
           "confidence": "high",
-          "evidence": "Channel with actual IT jobs/employees for those, who wish to relocate or already relocated to Serbia Для рекламы: @helgapataki",
+          "evidence": "No public description (preview disabled).",
           "sources": [
             "https://habr.com/ru/articles/919520/"
           ]
@@ -4758,7 +5025,8 @@
           "confidence": "high",
           "evidence": "✈️ Строго вне РФ, РБ&#33; Айти и Digital вакансии зарубежных компаний с прямыми контактами HR. Разместить вакансию: @opento_pro или на сайте https://wantapply.com/pricing Реклама @",
           "sources": [
-            "https://habr.com/ru/articles/919520/"
+            "https://habr.com/ru/articles/919520/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4776,7 +5044,8 @@
           "confidence": "high",
           "evidence": "Разместить вакансию или рекламу: @lenkep_HR По спецпроектам: @polly_shu Заявка на поиск сотрудника: @lenkep_agency Отправить свое резюме: https://forms.gle/emngr5JQz1ovx8fZ7",
           "sources": [
-            "https://habr.com/ru/articles/919520/"
+            "https://habr.com/ru/articles/919520/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4790,7 +5059,8 @@
           "confidence": "high",
           "evidence": "Вакансии от 450+ зарубежных компаний с русскоговорящими фаундерами или командами. Наши читатели уже получили офферы в InDrive, Revolut, JetBrains и др. 💙 Разместить вакансию: http",
           "sources": [
-            "https://t-j.ru/short/tg-it-jobs/"
+            "https://t-j.ru/short/tg-it-jobs/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         }
       ]
@@ -4845,7 +5115,8 @@
           "confidence": "high",
           "evidence": "Помогаем строить карьеру в IT № 5197990003 Зарплатный калькулятор: u.habr.com/3epVc Следить за вакансиями: @habrcareer_bot Помощь экспертов: u.habr.com/Djzjq Рейтинг компаний: u.ha",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4882,7 +5153,7 @@
       "role": "general-it",
       "label": "General IT / Mixed",
       "description": "Broad IT/digital job channels covering several roles, or company-wide tech vacancies.",
-      "count": 54,
+      "count": 56,
       "channels": [
         {
           "url": "https://t.me/alfadigital_jobs",
@@ -4963,7 +5234,8 @@
           "confidence": "high",
           "evidence": "Проверенные IT и Digital вакансии и полезный контент про развитие на глобальном рынке Собрать команду: https://agency.choicy.work Больше вакансий: https://choicy.work/ Support: @ch",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -4993,7 +5265,8 @@
           "confidence": "high",
           "evidence": "Вакансии отобраны от проверенные IT-компании Другие каналы с вакансиям - @best_ITjob Разместить вакансию или рекламу - @hr_rus https://knd.gov.ru/license?id=675adb662d90d3244c98cb6",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5087,7 +5360,8 @@
           "confidence": "high",
           "evidence": "Лучшие вакансии в IT & Digital По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5104,7 +5378,8 @@
           "confidence": "high",
           "evidence": "Мировой концентрат высококачественных вакансий на удалёнку для IT гуру. 💻 🌏 📩 Реклама и размещение вакансий: @dodheim",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5162,7 +5437,8 @@
           "confidence": "high",
           "evidence": "📲 Вакансии и резюме в IT сфере 🔥 По всем вопросам: @Cry_mm",
           "sources": [
-            "https://huntflow.media/it-vacancies-chats-and-channels/"
+            "https://huntflow.media/it-vacancies-chats-and-channels/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5178,7 +5454,8 @@
           "confidence": "high",
           "evidence": "Ежедневные подборки вакансий c прямыми контактами HR Разместить вакансию: @irademidovna Вакансии: https://www.vseti.app Техподдержка: @vsetisupport_bot B2B: @irademidovna Регистрац",
           "sources": [
-            "https://t-j.ru/short/tg-it-jobs/"
+            "https://t-j.ru/short/tg-it-jobs/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5194,7 +5471,8 @@
           "confidence": "high",
           "evidence": "• Вакансии отобраны в ручную • Проверенные IT-компании Другие каналы с вакансиям - @best_ITjob Разместить вакансию - @hr_rus Разместить рекламу - @hr_rus реклама - telega.in/channe",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5243,7 +5521,22 @@
           "confidence": "high",
           "evidence": "Работа в IT для новичков и опытных специалистов: разработка, аналитика, тестирование, дизайн и другие направления. Разместить вакансию: https://finder.work/employer Купить рекламу:",
           "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
+          "url": "https://t.me/JobBoardOtus",
+          "handle": "JobBoardOtus",
+          "telegram": "@JobBoardOtus",
+          "title": "OTUS Job Board // Работа в IT",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Свежие вакансии от топовых работодателей из IT-индустрии, собранные командой OTUS.ru",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5281,15 +5574,12 @@
           "url": "https://t.me/jobs_it",
           "handle": "jobs_it",
           "telegram": "@jobs_it",
-          "title": "💻☕️ Jobs_IT",
+          "title": "",
           "type": "vacancies",
           "status": "active",
-          "tags": [
-            "hr",
-            "junior"
-          ],
+          "tags": [],
           "confidence": "high",
-          "evidence": "@jobs_it :: International IT jobs portal. Please read the rules in the pinned message! Direct messages from HR :: Here you can post only direct job opportunities for IT professiona",
+          "evidence": "No public description (preview disabled).",
           "sources": [
             "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
@@ -5360,22 +5650,6 @@
           "evidence": "Title only: Вакансии для Middle разработчиков, аналитиков, дизайнеров",
           "sources": [
             "https://t.me/geeklink_ru/582"
-          ]
-        },
-        {
-          "url": "https://t.me/myjobit",
-          "handle": "myjobit",
-          "telegram": "@myjobit",
-          "title": "Telegram IT Job",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "IT Вакансии и резюме в офис. Tech Vacancies and resumes. Questions: @stekov_me. Vacancies «AWS» @stekov_me. Внимательно читаем ПРАВИЛА в Пине! https://t.me/myjobit/105338 IT events",
-          "sources": [
-            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
         },
         {
@@ -5478,7 +5752,8 @@
           "confidence": "high",
           "evidence": "Работа для программистов, IT специалистов. 👉 Купить рекламу: https://telega.in/c/progjob JavaScript, C#, Java, Python, PHP, TypeScript, Kotlin, Swif, C++, Go, Ruby, 1C, Rust, Back",
           "sources": [
-            "https://tlgrm.ru/channels/@progjob"
+            "https://tlgrm.ru/channels/@progjob",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5545,7 +5820,22 @@
           "confidence": "high",
           "evidence": "Вакансии и проекты на удаленку для it специалистов. Продажников не публикуем их нет. Спасибо за внимание. Реклама, вп и публикации вакансий @courierus РКН: 5364778602",
           "sources": [
-            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
+            "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii",
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
+          "url": "https://t.me/runello_jobs_sales",
+          "handle": "runello_jobs_sales",
+          "telegram": "@runello_jobs_sales",
+          "title": "Sales / BD / Customer Success Job Offers",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Вакансии: Sales / BD / Customer Success",
+          "sources": [
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5561,7 +5851,8 @@
           "confidence": "high",
           "evidence": "Вакансии: Fullstack / Software",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5598,7 +5889,8 @@
           "confidence": "high",
           "evidence": "Работа в IT для новичков и опытных специалистов: разработка, аналитика, тестирование, дизайн и другие направления. Разместить вакансию: https://finder.work/employer Купить рекламу:",
           "sources": [
-            "https://habr.com/ru/articles/919520/"
+            "https://habr.com/ru/articles/919520/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5630,7 +5922,8 @@
           "confidence": "high",
           "evidence": "Заявки принимаются быстро ✅ Только СВЕЖИЕ вакансии в IT сфере Рекламный прайс: @Workprice_bot Админ: @katwork (по рекламе) Купить рекламу на бирже: https://telega.in/c/+M1ptF1Zse90",
           "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
+            "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5681,7 +5974,8 @@
           "confidence": "high",
           "evidence": "Вакансии в ИТ, IT job, работа за рубежом, the work, head hunter, hh, remote job, part time job, фриланс, аутсорс, лучшие вакансии. Ваши вакансии, готовые к публикации, отправляйте ",
           "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5711,7 +6005,8 @@
           "confidence": "high",
           "evidence": "Актуальные вакансии для разработчиков в Яндекс Папка с каналами Яндекса для разработчиков: https://t.me/addlist/Hrq31w2p1vUyOGZi Все вакансии для разработчиков: https://ya.cc/t/t9T",
           "sources": [
-            "https://t-j.ru/short/tg-it-jobs/"
+            "https://t-j.ru/short/tg-it-jobs/",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
@@ -5757,6 +6052,21 @@
           "confidence": "high",
           "evidence": "🔥 самыe топовые и актуальные новости в IT и разработке 💣 вакансии отобранные руками с любовью командой GetIT ❤️‍🩹 Реклама: @GETIT_AGENCY",
           "sources": [
+            "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
+            "https://tgstat.ru/tag/it-vacancies"
+          ]
+        },
+        {
+          "url": "https://t.me/myjobit",
+          "handle": "myjobit",
+          "telegram": "@myjobit",
+          "title": "",
+          "type": "mixed",
+          "status": "active",
+          "tags": [],
+          "confidence": "medium",
+          "evidence": "No public description (preview disabled).",
+          "sources": [
             "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
           ]
         }
@@ -5782,7 +6092,8 @@
           "confidence": "high",
           "evidence": "Вакансии для Сейлзов, Биздевов, Аккаунтов, CCO. По вопросам рекламы и размещения вакансий: ad@new.hr",
           "sources": [
-            "https://geekjob.ru/content/channels"
+            "https://geekjob.ru/content/channels",
+            "https://tgstat.ru/tag/it-vacancies"
           ]
         },
         {
