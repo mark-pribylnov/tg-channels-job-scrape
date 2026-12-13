@@ -112,7 +112,8 @@ time-boxed reproduction attempt is still worth recording, but it is not a gate.
 | `BROKEN` | `invalid/expired invite link` | Unchanged |
 | `UNVERIFIED` | `unverified-contact` | Contact page, but the preview and recheck could not produce a clear answer |
 | `UNVERIFIED` | `fetch failed: …` | The profile page never loaded after the retries (was `BROKEN`) |
-| `UNVERIFIED` | `http <status>` | Non-2xx response, or an unexpected redirect such as `telegram.org` |
+| `UNVERIFIED` | `http <status>` | Non-2xx response |
+| `UNVERIFIED` | `unexpected page` | Final URL outside `t.me`/`telegram.me` (for example `telegram.org`), or a public page that is neither View nor Contact |
 
 `UNVERIFIED` is the third state: Telegram did not give a usable answer. It is a warning
 for the human, never a drop candidate.
@@ -180,7 +181,7 @@ evidence. The error names the required form:
 ```
 
 Exit code 1; the existing file is untouched. With `--out`, behavior is as documented in
-the manuals.
+the manuals. A `--url` that matches no channel is also an error and writes no file.
 
 ### Consumers
 
