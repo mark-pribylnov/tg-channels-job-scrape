@@ -1,0 +1,135 @@
+// The services registry: load, validate, and (Task 6) render SERVICES.md.
+// data/services.json is the machine source of truth; SERVICES.md is generated
+// from it, so nothing here may depend on the current date.
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { normalizeServiceUrl } from './services-signals.mjs';
+
+export const REGISTRY_PATH = fileURLToPath(new URL('../data/services.json', import.meta.url));
+
+export const CATEGORY_ORDER = [
+  'boards',
+  'ai-search',
+  'resume',
+  'salary',
+  'interview',
+  'community',
+  'relocation',
+  'posting',
+  'other',
+];
+
+export const STATUSES = ['candidate', 'verified', 'rejected', 'stale', 'dead'];
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
+const BOT_URL_RE = /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31}$/;
+const FOUND_IN_RES = [
+  /^bio$/,
+  /^post #\d+$/,
+  /^pinned \(manual\)$/,
+  /^chat \(manual\)$/,
+  /^file \(manual\)$/,
+];
+
+export async function loadRegistry(file = REGISTRY_PATH) {
+  return JSON.parse(await readFile(file, 'utf8'));
+}
+
+export function validateRegistry(data) {
+  const errors = [];
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return ['registry: expected an object'];
+  if (data.version !== 1) errors.push(`registry: version must be 1, got ${data.version}`);
+
+  const categories = Array.isArray(data.categories) ? data.categories : [];
+  const categoryIds = new Set();
+  for (const category of categories) {
+    if (!category || typeof category.id !== 'string' || !category.id) {
+      errors.push('registry: category without id');
+      continue;
+    }
+    if (categoryIds.has(category.id)) errors.push(`duplicate category id: ${category.id}`);
+    categoryIds.add(category.id);
+  }
+  if (categories.length !== CATEGORY_ORDER.length || CATEGORY_ORDER.some((id) => !categoryIds.has(id))) {
+    errors.push(`registry: categories must be exactly ${CATEGORY_ORDER.join(', ')}`);
+  }
+
+  const services = Array.isArray(data.services) ? data.services : [];
+  const ids = new Set();
+  const urls = new Set();
+
+  for (const service of services) {
+    const id = service && typeof service.id === 'string' ? service.id : '(no id)';
+    const fail = (message) => errors.push(`${id}: ${message}`);
+
+    if (!service || typeof service !== 'object') {
+      errors.push('registry: service must be an object');
+      continue;
+    }
+    if (!ID_RE.test(id)) fail('id must match ^[a-z0-9][a-z0-9-]*$');
+    if (ids.has(id)) fail('duplicate id');
+    ids.add(id);
+
+    if (service.kind !== 'website' && service.kind !== 'bot') fail('kind must be website or bot');
+    if (typeof service.url !== 'string' || !service.url.startsWith('https://')) {
+      fail('url must be an absolute https:// URL');
+    } else if (service.kind === 'bot') {
+      if (!BOT_URL_RE.test(service.url)) fail('bot url must be https://t.me/<handle>');
+    }
+    const normalized = normalizeServiceUrl(service.url);
+    if (normalized) {
+      const urlKey = `${service.kind}:${normalized.toLowerCase()}`;
+      if (urls.has(urlKey)) fail('duplicate url');
+      urls.add(urlKey);
+    }
+
+    if (service.category !== undefined && !categoryIds.has(service.category)) {
+      fail(`unknown category ${service.category}`);
+    }
+
+    const needsWhat = ['verified', 'stale', 'dead'].includes(service.status);
+    if (typeof service.what !== 'string') fail('what must be a string');
+    else {
+      if (service.what.length > 200) fail('what must be at most 200 characters');
+      if (needsWhat && !service.what.trim()) fail('what must not be empty');
+    }
+
+    if (!Array.isArray(service.sources) || service.sources.length === 0) {
+      fail('sources: at least one source is required');
+    } else {
+      for (const source of service.sources) {
+        if (!source || typeof source.foundIn !== 'string' || !FOUND_IN_RES.some((re) => re.test(source.foundIn))) {
+          fail(`source has an unknown foundIn: ${source?.foundIn}`);
+        }
+        if (source && source.channel !== null && source.channel !== undefined && typeof source.channel !== 'string') {
+          fail('source channel must be a string or null');
+        }
+      }
+    }
+
+    if (typeof service.checked !== 'string' || (service.checked !== '' && !DATE_RE.test(service.checked))) {
+      fail('checked must be empty or YYYY-MM-DD');
+    } else if (service.checked === '' && ['verified', 'stale', 'dead'].includes(service.status)) {
+      fail('checked is required for verified, stale and dead');
+    }
+
+    if (typeof service.autoChecked !== 'string' || (service.autoChecked !== '' && !DATE_RE.test(service.autoChecked))) {
+      fail('autoChecked must be empty or YYYY-MM-DD');
+    }
+
+    if (!STATUSES.includes(service.status)) {
+      fail(`status must be one of ${STATUSES.join(', ')}`);
+    } else if (['rejected', 'stale', 'dead'].includes(service.status)) {
+      if (typeof service.statusReason !== 'string' || !service.statusReason.trim()) {
+        fail('statusReason is required for rejected, stale and dead');
+      }
+    }
+
+    if (service.price && (typeof service.price !== 'string' || !/\(\d{4}-\d{2}-\d{2}\)$/.test(service.price))) {
+      fail('price date is missing: a non-empty price must end with (YYYY-MM-DD)');
+    }
+  }
+
+  return errors;
+}

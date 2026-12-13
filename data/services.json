@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "categories": [
+    { "id": "boards", "label": "Доски и агрегаторы вакансий" },
+    { "id": "ai-search", "label": "Поиск вакансий с ИИ и автоотклик" },
+    { "id": "resume", "label": "Резюме: проверка и составление" },
+    { "id": "salary", "label": "Зарплаты" },
+    { "id": "interview", "label": "Подготовка к собеседованиям" },
+    { "id": "community", "label": "Карьерные сообщества и менторинг" },
+    { "id": "relocation", "label": "Релокация и визы" },
+    { "id": "posting", "label": "Размещение вакансий" },
+    { "id": "other", "label": "Другое" }
+  ],
+  "services": [
+    {
+      "id": "bot-h4companies-bot",
+      "name": "@h4companies_bot",
+      "kind": "bot",
+      "url": "https://t.me/h4companies_bot",
+      "category": "posting",
+      "what": "Бот для размещения вакансий на h.careers",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "hcareers_jobs",
+          "foundIn": "bio",
+          "snippet": "Вопрос можно задать тут: @h4companies_bot"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "bot-habrcareer-bot",
+      "name": "@habrcareer_bot",
+      "kind": "bot",
+      "url": "https://t.me/habrcareer_bot",
+      "category": "posting",
+      "what": "Бот «Хабр Карьеры» для размещения вакансий",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "habr_career",
+          "foundIn": "bio",
+          "snippet": "Следить за вакансиями: @habrcareer_bot"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "bot-it-jobs-resumes-bot",
+      "name": "@it_jobs_resumes_bot",
+      "kind": "bot",
+      "url": "https://t.me/it_jobs_resumes_bot",
+      "category": "resume",
+      "what": "GeekLink: размещение резюме кандидата",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": null,
+          "foundIn": "file (manual)",
+          "snippet": "POST-CV-HERE.md: IT Jobs and Resumes (GeekLink) — @it_jobs_resumes_bot"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "bot-refer-me-it-bot",
+      "name": "@refer_me_it_bot",
+      "kind": "bot",
+      "url": "https://t.me/refer_me_it_bot",
+      "category": "community",
+      "what": "Реферальные рекомендации: сотрудники рекомендуют кандидатов",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "refer_me_it",
+          "foundIn": "bio",
+          "snippet": "Предложка — @refer_me_it_bot"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "budu-jobs",
+      "name": "budu.jobs",
+      "kind": "website",
+      "url": "https://budu.jobs/",
+      "category": "boards",
+      "what": "Доска вакансий budu.jobs",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "budujobs",
+          "foundIn": "bio",
+          "snippet": "Все вакансии: https://budu.jobs"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "h-careers",
+      "name": "h.careers",
+      "kind": "website",
+      "url": "https://h.careers/",
+      "category": "boards",
+      "what": "Доска вакансий для продактов и проджект-менеджеров; размещение — h.careers/for-business",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "hcareers_jobs",
+          "foundIn": "bio",
+          "snippet": "Карьерная поддержка, помощь с резюме, портфолио или подготовкой к собеседованию — то вам сюда: https://h.careers"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "sofi",
+      "name": "Софи",
+      "kind": "website",
+      "url": "https://sofi-assistant.com/landing/",
+      "category": "ai-search",
+      "what": "Ищет вакансии, пишет письмо под каждую, откликается, оценивает резюме",
+      "price": "3 дня бесплатно, затем от 245 ₽/неделю (2026-12-13)",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": null,
+          "foundIn": "chat (manual)",
+          "snippet": "найдено пользователем в чате"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "solvery",
+      "name": "Solvery",
+      "kind": "website",
+      "url": "https://solvery.io/",
+      "category": "community",
+      "what": "Менторинг и карьерные консультации для IT-специалистов",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "Solvery",
+          "foundIn": "bio",
+          "snippet": "Солвери — Айтишники о карьере, росте и провалах"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    },
+    {
+      "id": "youngjunior",
+      "name": "Young Junior",
+      "kind": "website",
+      "url": "https://youngjunior.ru/",
+      "category": "boards",
+      "what": "Платформа вакансий и стажировок для начинающих в IT",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "bigtechjobs",
+          "foundIn": "bio",
+          "snippet": "Все вакансии и стажировки: https://youngjunior.ru/"
+        }
+      ],
+      "checked": "2026-12-13",
+      "autoChecked": "",
+      "status": "verified",
+      "statusReason": null
+    }
+  ]
+}
