@@ -25,6 +25,7 @@
 import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir, stat, rename } from 'node:fs/promises';
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { channelRefFromInput, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
 
 const DEFAULT_DELAY = 800;
 const HEADERS = {
@@ -137,6 +138,7 @@ function readChannelList(text, options = {}) {
   const skipped = [];
   const ignored = [];
   const seen = new Map();
+  const notReadYet = options.notReadYet instanceof Map ? options.notReadYet : new Map();
   const body = String(text).replace(/^\uFEFF/, '');
   const wanted = (options.roles ?? [])
     .map((role) => String(role).trim().toLowerCase())
@@ -204,18 +206,27 @@ function readChannelList(text, options = {}) {
       ignored.push({ raw, reason: 'ссылка «Поделиться», не канал' });
       continue;
     }
-    const name = normalizeChannel(raw);
-    if (!CHANNEL_RE.test(name)) {
+    const ref = channelRefFromInput(raw, notReadYet);
+    if (!ref) {
       failures.push({ raw, reason: `Не похоже на имя канала: "${raw}". Пример: workvc` });
       continue;
     }
-    const key = name.toLowerCase();
+    if (ref.kind === 'invite' && ref.group) {
+      ignored.push({ raw, reason: 'группа — не вступаю (evidence/invites-not-read-yet.json)' });
+      continue;
+    }
+    const name = ref.kind === 'invite' ? ref.url : ref.handle;
+    const key = `${ref.kind}:${(ref.kind === 'invite' ? ref.hash : ref.handle).toLowerCase()}`;
     if (seen.has(key)) {
-      skipped.push({ raw, name: seen.get(key) });
+      skipped.push({ raw, kind: ref.kind, name: seen.get(key) });
       continue;
     }
     seen.set(key, name);
-    channels.push({ name, raw });
+    channels.push(
+      ref.kind === 'invite'
+        ? { kind: 'invite', hash: ref.hash, url: ref.url, raw }
+        : { kind: 'public', name: ref.handle, raw },
+    );
   }
 
   return { channels, failures, skipped, ignored };
@@ -909,7 +920,7 @@ function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = 
   if (interrupted) console.log('\nОстановлено пользователем.');
   console.log(`Готово: ${succeeded} каналов, ${failures.length} с ошибкой.`);
   if (runFolder) console.log(`Папка: ${runFolder}`);
-  for (const skip of skipped) console.log(`Пропущен повтор @${skip.name} (${skip.raw}).`);
+  for (const skip of skipped) console.log(`Пропущен повтор ${skip.kind === 'invite' ? skip.name : `@${skip.name}`} (${skip.raw}).`);
   for (const item of ignored) console.log(`Пропущено (${item.reason}): ${item.raw}`);
   if (failures.length) {
     console.log('Ошибки:');
@@ -1073,7 +1084,10 @@ async function runBatch(args, deps = {}) {
   if (!listStat.isFile()) throw new Error(`--list должен быть файлом: ${args.listPath}`);
 
   const text = await readFile(args.listPath, 'utf8');
-  const parsed = readChannelList(text, { roles: args.roles });
+  const parsed = readChannelList(text, {
+    roles: args.roles,
+    notReadYet: args.notReadYet instanceof Map ? args.notReadYet : new Map(),
+  });
   if (parsed.channels.length === 0) {
     printBatchSummary({
       succeeded: 0,
@@ -1102,7 +1116,14 @@ async function runBatch(args, deps = {}) {
       return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true, empty: emptyCount };
     }
 
-    const name = parsed.channels[i].name;
+    const item = parsed.channels[i];
+    if (item.kind === 'invite') {
+      // Invite entries cannot be resolved until the MTProto source lands
+      // (Task 6); until then they are skipped with the documented reason.
+      parsed.ignored.push({ raw: item.raw, reason: 'нет сессии — node start.mjs --login' });
+      continue;
+    }
+    const name = item.name;
     console.log(`\n[${i + 1}/${parsed.channels.length}] @${name}`);
     const paths = checkpointPaths(args.outDir, name, 'batch');
     if (args.fresh) await clearCheckpoint(paths);
@@ -1169,6 +1190,14 @@ async function runBatch(args, deps = {}) {
   return { exitCode, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: false, empty: emptyCount };
 }
 
+const NOT_READ_YET_FILE = fileURLToPath(new URL('./evidence/invites-not-read-yet.json', import.meta.url));
+
+// The hand-maintained parked-invite list: it marks which invites are groups
+// (never joined) and which are merely waiting for a reader.
+function parkedInvites() {
+  return notReadYetIndex(loadNotReadYet(NOT_READ_YET_FILE));
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.help || (!args.channel && !args.listPath)) {
@@ -1180,15 +1209,18 @@ async function main() {
   process.on('SIGTERM', handleSignal);
 
   if (args.listPath) {
-    const result = await runBatch(args);
+    const result = await runBatch({ ...args, notReadYet: parkedInvites() });
     process.exitCode = result.exitCode;
     return;
   }
 
-  const channel = normalizeChannel(args.channel);
-  if (!/^[a-z0-9_]{4,}$/i.test(channel)) {
+  const ref = channelRefFromInput(args.channel);
+  // A single invite is wired to the MTProto source in Task 6; until then it
+  // keeps today's message instead of scraping a bogus public preview.
+  if (!ref || ref.kind !== 'public') {
     throw new Error(`Не похоже на имя канала: "${args.channel}". Пример: workvc`);
   }
+  const channel = ref.handle;
 
   const limit = args.all ? Infinity : args.count ?? 100;
   const started = Date.now();
@@ -1267,6 +1299,7 @@ export {
   analyze,
   extractContacts,
   normalizeChannel,
+  CHANNEL_RE,
   parseArgs,
   resolveWindow,
   readChannelList,

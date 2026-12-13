@@ -3,11 +3,8 @@
 // reference the caller can dispatch on. Everything public keeps the rules
 // start.mjs already applies to handles.
 import { readFileSync } from 'node:fs';
-import { normalizeChannel } from '../start.mjs';
+import { CHANNEL_RE, normalizeChannel } from '../start.mjs';
 
-// Same rule normalizeChannel's callers apply (start.mjs CHANNEL_RE); it is
-// not exported there, so it is mirrored here.
-const CHANNEL_RE = /^[a-z0-9_]{4,}$/i;
 const INVITE_RE =
   /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/(?:\+|joinchat\/)([A-Za-z0-9_-]+)/i;
 

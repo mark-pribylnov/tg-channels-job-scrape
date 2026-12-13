@@ -737,3 +737,34 @@ test('removePartials cleans the top level and the channel folder', async () => {
   assert.deepEqual(await names(dir), ['workvc', 'workvc_2026-12-11.md']);
   assert.deepEqual(await names(join(dir, 'workvc')), ['workvc_2026-12-11.md']);
 });
+
+test('a list with an invite keeps it as an invite entry', () => {
+  const parsed = readChannelList(JSON.stringify([{ role: 'x', channels: ['@workvc', 'https://t.me/+aaaa'] }]));
+  assert.deepEqual(parsed.channels, [
+    { kind: 'public', name: 'workvc', raw: '@workvc' },
+    { kind: 'invite', hash: 'aaaa', url: 'https://t.me/+aaaa', raw: 'https://t.me/+aaaa' },
+  ]);
+  assert.deepEqual(parsed.failures, []);
+});
+
+test('a joinchat invite is not parsed as a channel and not a failure', () => {
+  const parsed = readChannelList(JSON.stringify(['https://t.me/joinchat/M1ptF1Zse90yMjYy']));
+  assert.equal(parsed.channels.length, 1);
+  assert.equal(parsed.channels[0].kind, 'invite');
+  assert.equal(parsed.channels[0].hash, 'M1ptF1Zse90yMjYy');
+  assert.deepEqual(parsed.failures, []);
+});
+
+test('a parked group invite is ignored with a reason, a parked channel is kept', () => {
+  const notReadYet = new Map([
+    ['https://t.me/+group1', { url: 'https://t.me/+group1', kind: 'group' }],
+    ['https://t.me/+chan1', { url: 'https://t.me/+chan1', kind: 'channel' }],
+  ]);
+  const parsed = readChannelList(
+    JSON.stringify(['https://t.me/+group1', 'https://t.me/+chan1']),
+    { notReadYet },
+  );
+  assert.equal(parsed.channels.length, 1);
+  assert.equal(parsed.channels[0].hash, 'chan1');
+  assert.deepEqual(parsed.ignored.map((i) => i.raw), ['https://t.me/+group1']);
+});
