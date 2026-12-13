@@ -25,10 +25,14 @@ behavior without asking anyone. If that is not true, the docs are incomplete.
 
 ### Style
 
-- Write user-facing docs in Russian, in the existing README voice.
+- Write user-facing docs in Russian, in the existing README voice; keep an English term only
+  where it is the normal word (API, бот, канал), otherwise translate it.
 - Keep command examples copy-pasteable and show the real syntax.
 - Never document behavior that does not exist; never ship a command or option that the
   docs do not mention.
+- Prefer a plain description over an invented metaphor; a file or flag is named after what it does.
+- On first use of a technical term, define it in one clause.
+- When the user says they do not understand, use the `explain-plainly` skill (`.opencode/skills/explain-plainly/SKILL.md`).
 
 ## Parallel development: one feature per worktree
 

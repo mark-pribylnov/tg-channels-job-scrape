@@ -187,5 +187,70 @@ Every removal is in `evidence/removed-channels.json` with `kind`, `reason` and `
   `evidence/channel-sources.json:300`, which contributes 144 links of mixed quality, including
   `@exploitex`, `@dataleak`, `@techrocks`, `@cisoclub`, `@nuancesprog`, `@itlenta`.
   Consider tightening source parsing (article body only) so bad links never enter the pipeline.
-- Mixed job/non-job channels that must be kept (e.g. `@careerspace`) need post-level sorting —
+- Mixed job/non-job channels that must be kept (e.g. `@careerspace`) need post-level sorting -
   see BL-4.
+
+---
+
+## BL-9 — Learn from every "I don't understand": a skill that logs jargon, not a lecture
+
+**Status:** done 2026-12-13. Implemented as the `explain-plainly` skill plus a one-row-per-event
+log; nothing loads until the user says they did not understand.
+**Added:** 2026-12-13
+
+### Motivation
+
+Twice in the BL-2 design session the agent invented a word and the user had to stop and ask
+what it meant: «what is "parked-invites"??». The word did not exist anywhere in the project;
+it was made up on the spot, and it cost a round trip to delete. The same risk exists in the
+other direction: English technical terms land in Russian docs untranslated, or a Russian
+word is used where the user expects the English one (or the reverse), and the sentence has
+to be rewritten before it can be read.
+
+The user asked (2026-12-13) for a lightweight way to keep track of these moments — every
+time they notice jargon or do not understand a translation — so that the agent learns the
+user's vocabulary over time and speaks so the user understands, in both languages.
+
+### Result
+
+- `.opencode/skills/explain-plainly/SKILL.md` — 40 lines. Its description fires only on an
+  explicit misunderstanding («не понял», «не понимаю», «что это?», «это что значит»,
+  «переведи», "what is …?") and says not to fire on every technical term. The skill answers
+  plainly, redoes the work with the clearer wording, appends one row, and reads only the last
+  few rows of the log.
+- `docs/comprehension-log.md` — the seven-column table from this item, seeded with
+  «parked-invites» (2026-12-13): an invented file name for invite links that cannot be read
+  yet but must not be lost; the replacement is `evidence/invites-not-read-yet.json`, and the
+  lesson is «name a file after what it does, not after a metaphor».
+- `AGENTS.md` § Style — the Russian-docs rule now also settles English terms, plus three new
+  bullets (net +4 lines), ending in a pointer to the skill; the log format stays in the skill,
+  not in AGENTS.md. The log is never loaded automatically.
+- `tests/comprehension-log.test.mjs` — 5 tests pin the contract: the skill exists and is
+  ≤ 60 lines, the description carries every explicit trigger plus the "only" guard, AGENTS.md
+  names the skill, the log parses as dated 7-cell rows, the seed event is present, and rows
+  carry no invite tokens or phone numbers.
+- `README.md` § 10 gained a row for the log. No CLI, output format or `usage()` change, so no
+  README/usage contract test changed.
+
+### Acceptance criteria
+
+- `.opencode/skills/explain-plainly/SKILL.md` exists, its description fires only on an
+  explicit misunderstanding signal, and it is ≤ 60 lines.
+- `docs/comprehension-log.md` exists in the table format above and is seeded with the
+  `parked-invites` event (2026-12-13).
+- `AGENTS.md` gains at most 5 lines and points at the skill; it does not repeat the log
+  format.
+- Nothing is added to the always-on instructions that would load the log automatically.
+- A small test pins the contract: the skill file exists, its description contains the
+  explicit-trigger wording, `AGENTS.md` mentions the skill, and the log parses as one row
+  per event with a date.
+- No entry contains secrets, invite links with tokens, phone numbers or message transcripts.
+- A future user-facing doc pass may reuse the log to fix recurring words, but that is not
+  part of this item.
+
+### Related
+
+- BL-2 — the design session where the invented «parked-invites» name appeared (2026-12-13).
+- `AGENTS.md` § Style — the Russian user-facing docs rule this extends.
+- `docs/manuals/` — the existing home for procedures; the skill stays out of them because it
+  is invoked, not read.
