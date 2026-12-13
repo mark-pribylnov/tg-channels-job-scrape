@@ -45,10 +45,12 @@ checked, not remembered by the next session.
 - Prefer a plain description over an invented metaphor; a file or flag is named after what it does.
 - For invites and channels kept for later, say «unread» / «not read yet»; never use a car metaphor.
 - On first use of a technical term, define it in one clause.
-- Each manual in `docs/manuals/` that was translated from English keeps its English original
-  as `<name>.en.md` for reference; `job-filter.md` was written in Russian and has no such copy.
-  The Russian file is the current one: when behavior changes, update it first and let the
-  English copy follow.
+- Each manual in `docs/manuals/` that came from English keeps the English text as
+  `<name>.en.md`; `job-filter.md` was written in Russian and has no such copy. A behavior change
+  goes into the English file first. The Russian file is then written from scratch, in Russian,
+  from that file's main points — never as a sentence-by-sentence translation, because
+  agent-made translations read poorly. Both files keep the same sections, commands and facts;
+  the Russian file is the one the owner reads.
 - When the user says they do not understand, use the `explain-plainly` skill (`.opencode/skills/explain-plainly/SKILL.md`).
 
 ## Parallel development: one feature per worktree
