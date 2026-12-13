@@ -468,6 +468,39 @@ function toPlainText(html) {
     .trim();
 }
 
+// The public preview carries the channel bio next to the posts: one HTML we
+// already have. Pinned messages are not marked there, so this reads the bio
+// only; a pin is added to the services registry by hand.
+function parseChannelMeta(html) {
+  const title = decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? '');
+  const bioHtml = html.match(/<div class="tgme_channel_info_description">([\s\S]*?)<\/div>/)?.[1] ?? '';
+  return { title, description: toPlainText(bioHtml) };
+}
+
+// results/.cache/channels.json is the bio the run saw, shared by later mining.
+// It is a merge, never an overwrite: a failed page must not erase a bio that an
+// earlier run captured.
+async function saveChannelMeta(outDir, channel, { title = '', description = '' } = {}) {
+  const file = join(outDir, '.cache', 'channels.json');
+  let saved = {};
+  try {
+    const parsed = JSON.parse(await readFile(file, 'utf8'));
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
+  } catch {
+    saved = {};
+  }
+  const key = `https://t.me/${channel}`;
+  const previous = saved[key] ?? {};
+  saved[key] = {
+    ...previous,
+    title: title || previous.title || '',
+    description: description || previous.description || '',
+    savedAt: new Date().toISOString(),
+  };
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, `${JSON.stringify(saved, null, 2)}\n`);
+}
+
 function parsePosts(html) {
   const posts = [];
   for (const block of html.split('js-widget_message_wrap').slice(1)) {
@@ -1068,6 +1101,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
       const page = await deps.inviteSource.page(before ?? null);
       return {
         title: page.title ?? '',
+        description: '',
         posts: page.posts,
         cursor: page.nextBefore,
         end: page.end === true,
@@ -1075,8 +1109,10 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
       };
     }
     const html = await fetchPageFn(before ? `${baseUrl}?before=${before}` : baseUrl);
+    const meta = parseChannelMeta(html);
     return {
-      title: decodeEntities(html.match(/<meta property="og:title" content="([^"]*)"/)?.[1] ?? ''),
+      title: meta.title,
+      description: meta.description,
       posts: parsePosts(html),
       cursor: html.match(/data-before="(\d+)"/)?.[1],
       end: false,
@@ -1104,6 +1140,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
 
   const seen = new Map();
   let title = '';
+  let description = '';
   let nextBefore = null;
   let hiddenPrehistory = false;
   let hiddenNoticePrinted = false;
@@ -1121,6 +1158,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     try {
       const newestPage = await readPage(null);
       if (!title) title = newestPage.title;
+      if (!description && newestPage.description) description = newestPage.description;
       const newest = newestPage.posts.filter((post) => !seen.has(post.id));
       for (const post of newest) seen.set(post.id, post);
       if (newest.length) {
@@ -1149,6 +1187,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     const pagePosts = pageData.posts;
     pages++;
     if (!title && pageData.title) title = pageData.title;
+    if (!description && pageData.description) description = pageData.description;
     if (pageData.hiddenPrehistory) {
       hiddenPrehistory = true;
       if (!hiddenNoticePrinted) {
@@ -1213,10 +1252,10 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   const undatedCount = raw.filter((p) => !p.iso).length;
   if (raw.length === 0) {
     if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения ${channelLabel}.`);
-    return { stopped: false, title, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory };
+    return { stopped: false, title, description, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory };
   }
 
-  return { stopped: stopping, title, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory };
+  return { stopped: stopping, title, description, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory };
 }
 
 // Resolve one invite entry into a stable folder key and a scrape ref. The
@@ -1397,6 +1436,9 @@ async function runBatch(args, deps = {}) {
         jobFlags: args.jobFlags,
         jobsOnly: args.jobsOnly,
       });
+      if (ref.kind !== 'invite') {
+        await saveChannelMeta(args.outDir, name, { title: result.title, description: result.description });
+      }
       succeeded++;
 
       if (args.jobFlags || args.jobsOnly) {
@@ -1613,6 +1655,9 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     jobFlags: args.jobFlags,
     jobsOnly: args.jobsOnly,
   });
+  if (ref.kind !== 'invite') {
+    await saveChannelMeta(args.outDir, channel, { title: result.title, description: result.description });
+  }
   if (args.jobFlags || args.jobsOnly) {
     const counts = jobCounts(result.posts);
     console.log(`\nВакансии: ${counts.jobs}, остальные: ${counts.other} (из ${result.posts.length}).`);
@@ -1655,6 +1700,8 @@ export {
   appendCheckpointPosts,
   saveCheckpointState,
   scrapeChannel,
+  parseChannelMeta,
+  saveChannelMeta,
   resolveInviteEntry,
   runBatch,
   writeOutputs,
