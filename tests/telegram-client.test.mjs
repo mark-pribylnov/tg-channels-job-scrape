@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -94,4 +94,17 @@ test('a hidden prompt still shows that keys are landing', () => {
   assert.equal(renderHiddenInput('', 'a'), '*');
   assert.equal(renderHiddenInput('a', 'ab'), '*');
   assert.equal(renderHiddenInput('ab', 'a'), '\b \b');
+});
+
+test('the QR login token becomes the tg://login URL', () => {
+  assert.equal(loginTokenUrl(Buffer.from('hello')), 'tg://login?token=aGVsbG8');
+  assert.equal(loginTokenUrl('hello'), 'tg://login?token=aGVsbG8');
+  assert.equal(loginTokenUrl(new Uint8Array([104, 105])), 'tg://login?token=aGk');
+});
+
+test('QR login needs credentials, like the phone login', async () => {
+  await assert.rejects(
+    () => loginQr({ env: {}, renderQr: () => {} }),
+    /нет TG_API_ID\/TG_API_HASH/,
+  );
 });

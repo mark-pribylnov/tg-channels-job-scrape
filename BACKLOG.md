@@ -539,7 +539,8 @@ itself trustworthy.
   usage/README contract tests are updated in the same change.
 ## BL-10 — Telegram does not deliver the login code for the MTProto session
 
-**Status:** open (blocks Task 9 of the invite-channels plan and the closure of BL-2)
+**Status:** open (blocks Task 9 of the invite-channels plan and the closure of BL-2). The
+`--login-qr` fallback is now implemented — see «What would close it».
 **Added:** 2026-12-13
 
 ### What happens
@@ -575,7 +576,8 @@ no closed channel can be read.
 
 - In-app delivery to the phone's service chat: the code never appears there.
 - `resend`: Telegram refuses it for this request.
-- Any fallback inside the CLI: without a session nothing else can run.
+- Before `--login-qr`: without a session nothing else could run. QR login now sidesteps the
+  phone code entirely.
 
 ### Hypotheses, in order
 
@@ -591,8 +593,10 @@ no closed channel can be read.
 - Open the service chat on **every** signed-in device right after running `--login`; the
   code is a separate message from the 18:39 web-login one. Type it, then Task 9 of
   `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md` proceeds.
-- If in-app delivery stays broken: QR login (not implemented), the manual-export fallback
-  from the spec, or another account.
+- If in-app delivery stays broken: `node start.mjs --login-qr` — **implemented
+  2026-12-13** as the fallback. It shows a QR to scan in an already signed-in Telegram app
+  (Settings → Devices → Link Device), so no phone code is delivered at all. The manual-export
+  fallback from the spec and a second account remain as further options.
 
 ### Acceptance criteria
 

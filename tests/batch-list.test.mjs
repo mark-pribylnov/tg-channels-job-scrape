@@ -772,6 +772,7 @@ test('a parked group invite is ignored with a reason, a parked channel is kept',
 test('usage documents closed channels, --login and --join', () => {
   const text = usage();
   assert.match(text, /--login/);
+  assert.match(text, /--login-qr/);
   assert.match(text, /--join/);
   assert.match(text, /Закрытые каналы читаются с вашего аккаунта/);
   assert.match(text, /TG_SESSION_PATH/);
@@ -786,6 +787,7 @@ test('readme documents the install step and the closed-channel path', async () =
   assert.doesNotMatch(readme, /Ставить пакеты не нужно/);
   assert.match(readme, /npm install/);
   assert.match(readme, /--login/);
+  assert.match(readme, /--login-qr/);
   assert.match(readme, /--join/);
   assert.match(readme, /TG_SESSION_PATH/);
 });

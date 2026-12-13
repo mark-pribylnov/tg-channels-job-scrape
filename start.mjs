@@ -26,7 +26,7 @@ import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir,
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
-import { login as telegramLogin } from './scripts/telegram-client.mjs';
+import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
 
@@ -84,10 +84,14 @@ function usage() {
 Закрытые каналы (ссылка-приглашение t.me/+…, telegram.me/+…, t.me/joinchat/…):
   Закрытые каналы читаются с вашего аккаунта (MTProto); вход нужен один раз.
   node start.mjs --login
+  node start.mjs --login-qr
   node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100
   node start.mjs "https://t.me/+pK3bY69vzClkZDdi" --days 7
   node start.mjs --all --join --days 7
   Для входа нужны TG_API_ID и TG_API_HASH из my.telegram.org.
+  --login спрашивает телефон и код; --login-qr показывает QR-код, который вы
+  сканируете в уже вошедшем в Telegram устройстве (Настройки → Устройства →
+  Подключить устройство) — код по телефону вообще не нужен, если он не приходит.
   Сессия хранится вне репозитория: %LOCALAPPDATA%\auto-job-search\telegram.session,
   другой путь — переменная TG_SESSION_PATH.
   --join — единственная опция, которая меняет ваш аккаунт: она вступает в канал.
@@ -115,6 +119,8 @@ other.
   --list FILE   файл со списком каналов
   --login       войти в Telegram один раз и сохранить сессию для закрытых
                 каналов по ссылке-приглашению (нужны TG_API_ID и TG_API_HASH)
+  --login-qr    войти по QR-коду: показать код, который вы сканируете в уже
+                вошедшем в Telegram устройстве (когда код по телефону не приходит)
   --join        вступить в закрытый канал, если аккаунт ещё не участник:
                 единственная опция, которая меняет ваш аккаунт
   --all         все каналы из channels.json (то же, что --list channels.json)
@@ -328,6 +334,7 @@ function parseArgs(argv) {
     help: false,
     fresh: false,
     login: false,
+    loginQr: false,
     join: false,
     listPath: null,
     roles: [],
@@ -342,6 +349,7 @@ function parseArgs(argv) {
     else if (a === '--since') out.since = parseSince(argv[++i]);
     else if (a === '--fresh') out.fresh = true;
     else if (a === '--login') out.login = true;
+    else if (a === '--login-qr') out.loginQr = true;
     else if (a === '--join') out.join = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
@@ -1380,6 +1388,13 @@ function parkedInvites() {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+
+  if (args.loginQr) {
+    console.log('Отсканируйте QR-код в Telegram: Настройки → Устройства → Подключить устройство.');
+    const { sessionPath: saved } = await telegramLoginQr({ env: process.env });
+    console.log(`Сессия сохранена: ${saved}`);
+    return;
+  }
 
   if (args.login) {
     const { sessionPath: saved } = await telegramLogin({ env: process.env });

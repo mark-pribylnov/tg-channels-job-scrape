@@ -43,6 +43,9 @@ already cost a real session on 2026-12-13.
    chat of a *different* signed-in device (e.g. Telegram Desktop). A refused `resend`
    («The login code cannot be resent») means Telegram offered no alternative channel for
    that request; wait a minute and start `--login` again instead of asking for a resend.
+   When the code simply never shows up, skip it: `node start.mjs --login-qr` shows a QR to
+   scan in an already signed-in Telegram app (Settings → Devices → Link Device), and no
+   phone code is involved at all.
 
 ## Commands
 
@@ -50,6 +53,7 @@ already cost a real session on 2026-12-13.
 notepad "$env:TEMP\opencode\tg-env.ps1"   # two $env: lines, real values
 . "$env:TEMP\opencode\tg-env.ps1"         # dot-source: current session only
 node start.mjs --login
+node start.mjs --login-qr                 # if the phone code never arrives
 ```
 
 Expected output of `--login`: the prompts and one line `Сессия сохранена: <path>`.

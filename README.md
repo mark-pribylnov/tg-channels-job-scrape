@@ -241,6 +241,7 @@ node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
 $env:TG_API_ID="1234567"
 $env:TG_API_HASH="0123456789abcdef0123456789abcdef"
 node start.mjs --login
+node start.mjs --login-qr
 ```
 
 `--login` спрашивает телефон, код из Telegram и пароль 2FA, если он включён.
@@ -251,6 +252,12 @@ node start.mjs --login
 `%LOCALAPPDATA%\auto-job-search\telegram.session`; другой путь — переменная
 `TG_SESSION_PATH`. Ключи и сессия не попадают ни в результаты, ни в имена файлов,
 ни в логи.
+
+`--login-qr` — запасной вход, когда код по телефону не приходит. Он показывает
+QR-код, который вы сканируете в уже вошедшем в Telegram устройстве
+(Настройки → Устройства → Подключить устройство → «Сканировать QR»): вход
+подтверждается на том устройстве, и никакой код не нужен. Пароль 2FA, если он
+включён, спрашивается так же, «вслепую».
 
 Дальше закрытая ссылка читается как обычный канал:
 
@@ -291,6 +298,7 @@ node start.mjs <канал> --days 90 | --since 2026-09-13 [--out папка]
 node start.mjs --list <файл.json> [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
 node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
 node start.mjs --login
+node start.mjs --login-qr
 node start.mjs <ссылка-приглашение> [сколько|all] [--days N | --since ГГГГ-ММ-ДД] [--join]
 ```
 
@@ -317,6 +325,7 @@ node start.mjs <ссылка-приглашение> [сколько|all] [--day
 | список каналов, посты за 90 суток    | `node start.mjs --list channels.json --days 90` |
 | задать число постов опцией           | `node start.mjs workvc --limit 200`      |
 | войти в аккаунт для закрытых каналов | `node start.mjs --login`                 |
+| войти по QR-коду, если код не приходит | `node start.mjs --login-qr`             |
 | закрытый канал по ссылке             | `node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100` |
 | вступить в закрытый канал и скачать  | `node start.mjs "https://t.me/+…" --days 7 --join` |
 | справка                              | `node start.mjs --help`                  |
@@ -581,7 +590,7 @@ node start.mjs workayte all --fresh
 | «ссылка-приглашение недействительна или истекла» | Ссылка отозвана или истекла. Взять новую у админа канала |
 | «Telegram просит подождать N с» | Лимит Telegram на аккаунт. Скрипт уже подождал до трёх раз; запустить позже |
 | «API ID invalid» при `--login` | Ключи неверные или от другого приложения: `api_id` — 7–8 цифр, `api_hash` — ровно 32 hex-символа, оба из одного приложения на my.telegram.org |
-| Код для `--login` не приходит | Смотреть служебный чат «Telegram» в приложении, а не SMS. Не пришёл — ввести `resend`; если Telegram отвечает, что другой способ недоступен, подождать минуту и запустить `--login` заново |
+| Код для `--login` не приходит | Смотреть служебный чат «Telegram» в приложении, а не SMS. Не пришёл — ввести `resend`; если Telegram отвечает, что другой способ недоступен, войти по QR: `node start.mjs --login-qr` |
 | В приглашении кода «ничего не печатается» | Так и задумано: код и пароль скрыты, вместо символов печатаются `*`, Enter — принять |
 | «сессия недействительна — выполните node start.mjs --login» | Сессию закрыли в Telegram. Войти заново: `node start.mjs --login` |
 

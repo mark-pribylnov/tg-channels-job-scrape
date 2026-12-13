@@ -9,6 +9,7 @@ import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { LogLevel } from 'teleproto/extensions/Logger';
+import qrcode from 'qrcode-terminal';
 import teleproto from 'teleproto';
 
 const { TelegramClient, Api, Logger } = teleproto;
@@ -251,6 +252,47 @@ async function login({ env = process.env, prompt = terminalPrompt } = {}) {
   return { sessionPath: target };
 }
 
+// A Telegram login token as the deep link that a QR code encodes for the
+// "Link Device" scanner: `tg://login?token=<base64url>`. Accepts a Buffer
+// (what teleproto hands us) or a plain string.
+function loginTokenUrl(token) {
+  return `tg://login?token=${Buffer.from(token).toString('base64url')}`;
+}
+
+// The default QR renderer: draw the deep link to stdout with qrcode-terminal.
+// Nothing here leaks a secret — the login token is the thing the user scans.
+function renderQrTerminal(url) {
+  qrcode.generate(url, { small: true }, (qr) => process.stdout.write(`${qr}\n`));
+}
+
+// QR login: no phone code is ever delivered, so it works when Telegram sends
+// the code in-app to a device the user cannot find, or refuses SMS/`resend`.
+// The user scans the QR with an already signed-in Telegram app
+// (Settings → Devices → Link Device). Returns the session path.
+async function loginQr({ env = process.env, renderQr = renderQrTerminal } = {}) {
+  const creds = credentials(env);
+  if (!creds) throw new Error(NO_CREDENTIALS);
+  const target = sessionPath(env);
+  const client = new TelegramClient(new StringSession(''), creds.apiId, creds.apiHash, clientParams());
+  try {
+    await client.connect();
+    await client.signInUserWithQrCode(creds, {
+      qrCode: async ({ token }) => renderQr(loginTokenUrl(token)),
+      password: async (hint) => askHidden(`Пароль 2FA${hint ? ` (${hint})` : ''}: `),
+      onError: (err) => {
+        throw err;
+      },
+    });
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, client.session.save(), { mode: 0o600 });
+  } catch (err) {
+    throw toError(err);
+  } finally {
+    await client.disconnect().catch(() => {});
+  }
+  return { sessionPath: target };
+}
+
 function isReadableChannel(chat) {
   if (!chat || chat.className !== 'Channel') return false;
   return chat.megagroup !== true;
@@ -405,6 +447,8 @@ export {
   inviteUrl,
   joinInvite,
   login,
+  loginQr,
+  loginTokenUrl,
   readCache,
   redact,
   resolveChannel,
