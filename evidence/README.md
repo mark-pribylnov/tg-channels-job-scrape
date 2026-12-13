@@ -124,8 +124,8 @@ node scripts/generate-drop-list.mjs
 
 `UNVERIFIED` — третий статус: Telegram не дал пригодного ответа. Для `npm run verify` это
 предупреждение (`channels_check.json: <url> is UNVERIFIED (<reason>) — recheck manually`),
-а не ошибка; `classify-channels.mjs` читает только `BROKEN`, поэтому `UNVERIFIED` не попадает
-в группу `dead`.
+а не ошибка; `classify-channels.mjs` и `audit-channels.mjs` читают только `BROKEN`, поэтому
+`UNVERIFIED` не попадает в группу `dead`.
 
 В текущем снимке: **365 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-13, после удаления
 7 инвайтов из `channels.json`). В этом прогоне общая страница `Telegram: Contact @…` не

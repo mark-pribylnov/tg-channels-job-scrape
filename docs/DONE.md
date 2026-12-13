@@ -712,14 +712,15 @@ a verdict:
   the first recheck, 1 s between rows. A row that turns into View is
   `OK` / `public (contact page, recheck confirms)`, and the second verdict is recorded in
   `recheck`;
-- a username is `BROKEN` / `username does not exist` only when the profile and the feed both say
-  Contact and the recheck agrees. Invites and folders keep their old rules;
+- a username is `BROKEN` / `username does not exist` when the profile and the feed both say
+  Contact in the round that produced the final verdict (the first pass or the recheck) and the
+  recheck does not contradict it. Invites and folders keep their old rules;
 - `UNVERIFIED` is the new third status: `unverified-contact` (Contact page, no clear answer from
   the feed and the recheck), `fetch failed: …` (the profile never loaded after the retries),
   `http <status>` and `unexpected page` (a redirect to `telegram.org`, or a public page that is
   neither View nor Contact). `npm run verify` warns on such a row instead of failing, and
-  `classify-channels.mjs` still reads only `BROKEN`, so `UNVERIFIED` never lands in the `dead`
-  group;
+  `classify-channels.mjs` and `audit-channels.mjs` still read only `BROKEN`, so `UNVERIFIED` never
+  lands in the `dead` group;
 - `--url` refuses to run without `--out`, so a targeted recheck cannot overwrite the shared
   `evidence/channels_check.json` with one row.
 
