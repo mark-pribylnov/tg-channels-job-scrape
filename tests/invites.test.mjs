@@ -30,7 +30,7 @@ test('public inputs stay public', () => {
   assert.equal(parseInviteLink('https://t.me/addlist/abc'), null);
 });
 
-test('a parked group invite is marked as a group, a parked channel is not', () => {
+test('an unread group invite is marked as a group, an unread channel is not', () => {
   const index = notReadYetIndex({
     why: 'test',
     invites: [

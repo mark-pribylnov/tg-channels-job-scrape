@@ -6,4 +6,4 @@ three columns — reuse it the next time the same thing comes up.
 
 | date | the phrase that failed | where it appeared | what it actually meant | plain Russian | plain English | what to say next time |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 | `parked-invites` | BL-2 design session (chat) | An invented file name for invite links we cannot read yet but must not lose | ссылки-приглашения, которые мы пока не умеем читать, но не должны потерять | invite links we cannot read yet but must not lose | Do not name a file after a metaphor; name it after what it does (`evidence/invites-not-read-yet.json`). |
+| 2026-12-13 | `придуманное имя файла` | BL-2 design session (chat) | An invented metaphor for invite links we cannot read yet but must not lose | ссылки-приглашения, которые мы пока не умеем читать, но не должны потерять | invite links we cannot read yet but must not lose | Do not name a file after a metaphor; name it after what it does (`evidence/invites-not-read-yet.json`). |

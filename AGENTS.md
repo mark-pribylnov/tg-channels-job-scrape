@@ -31,6 +31,7 @@ behavior without asking anyone. If that is not true, the docs are incomplete.
 - Never document behavior that does not exist; never ship a command or option that the
   docs do not mention.
 - Prefer a plain description over an invented metaphor; a file or flag is named after what it does.
+- Do not use the word «parked» for anything that is not a car; say «unread» / «not read yet».
 - On first use of a technical term, define it in one clause.
 - When the user says they do not understand, use the `explain-plainly` skill (`.opencode/skills/explain-plainly/SKILL.md`).
 

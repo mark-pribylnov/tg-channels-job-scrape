@@ -121,7 +121,7 @@ test('public inputs stay public', () => {
   assert.equal(parseInviteLink('https://t.me/addlist/abc'), null);
 });
 
-test('a parked group invite is marked as a group, a parked channel is not', () => {
+test('an unread group invite is marked as a group, an unread channel is not', () => {
   const index = notReadYetIndex({
     why: 'test',
     invites: [
@@ -182,7 +182,7 @@ git commit -m "feat: parse invite links as a separate input kind"
 - Produces: `readChannelList(text, { roles, notReadYet })` returns
   `{ channels, failures, skipped, ignored }` where a channel is
   `{ kind:'public', name, raw }` or `{ kind:'invite', hash, url, raw }`.
-  A parked `group` entry is not a channel: it lands in `ignored` with
+  An unread `group` entry is not a channel: it lands in `ignored` with
   `reason: 'группа — не вступаю (evidence/invites-not-read-yet.json)'`.
 
 - [ ] **Step 1: Write the failing tests**
@@ -207,7 +207,7 @@ test('a joinchat invite is not parsed as a channel and not a failure', () => {
   assert.deepEqual(parsed.failures, []);
 });
 
-test('a parked group invite is ignored with a reason, a parked channel is kept', () => {
+test('an unread group invite is ignored with a reason, an unread channel is kept', () => {
   const notReadYet = new Map([
     ['https://t.me/+group1', { url: 'https://t.me/+group1', kind: 'group' }],
     ['https://t.me/+chan1', { url: 'https://t.me/+chan1', kind: 'channel' }],
@@ -752,7 +752,7 @@ node start.mjs --login
 
 Expected: the session path is printed, nothing else; the file exists outside the repo.
 
-- [ ] **Step 3: Read one parked channel**
+- [ ] **Step 3: Read one unread channel**
 
 ```bash
 node start.mjs --all --role content --days 7 --join
@@ -780,7 +780,7 @@ command: it must continue from the saved cursor, not restart.
 - [ ] **Step 6: Close BL-2**
 
 Move BL-2 from `BACKLOG.md` to `docs/DONE.md` with the result (links now readable, the 7 back in
-`channels.json` or intentionally left parked — the user's call), update the evidence counts and
+`channels.json` or intentionally left unread — the user's call), update the evidence counts and
 `README.md` if the run revealed anything the docs got wrong.
 
 - [ ] **Step 7: Commit and finish the branch**

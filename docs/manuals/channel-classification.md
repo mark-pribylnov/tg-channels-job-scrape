@@ -211,7 +211,7 @@ readable now: `node start.mjs --login` once, then `node start.mjs --all` reads t
 the account (`--join` joins a channel the account is not in yet). Without a session or
 without `TG_API_ID`/`TG_API_HASH` the invite entries are **skipped**, not failed:
 `--all` still exits 0 and prints «нет сессии — node start.mjs --login» for each of them.
-Group invites are refused, never joined, and are parked in
+Group invites are refused, never joined, and are listed in
 `evidence/invites-not-read-yet.json`. Select roles by name, e.g.
 `node start.mjs --role backend,qa,frontend`, when you want only the public part.
 

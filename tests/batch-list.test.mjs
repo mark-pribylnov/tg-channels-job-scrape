@@ -755,7 +755,7 @@ test('a joinchat invite is not parsed as a channel and not a failure', () => {
   assert.deepEqual(parsed.failures, []);
 });
 
-test('a parked group invite is ignored with a reason, a parked channel is kept', () => {
+test('an unread group invite is ignored with a reason, an unread channel is kept', () => {
   const notReadYet = new Map([
     ['https://t.me/+group1', { url: 'https://t.me/+group1', kind: 'group' }],
     ['https://t.me/+chan1', { url: 'https://t.me/+chan1', kind: 'channel' }],

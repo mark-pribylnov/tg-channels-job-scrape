@@ -99,7 +99,7 @@ test('warns when the live check predates the current links', () => {
   assert.match(result.warnings.join('\n'), /not in the last check/);
 });
 
-const PARKED = {
+const NOT_READ_YET = {
   why: 'test',
   invites: [
     { url: 'https://t.me/+abc', kind: 'channel', title: 'Jobs', subscribers: 1, checkedAt: '2026-12-13' },
@@ -107,28 +107,28 @@ const PARKED = {
 };
 
 test('accepts the invites-not-read-yet seed file', () => {
-  const result = verifyChannels(fixture({ notReadYet: PARKED }));
+  const result = verifyChannels(fixture({ notReadYet: NOT_READ_YET }));
   assert.deepEqual(result.errors, []);
 });
 
 test('rejects a bad invites-not-read-yet entry', () => {
   const errors = (notReadYet) => verifyChannels(fixture({ notReadYet })).errors.join('\n');
-  assert.match(errors({ ...PARKED, invites: [...PARKED.invites, { ...PARKED.invites[0] }] }), /duplicate/);
-  assert.match(errors({ ...PARKED, invites: [{ ...PARKED.invites[0], kind: 'chat' }] }), /kind must be channel or group/);
-  assert.match(errors({ ...PARKED, invites: [{ ...PARKED.invites[0], url: 'https://example.com/+abc' }] }), /not a telegram link/);
-  assert.match(errors({ ...PARKED, invites: [{ ...PARKED.invites[0], url: 'https://t.me/workvc' }] }), /not an invite link/);
-  assert.match(errors({ ...PARKED, invites: [{ ...PARKED.invites[0], checkedAt: '13.12.2026' }] }), /checkedAt/);
+  assert.match(errors({ ...NOT_READ_YET, invites: [...NOT_READ_YET.invites, { ...NOT_READ_YET.invites[0] }] }), /duplicate/);
+  assert.match(errors({ ...NOT_READ_YET, invites: [{ ...NOT_READ_YET.invites[0], kind: 'chat' }] }), /kind must be channel or group/);
+  assert.match(errors({ ...NOT_READ_YET, invites: [{ ...NOT_READ_YET.invites[0], url: 'https://example.com/+abc' }] }), /not a telegram link/);
+  assert.match(errors({ ...NOT_READ_YET, invites: [{ ...NOT_READ_YET.invites[0], url: 'https://t.me/workvc' }] }), /not an invite link/);
+  assert.match(errors({ ...NOT_READ_YET, invites: [{ ...NOT_READ_YET.invites[0], checkedAt: '13.12.2026' }] }), /checkedAt/);
   assert.match(errors({ why: 'x' }), /missing invites array/);
 });
 
-test('a parked group must not be in channels.json, a parked invite not in removed', () => {
+test('an unread group must not be in channels.json, an unread invite not in removed', () => {
   const errors = (notReadYet, removed) => verifyChannels(fixture({ notReadYet, removed })).errors.join('\n');
   assert.match(
-    errors({ ...PARKED, invites: [{ ...PARKED.invites[0], url: LIVE, kind: 'group' }] }),
+    errors({ ...NOT_READ_YET, invites: [{ ...NOT_READ_YET.invites[0], url: LIVE, kind: 'group' }] }),
     /group still present in channels\.json/,
   );
   assert.match(
-    errors(PARKED, { removed: [{ url: 'https://t.me/+abc', reason: 'gone', removedAt: '2026-12-13' }] }),
+    errors(NOT_READ_YET, { removed: [{ url: 'https://t.me/+abc', reason: 'gone', removedAt: '2026-12-13' }] }),
     /also in removed-channels\.json/,
   );
 });

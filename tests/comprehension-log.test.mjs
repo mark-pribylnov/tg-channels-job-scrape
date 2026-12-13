@@ -98,10 +98,10 @@ test('comprehension log is one dated row per event', async () => {
   }
 });
 
-test('comprehension log is seeded with the parked-invites event', async () => {
+test('comprehension log is seeded with the invented-name event', async () => {
   const events = splitRows(await read(LOG)).slice(2).map(cells);
-  const seed = events.find((event) => event[1] === '`parked-invites`');
-  assert.ok(seed, 'the 2026-12-13 «parked-invites» event must be the seed entry');
+  const seed = events.find((event) => event[1] === '`придуманное имя файла`');
+  assert.ok(seed, 'the 2026-12-13 invented-name event must be the seed entry');
   assert.equal(seed[0], '2026-12-13');
   assert.match(seed[6], /invites-not-read-yet\.json/);
   assert.match(seed[6], /metaphor/i);

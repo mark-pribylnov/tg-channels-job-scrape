@@ -200,9 +200,9 @@ log; nothing loads until the user says they did not understand.
 
 ### Motivation
 
-Twice in the BL-2 design session the agent invented a word and the user had to stop and ask
-what it meant: «what is "parked-invites"??». The word did not exist anywhere in the project;
-it was made up on the spot, and it cost a round trip to delete. The same risk exists in the
+Twice in the BL-2 design session the agent invented a metaphor name and the user had to stop
+and ask what it meant. The name did not exist anywhere in the project; it was made up on the
+spot, and it cost a round trip to delete. The same risk exists in the
 other direction: English technical terms land in Russian docs untranslated, or a Russian
 word is used where the user expects the English one (or the reverse), and the sentence has
 to be rewritten before it can be read.
@@ -218,8 +218,8 @@ user's vocabulary over time and speaks so the user understands, in both language
   «переведи», "what is …?") and says not to fire on every technical term. The skill answers
   plainly, redoes the work with the clearer wording, appends one row, and reads only the last
   few rows of the log.
-- `docs/comprehension-log.md` — the seven-column table from this item, seeded with
-  «parked-invites» (2026-12-13): an invented file name for invite links that cannot be read
+- `docs/comprehension-log.md` — the seven-column table from this item, seeded with the
+  2026-12-13 invented-name event: an invented file name for invite links that cannot be read
   yet but must not be lost; the replacement is `evidence/invites-not-read-yet.json`, and the
   lesson is «name a file after what it does, not after a metaphor».
 - `AGENTS.md` § Style — the Russian-docs rule now also settles English terms, plus three new
@@ -237,7 +237,7 @@ user's vocabulary over time and speaks so the user understands, in both language
 - `.opencode/skills/explain-plainly/SKILL.md` exists, its description fires only on an
   explicit misunderstanding signal, and it is ≤ 60 lines.
 - `docs/comprehension-log.md` exists in the table format above and is seeded with the
-  `parked-invites` event (2026-12-13).
+  2026-12-13 invented-name event.
 - `AGENTS.md` gains at most 5 lines and points at the skill; it does not repeat the log
   format.
 - Nothing is added to the always-on instructions that would load the log automatically.
@@ -250,7 +250,7 @@ user's vocabulary over time and speaks so the user understands, in both language
 
 ### Related
 
-- BL-2 — the design session where the invented «parked-invites» name appeared (2026-12-13).
+- BL-2 — the design session where the invented metaphor name appeared (2026-12-13).
 - `AGENTS.md` § Style — the Russian user-facing docs rule this extends.
 - `docs/manuals/` — the existing home for procedures; the skill stays out of them because it
   is invoked, not read.
@@ -289,7 +289,7 @@ maintained fork of GramJS (`telegram` is archived on npm since 2026-07-14) — h
 - Design: `docs/superpowers/specs/2026-12-13-invite-channels-mtproto-design.md`
 - Plan: `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md`
 
-### The 7 parked invites (measured 2026-12-13)
+### The 7 invites not read yet (measured 2026-12-13)
 
 These left `channels.json` (372 → 365 links) and are listed in
 `evidence/invites-not-read-yet.json`, which is the machine-readable list; the table is the
@@ -326,7 +326,7 @@ hand-maintained — the run never writes it — and group invites go there inste
 
 `node start.mjs --login-qr` saved a session without a phone code, and
 `node start.mjs <invite> --days 7 --join` produced normal Markdown dumps for 5 of the 6
-active parked invites (the sixth simply had no posts that week).
+active invites not read yet (the sixth simply had no posts that week).
 `+_4OZTSkAl3xhYTk6` (Junior Level) was dropped as Ukrainian and added to
 `removed-channels.json`. The readable invites stay in `evidence/invites-not-read-yet.json`
 (not returned to `channels.json`, so `--all` does not read them; run the invite URL
@@ -418,7 +418,7 @@ no closed channel can be read.
 
 - `node start.mjs --login` prints `Сессия сохранена: <path>` and the file is outside the
   repository.
-- One parked invite is read with `--days 7 --join`, the dump compared field by field with a
+- One unread invite is read with `--days 7 --join`, the dump compared field by field with a
   public channel dump, and the resume proven with `START_STOP_AFTER_PAGES`.
 - BL-2 closes.
 

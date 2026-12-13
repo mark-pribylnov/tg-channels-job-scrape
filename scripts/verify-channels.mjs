@@ -94,13 +94,13 @@ export function verifyChannels({
     if (live.has(item.url)) errors.push(`removed ${item.url}: still present in channels.json`);
   }
 
-  // Invites we cannot read yet. Not a denylist: a parked channel invite may
-  // sit in channels.json again, only a parked group may never be there.
+  // Invites we cannot read yet. Not a denylist: an unread channel invite may
+  // sit in channels.json again, only an unread group may never be there.
   if (notReadYet !== undefined) {
     if (!Array.isArray(notReadYet?.invites)) {
       errors.push('invites-not-read-yet.json: missing invites array');
     }
-    const parked = new Set();
+    const unread = new Set();
     for (const item of notReadYet?.invites || []) {
       if (!item?.url) {
         errors.push('invites-not-read-yet.json: entry without url');
@@ -111,8 +111,8 @@ export function verifyChannels({
       } else if (!/^https:\/\/(?:t\.me|telegram\.me)\/(?:\+|joinchat\/)/i.test(item.url)) {
         errors.push(`invites-not-read-yet.json ${item.url}: not an invite link`);
       }
-      if (parked.has(item.url)) errors.push(`invites-not-read-yet.json ${item.url}: duplicate`);
-      parked.add(item.url);
+      if (unread.has(item.url)) errors.push(`invites-not-read-yet.json ${item.url}: duplicate`);
+      unread.add(item.url);
       if (item.kind !== 'channel' && item.kind !== 'group') {
         errors.push(`invites-not-read-yet.json ${item.url}: kind must be channel or group`);
       }

@@ -1382,9 +1382,9 @@ async function runBatch(args, deps = {}) {
 
 const NOT_READ_YET_FILE = fileURLToPath(new URL('./evidence/invites-not-read-yet.json', import.meta.url));
 
-// The hand-maintained parked-invite list: it marks which invites are groups
+// The hand-maintained unread-invite list: it marks which invites are groups
 // (never joined) and which are merely waiting for a reader.
-function parkedInvites() {
+function unreadInvites() {
   return notReadYetIndex(loadNotReadYet(NOT_READ_YET_FILE));
 }
 
@@ -1413,7 +1413,7 @@ async function main() {
   process.on('SIGTERM', handleSignal);
 
   if (args.listPath) {
-    const result = await runBatch({ ...args, notReadYet: parkedInvites() });
+    const result = await runBatch({ ...args, notReadYet: unreadInvites() });
     process.exitCode = result.exitCode;
     return;
   }
