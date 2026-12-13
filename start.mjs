@@ -26,6 +26,7 @@ import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir,
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
+import { classifyPost, jobCounts } from './scripts/job-filter.mjs';
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
@@ -73,6 +74,8 @@ function usage() {
   node start.mjs --role backend --days 90
   node start.mjs hcareers_jobs 100 --links
   node start.mjs --list channels.json 100 --links --links-fresh
+  node start.mjs careerspace --job-flags
+  node start.mjs --list channels.json --jobs-only
 
 Один канал (один файл):
   results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
@@ -134,12 +137,21 @@ other.
   --days N      все посты за последние N суток (период от момента запуска)
   --since ГГГГ-ММ-ДД  все посты с этой даты (00:00 UTC)
   --limit N     число последних постов (то же, что [сколько])
+  --job-flags   добавить в каждый пост is_job, job_score и сигналы
+  --jobs-only   то же и разделить файл на «Вакансии» и «Остальные посты»
   --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       начать заново, не продолжая с сохранённого места
   --links       скачать текст вакансий по внешним ссылкам из постов
   --links-fresh перекачать ссылки заново, не брать из кеша (только с --links)
   --help        эта справка
+
+--job-flags и --jobs-only не выбрасывают посты: полный текст остаётся в файле.
+--jobs-only ставит вакансии первыми, остальные посты — во вторую секцию.
+Без флагов файл и вывод не меняются. С флагами печатается сводка
+«Вакансии: X, остальные: Y». Резюме, кейсы и реклама сервиса не считаются
+вакансиями: это вето, а не просто минус баллы. Правила и порог —
+docs/manuals/job-filter.md.
 
 --days/--since взаимоисключающие: не сочетаются друг с другом, с числом постов,
 "all" и --limit. Они заменяют число постов — выберите что-то одно.
@@ -172,7 +184,7 @@ other.
 
 В каждом посте сохраняется полный текст (источник истины) + подсказки
 (должность, компания, зарплата, локация), просмотры, реакции, медиа,
-контакты и ссылки. Публичные каналы читаются через веб-превью t.me/s/<канал>.
+контакты и ссылки. С --job-flags добавляются is_job, job_score и сигналы. Публичные каналы читаются через веб-превью t.me/s/<канал>.
 Закрытые каналы без имени (только ссылка-приглашение) читаются с вашего
 аккаунта после node start.mjs --login. Группы и чаты не читаются.`;
 }
@@ -364,6 +376,8 @@ function parseArgs(argv) {
     join: false,
     listPath: null,
     roles: [],
+    jobFlags: false,
+    jobsOnly: false,
   };
   const positional = [];
 
@@ -379,6 +393,8 @@ function parseArgs(argv) {
     else if (a === '--login') out.login = true;
     else if (a === '--login-qr') out.loginQr = true;
     else if (a === '--join') out.join = true;
+    else if (a === '--job-flags') out.jobFlags = true;
+    else if (a === '--jobs-only') out.jobsOnly = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
@@ -400,6 +416,7 @@ function parseArgs(argv) {
   }
 
   out.roles = [...new Set(out.roles)];
+  if (out.jobsOnly) out.jobFlags = true;
 
   if (out.linksFresh && !out.links) {
     throw new Error('--links-fresh работает только вместе с --links.');
@@ -778,17 +795,26 @@ function renderLinkedSection(entries) {
   return `\n\n**Ссылки-вакансии:**\n\n${blocks.join('\n\n')}`;
 }
 
-function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false, links = false }) {
+function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false, links = false, jobFlags = false, jobsOnly = false }) {
   const isInvite = ref?.kind === 'invite';
-  const cards = posts.map((p, idx) => {
+  const withFlags = Boolean(jobFlags || jobsOnly);
+  const counts = jobCounts(posts);
+
+  const card = (p, idx, level) => {
     const lines = [
-      `## ${idx + 1}. ${fmtDate(p.iso)} | #${p.id}`,
+      `${level} ${idx + 1}. ${fmtDate(p.iso)} | #${p.id}`,
       `- url: ${p.url}`,
     ];
     if (p.views) lines.push(`- просмотры: ${p.views}`);
     if (p.reactions.length)
       lines.push(`- реакции: ${p.reactions.map((r) => `${r.emoji}${r.count}`).join(', ')}`);
     lines.push(`- медиа: ${p.media.length ? p.media.join(', ') : 'нет'}`);
+
+    if (withFlags) {
+      lines.push(`- is_job: ${p.job?.isJob ? 'да' : 'нет'}`);
+      lines.push(`- job_score: ${p.job?.score ?? 0}`);
+      lines.push(`- сигналы: ${p.job?.signals?.length ? p.job.signals.join(', ') : 'нет'}`);
+    }
 
     if (p.hints.title) lines.push(`- подсказка.должность: ${p.hints.title}`);
     if (p.hints.company) lines.push(`- подсказка.компания: ${p.hints.company}`);
@@ -806,7 +832,26 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
     const body = p.text || '(нет текста — только медиа/стикер)';
     const linked = links && p.linked?.length ? renderLinkedSection(p.linked) : '';
     return `${lines.join('\n')}\n\n**Текст (дословно):**\n~~~~text\n${body}\n~~~~${linked}`;
-  });
+  };
+
+  let cards;
+  if (jobsOnly) {
+    const jobs = posts.filter((p) => p.job?.isJob);
+    const other = posts.filter((p) => !p.job?.isJob);
+    const section = (heading, block) => (block ? `${heading}\n\n${block}` : heading);
+    cards = [
+      section(
+        `## Вакансии (${jobs.length})`,
+        jobs.map((p, idx) => card(p, idx, '###')).join('\n\n---\n\n'),
+      ),
+      section(
+        `## Остальные посты (${other.length})`,
+        other.map((p, idx) => card(p, jobs.length + idx, '###')).join('\n\n---\n\n'),
+      ),
+    ].join('\n\n---\n\n');
+  } else {
+    cards = posts.map((p, idx) => card(p, idx, '##')).join('\n\n---\n\n');
+  }
 
   const head = [
     ...(isInvite
@@ -825,6 +870,7 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
     `# Дата парсинга: ${fmtDate(new Date().toISOString())}`,
     `# Постов: ${posts.length} (${mode})`,
     `# Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`,
+    ...(withFlags ? [`# Вакансии: ${counts.jobs} из ${posts.length}`] : []),
     '',
     '## Как читать этот файл',
     '- «Текст (дословно)» — полный текст поста, источник истины.',
@@ -834,12 +880,18 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
     ...(links
       ? ['- «Ссылки-вакансии» — текст страницы по ссылке из поста, скачанный один раз.']
       : []),
+    ...(withFlags
+      ? [
+          '- «is_job» — автоматическая оценка: вакансия или нет; проверяй по тексту.',
+          '- «job_score» и «сигналы» — почему фильтр так решил.',
+        ]
+      : []),
     '',
     '---',
     '',
   ].join('\n');
 
-  return `${head}${cards.join('\n\n---\n\n')}\n`;
+  return `${head}${cards}\n`;
 }
 
 // ---------- main ----------
@@ -866,16 +918,24 @@ function postUrl(ref, postId) {
 }
 
 function decorate(rawPosts, ref) {
-  return rawPosts.map((p) => ({
-    ...p,
-    url: postUrl(ref, p.id),
-    hints: analyze(p.text),
-    contacts: extractContacts(p.text),
-  }));
+  return rawPosts.map((p) => {
+    const hints = analyze(p.text);
+    return {
+      ...p,
+      url: postUrl(ref, p.id),
+      hints,
+      contacts: extractContacts(p.text),
+      job: classifyPost({ text: p.text, links: p.links, hints }),
+    };
+  });
 }
 
-async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory, links = false }) {
-  await writeFile(`${base}.md`, buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory, links }), 'utf8');
+async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory, links = false, jobFlags, jobsOnly }) {
+  await writeFile(
+    `${base}.md`,
+    buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory, links, jobFlags, jobsOnly }),
+    'utf8',
+  );
 }
 
 async function pickBase(outDir, channel, now, existsFn = exists) {
@@ -1398,9 +1458,16 @@ async function runBatch(args, deps = {}) {
         ref,
         hiddenPrehistory: result.hiddenPrehistory,
         links: args.links,
+        jobFlags: args.jobFlags,
+        jobsOnly: args.jobsOnly,
       });
       succeeded++;
       printLinksSummary(ref.kind === 'invite' ? name : `@${name}`, linksStats);
+
+      if (args.jobFlags || args.jobsOnly) {
+        const counts = jobCounts(result.posts);
+        console.log(`  ${ref.kind === 'invite' ? name : `@${name}`} — вакансии: ${counts.jobs}, остальные: ${counts.other}.`);
+      }
 
       if (result.stopped) {
         printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
@@ -1583,10 +1650,16 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
       posts,
       ref,
       hiddenPrehistory: result.hiddenPrehistory,
+      jobFlags: args.jobFlags,
+      jobsOnly: args.jobsOnly,
       mode: window
         ? `частично: ${posts.length} постов, остановлено пользователем`
         : `частично: ${posts.length} из ${args.all ? 'всех' : limit}, остановлено пользователем`,
     });
+    if (args.jobFlags || args.jobsOnly) {
+      const counts = jobCounts(result.posts);
+      console.log(`\nВакансии: ${counts.jobs}, остальные: ${counts.other} (из ${result.posts.length}).`);
+    }
     const organized = await organizeChannelResults(args.outDir, channel);
     const partialPath = organized.folder
       ? join(organized.folder, `${basename(partialBase)}.md`)
@@ -1618,7 +1691,13 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     hiddenPrehistory: result.hiddenPrehistory,
     links: args.links,
     mode: result.mode,
+    jobFlags: args.jobFlags,
+    jobsOnly: args.jobsOnly,
   });
+  if (args.jobFlags || args.jobsOnly) {
+    const counts = jobCounts(result.posts);
+    console.log(`\nВакансии: ${counts.jobs}, остальные: ${counts.other} (из ${result.posts.length}).`);
+  }
   await clearCheckpoint(result.paths);
   await rmdir(result.paths.dir).catch(() => {});
   await removePartials(args.outDir, channel);
@@ -1629,7 +1708,9 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
 
   const vacancies = posts.filter((p) => p.hints.title && (p.hints.location || p.hints.salary)).length;
   const seconds = ((Date.now() - started) / 1000).toFixed(0);
-  console.log(`\nГотово за ${seconds} c: ${posts.length} постов, вакансий (по разбору): ${vacancies}`);
+  const oldBreakdown =
+    args.jobFlags || args.jobsOnly ? '' : `, вакансий (по разбору): ${vacancies}`;
+  console.log(`\nГотово за ${seconds} c: ${posts.length} постов${oldBreakdown}`);
   console.log(`Диапазон: ${fmtDate(posts[0].iso)} → ${fmtDate(posts.at(-1).iso)}`);
   console.log(`\nФайл:\n  ${filePath}      <- давать ИИ`);
   printLinksSummary(channelLabel, linksStats);

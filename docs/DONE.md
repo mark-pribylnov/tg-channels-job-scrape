@@ -487,6 +487,177 @@ protection.
 
 ---
 
+## BL-4 — Split job posts from other posts inside mixed channels
+
+**Status:** done 2026-12-13. Each post is scored as job / not job; the verdict is opt-in
+(`--job-flags`, `--jobs-only`), the full text is never dropped, and no channel was removed.
+**Added:** 2026-12-12
+
+### Motivation
+
+Channel-level `type` is too coarse for real channels. `@careerspace` publishes roughly **50% job
+posts and 50% career content** (digests, advice, case studies), so BL-1 keeps it as a mixed channel
+and the scraper then saves every post — half of the result is noise. The same will happen with other
+`service` and media-adjacent channels once they are reviewed. The user needs the vacancies, not a
+mixed feed with a job post somewhere inside.
+
+### Marked channels
+
+Kept in BL-1 but needing post-level sorting (marked during the 2026-12-13 review):
+
+- `@careerspace` — roughly 50% vacancy posts; the rest is career content (digests, advice, case
+  studies).
+- `@habr_career` — vacancy digests/lists mixed with articles and case studies. The channel stays;
+  only the job posts are wanted.
+- `@devjobs` — gamedev job posts mixed with news. The user confirmed the channel is live and
+  useful during the 2026-12-13 tgstat review (the batch check had marked it `BROKEN`).
+- `@DevZoneGD` — gamedev job posts mixed with news; same 2026-12-13 review and confirmation.
+
+For all four: score each post, flag `is_job`, and expose an opt-in jobs-only view. Do **not** drop
+the channel and do not delete posts — the full text stays available.
+
+### Goal
+
+Classify **each post** as job / not job, per channel, without deleting anything. The full text stays
+the source of truth; the flag only helps downstream sorting and filtering.
+
+### Plan
+
+1. Collect a signal set from existing result dumps: explicit markers («вакансия», «ищем», «в поиске»,
+   `job`, `vacancy`, «найм», «отклик»), salary patterns (numbers + валюты/вилки), format/grade/stack
+   blocks, apply links or recruiter contacts, company names, forwarded-from-job-board markers.
+2. Score and structure the post: header line, salary line, location/format, requirements, apply
+   contact. A post with a salary + role + apply path is a strong job; a post that is only advice or
+   news is not.
+3. Validate on a hand-labeled sample (start with ~200 posts from `careerspace` and 2–3 other mixed
+   channels). Measure precision/recall; false positives are worse than misses, target high precision
+   on `is_job`.
+4. Persist the verdict per post: `is_job`, `job_score`, matched `signals` (frontmatter or a small
+   section), so the decision is explainable and re-checkable.
+5. Add an opt-in output mode (e.g. `--jobs-only`, or a `jobs`/`other` split per channel) and a
+   per-channel summary of X job / Y other posts. Default output stays unchanged until the rules prove
+   themselves.
+6. Revisit the channel classifier afterwards: channels with a high job share may be typed `mixed`
+   even if their preview looks like media.
+
+### Result
+
+- **Rules:** `scripts/job-filter.mjs`, version 2. Twenty-one signals with fixed weights; a post is
+  a job when `job_score >= 5`, at least one strong signal matched, and no veto signal matched.
+  Vetoes: `candidate_resume` and `policy_news` always; `case_study` and `service_ad` when the post
+  is not a concrete vacancy. The full table, the veto list and the contextual softening for a real
+  vacancy with a service ad in its footer are in `docs/manuals/job-filter.md`.
+- **Output:** `--job-flags` adds `is_job`, `job_score` and `сигналы` to every card.
+  `--jobs-only` adds those lines and writes two sections in the same file:
+  `## Вакансии (N)` then `## Остальные посты (M)`. Every post stays in full. The single-channel
+  and batch summaries print `Вакансии: X, остальные: Y`. Without flags the file and console
+  output are unchanged.
+- **Evidence:** `evidence/job-posts-labeled.json` stores 166 hand-labeled posts from the four
+  marked channels: 52 `careerspace` (27 job / 25 other), 40 `habr_career` (16 / 24), 34 `devjobs`
+  (19 / 15), 40 `DevZoneGD` (34 / 6) — **96 job / 70 other**. `node scripts/evaluate-job-filter.mjs`
+  measured **precision 1.000, recall 1.000, F1 1.000** (TP 96, FP 0, FN 0, TN 70). This is an
+  **in-sample** measurement: the rules were tuned on the same sample, so it proves the rule set
+  explains these posts, not that it generalizes to every channel. The numbers, method and
+  limitation are in `evidence/job-filter-evaluation.md`.
+- **Dangerous cases checked:** a career-service ad that names vacancies and resumes stays `other`,
+  including with a role-shaped headline, salary and «удалёнка»; a candidate resume («ищу работу»)
+  stays `other` even with salary expectations and a reply contact; «Ищу в команду
+  backend-разработчика» stays `job`; a case study and a news article about resumes stay `other`;
+  a digest of vacancies stays `job`; a real vacancy with a service-ad footer stays `job`.
+- **Live check 2026-12-13:** 15 newest posts of `@careerspace` scored 9 job / 6 other; the
+  `--jobs-only` file had both sections and all 15 full texts.
+- **Docs and tests:** `README.md`, `usage()`, `tests/batch-list.test.mjs`,
+  `tests/job-filter.test.mjs` and `docs/manuals/job-filter.md` were updated in the same change.
+  The manual-docs test fails if a signal id or the threshold is missing from the manual.
+- **Step 6 not done on purpose:** channel-level `type` was not changed. The post filter is the
+  smaller, reversible step; a later review can type high-job-share channels `mixed` when the
+  evidence supports it.
+
+### Acceptance criteria
+
+- Deterministic: same dump in → same flags out; rules and thresholds live in one documented place.
+- No text is lost: every post is still saved in full, only the flag/section changes.
+- Measured precision and recall on a stored labeled sample, with the numbers written to `evidence/`.
+- Opt-in filtering/summary; default scraping output stays backward-compatible.
+- `README.md`, `usage()` in `start.mjs` and the usage/README contract tests are updated in the same
+  change if a flag or output format is added (see `AGENTS.md`).
+
+### Related
+
+- BL-1 — mixed channels are kept, so post-level noise is expected by design.
+- BL-1 review (2026-12-13) — `@careerspace` and `@habr_career` are the marked examples;
+  `@careerspace` was the motivating case in the first review pass.
+- `start.mjs` — post parsing and the per-post Markdown output live here.
+
+---
+
+## BL-5 — Find places to POST a resume (channels, chats, bots), not read vacancies
+
+**Status:** done 2026-12-13. `POST-CV-HERE.md` now holds 11 checked places in five sections,
+9 candidates and one paused place (`@digitalcv`); `tests/post-cv.test.mjs` pins the fields.
+**Added:** 2026-12-12
+
+### Motivation
+
+This project is built around reading vacancies. The opposite use case matters too: publishing your
+CV where recruiters and companies look. It started with `POST-CV-HERE.md`, which listed
+`@digitalcv` and the GeekLink bot `@it_jobs_resumes_bot`. There was no systematic list, and the
+user explicitly wanted to remember to build one — possibly its own project later.
+
+### Scope
+
+“Where can I put my CV” — channels, chats, bots and platforms that accept resumes from candidates.
+Not a vacancy feed, and not a place to scrape.
+
+### Plan
+
+1. Harvest candidates from the bios and link posts of known resume channels (`@digitalcv`,
+   `@geeklink_ru`), “ищу работу” hashtags, and referral/job communities.
+2. Verify each one: how to submit (DM / bot / form), price, moderation, whether recent resumes
+   actually appear, audience size, roles, language and region.
+3. Record verified entries in `POST-CV-HERE.md` with a checked date; flag or remove stale ones.
+4. Keep this list separate from `channels.json` — those channels are sources of vacancies, not
+   publishing targets.
+5. If the list outgrows the file, split it into a separate project/repo.
+
+### Result
+
+The first pass produced 11 checked places: 3 channels (`@DevJobs_Resume`,
+`@GameDev_and_Tech_resume`, `@youritjob`), 0 chats (a group's posts are not visible in the public
+preview, so none could be proven), 3 bots (`@it_jobs_resumes_bot`, `@gamedevHR_bot`,
+`@MPdesigns_bot`), 3 platforms (hh.ru, Хабр Карьера, getmatch) and 2 services (Sofi, Runello).
+Nine places stay in **Кандидаты** as «не проверено» with the date of the attempt, and one place is
+**paused**.
+
+The checks that changed the list: `@digitalcv` moved to **Приостановленные** (last post 2026-02-10
+says the channel is on pause and no fresh resumes appeared after it); `@uiux_jobs` no longer offers
+resumes in its current bio («вакансии и аналитика»), so it moved to candidates;
+`@DevJobs_Resume` and `@GameDev_and_Tech_resume` were added as checked channels; the GeekLink
+pricing and moderation were recorded from `https://t.me/geeklink_ru/583` (100 ⭐ general/level,
+300 ⭐ niche, up to 24 h, stars refunded if rejected).
+
+`tests/post-cv.test.mjs` checks the text's structure, not the internet: every checked entry has the
+eight labelled lines and a `Проверено` date, every candidate says «не проверено», every paused
+entry states `Закрыто` and `Причина`, and the file still says these places do not go into
+`channels.json`.
+
+### Acceptance criteria
+
+- Every entry states how to submit, price, moderation and a `checked` date.
+- Closed or dead entries are flagged or removed, never left silently.
+- `README.md` links `POST-CV-HERE.md`.
+- No vacancy scraping is added to this track; it stays a publishing directory.
+
+### Related
+
+- `POST-CV-HERE.md` — the directory.
+- `tests/post-cv.test.mjs` — the structure contract.
+- `docs/superpowers/specs/2026-12-13-post-cv-here-design.md` and
+  `docs/superpowers/plans/2026-12-13-post-cv-here.md` — the design and the plan.
+- https://t.me/digitalcv/11 — submission rules for `@digitalcv` (paused).
+- https://t.me/geeklink_ru/583 — GeekLink bot submission flow and pricing.
+---
+
 ## BL-6 — Follow external links inside digest posts and fetch the vacancy text
 
 **Status:** done 2026-12-13. Shipped as the opt-in `--links` flag: the outbound vacancy
