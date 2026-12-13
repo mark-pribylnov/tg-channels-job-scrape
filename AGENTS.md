@@ -29,3 +29,75 @@ behavior without asking anyone. If that is not true, the docs are incomplete.
 - Keep command examples copy-pasteable and show the real syntax.
 - Never document behavior that does not exist; never ship a command or option that the
   docs do not mention.
+
+## Parallel development: one feature per worktree
+
+Start every new feature in its own git worktree and branch, then merge it into `main` when
+it is finished. Do this even when only one agent is active: it keeps uncommitted work away
+from `main`, lets several agents work at the same time without editing each other's files,
+and makes "which changes belong to this feature?" answerable.
+
+- One feature = one branch = one worktree = one agent session. Never run two agents in the
+  same worktree.
+- Branch from current `main`. If `main` moved while the feature was in progress, merge
+  `main` into the feature branch and resolve conflicts there before merging back.
+- Prefer your harness's native worktree tool. If it has none, create the worktree outside
+  the repository (for example `../auto-job-search-worktrees/<name>`) or in a git-ignored
+  directory; never commit worktree contents.
+- Each worktree needs its own dependencies (`npm ci`) and generated artifacts. Never share
+  `node_modules` or `.cache` between worktrees.
+- Do not merge half-done work. Merge one feature at a time, run the full test suite after
+  each merge, and verify on `main`, not only in the worktree.
+- After the merge, remove the worktree and delete the branch. A short worktree list is the
+  only reliable way to avoid working in the wrong checkout.
+- Docs-only changes that touch one file may go directly on `main`; anything that changes
+  behavior, data or the CLI gets a worktree.
+
+Conflict hotspots in this repository: `channels.json`, `README.md`, `docs/DONE.md`, and the
+tables in `docs/manuals/channel-classification.md`. Keep edits to them small, and merge
+`main` early instead of at the very end.
+
+Lifecycle (git fallback):
+
+```powershell
+# start
+git switch main
+git pull
+git worktree add ../auto-job-search-worktrees/<name> -b feature/<name> main
+
+# finish, from inside the worktree
+git fetch
+git merge main
+node --test "tests/*.test.mjs"
+git switch main
+git merge --ff-only feature/<name>
+node --test "tests/*.test.mjs"
+git worktree remove ../auto-job-search-worktrees/<name>
+git branch -d feature/<name>
+```
+
+## Before you merge
+
+- [ ] `node --test "tests/*.test.mjs"` passes.
+- [ ] The docs listed above are updated, including the counts and dates in
+      `evidence/README.md` when channel data changed.
+- [ ] The design or plan status is `approved`, and every open decision is resolved or
+      explicitly gated rather than silently assumed.
+- [ ] Destructive data changes (channel drops, denylist entries) have explicit user
+      approval; the procedure is in `docs/manuals/channel-review.md`.
+- [ ] The branch is merged with current `main`, not a stale base.
+- [ ] `git status` is clean after the merge, and the worktree and branch are removed.
+
+## Where the procedures live
+
+- Channel keep/drop review: `docs/manuals/channel-review.md`
+- Classification pipeline and evidence refresh: `docs/manuals/channel-classification.md`
+- Design specs: `docs/superpowers/specs/`
+- Implementation plans: `docs/superpowers/plans/`
+
+## Handoffs between sessions
+
+A plan written for another session must be self-contained: the worktree path and branch,
+the exact commands, the expected counts or output, the open decisions and their gate, and
+the files the next agent will touch. Never assume the next session has this conversation,
+the other agent's context, or an uncommitted working tree.
