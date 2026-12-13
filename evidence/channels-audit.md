@@ -32,14 +32,14 @@ Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confi
 
 | Confidence | Channels | Lexically supported by their own name/title/description |
 |---|---:|---:|
-| high | 370 | 351/365 (96%) |
+| high | 370 | 349/363 (96%) |
 | medium | 2 | 1/2 (50%) |
 
 Lexical support means the assigned role has at least one explicit keyword in the channel handle/title/description. It is a sanity check, not a substitute for human judgment.
 
 ## 3b. Determinism
 
-SHA-256 of `channels-by-role.json`: `f9e08318d8f242519304c8e21c341155d3c291a645f120d2e12613aecbf4c06f`
+SHA-256 of `channels-by-role.json`: `d44ad91d0ba645f689398fce61186e52a62dd4e5e78967330c176988b21feed5`
 
 Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.
 

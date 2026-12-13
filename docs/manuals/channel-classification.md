@@ -190,8 +190,14 @@ normalized to `https://t.me/handle`. Cards without a public username (`/channel/
 tag/channel pages themselves, and regional subdomains such as `by.tgstat.com` are
 ignored. A tgstat tag counter counts channels and chats together; only channel cards
 with a username become entries in `channels.json`. On canonical tgstat hosts the
-extractor reads only `a[href*="/channel/"]`: the site footer also links to tgstat's own
-`t.me` bots and channels, and those are not vacancy sources.
+extractor reads only `a[href*="/channel/"]` and does not scan plain-text `t.me` mentions:
+the site footer also links to tgstat's own `t.me` bots and channels, and those are not
+vacancy sources.
+
+A selected page that yields **zero** links is skipped instead of merged: its `sources`
+arrays are left untouched and the command exits with code 1. A zero-link page is a failed
+harvest (anti-bot page, changed layout), not proof that the source became empty. Pages that
+still yield some links keep the normal last-source rule.
 
 ## Operational caveat
 

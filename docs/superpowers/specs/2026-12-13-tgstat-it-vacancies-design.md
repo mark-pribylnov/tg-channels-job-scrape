@@ -150,9 +150,10 @@ them and the empty `unclassified` group is removed.
 - **Card markup changes** (e.g. a new mirror domain). Mitigation: tests pin the two known
   forms; a zero-result run is a failure signal, not an empty import.
 - **Source pruning**: a scanned page that yields no links can remove channels whose only
-  source was that page. Only the tag URL is scanned here, and no channel lists it as its
-  only source yet, so the risk is nil for this import; the merge tests already cover the
-  last-source rule.
+  source was that page. The original "risk is nil" claim was wrong — 18 base channels
+  (including `@WebWorkerr`) already had the tag page as their only source. The extractor now
+  ignores zero-link pages and exits non-zero, so a failed tgstat scan cannot prune them; the
+  last-source rule still applies to pages that yield some links.
 - **Case differences** (`@JobBoardOtus`, `@ADina_1C`) must dedupe against existing
   `t.me` links; the dedupe key already lowercases.
 
@@ -180,6 +181,10 @@ them and the empty `unclassified` group is removed.
   the `t.me` selectors for every other source.
 - The tag page yielded 98 usernames: 2 denylisted, 14 new, 82 already listed. Of the 82, 65
   gained the source and 17 already had it.
+- Plain-text `t.me` mentions are also suppressed on canonical tgstat hosts
+  (`allowTextMentions`), so the "cards only" guarantee holds for both anchors and body text.
+- A zero-link page is now skipped instead of merged: it cannot prune its channels. This
+  corrects the risk assessment above at 18 base + 14 new channels with this sole source.
 - `@WebWorkerr` was no longer on the tag page (its only source), but it is alive and the user
   chose to keep it in `general-it`. Final totals: **372 links**, **97** channels with the tgstat
   source, no `unclassified` group.

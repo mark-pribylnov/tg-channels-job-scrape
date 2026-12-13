@@ -108,9 +108,10 @@ New channels normally arrive through `scripts/extract-telegram-links.mjs`:
    of scope until BL-2.
 
 On 2026-12-13 `https://tgstat.ru/tag/it-vacancies` showed 111 «каналов и чатов»:
-99 channel cards (98 with a username, 1 without) and 12 chats. The extractor imported
-the 98 usernames; the chat tab and the username-less card were ignored. Those counts are
-an example, not a promise.
+99 channel cards (98 with a username, 1 without) and 12 chats. The extractor found the
+98 usernames, skipped the 2 denylisted education channels, and imported the remaining 96;
+the chat tab and the username-less card were ignored. Those counts are an example, not a
+promise.
 
 ## Worked examples
 

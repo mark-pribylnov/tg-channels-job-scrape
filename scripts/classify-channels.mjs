@@ -164,6 +164,17 @@ set('other', ['sales_manager_job']);
 // work (design, copy, marketing, dev), so it belongs with the broad digital channels rather
 // than in marketing just because the handle contains "digital".
 set('general-it', ['digitaltender']);
+// tgstat IT-vacancies import (2026-12-13). Roles mirror the groups the channels were
+// imported into in channels.json; several handles look like HR/community/relocation by
+// name, so the text heuristics would otherwise disagree with the runtime grouping.
+set('general-it', ['dev_connectablejobs', 'vacancy_it_ulbitv', 'jobboardotus']);
+set('backend', ['pythonpythonjobs', 'runello_jobs_java']);
+set('devops', ['runello_jobs_devops']);
+set('qa', ['runello_jobs_qa']);
+set('business-analysis', ['runello_jobs_analyst']);
+set('product', ['runello_jobs_product', 'product_work']);
+set('onec-bitrix', ['runello_jobs_erp_crm', 'adina_1c']);
+set('other', ['runello_jobs_sales', 'puniapple_findjob']);
 
 // Tags are secondary signals; role is already chosen.
 const tagRules = [

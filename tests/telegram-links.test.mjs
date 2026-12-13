@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import {
+  allowTextMentions,
   anchorSelector,
   collectTelegramLinks,
   extractMentionedLinks,
@@ -194,6 +195,21 @@ test('role-grouped matching treats telegram.me and t.me as the same channel', ()
   ]);
 });
 
+test('a scanned page with zero links does not prune its channels', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://t.me/only_a'],
+      sources: { 'https://t.me/only_a': ['https://source-a'] },
+    },
+  ];
+  const result = mergePages(entries, [{ source: 'https://source-a', channels: [] }]);
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/only_a']);
+  assert.deepEqual(result.entries[0].sources['https://t.me/only_a'], ['https://source-a']);
+  assert.equal(result.removed, 0);
+});
+
 test('role-grouped rerun keeps a channel with no recorded sources', () => {
   const entries = [
     {
@@ -351,6 +367,13 @@ test('scopes tgstat sources to channel cards instead of the site footer', () => 
   ]) {
     assert.equal(anchorSelector(source), 'a[href*="/channel/"]', source);
   }
+});
+
+test('does not scan plain-text mentions on canonical tgstat pages', () => {
+  assert.equal(allowTextMentions('https://tgstat.ru/tag/it-vacancies'), false);
+  assert.equal(allowTextMentions('https://tgstat.com/ru/tag/it-vacancies'), false);
+  assert.equal(allowTextMentions('https://example.com/jobs'), true);
+  assert.equal(allowTextMentions('https://by.tgstat.com/channel/@jobsdevby'), true);
 });
 
 test('keeps the t.me selector for non-canonical tgstat and other sources', () => {

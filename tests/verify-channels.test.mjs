@@ -76,6 +76,15 @@ test('rejects evidence that does not cover channels.json', () => {
   assert.match(errors, /channels-by-role\.json: extra https:\/\/t\.me\/other/);
 });
 
+test('rejects a by-role role that disagrees with channels.json', () => {
+  const byRole = { roles: [{ role: 'hr', channels: [{ url: LIVE }] }] };
+  const byRoleRaw = JSON.stringify(byRole);
+  const hash = createHash('sha256').update(byRoleRaw).digest('hex');
+  const audit = `SHA-256 of \`channels-by-role.json\`: \`${hash}\``;
+  const errors = verifyChannels(fixture({ byRole, byRoleRaw, audit })).errors.join('\n');
+  assert.match(errors, /group hr does not match channels\.json backend/);
+});
+
 test('rejects an audit hash mismatch and a broken live link', () => {
   const audit = `SHA-256 of \`channels-by-role.json\`: \`${'0'.repeat(64)}\``;
   const check = [{ url: LIVE, status: 'BROKEN', reason: 'username does not exist' }];

@@ -3,7 +3,13 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
-import { anchorSelector, collectTelegramLinks, extractMentionedLinks, mergePages } from './telegram-links.mjs';
+import {
+  allowTextMentions,
+  anchorSelector,
+  collectTelegramLinks,
+  extractMentionedLinks,
+  mergePages,
+} from './telegram-links.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_OUT = path.join(ROOT, 'channels.json');
@@ -32,7 +38,14 @@ sources хранит, из каких страниц пришёл канал: п
 Новые каналы, которых ещё нет в списке, попадают в группу role=unclassified.
 
 evidence/removed-channels.json — список удалённых каналов. Всё, что в нём есть, не добавляется
-и вычищается из списка, даже если ссылка снова встретилась на странице.`);
+и вычищается из списка, даже если ссылка снова встретилась на странице.
+
+Страница, на которой не нашлось ни одной ссылки, пропускается: её каналы и sources не
+трогаются, а команда завершается с кодом 1. Это признак anti-bot страницы или смены вёрстки,
+а не пустого источника.
+
+Карточки tgstat (tgstat.ru/channel/@handle и tgstat.com/<locale>/channel/@handle)
+превращаются в https://t.me/handle; чаты и каналы без @username не импортируются.`);
 }
 
 function parseArgs(argv) {
@@ -120,7 +133,8 @@ async function extractFromPage(browser, source) {
       ),
       text: document.body ? document.body.innerText : '',
     }), selector);
-    return collectTelegramLinks([...hrefs, ...extractMentionedLinks(text)]);
+    const textLinks = allowTextMentions(source) ? extractMentionedLinks(text) : [];
+    return collectTelegramLinks([...hrefs, ...textLinks]);
   } finally {
     await context.close();
   }
@@ -138,15 +152,19 @@ async function main() {
   const browser = await chromium.launch({ headless: !opts.headed });
   const pages = [];
   const failures = [];
+  const emptySources = [];
   try {
     for (const [index, source] of sources.entries()) {
       console.log(`[${index + 1}/${sources.length}] ${source}`);
       try {
         const channels = await extractFromPage(browser, source);
-        pages.push({ source, channels });
-        console.log(
-          channels.length ? `  найдено ссылок: ${channels.length}` : '  ВНИМАНИЕ: 0 ссылок',
-        );
+        if (channels.length) {
+          pages.push({ source, channels });
+          console.log(`  найдено ссылок: ${channels.length}`);
+        } else {
+          emptySources.push(source);
+          console.log('  ВНИМАНИЕ: 0 ссылок — страница пропущена, sources не изменены');
+        }
       } catch (error) {
         failures.push(source);
         console.log(`  ошибка: ${String(error.message).split('\n')[0]}`);
@@ -180,6 +198,11 @@ async function main() {
   if (failures.length) {
     console.log('Не удалось открыть:');
     for (const source of failures) console.log(`  ${source}`);
+    process.exitCode = 1;
+  }
+  if (emptySources.length) {
+    console.log('Пропущены страницы без ссылок (sources не изменены):');
+    for (const source of emptySources) console.log(`  ${source}`);
     process.exitCode = 1;
   }
 }

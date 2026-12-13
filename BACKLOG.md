@@ -493,8 +493,10 @@ itself trustworthy.
 
 ### Required behavior until the checker is fixed
 
-- Never remove a pre-existing channel on one `BROKEN` row. Recheck with `--url`, open the
-  link, and present it to the user before removal (BL-1 human gate).
+- Never remove a pre-existing channel on one `BROKEN` row. Recheck with
+  `node scripts/check-channels.mjs --url <url> --out <tmp>`, open the link, and present it
+  to the user before removal (BL-1 human gate). Always pass `--out`: the default rewrites
+  the full `evidence/channels_check.json` with the single row.
 - A newly imported channel may be dropped on a failed check, but only after a recheck, and the
   reason is recorded in `removed-channels.json`.
 

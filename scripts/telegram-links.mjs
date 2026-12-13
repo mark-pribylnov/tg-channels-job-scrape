@@ -56,7 +56,7 @@ function isRoleGroup(entry) {
   return entry && typeof entry.role === 'string' && Array.isArray(entry.channels);
 }
 
-function mergeRolePages(entries, pages, denylist = new Set()) {
+function mergeRolePages(entries, pages, denylist = new Set(), empty = 0) {
   const out = entries.map((entry) => ({
     ...entry,
     channels: Array.isArray(entry.channels) ? [...entry.channels] : [],
@@ -144,7 +144,7 @@ function mergeRolePages(entries, pages, denylist = new Set()) {
     entry.channels = kept;
   }
 
-  return { entries: out, filled: 0, appended, updated, removed, skipped, mode: 'roles' };
+  return { entries: out, filled: 0, appended, updated, removed, skipped, empty, mode: 'roles' };
 }
 
 /**
@@ -169,14 +169,28 @@ export function extractMentionedLinks(text) {
  * On a canonical tgstat page only channel cards (`/channel/@handle`) are data.
  */
 export function anchorSelector(source) {
+  if (isCanonicalTgstat(source)) return 'a[href*="/channel/"]';
+  return 'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]';
+}
+
+/**
+ * Whether bare `t.me/<name>` text on the page is data. On a canonical tgstat page the
+ * body text also contains the footer's own bot handles and card blurbs; scanning it
+ * would reintroduce the links that `anchorSelector` deliberately excludes.
+ */
+export function allowTextMentions(source) {
+  return !isCanonicalTgstat(source);
+}
+
+function isCanonicalTgstat(source) {
   let host = '';
   try {
     host = new URL(String(source)).hostname;
   } catch {
-    // Not a valid URL: use the generic selector and let the normalizer decide.
+    // Not a valid URL: treat it like a normal page and let the normalizer decide.
+    return false;
   }
-  if (/^(?:www\.)?tgstat\.(?:ru|com)$/i.test(host)) return 'a[href*="/channel/"]';
-  return 'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]';
+  return /^(?:www\.)?tgstat\.(?:ru|com)$/i.test(host);
 }
 
 /** Same result as the browser-console snippet, plus alias/redirect handling and share-button removal. */
@@ -204,7 +218,11 @@ export function collectTelegramLinks(hrefs) {
  */
 export function mergePages(entries, pages, options = {}) {
   const denylist = new Set((options.denylist || []).map((url) => dedupeKey(String(url))));
-  if (entries.some(isRoleGroup)) return mergeRolePages(entries, pages, denylist);
+  // A page with no links is a failed harvest (anti-bot page, layout change), not proof
+  // that the source became empty. Ignoring it keeps its channels and their provenance.
+  const usablePages = pages.filter((page) => Array.isArray(page.channels) && page.channels.length > 0);
+  const empty = pages.length - usablePages.length;
+  if (entries.some(isRoleGroup)) return mergeRolePages(entries, usablePages, denylist, empty);
   const out = entries.map((entry) => ({
     ...entry,
     channels: Array.isArray(entry.channels)
@@ -217,7 +235,7 @@ export function mergePages(entries, pages, options = {}) {
   let updated = 0;
   let skipped = 0;
 
-  for (const page of pages) {
+  for (const page of usablePages) {
     const channels = (page.channels || []).map(String).filter((url) => {
       const blocked = denylist.has(dedupeKey(url));
       if (blocked) skipped += 1;
@@ -245,5 +263,5 @@ export function mergePages(entries, pages, options = {}) {
     appended += 1;
   }
 
-  return { entries: out, filled, appended, updated, skipped };
+  return { entries: out, filled, appended, updated, skipped, empty };
 }
