@@ -246,8 +246,9 @@ Expected: PASS.
 
 Run: `node --test tests/batch-list.test.mjs`
 Expected: PASS; `digitalcv`, `it_jobs_resumes_bot` and `Пополнение` must still be present. The
-current assertion at `tests/batch-list.test.mjs:641` is `/проверено 2026-12-12/`; replace it with
-`/Проверено:\*\* 2026-12-13/` because the checked date moved. Do not weaken the rest of that test.
+current assertion in the `resume-posting doc` test (line 666 after the BL-4 merge) is
+`/проверено 2026-12-12/`; replace it with `/Проверено:\*\* 2026-12-13/` because the checked date
+moved. Do not weaken the rest of that test.
 
 - [ ] **Step 4: Commit**
 
