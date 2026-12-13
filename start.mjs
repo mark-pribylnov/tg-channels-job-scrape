@@ -44,7 +44,7 @@ const SHARE_LINK_RE = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram
 const BAD_SHAPE = 'Файл списка должен быть массивом ссылок t.me/<канал> или объектом с полем channels.';
 
 function usage() {
-  return `Качает посты публичного Telegram-канала и делает файл, готовый для ИИ.
+  return `Качает посты Telegram-канала — публичного или закрытого — и делает файл, готовый для ИИ.
 Один канал — Markdown-файл. Список каналов — папка Markdown-файлов для агента.
 
   node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
@@ -80,6 +80,24 @@ function usage() {
   Используйте один режим: либо канал, либо --list. "all" для списка не принимается.
   --all означает все каналы из channels.json; с именем канала его не пишут —
   для всего архива одного канала: node start.mjs <канал> all.
+
+Закрытые каналы (ссылка-приглашение t.me/+…, telegram.me/+…, t.me/joinchat/…):
+  Закрытые каналы читаются с вашего аккаунта (MTProto); вход нужен один раз.
+  node start.mjs --login
+  node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100
+  node start.mjs "https://t.me/+pK3bY69vzClkZDdi" --days 7
+  node start.mjs --all --join --days 7
+  Для входа нужны TG_API_ID и TG_API_HASH из my.telegram.org.
+  Сессия хранится вне репозитория: %LOCALAPPDATA%\auto-job-search\telegram.session,
+  другой путь — переменная TG_SESSION_PATH.
+  --join — единственная опция, которая меняет ваш аккаунт: она вступает в канал.
+  Группы не вступаю: «это группа — не вступаю».
+  Причины вместо постов: «нет сессии — node start.mjs --login»,
+  «не участник — добавьте --join или вступите вручную»,
+  «заявка отправлена, нужно одобрение админа»,
+  «Telegram просит подождать N с».
+  В --list/--all ссылка без сессии пропускается, код выхода остаётся 0.
+  Файлы такие же: results/invite_<id канала>/, в карточке — ссылка t.me/c/<id>/<номер>.
 
 --role выбирает группы {role, channels} из списка. Значение — слаг роли
 через запятую, регистр не важен; опцию можно повторить. Без --list берётся
@@ -124,8 +142,9 @@ other.
 
 В каждом посте сохраняется полный текст (источник истины) + подсказки
 (должность, компания, зарплата, локация), просмотры, реакции, медиа,
-контакты и ссылки. Работает только с каналами, у которых открыто
-веб-превью t.me/s/<канал>. Закрытые чаты не поддерживаются.`;
+контакты и ссылки. Публичные каналы читаются через веб-превью t.me/s/<канал>.
+Закрытые каналы без имени (только ссылка-приглашение) читаются с вашего
+аккаунта после node start.mjs --login. Группы и чаты не читаются.`;
 }
 
 function normalizeChannel(input) {
@@ -1278,6 +1297,12 @@ async function runBatch(args, deps = {}) {
     } catch (err) {
       console.error(`  ${name}: ${String(err.message).replace(/\s*\n\s*/g, ' ')}`);
       failures.push({ raw: name, reason: err.message });
+      // A dead session fails every following channel the same way: stop
+      // instead of burning the account's limits.
+      if (/сессия недействительна/.test(String(err.message))) {
+        printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
+        throw new Error('сессия недействительна — выполните node start.mjs --login');
+      }
       if (stopping) {
         printBatchSummary({ succeeded, failures, runFolder, skipped: parsed.skipped, ignored: parsed.ignored, interrupted: true });
         return { exitCode: 130, succeeded, failures, skipped: parsed.skipped, ignored: parsed.ignored, runFolder, interrupted: true, empty: emptyCount };

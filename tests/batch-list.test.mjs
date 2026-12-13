@@ -768,3 +768,24 @@ test('a parked group invite is ignored with a reason, a parked channel is kept',
   assert.equal(parsed.channels[0].hash, 'chan1');
   assert.deepEqual(parsed.ignored.map((i) => i.raw), ['https://t.me/+group1']);
 });
+
+test('usage documents closed channels, --login and --join', () => {
+  const text = usage();
+  assert.match(text, /--login/);
+  assert.match(text, /--join/);
+  assert.match(text, /Закрытые каналы читаются с вашего аккаунта/);
+  assert.match(text, /TG_SESSION_PATH/);
+  assert.match(text, /нет сессии/);
+  assert.match(text, /не участник/);
+  assert.match(text, /заявка отправлена/);
+  assert.match(text, /это группа — не вступаю/);
+});
+
+test('readme documents the install step and the closed-channel path', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.doesNotMatch(readme, /Ставить пакеты не нужно/);
+  assert.match(readme, /npm install/);
+  assert.match(readme, /--login/);
+  assert.match(readme, /--join/);
+  assert.match(readme, /TG_SESSION_PATH/);
+});

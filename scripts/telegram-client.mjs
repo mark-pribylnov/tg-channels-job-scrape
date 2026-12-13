@@ -61,6 +61,27 @@ function readSession(env) {
   return readFileSync(sessionPath(env), 'utf8').trim();
 }
 
+// Telegram error codes -> the reasons the README documents. Anything unknown
+// still goes through redact(), so a raw message can never leak a secret.
+function friendlyError(err) {
+  const message = redact(err);
+  if (/INVITE_HASH_EXPIRED|INVITE_HASH_INVALID/i.test(message)) {
+    return 'ссылка-приглашение недействительна или истекла — возьмите новую у админа канала';
+  }
+  if (/AUTH_KEY_UNREGISTERED|AUTH_KEY_DUPLICATED|USER_DEACTIVATED/i.test(message)) {
+    return 'сессия недействительна — выполните node start.mjs --login';
+  }
+  if (/USERS_TOO_MUCH/i.test(message)) {
+    return 'в аккаунте слишком много чатов — лимит Telegram';
+  }
+  if (/CHANNELS_TOO_MUCH/i.test(message)) {
+    return 'в аккаунте слишком много каналов — лимит Telegram';
+  }
+  const flood = /FLOOD_WAIT[_:]?(\d+)/i.exec(message);
+  if (flood) return `Telegram просит подождать ${flood[1]} с`;
+  return message;
+}
+
 // A connected client for the saved session. Public channels never come here.
 async function connect({ env = process.env } = {}) {
   const creds = credentials(env);
@@ -75,7 +96,7 @@ async function connect({ env = process.env } = {}) {
   try {
     await client.connect();
   } catch (err) {
-    throw new Error(redact(err));
+    throw new Error(friendlyError(err));
   }
   return client;
 }
@@ -110,7 +131,7 @@ async function login({ env = process.env, prompt = terminalPrompt } = {}) {
     mkdirSync(dirname(target), { recursive: true });
     writeFileSync(target, client.session.save(), { mode: 0o600 });
   } catch (err) {
-    throw new Error(redact(err));
+    throw new Error(friendlyError(err));
   } finally {
     await client.disconnect().catch(() => {});
   }
@@ -125,7 +146,12 @@ function isReadableChannel(chat) {
 // What is behind this invite, without joining: a readable channel, a group
 // (never joined), or a channel this account is already in.
 async function inspectInvite(client, hash) {
-  const invite = await client.checkChatInvite(inviteUrl(hash));
+  let invite;
+  try {
+    invite = await client.checkChatInvite(inviteUrl(hash));
+  } catch (err) {
+    throw new Error(friendlyError(err));
+  }
   if (invite.className === 'ChatInviteAlready') {
     const chat = invite.chat;
     return {
@@ -151,9 +177,9 @@ async function joinInvite(client, hash) {
     await client.importChatInvite(inviteUrl(hash));
     return { status: 'joined' };
   } catch (err) {
-    const message = redact(err);
-    if (/INVITE_REQUEST_SENT/i.test(message)) return { status: 'request' };
-    throw new Error(message);
+    const raw = redact(err);
+    if (/INVITE_REQUEST_SENT/i.test(raw)) return { status: 'request' };
+    throw new Error(friendlyError(err));
   }
 }
 
@@ -173,7 +199,12 @@ async function resolveChannel(client, { hash, channelId, cache } = {}) {
   }
   if (!hash) throw new Error('канал не найден: ссылка-приглашение недействительна, кэша нет');
 
-  const invite = await client.checkChatInvite(inviteUrl(hash));
+  let invite;
+  try {
+    invite = await client.checkChatInvite(inviteUrl(hash));
+  } catch (err) {
+    throw new Error(friendlyError(err));
+  }
   const chat = invite.chat;
   if (!chat || chat.className !== 'Channel') {
     throw new Error('это группа — не вступаю');
@@ -204,17 +235,22 @@ async function resolveChannel(client, { hash, channelId, cache } = {}) {
 
 // One page of history, walking back by message id.
 async function fetchHistory(client, { id, accessHash, offsetId = 0, limit = 100 }) {
-  const result = await client.invoke(
-    new Api.messages.GetHistory({
-      peer: new Api.InputPeerChannel({ channelId: id, accessHash }),
-      offsetId: offsetId ?? 0,
-      addOffset: 0,
-      limit,
-      maxId: 0,
-      minId: 0,
-      hash: 0,
-    }),
-  );
+  let result;
+  try {
+    result = await client.invoke(
+      new Api.messages.GetHistory({
+        peer: new Api.InputPeerChannel({ channelId: id, accessHash }),
+        offsetId: offsetId ?? 0,
+        addOffset: 0,
+        limit,
+        maxId: 0,
+        minId: 0,
+        hash: 0,
+      }),
+    );
+  } catch (err) {
+    throw new Error(friendlyError(err));
+  }
   const messages = (result.messages ?? []).filter((m) => m.className === 'Message');
   return { messages, count: result.count ?? messages.length };
 }
@@ -245,6 +281,7 @@ export {
   connect,
   credentials,
   fetchHistory,
+  friendlyError,
   hasSession,
   inspectInvite,
   inviteUrl,

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { buildMarkdown, decorate, scrapeChannel, resolveInviteEntry } from '../start.mjs';
+import { buildMarkdown, decorate, scrapeChannel, resolveInviteEntry, runBatch } from '../start.mjs';
 
 const mkTemp = () => mkdtemp(join(tmpdir(), 'invite-scrape-'));
 
@@ -50,4 +50,21 @@ test('no session is a skip, a channel problem is a failure', async () => {
     () => resolveInviteEntry(entry, { api, join: false }),
     /не участник — добавьте --join/,
   );
+});
+
+test('a dead session stops the batch instead of burning every channel', async () => {
+  const dir = await mkTemp();
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['https://t.me/one1', 'https://t.me/two2']));
+  let calls = 0;
+  await assert.rejects(
+    () => runBatch({ listPath, outDir: dir, count: 1, roles: [] }, {
+      scrapeChannel: async () => {
+        calls++;
+        throw new Error('сессия недействительна — выполните node start.mjs --login');
+      },
+    }),
+    /сессия недействительна/,
+  );
+  assert.equal(calls, 1);
 });

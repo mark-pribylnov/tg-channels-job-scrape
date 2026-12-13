@@ -146,8 +146,13 @@ ask the user before removing a **pre-existing** link. Only a newly imported chan
 dropped on a failed check, and even then record the reason. The false-positive
 investigation is BL-8.
 
-An invite link is dead when it exposes no channel name and no member count and
-is listed as invalid/expired in `channels.json`.
+An invite link is **not** dead just because it exposes no channel name and no member
+count: since the MTProto reader landed, a `t.me/+…` / `t.me/joinchat/…` entry is read
+with the account (`node start.mjs --login`, then `--join` if the account is not a
+member). An invite is dead only when Telegram answers `INVITE_HASH_EXPIRED` /
+`INVITE_HASH_INVALID` — the run reports «ссылка-приглашение недействительна или
+истекла» for that one channel and continues. Remove it from `channels.json` only after
+a person confirms the link is gone; a group invite is not a channel and is refused.
 
 Dead links are **removed from `channels.json`**, not kept in a `dead` group. The
 raw live check stays in `evidence/channels_check.json` as proof. `classify-channels.mjs`
@@ -201,11 +206,14 @@ still yield some links keep the normal last-source rule.
 
 ## Operational caveat
 
-`channels.json` no longer contains `dead` or `unknown` groups. It still has
-private invite links, which the list parser rejects, so `node start.mjs --all`
-will report them as failures. For a clean scraping run, select roles by name,
-e.g. `node start.mjs --role backend,qa,frontend`, or use an active-only list and
-keep invite-only channels out until BL-2 lands.
+`channels.json` no longer contains `dead` or `unknown` groups. Private invite links are
+readable now: `node start.mjs --login` once, then `node start.mjs --all` reads them with
+the account (`--join` joins a channel the account is not in yet). Without a session or
+without `TG_API_ID`/`TG_API_HASH` the invite entries are **skipped**, not failed:
+`--all` still exits 0 and prints «нет сессии — node start.mjs --login» for each of them.
+Group invites are refused, never joined, and are parked in
+`evidence/invites-not-read-yet.json`. Select roles by name, e.g.
+`node start.mjs --role backend,qa,frontend`, when you want only the public part.
 
 ## Refreshing the evidence
 
