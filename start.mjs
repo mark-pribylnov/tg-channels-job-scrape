@@ -88,7 +88,9 @@ function usage() {
   node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100
   node start.mjs "https://t.me/+pK3bY69vzClkZDdi" --days 7
   node start.mjs --all --join --days 7
-  Для входа нужны TG_API_ID и TG_API_HASH из my.telegram.org.
+  Для входа нужны TG_API_ID и TG_API_HASH из my.telegram.org; их можно
+  сохранить один раз как переменные окружения Windows — см. README,
+  раздел «Закрытые каналы».
   --login спрашивает телефон и код; --login-qr показывает QR-код, который вы
   сканируете в уже вошедшем в Telegram устройстве (Настройки → Устройства →
   Подключить устройство) — код по телефону вообще не нужен, если он не приходит.

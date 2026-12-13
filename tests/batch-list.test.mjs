@@ -775,6 +775,7 @@ test('usage documents closed channels, --login and --join', () => {
   assert.match(text, /--login-qr/);
   assert.match(text, /--join/);
   assert.match(text, /Закрытые каналы читаются с вашего аккаунта/);
+  assert.match(text, /сохранить один раз/);
   assert.match(text, /TG_SESSION_PATH/);
   assert.match(text, /нет сессии/);
   assert.match(text, /не участник/);
@@ -790,4 +791,6 @@ test('readme documents the install step and the closed-channel path', async () =
   assert.match(readme, /--login-qr/);
   assert.match(readme, /--join/);
   assert.match(readme, /TG_SESSION_PATH/);
+  assert.match(readme, /SetEnvironmentVariable/);
+  assert.match(readme, /\$null/);
 });

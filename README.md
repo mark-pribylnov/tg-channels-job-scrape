@@ -235,14 +235,21 @@ node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
 `t.me/joinchat/…`. Такие каналы читаются с вашего аккаунта по MTProto.
 
 Однократный вход. Нужны `TG_API_ID` и `TG_API_HASH` из
-[my.telegram.org](https://my.telegram.org) (API development tools):
+[my.telegram.org](https://my.telegram.org) (API development tools).
+
+Задайте ключи **один раз** — они сохранятся в профиле вашего пользователя Windows и
+будут доступны во всех новых окнах терминала. В репозиторий и файлы проекта они не
+попадают:
 
 ```powershell
-$env:TG_API_ID="1234567"
-$env:TG_API_HASH="0123456789abcdef0123456789abcdef"
-node start.mjs --login
+[Environment]::SetEnvironmentVariable("TG_API_ID", "1234567", "User")
+[Environment]::SetEnvironmentVariable("TG_API_HASH", "0123456789abcdef0123456789abcdef", "User")
+# откройте НОВОЕ окно PowerShell, чтобы переменные подхватились
 node start.mjs --login-qr
 ```
+
+Если не хотите хранить ключи постоянно, задайте их только для текущего окна:
+`$env:TG_API_ID="…"` и `$env:TG_API_HASH="…"` — это действует до закрытия окна.
 
 `--login` спрашивает телефон, код из Telegram и пароль 2FA, если он включён.
 Печатается только путь к сессии. Код чаще приходит **в сам Telegram** — служебный чат
@@ -285,6 +292,26 @@ node start.mjs --all --days 7
 - **История до вступления может быть скрытой.** Тогда в выводе и в файле сказано
   «история до вступления скрыта»: `all` и `--days` означают всю историю,
   которую видит аккаунт, а не весь архив канала.
+
+### Удалить ключи и сессию
+
+Ключи, сохранённые через `SetEnvironmentVariable`, удаляются так (откройте новое окно
+терминала после этого):
+
+```powershell
+[Environment]::SetEnvironmentVariable("TG_API_ID", $null, "User")
+[Environment]::SetEnvironmentVariable("TG_API_HASH", $null, "User")
+```
+
+Сессия и кэш приглашений лежат вне репозитория; удалите их, если хотите полностью
+выйти:
+
+```powershell
+Remove-Item "$env:LOCALAPPDATA\auto-job-search\telegram.session" -ErrorAction SilentlyContinue
+Remove-Item "$env:LOCALAPPDATA\auto-job-search\invites.json" -ErrorAction SilentlyContinue
+```
+
+После удаления сессии для чтения закрытых каналов снова нужен `node start.mjs --login-qr`.
 
 Группы и чаты по-прежнему не читаются: скрипт рассчитан на каналы.
 

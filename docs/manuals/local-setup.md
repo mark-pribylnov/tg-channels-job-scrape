@@ -5,10 +5,24 @@ already cost a real session on 2026-12-13.
 
 ## Where the values live
 
-- `TG_API_ID` / `TG_API_HASH` are **environment variables**. No command writes them to disk.
+- `TG_API_ID` / `TG_API_HASH` are **environment variables**. The CLI only reads them; it
+  never writes them anywhere. Store them once per Windows user (below) instead of retyping
+  them in every session.
 - The session file is `%LOCALAPPDATA%\auto-job-search\telegram.session`
   (override with `TG_SESSION_PATH`). It stays outside the repository.
 - The resolved-invite cache is `invites.json` next to the session.
+
+## Set up once (recommended)
+
+```powershell
+[Environment]::SetEnvironmentVariable("TG_API_ID", "1234567", "User")
+[Environment]::SetEnvironmentVariable("TG_API_HASH", "0123456789abcdef0123456789abcdef", "User")
+```
+
+This writes the pair to your Windows user profile (`HKCU\Environment`). It survives
+reboots and is inherited by **new** terminals, so one command is enough for good. Open a
+new PowerShell window afterwards. If you do not want them stored permanently, use the
+per-session `$env:` form instead (see the pitfalls).
 
 ## Pitfalls
 
@@ -49,12 +63,28 @@ already cost a real session on 2026-12-13.
 
 ## Commands
 
+After the one-time setup above (or with the per-session `$env:` variant):
+
 ```powershell
-notepad "$env:TEMP\opencode\tg-env.ps1"   # two $env: lines, real values
-. "$env:TEMP\opencode\tg-env.ps1"         # dot-source: current session only
 node start.mjs --login
 node start.mjs --login-qr                 # if the phone code never arrives
 ```
 
 Expected output of `--login`: the prompts and one line `Сессия сохранена: <path>`.
 Anything else on stdout is a bug — the package's own log is silenced at ERROR level.
+
+## Remove the stored values
+
+```powershell
+[Environment]::SetEnvironmentVariable("TG_API_ID", $null, "User")
+[Environment]::SetEnvironmentVariable("TG_API_HASH", $null, "User")
+```
+
+For a full logout also remove the session and the invite cache (both outside the repo):
+
+```powershell
+Remove-Item "$env:LOCALAPPDATA\auto-job-search\telegram.session" -ErrorAction SilentlyContinue
+Remove-Item "$env:LOCALAPPDATA\auto-job-search\invites.json" -ErrorAction SilentlyContinue
+```
+
+Open a new terminal after changing environment variables.
