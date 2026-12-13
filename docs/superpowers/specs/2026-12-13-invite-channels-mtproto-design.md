@@ -232,11 +232,13 @@ them as skipped with the reason. That is a deliberate change from today, where t
 
 ### 9. Groups, chats and hidden history
 
-- `messages.checkChatInvite` runs before anything else. `ChatInviteChannel` is a channel
-  and may be read; `ChatInvite` / `ChatInvitePeek` (a group or chat) is refused with
-  «это группа — не вступаю» — before `importChatInvite`, so the account is never added to
-  something the runtime cannot read. `ChatInviteAlready` tells us which kind we are
-  already in, and the same rule applies.
+- `messages.checkChatInvite` runs before anything else. It returns one of `ChatInvite`
+  (a non-member invite with `channel`/`broadcast`/`megagroup` flags), `ChatInvitePeek`
+  (a non-member "peek" that carries the real `chat` object) or `ChatInviteAlready`
+  (already a member; also carries `chat`). The kind is taken from those flags or from
+  `chat`: a broadcast `Channel` (`megagroup !== true`) is readable; a megagroup or basic
+  `Chat` is refused with «это группа — не вступаю» — before `importChatInvite`, so the
+  account is never added to something the runtime cannot read.
 - `all` and `--days` mean **all history the account can see**, not all history that ever
   existed. `channels.getFullChannel` reports `hidden_prehistory`; when true, the run
   prints one line «история до вступления скрыта — доступно с <дата>» and the Markdown

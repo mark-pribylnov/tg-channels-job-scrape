@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi, inspectInvite } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -129,4 +129,27 @@ test('createClientApi binds the invite wrappers to a raw client', async () => {
   assert.equal(info.type, 'channel');
   assert.equal(info.title, 'Jobs');
   assert.deepEqual(seen[0], ['checkChatInvite', 'https://t.me/+abc']);
+});
+
+test('a peeked broadcast channel is a channel, not a group', async () => {
+  const client = {
+    checkChatInvite: async () => ({
+      className: 'ChatInvitePeek',
+      chat: { className: 'Channel', id: 1, accessHash: 2, title: 'Jobs', megagroup: false, broadcast: true },
+    }),
+  };
+  const info = await inspectInvite(client, 'h');
+  assert.equal(info.type, 'channel');
+  assert.equal(info.title, 'Jobs');
+});
+
+test('a peeked megagroup stays a group and is refused', async () => {
+  const client = {
+    checkChatInvite: async () => ({
+      className: 'ChatInvitePeek',
+      chat: { className: 'Channel', id: 1, accessHash: 2, title: 'Chat', megagroup: true },
+    }),
+  };
+  const info = await inspectInvite(client, 'h');
+  assert.equal(info.type, 'group');
 });

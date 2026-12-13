@@ -316,7 +316,14 @@ async function inspectInvite(client, hash) {
     };
   }
   if (invite.className === 'ChatInvitePeek') {
-    return { type: 'group', title: invite.chat?.title ?? '', subscribers: null };
+    // A peek carries the real chat object, so its kind comes from that — a
+    // peeked broadcast channel is readable, a peeked megagroup is not.
+    const chat = invite.chat;
+    return {
+      type: isReadableChannel(chat) ? 'channel' : 'group',
+      title: chat?.title ?? '',
+      subscribers: chat?.participantsCount ?? null,
+    };
   }
   const broadcast = invite.broadcast === true || (invite.channel === true && invite.megagroup !== true);
   return {
