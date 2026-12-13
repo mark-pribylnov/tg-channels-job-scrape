@@ -1,13 +1,13 @@
-# Channel classification methodology
+# Методология классификации каналов
 
-This document explains **how `channels.json` was produced**, how to re-run the
-classification, and why the evidence files exist. It is written for maintainers
-and future agents; `start.mjs` does not need any of it.
+Этот документ объясняет, **как получился `channels.json`**, как повторить
+классификацию и зачем нужны файлы доказательств. Он написан для тех, кто ведёт
+репозиторий, и для будущих агентов; `start.mjs` ничего из этого не нужно.
 
-Whether a channel should stay in the list at all — the keep/drop decision, its
-evidence and the human review gate — is covered in `channel-review.md`.
+Решение оставить или удалить канал, его доказательства и обязательное решение человека
+описаны в `channel-review.md`; там же — вопрос, остаётся ли канал в списке вообще.
 
-## Pipeline
+## Конвейер
 
 ```text
 channels.json
@@ -17,14 +17,14 @@ channels.json
   -> scripts/audit-channels.mjs           (verification -> evidence/channels-audit.md)
 ```
 
-Optional, on demand (BL-1 review is closed):
+По требованию (проверка BL-1 закрыта):
 
 ```text
 scripts/generate-drop-list.mjs             (non-job candidates -> evidence/channels-drop-candidates.*, git-ignored;
                                             keep verdicts pre-filled from evidence/kept-channels.json)
 ```
 
-Commands:
+Команды:
 
 ```powershell
 node scripts/fetch-channel-previews.mjs
@@ -33,167 +33,170 @@ node scripts/classify-channels.mjs
 node scripts/audit-channels.mjs
 ```
 
-The preview cache lives in `.cache/channels-raw.json` and is git-ignored. The
-evidence outputs are committed under `evidence/`.
+Кеш превью лежит в `.cache/channels-raw.json` и не хранится в git. Файлы
+доказательств коммитятся в `evidence/`.
 
-Useful options:
+Полезные опции:
 
 - `check-channels.mjs`: `--limit N`, `--url URL`, `--out FILE`, `--concurrency N`, `--delay MS`.
-  Defaults are one request at a time with an 800 ms pause, because Telegram
-  serves an anti-scrape `Telegram: Contact @…` page under parallel load.
-  `--url` requires `--out`: the default destination is the shared
-  `evidence/channels_check.json`, and a single-row run must not overwrite it. A `--url`
-  that is not present in `channels.json` is an error and writes no file.
-  During feature work, check only what changed (`--url <url> --out <tmp>` or
-  `--limit N --out <tmp>`); without `--out`, `--limit` rewrites the shared
-  `evidence/channels_check.json` with only the first N rows. Run the full refresh before
-  merging or releasing. The Contact confirmation and the
-  end-of-batch recheck are automatic; there is no separate flag for them.
+  По умолчанию запросы идут по одному с паузой 800 мс, потому что под параллельной
+  нагрузкой Telegram отдаёт страницу против скрапинга `Telegram: Contact @…`.
+  `--url` требует `--out`: по умолчанию результат пишется в общий
+  `evidence/channels_check.json`, а прогон одной строки не должен его перезаписывать.
+  `--url`, которого нет в `channels.json`, — ошибка, и файл не пишется.
+  Пока идёт работа над функцией, проверяй только то, что изменилось
+  (`--url <url> --out <tmp>` или `--limit N --out <tmp>`); без `--out` флаг `--limit`
+  переписывает общий `evidence/channels_check.json`, оставляя только первые N строк.
+  Перед слиянием или выпуском прогони полное обновление. Подтверждение Contact и
+  перепроверка в конце пачки работают автоматически; отдельного флага для них нет.
 - `classify-channels.mjs`: `--raw FILE`, `--check FILE`, `--out FILE`.
-- `fetch-channel-previews.mjs`: refreshes only missing entries in `.cache/channels-raw.json`.
+- `fetch-channel-previews.mjs`: обновляет только отсутствующие записи в `.cache/channels-raw.json`.
 
-## Runtime vs evidence
+## Рабочие данные и доказательства
 
-- `channels.json` is the only runtime input for `start.mjs`.
-- `start.mjs` reads each group's `channels` array. The `role` field is read
-  only when `--role` is passed; `label` and `sources` are always ignored.
-- `evidence/` stores proof and raw check data; it is not a runtime input.
-- `scripts/` contains maintenance tooling; it is not needed to scrape.
+- `channels.json` — единственный вход `start.mjs` во время работы.
+- `start.mjs` читает массив `channels` каждой группы. Поле `role` читается
+  только при `--role`; `label` и `sources` игнорируются всегда.
+- В `evidence/` лежат доказательства и сырые данные проверок; при запуске они не читаются.
+- В `scripts/` лежит инструментарий сопровождения; для скачивания каналов он не нужен.
 
-## Role taxonomy
+## Роли
 
-| Role | Meaning |
+| Роль | Что это |
 |---|---|
-| `gamedev` | Game development, Unity/Unreal, game art/design, gamedev QA |
-| `qa` | Manual/automated testing, QA engineering, test management |
-| `business-analysis` | Business/system analysts, requirements, BPMN |
-| `data-ai` | Data science, ML, AI, analytics, data engineering, SQL/BI |
-| `frontend` | Frontend, JS/TS, React/Angular/Vue, HTML/CSS, web |
-| `backend` | Backend and language-specific channels: Java, Python, PHP, Go, C/C++, C#, Ruby, Rust, Scala, Node |
+| `gamedev` | Разработка игр, Unity/Unreal, игровая графика и дизайн, QA в геймдеве |
+| `qa` | Ручное и автоматизированное тестирование, QA-инженерия, управление тестированием |
+| `business-analysis` | Бизнес- и системные аналитики, требования, BPMN |
+| `data-ai` | Data science (наука о данных), ML, AI, аналитика, инженерия данных, SQL/BI |
+| `frontend` | Фронтенд, JS/TS, React/Angular/Vue, HTML/CSS, веб |
+| `backend` | Бэкенд и каналы по языкам: Java, Python, PHP, Go, C/C++, C#, Ruby, Rust, Scala, Node |
 | `mobile` | iOS, Android, Flutter/Dart, React Native, Xamarin |
-| `devops` | DevOps, SRE, sysadmin, Linux, cloud, infrastructure |
-| `security` | InfoSec, AppSec, pentesting, SOC, cyber security |
-| `design` | UI/UX, product/graphic/motion design, 3D/CG |
-| `product` | Product managers/owners, CPO, product jobs |
-| `project` | Project/delivery managers, Agile/Scrum, PMO |
-| `leadership` | Architects, CTO/CIO, team leads, heads of engineering |
-| `hr` | HR, recruiting, talent acquisition, HR tech |
-| `marketing` | Marketing, SEO, SMM, PR, ads, traffic arbitrage |
-| `content` | Copywriting, editing, writing, translation, content |
-| `web3` | Crypto, blockchain, Ethereum, Solidity, DeFi, Web3 |
-| `onec-bitrix` | 1C, Bitrix, ERP implementation/support |
-| `embedded` | Embedded, C/C++ low-level, hardware/electronics |
-| `junior` | Cross-role junior/intern/trainee channels |
-| `relocation` | Relocation, emigration, expat life, jobs abroad |
-| `career-services` | Career support, resumes, referrals, job platforms |
-| `general-it` | Broad IT/digital or company-wide tech jobs |
-| `other` | Sales, general jobs, engineering/science, non-IT |
-| `unknown` | Private invites/folder lists with no usable metadata |
+| `devops` | DevOps, SRE, системное администрирование, Linux, облака, инфраструктура |
+| `security` | Информационная безопасность, AppSec, пентест, SOC, кибербезопасность |
+| `design` | UI/UX, продуктовый, графический и моушн-дизайн, 3D/CG |
+| `product` | Продакт-менеджеры и владельцы продукта, CPO, продуктовые вакансии |
+| `project` | Проектные менеджеры и delivery-менеджеры, Agile/Scrum, PMO |
+| `leadership` | Архитекторы, CTO/CIO, тимлиды, руководители разработки |
+| `hr` | HR, рекрутинг, подбор персонала, HR-технологии |
+| `marketing` | Маркетинг, SEO, SMM, PR, реклама, арбитраж трафика |
+| `content` | Копирайтинг, редактура, тексты, переводы, контент |
+| `web3` | Крипто, блокчейн, Ethereum, Solidity, DeFi, Web3 |
+| `onec-bitrix` | 1С, Bitrix, внедрение и поддержка ERP |
+| `embedded` | Встраиваемые системы, низкоуровневый C/C++, железо и электроника |
+| `junior` | Межролевые каналы для джунов, стажёров и практикантов |
+| `relocation` | Релокация, эмиграция, жизнь за границей, работа в других странах |
+| `career-services` | Карьерная поддержка, резюме, рекомендации, площадки с вакансиями |
+| `general-it` | Общие IT- и digital-вакансии или все технические вакансии компании |
+| `other` | Продажи, общие вакансии, инженерия и наука, не-IT |
+| `unknown` | Закрытые приглашения и списки папок без пригодных метаданных |
 
-Channels are grouped by **primary role**. Secondary signals are kept in `tags`
-in `evidence/channels-by-role.json`; they are not used for grouping.
+Каналы группируются по **основной роли**. Второстепенные сигналы лежат в `tags`
+в `evidence/channels-by-role.json`; для группировки они не используются.
 
-## Matching rules
+## Правила сопоставления
 
-The classifier looks at the channel handle, title and description (URLs and
-`@mentions` are stripped first). The handle is normalized before matching:
+Классификатор смотрит на имя канала, название и описание (URL и `@упоминания`
+заранее вырезаются). Имя перед сопоставлением нормализуется:
 
-- `_` and `-` become spaces: `php_jobs` -> `php jobs`.
-- letter-to-digit boundaries get a space: `jobs1c` -> `jobs 1c`.
-- This is why `php_jobs` matches `php` and `jobs1c` matches `1c`.
-- The digit-to-letter boundary is **not** split, because that would turn
-  `jobs1c` into `jobs 1 c` and break the `1c` token.
+- `_` и `-` становятся пробелами: `php_jobs` -> `php jobs`.
+- на границе буквы и цифры появляется пробел: `jobs1c` -> `jobs 1c`.
+- Поэтому `php_jobs` совпадает с `php`, а `jobs1c` — с `1c`.
+- Граница цифры и буквы **не** разделяется: иначе `jobs1c` превратился бы в
+  `jobs 1 c` и токен `1c` перестал бы совпадать.
 
-Checks run in priority order, from more specific to more general: gamedev,
-web3, 1C/Bitrix, QA, business analysis, data/AI, frontend, mobile, DevOps,
-security, design, product, project, leadership, HR, marketing, content,
-backend, embedded, junior, relocation, career services, general IT.
+Проверки идут в порядке приоритета, от более конкретных к более общим: разработка игр,
+web3, 1C/Bitrix, QA, бизнес-анализ, data/AI, фронтенд, мобильные, DevOps,
+безопасность, дизайн, продукт, проекты, руководство, HR, маркетинг, контент,
+бэкенд, встраиваемые системы, джуны, релокация, карьерные услуги, общий IT.
 
-Explicit overrides exist for mixed or misleading channels. Examples:
+Для смешанных или обманчивых каналов есть явные переопределения. Примеры:
 
-- `gogetajob` -> `backend` (Go jobs, not career services)
-- `supapro` -> `backend` (C++ chat)
-- `jobforukrainians` -> `other` (broad jobs, not only relocation)
-- `remocatedevs` -> `general-it` (dev vacancies, despite "инфраструктура" in the description)
-- `digitaltender` -> `general-it` (freelance/gig board across design, copy and marketing, despite
-  "digital" in the handle; the heuristic would put it in `marketing`)
+- `gogetajob` -> `backend` (вакансии Go, а не карьерные услуги)
+- `supapro` -> `backend` (чат по C++)
+- `jobforukrainians` -> `other` (широкие вакансии, а не только релокация)
+- `remocatedevs` -> `general-it` (вакансии разработчиков, хотя в описании есть «инфраструктура»)
+- `digitaltender` -> `general-it` (доска фриланс-заказов по дизайну, копирайтингу и маркетингу, хотя
+  в имени есть «digital»; эвристика отнесла бы канал в `marketing`)
 
-Overrides for channels that have since been removed stay in the code but are harmless; the
-`evidence/removed-channels.json` entry is the source of truth for why a channel is gone.
+Переопределения для каналов, которые с тех пор удалены, остаются в коде и ничего не
+ломают; ответ на вопрос, почему канал исчез, даёт запись в `evidence/removed-channels.json`.
 
-Publisher boilerplate is stripped from the description before matching. The GeekLink network
-(`*_job_geeklink` and friends) repeats «Разместить вакансию/резюме через бот …» in every
-channel; left in, «резюме» sent all of them to `career-services`, whatever they actually post.
-Their titles also enumerate several roles («… разработчиков, аналитиков, дизайнеров»), so the
-ordered heuristics pick the first match — each one has an explicit override mirroring the group
-it was imported into in `channels.json`.
+Перед сопоставлением из описания вырезается шаблонный текст издателя. Сеть GeekLink
+(`*_job_geeklink` и подобные) повторяет «Разместить вакансию/резюме через бот …» в каждом
+канале; если оставить эту фразу, слово «резюме» отправляло их все в `career-services`,
+что бы они на самом деле ни публиковали. В их названиях ещё и перечислено несколько ролей
+(«… разработчиков, аналитиков, дизайнеров»), поэтому упорядоченные эвристики берут первое
+совпадение — и у каждого канала есть явное переопределение, повторяющее группу, в которую
+он был импортирован в `channels.json`.
 
-## Confidence
+## Уверенность
 
-- `high` — the role is supported by the title/description, or by an explicit
-  handle token such as `php` in `php_jobs`.
-- `medium` — little public data: handle/title only, or a short/ambiguous
-  description.
-- `low` — no usable public metadata, empty placeholder, or a personal account.
+- `high` — роль подтверждается названием или описанием, либо явным токеном имени,
+  например `php` в `php_jobs`.
+- `medium` — мало публичных данных: только имя и название, либо короткое или
+  неоднозначное описание.
+- `low` — пригодных публичных метаданных нет, пустая заглушка или личный аккаунт.
 
-The audit lists every medium/low-confidence assignment under "Assignments without lexical
-support"; treat those roles as hypotheses.
+Аудит перечисляет все назначения с уверенностью `medium`/`low` в разделе
+«6. Assignments without lexical support»; относись к таким ролям как к гипотезам.
 
-## Dead links
+## Мёртвые ссылки
 
-The live check reports one of three statuses:
+Live-проверка выдаёт один из трёх статусов:
 
-- `OK` — the channel is alive: a View profile with a subscriber count (`public`), a View
-  profile without a visible count (`public (preview-limited)`), a Contact page confirmed by
-  the public preview or by a later recheck (`public (contact page, …)`), a private invite,
-  or a folder.
-- `BROKEN` — `username does not exist` or `invalid/expired invite link`.
-- `UNVERIFIED` — Telegram gave no usable answer: `unverified-contact`, `fetch failed: …`,
-  `http <status>` or `unexpected page`.
+- `OK` — канал жив: страница канала с числом подписчиков (`public`), страница канала
+  без видимого числа (`public (preview-limited)`), страница Contact, подтверждённая
+  публичной лентой последних постов или последующей перепроверкой
+  (`public (contact page, …)`), закрытое приглашение или папка.
+- `BROKEN` — `username does not exist` или `invalid/expired invite link`.
+- `UNVERIFIED` — Telegram не дал пригодного ответа: `unverified-contact`, `fetch failed: …`,
+  `http <status>` или `unexpected page`.
 
-A generic `Telegram: Contact @<handle>` page on `t.me/<handle>` is a hypothesis, not a
-verdict. The checker confirms it against the public post feed `t.me/s/<handle>`: a page
-with `tgme_channel_info` or a `… – Telegram` title (or a redirect back to a View profile)
-means the channel is alive, a Contact page means the handle is missing, and anything else
-is an error. After the batch the checker waits 5 s and rechecks every `BROKEN` and
-`UNVERIFIED` row once, 1 s apart, and stores the second verdict in the row's `recheck`
-field. There is no separate flag: the confirmation and the recheck are always on.
+Общая страница `Telegram: Contact @<handle>` на `t.me/<handle>` — это гипотеза, а не
+вердикт. Проверяющий скрипт сверяет её с публичной лентой последних постов `t.me/s/<handle>`:
+страница с `tgme_channel_info` или заголовком `… – Telegram` (либо перенаправление обратно
+на страницу канала) значит, что канал жив; страница Contact значит, что имени нет; всё
+остальное — ошибка. После пачки скрипт ждёт 5 с и один раз перепроверяет каждую строку
+`BROKEN` и `UNVERIFIED` с паузой 1 с, записывая второй вердикт в поле `recheck` строки.
+Отдельного флага нет: подтверждение и перепроверка включены всегда.
 
-A username is `BROKEN` only when the profile and the preview both showed Contact in the
-round that produced the final verdict (first pass or recheck), and the recheck did not
-contradict it. A single batch run can still be wrong if both pages fail the same way, so
-a **pre-existing** link is removed only after a manual recheck
-(`node scripts/check-channels.mjs --url <url> --out <tmp>`), opening the channel and the
-user's approval (BL-1 gate). Only a newly imported channel may be dropped on a confirmed
-check, and even then record the reason. `UNVERIFIED` is never removed automatically:
-recheck it by hand and look at the channel. The rule, its tests and the false-positive
-history are BL-8 in `docs/DONE.md`.
+Имя считается `BROKEN`, только когда профиль и лента оба показали Contact в том раунде,
+который дал итоговый вердикт (первый прогон или перепроверка), и перепроверка этому не
+противоречила. Один прогон пачки всё ещё может ошибиться, если обе страницы отказали
+одинаково, поэтому **давно существующая** ссылка удаляется только после ручной перепроверки
+(`node scripts/check-channels.mjs --url <url> --out <tmp>`), открытия канала и одобрения
+пользователя (решение BL-1). На удаление по подтверждённой проверке можно отправить только
+недавно импортированный канал, и даже тогда записывай причину. `UNVERIFIED` никогда не
+удаляется автоматически: перепроверь вручную и посмотри на канал. Правило, его тесты и
+история ложных срабатываний — BL-8 в `docs/DONE.md`.
 
-An invite link is **not** dead just because it exposes no channel name and no member
-count: since the MTProto reader landed, a `t.me/+…` / `t.me/joinchat/…` entry is read
-with the account (`node start.mjs --login`, then `--join` if the account is not a
-member). An invite is dead only when Telegram answers `INVITE_HASH_EXPIRED` /
-`INVITE_HASH_INVALID` — the run reports «ссылка-приглашение недействительна или
-истекла» for that one channel and continues. Remove it from `channels.json` only after
-a person confirms the link is gone; a group invite is not a channel and is refused.
+Ссылка-приглашение **не** мёртвая только потому, что на ней не видно ни имени канала, ни
+числа участников: с появлением чтения через MTProto запись `t.me/+…` / `t.me/joinchat/…`
+читается с аккаунта (`node start.mjs --login`, затем `--join`, если аккаунт не участник).
+Приглашение мёртвое, только когда Telegram отвечает `INVITE_HASH_EXPIRED` /
+`INVITE_HASH_INVALID` — прогон сообщает «ссылка-приглашение недействительна или истекла»
+про этот один канал и продолжает. Удаляй её из `channels.json` только после того, как
+человек подтвердит, что ссылки больше нет; приглашение в группу — не канал, и скрипт от
+него отказывается.
 
-Dead links are **removed from `channels.json`**, not kept in a `dead` group. The raw live
-check stays in `evidence/channels_check.json` as proof. `classify-channels.mjs` and
-`audit-channels.mjs` read only `BROKEN` rows from the check file, so `UNVERIFIED` is ignored
-there and never becomes a dead record; a `dead` group in `channels.json` is still understood.
-If a refresh finds new `BROKEN` links, remove those URLs from `channels.json` before running
-the classifier — otherwise it rebuilds the group.
+Мёртвые ссылки **удаляются из `channels.json`**, а не остаются в группе `dead`. Сырая
+live-проверка остаётся в `evidence/channels_check.json` как доказательство.
+`classify-channels.mjs` и `audit-channels.mjs` читают из файла проверки только строки
+`BROKEN`, поэтому `UNVERIFIED` там игнорируется и никогда не становится записью о мёртвом
+канале; группа `dead` в `channels.json` всё ещё понимается. Если обновление нашло новые
+`BROKEN`-ссылки, удали эти URL из `channels.json` до запуска классификатора — иначе он
+пересоберёт группу.
 
-Caveat: the source harvest is indiscriminate, so a dead username that still appears
-on a source page can come back on the next `extract-telegram-links` run. That is
-what `evidence/removed-channels.json` prevents: every removed URL (dead, stub, folder, redirect) is
-listed there with a reason, the extractor skips it and also strips it from
-`channels.json` if it is already present. Keep the file append-only and maintained
-by hand — do not let a re-scan prune it.
+Оговорка: сбор ссылок со страниц-источников неразборчив, поэтому мёртвое имя, которое всё
+ещё есть на странице-источнике, может вернуться при следующем запуске `extract-telegram-links`.
+Именно это предотвращает `evidence/removed-channels.json`: каждый удалённый URL (мёртвый,
+заглушка, папка, редирект) записан там с причиной, сборщик его пропускает и вычищает из
+`channels.json`, если он там уже есть. Держи файл только на добавление и веди вручную — не
+давай повторному сканированию его чистить.
 
-## Sources and the extractor
+## Источники и сборщик
 
-Each role group has a `sources` map:
+В каждой группе ролей есть карта `sources`:
 
 ```json
 "sources": {
@@ -201,81 +204,82 @@ Each role group has a `sources` map:
 }
 ```
 
-`sources` records where every channel was found. This lets
-`scripts/extract-telegram-links.mjs`:
+`sources` записывает, где был найден каждый канал. Благодаря этому
+`scripts/extract-telegram-links.mjs` может:
 
-- update only the pages it actually scanned;
-- remove a channel only when it loses its **last** source;
-- keep channels found in other source lists;
-- avoid duplicating a channel that appears in several lists.
+- обновлять только те страницы, которые он действительно просмотрел;
+- удалять канал, только когда он теряет **последний** источник;
+- сохранять каналы, найденные в других списках источников;
+- не дублировать канал, который встречается в нескольких списках.
 
-New channels that cannot be matched to an existing role go into
-`role: unclassified` for later manual classification. The legacy
-`{ source, channels }` format is still supported.
+Новые каналы, которым не нашлось места среди существующих ролей, попадают в
+`role: unclassified` для ручной классификации позже. Старый формат
+`{ source, channels }` по-прежнему поддерживается.
 
-Catalogue pages such as `https://tgstat.ru/tag/it-vacancies` are supported: a card that
-links to `tgstat.ru/channel/@handle` or the `tgstat.com/ru/channel/@handle` mirror is
-normalized to `https://t.me/handle`. Cards without a public username (`/channel/K_…`),
-tag/channel pages themselves, and regional subdomains such as `by.tgstat.com` are
-ignored. A tgstat tag counter counts channels and chats together; only channel cards
-with a username become entries in `channels.json`. On canonical tgstat hosts the
-extractor reads only `a[href*="/channel/"]` and does not scan plain-text `t.me` mentions:
-the site footer also links to tgstat's own `t.me` bots and channels, and those are not
-vacancy sources.
+Страницы каталогов, например `https://tgstat.ru/tag/it-vacancies`, поддерживаются: карточка
+со ссылкой на `tgstat.ru/channel/@handle` или её зеркало `tgstat.com/ru/channel/@handle`
+приводится к виду `https://t.me/handle`. Карточки без публичного имени (`/channel/K_…`),
+сами страницы тегов и каналов и региональные поддомены вроде `by.tgstat.com` игнорируются.
+Счётчик тега на tgstat считает каналы и чаты вместе; записями в `channels.json` становятся
+только карточки каналов с именем. На основных хостах tgstat сборщик читает только
+`a[href*="/channel/"]` и не сканирует упоминания `t.me` в обычном тексте: в подвале сайта
+тоже стоят ссылки на собственные боты и каналы tgstat в `t.me`, а они не источники вакансий.
 
-A selected page that yields **zero** links is skipped instead of merged: its `sources`
-arrays are left untouched and the command exits with code 1. A zero-link page is a failed
-harvest (anti-bot page, changed layout), not proof that the source became empty. Pages that
-still yield some links keep the normal last-source rule.
+Выбранная страница, которая дала **ноль** ссылок, пропускается, а не сливается: её массивы
+`sources` остаются нетронутыми, а команда завершается с кодом 1. Страница без единой ссылки —
+неудачный сбор (страница против ботов, изменившаяся вёрстка), а не доказательство, что
+источник опустел. Страницы, которые всё же дали ссылки, подчиняются обычному правилу
+последнего источника.
 
-## Operational caveat
+## Ограничения при работе
 
-`channels.json` no longer contains `dead` or `unknown` groups. Private invite links are
-readable now: `node start.mjs --login` once, then `node start.mjs --all` reads them with
-the account (`--join` joins a channel the account is not in yet). Without a session or
-without `TG_API_ID`/`TG_API_HASH` the invite entries are **skipped**, not failed:
-`--all` still exits 0 and prints «нет сессии — node start.mjs --login» for each of them.
-Group invites are refused, never joined, and are listed in
-`evidence/invites-not-read-yet.json`. Select roles by name, e.g.
-`node start.mjs --role backend,qa,frontend`, when you want only the public part.
+В `channels.json` больше нет групп `dead` и `unknown`. Ссылки-приглашения теперь читаются:
+один раз `node start.mjs --login`, затем `node start.mjs --all` читает их с аккаунта
+(`--join` вступает в канал, где аккаунта ещё нет). Без сессии или без
+`TG_API_ID`/`TG_API_HASH` записи-приглашения **пропускаются**, а не падают:
+`--all` всё равно завершается с кодом 0 и печатает «нет сессии — node start.mjs --login»
+про каждую из них. Приглашения в группы отклоняются, скрипт в них не вступает, и они
+перечислены в `evidence/invites-not-read-yet.json`. Выбирай роли по имени, например
+`node start.mjs --role backend,qa,frontend`, когда нужна только публичная часть.
 
-## Refreshing the evidence
+## Как обновлять доказательства
 
-1. Run `node scripts/fetch-channel-previews.mjs` to refresh `.cache/channels-raw.json`.
-2. Run `node scripts/check-channels.mjs` to refresh `evidence/channels_check.json`.
-3. Every `BROKEN` and `UNVERIFIED` row is rechecked automatically at the end of the batch;
-   the second verdict is in `recheck`. A confirmed `BROKEN` row still needs the human gate:
-   recheck it manually (`--url <url> --out <tmp>`), open the channel, and wait for approval
-   before removing a pre-existing link (BL-1, BL-8). New imports that stay `BROKEN` are
-   confirmed and recorded. `UNVERIFIED` rows are rechecked by hand and are never removed
-   automatically. Removed URLs go to `evidence/removed-channels.json` (reason + date) — dead
-   links are not kept in the list.
-4. Run `node scripts/classify-channels.mjs` to refresh `evidence/channels-by-role.json`.
-5. Run `node scripts/audit-channels.mjs` to refresh `evidence/channels-audit.md`.
-6. If new channels need a BL-1 review, run `node scripts/generate-drop-list.mjs` on demand; its
-   output (`evidence/channels-drop-candidates.md` + `.json`) is git-ignored. Reviewed `keep`
-   verdicts are stored in `evidence/kept-channels.json` and are pre-filled on the next run.
-7. Confirm the SHA-256 in the audit matches `evidence/channels-by-role.json`.
-8. Run `npm run verify` and `npm test`.
+1. Запусти `node scripts/fetch-channel-previews.mjs`, чтобы обновить `.cache/channels-raw.json`.
+2. Запусти `node scripts/check-channels.mjs`, чтобы обновить `evidence/channels_check.json`.
+3. Каждая строка `BROKEN` и `UNVERIFIED` перепроверяется автоматически в конце пачки;
+   второй вердикт лежит в `recheck`. Подтверждённая строка `BROKEN` всё равно требует
+   решения человека: перепроверь вручную (`--url <url> --out <tmp>`), открой канал и
+   дождись одобрения, прежде чем удалять давно существующую ссылку (BL-1, BL-8). Новые
+   импорты, которые остаются `BROKEN`, подтверждаются и записываются. Строки `UNVERIFIED`
+   перепроверяются вручную и никогда не удаляются автоматически. Удалённые URL идут в
+   `evidence/removed-channels.json` (причина + дата) — мёртвые ссылки в списке не остаются.
+4. Запусти `node scripts/classify-channels.mjs`, чтобы обновить `evidence/channels-by-role.json`.
+5. Запусти `node scripts/audit-channels.mjs`, чтобы обновить `evidence/channels-audit.md`.
+6. Если новым каналам нужна проверка BL-1, запусти по требованию
+   `node scripts/generate-drop-list.mjs`; его вывод (`evidence/channels-drop-candidates.md` +
+   `.json`) не хранится в git. Проверенные вердикты `keep` лежат в
+   `evidence/kept-channels.json` и подставляются при следующем запуске.
+7. Убедись, что SHA-256 в аудите совпадает с `evidence/channels-by-role.json`.
+8. Запусти `npm run verify` и `npm test`.
 
-## File map
+## Карта файлов
 
-| File | Purpose |
+| Файл | Зачем |
 |---|---|
-| `channels.json` | Runtime role-grouped list with per-channel `sources` |
-| `evidence/removed-channels.json` | Removed channels; harvest skips them and strips them from the list |
-| `evidence/kept-channels.json` | Reviewed non-job channels kept as job sources; `generate-drop-list.mjs` reads their `keep` verdicts |
-| `docs/DONE.md` | Completed backlog items (BL-1, …) moved out of `BACKLOG.md` |
-| `docs/manuals/channel-review.md` | Keep/drop review: rule, evidence, verdicts, human gate |
-| `channels.example.json` | Minimal role-grouped example |
-| `evidence/channels-by-role.json` | Per-channel role, confidence, evidence, sources |
-| `evidence/channels-audit.md` | Aggregate verification report |
-| `evidence/channels_check.json` | Raw live link-health check |
-| `evidence/channel-sources.json` | Previous source-grouped list for provenance |
-| `scripts/fetch-channel-previews.mjs` | Builds the preview cache |
-| `scripts/check-channels.mjs` | Writes `channels_check.json` |
-| `scripts/check-channels-core.mjs` | Page parsing and the Contact/recheck rule (pure, no network) |
-| `scripts/classify-channels.mjs` | Writes `channels-by-role.json` |
-| `scripts/audit-channels.mjs` | Writes `channels-audit.md` |
-| `scripts/generate-drop-list.mjs` | On-demand review list for the closed BL-1 pass (see `docs/DONE.md`); writes git-ignored `channels-drop-candidates.md` + `.json` |
-| `scripts/verify-channels.mjs` | Pre-merge data invariants: roles, links, provenance, evidence hash, kept/removed consistency |
+| `channels.json` | Рабочий список, сгруппированный по ролям, с `sources` по каждому каналу |
+| `evidence/removed-channels.json` | Удалённые каналы; сбор их пропускает и вычищает из списка |
+| `evidence/kept-channels.json` | Проверенные невакансийные каналы, оставленные источниками вакансий; `generate-drop-list.mjs` читает их вердикты `keep` |
+| `docs/DONE.md` | Завершённые пункты бэклога (BL-1, …), перенесённые из `BACKLOG.md` |
+| `docs/manuals/channel-review.md` | Проверка «оставить или удалить»: правило, доказательства, вердикты, решение человека |
+| `channels.example.json` | Минимальный пример списка, сгруппированного по ролям |
+| `evidence/channels-by-role.json` | Роль, уверенность, доказательства и источники каждого канала |
+| `evidence/channels-audit.md` | Сводный отчёт проверки |
+| `evidence/channels_check.json` | Сырой результат live-проверки ссылок |
+| `evidence/channel-sources.json` | Прежний список, сгруппированный по источникам, для сверки происхождения |
+| `scripts/fetch-channel-previews.mjs` | Собирает кеш превью |
+| `scripts/check-channels.mjs` | Пишет `channels_check.json` |
+| `scripts/check-channels-core.mjs` | Разбор страниц и правило Contact/перепроверки (чистые функции, без сети) |
+| `scripts/classify-channels.mjs` | Пишет `channels-by-role.json` |
+| `scripts/audit-channels.mjs` | Пишет `channels-audit.md` |
+| `scripts/generate-drop-list.mjs` | Список на ручную проверку по требованию для закрытого прохода BL-1 (см. `docs/DONE.md`); пишет `channels-drop-candidates.md` + `.json` вне git |
+| `scripts/verify-channels.mjs` | Инварианты данных перед merge: роли, ссылки, происхождение, хеш доказательств, согласованность kept/removed |

@@ -351,7 +351,7 @@ the raw client vs `createClientApi`, and `ChatInvitePeek` misclassified as a gro
 
 - `usage()` in `start.mjs` — the help text now documents `--login`, `--join` and the reasons.
 - `scripts/telegram-client.mjs` — the only module that touches the MTProto package.
-- `docs/manuals/channel-classification.md` § Operational caveat — invites are no longer rejected.
+- `docs/manuals/channel-classification.md` § Ограничения при работе — invites are no longer rejected.
 - BL-1 — more invite successors may appear as redirect stubs get resolved.
 
 ---

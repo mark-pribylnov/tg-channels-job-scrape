@@ -1,45 +1,45 @@
-# Post link expansion (`--links`)
+# Раскрытие ссылок в постах (`--links`)
 
-**Audience:** maintainers and agents changing link selection, page extraction or the
-link cache. If this manual and `scripts/post-links.mjs` disagree, fix this manual in
-the same change.
+**Для кого:** те, кто ведёт репозиторий, и агенты, которые меняют выбор ссылок, разбор
+страницы или кеш ссылок. Если это руководство и `scripts/post-links.mjs` расходятся,
+поправь руководство в том же изменении.
 
-`--links` follows the outbound vacancy links of a post once, caches the fetched page
-and adds its title, final URL and cleaned text to the same post card. Without the flag
-`parseArgs`, `buildMarkdown` and every result file are unchanged.
+`--links` один раз проходит по внешним ссылкам поста на вакансии, кеширует скачанную
+страницу и дописывает её название, итоговый URL и очищенный текст в ту же карточку поста.
+Без флага `parseArgs`, `buildMarkdown` и все файлы результатов остаются прежними.
 
-- Module: `scripts/post-links.mjs` (no npm dependency: built-in `fetch`,
+- Модуль: `scripts/post-links.mjs` (без зависимостей npm: встроенные `fetch`,
   `node:crypto`, `node:fs/promises`).
-- CLI: `--links`, `--links-fresh` (the second only together with the first).
-- Cache: `.cache/post-links/`, git-ignored, one JSON file per URL.
+- CLI: `--links`, `--links-fresh` (второй — только вместе с первым).
+- Кеш: `.cache/post-links/`, вне git, один JSON-файл на URL.
 
-## Which links are followed
+## Какие ссылки скачиваются
 
-`selectVacancyLinks(post)` iterates `post.links` in document order (the order
-`parsePosts` found them), deduplicates by canonical URL and returns
-`{ links, skipped }`. Each selected link carries `url`, `canonical`, `anchor` and
-`reason` (`whitelist` or `score`).
+`selectVacancyLinks(post)` перебирает `post.links` в порядке документа (в том порядке, в
+каком их нашёл `parsePosts`), убирает дубли по каноническому URL и возвращает
+`{ links, skipped }`. У каждой выбранной ссылки есть `url`, `canonical`, `anchor` и
+`reason` (`whitelist` или `score`).
 
-### Always skipped
+### Всегда пропускаются
 
-- not `http(s)`: `tg:`, `mailto:`, relative hrefs;
+- не `http(s)`: `tg:`, `mailto:`, относительные href;
 - Telegram: `t.me`, `telegram.me`, `telegram.dog`;
-- shorteners: `clck.ru`, `bit.ly`, `tinyurl.com`, `goo.gl`, `is.gd`, `t.co`,
+- сокращатели ссылок: `clck.ru`, `bit.ly`, `tinyurl.com`, `goo.gl`, `is.gd`, `t.co`,
   `vk.cc`, `lnkd.in`, `cutt.ly`, `shorturl.at`, `u.to`, `ya.cc`;
-- social profiles and media: `vk.com`, `ok.ru`, `instagram.com`, `facebook.com`,
+- профили соцсетей и медиа: `vk.com`, `ok.ru`, `instagram.com`, `facebook.com`,
   `twitter.com`, `x.com`, `youtube.com`, `youtu.be`, `tiktok.com`, `threads.net`,
   `linkedin.com/in/…`, `linkedin.com/company/…`;
-- board index and search pages: a path that ends in `job`, `jobs`, `vacancy`,
-  `vacancies`, `career`, `careers`, `search` or `jobsearch` — for example
-  `h.careers/jobs`, `h.careers/search`, `hh.ru/search/vacancy`. A board page has no
-  concrete vacancy id, so fetching it would download a list instead of a vacancy.
+- страницы индексов и поиска по вакансиям: путь, который кончается на `job`, `jobs`,
+  `vacancy`, `vacancies`, `career`, `careers`, `search` или `jobsearch` — например
+  `h.careers/jobs`, `h.careers/search`, `hh.ru/search/vacancy`. У страницы-списка нет
+  конкретного id вакансии, поэтому её скачивание дало бы список вместо вакансии.
 
-### Whitelisted host + path
+### Хост и путь из белого списка
 
-Fetched regardless of the score. `path` matches `url.pathname`; the host matches
-the hostname or any subdomain.
+Скачиваются независимо от баллов. `path` сверяется с `url.pathname`; хост совпадает
+с именем хоста или любым поддоменом.
 
-| Host | Path that means a vacancy |
+| Хост | Путь, который означает вакансию |
 |---|---|
 | `hh.ru` | `/vacancy/<digits>` |
 | `h.careers` | `/job/<id>` |
@@ -47,7 +47,7 @@ the hostname or any subdomain.
 | `jobs.lever.co` | `/<company>/<id>` |
 | `boards.greenhouse.io`, `job-boards.greenhouse.io` | `/<company>/jobs/<id>` |
 | `jobs.ashbyhq.com` | `/<company>/<id>` |
-| `apply.workable.com` | `/<company>/j/<id>` or `/j/<id>` |
+| `apply.workable.com` | `/<company>/j/<id>` или `/j/<id>` |
 | `jobs.smartrecruiters.com` | `/<company>/<id>` |
 | `*.teamtailor.com` | `/jobs/<id>` |
 | `*.recruitee.com` | `/o/<slug>` |
@@ -61,114 +61,112 @@ the hostname or any subdomain.
 | `rabota.ru`, `zarplata.ru` | `/vacancy/<id>` |
 | `superjob.ru` | `/vakansii/…` |
 
-### Unknown host: job-signal score
+### Неизвестный хост: баллы за признаки вакансии
 
-A link from a host outside the table is followed only when its score is 3 or more:
+Ссылка с хоста, которого нет в таблице, скачивается, только если её баллы не меньше 3:
 
-| Signal | Points |
-|---|---|
-| URL path has a job word: `vacanc`, `vacancy`, `job`, `career`, `position`, `opening`, `apply`, `hiring`, `vakans`, `rabota`, `вакан`, `работ` | +2 |
-| Host has a job word (`career`, `jobs`, `job`, `hr`, `talent`, `apply`), as a whole label or word | +1 |
-| Anchor text has a job word or a role-like phrase (`вакан`, `работ`, `ищем`, `отклик`, `job`, `vacan`, `career`, `apply`, `hiring`, `позици`, `должност`) | +1 |
-| Post text has a job signal (`вакансия`, `ищем`, `в поиске`, `найм`, `отклик`, `job`, `vacancy`, `hiring`, `apply`, `зарплата`, `salary`, `требования`, `обязанности`) | +1 |
+| Признак | Баллы |
+|---|---:|
+| В пути URL есть слово о вакансии: `vacanc`, `vacancy`, `job`, `career`, `position`, `opening`, `apply`, `hiring`, `vakans`, `rabota`, `вакан`, `работ` | +2 |
+| В хосте есть слово о вакансии (`career`, `jobs`, `job`, `hr`, `talent`, `apply`), целой меткой или словом | +1 |
+| В тексте ссылки есть слово о вакансии или похожая на роль фраза (`вакан`, `работ`, `ищем`, `отклик`, `job`, `vacan`, `career`, `apply`, `hiring`, `позици`, `должност`) | +1 |
+| В тексте поста есть признак вакансии (`вакансия`, `ищем`, `в поиске`, `найм`, `отклик`, `job`, `vacancy`, `hiring`, `apply`, `зарплата`, `salary`, `требования`, `обязанности`) | +1 |
 
-### Canonical URL and the cap
+### Канонический URL и лимит ссылок
 
-`canonicalUrl(raw)` decodes HTML entities once more (the preview stores hrefs
-double-encoded), drops the fragment, drops tracking and search parameters (`utm_*`,
-`from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`, `query`) and sorts the remaining
-parameters, so the same page always has one spelling. The canonical URL is the dedupe
-key and the cache key.
+`canonicalUrl(raw)` ещё раз раскодирует HTML-сущности (превью хранит href дважды
+закодированными), отбрасывает фрагмент, отбрасывает трекинговые и поисковые параметры
+(`utm_*`, `from`, `hhtmFrom`, `yclid`, `gclid`, `fbclid`, `query`) и сортирует оставшиеся
+параметры, поэтому у одной страницы всегда одно написание. Канонический URL — ключ
+дедупликации и ключ кеша.
 
-Every selected link is followed; there is no per-post link limit. A digest with many
-vacancies simply takes longer: requests go one at a time, `--delay` apart. An
-interrupted run resumes from the cache, so the pages already downloaded are not
-fetched again. Unknown-host links that miss the score count as `skipped`.
+Скачивается каждая выбранная ссылка; предела на число ссылок в одном посте нет. Дайджест
+с множеством вакансий просто идёт дольше: запросы идут по одному, с паузой `--delay`.
+Прерванный запуск продолжается из кеша, поэтому уже скачанные страницы не скачиваются
+снова. Ссылки с неизвестного хоста, не набравшие баллов, считаются `skipped`.
 
-## Text extraction
+## Извлечение текста
 
 `extractJobPage(html, { maxChars = 20000 })`:
 
-1. Every `<script type="application/ld+json">` body is parsed; arrays and `@graph`
-   are flattened; the first object whose `@type` includes `JobPosting` wins. Its
-   `title`, `hiringOrganization.name`, `jobLocation` address and `description`
-   (HTML → plain text) become the page fields. This covers `h.careers` and `hh.ru`.
-2. Without a `JobPosting`, the first non-empty region of `main`, `article`,
-   `[role=main]`, `.vacancy-description`, `[data-qa=vacancy-description]`, `body`
-   wins. `script`, `style`, `noscript`, `nav`, `header`, `footer`, `aside`, `form`,
-   `svg` and `iframe` are removed before the text is taken.
-3. Title fallback: `og:title`, then `<title>` with a trailing ` | …` site suffix
-   stripped.
-4. The text is capped at `maxChars` characters with the marker
-   `[…обрезано: показаны первые 20000 символов]` and `truncated: true`.
+1. Разбирается тело каждого `<script type="application/ld+json">`; массивы и `@graph`
+   разворачиваются; побеждает первый объект, у которого `@type` содержит `JobPosting`.
+   Его `title`, `hiringOrganization.name`, адрес `jobLocation` и `description`
+   (HTML → обычный текст) становятся полями страницы. Это покрывает `h.careers` и `hh.ru`.
+2. Без `JobPosting` побеждает первый непустой блок из `main`, `article`,
+   `[role=main]`, `.vacancy-description`, `[data-qa=vacancy-description]`, `body`.
+   Перед взятием текста удаляются `script`, `style`, `noscript`, `nav`, `header`, `footer`,
+   `aside`, `form`, `svg` и `iframe`.
+3. Запасной вариант названия: `og:title`, затем `<title>` с отрезанным хвостом сайта
+   вида ` | …`.
+4. Текст обрезается до `maxChars` символов с пометкой
+   `[…обрезано: показаны первые 20000 символов]` и `truncated: true`.
 
-## Fetch, cache, failures
+## Скачивание, кеш, ошибки
 
 `followPostLinks(post, { cacheDir, fetchImpl, delayMs, fresh, maxChars, sleep })`
-fetches sequentially, one GET per link, with the scraper user agent,
-`accept-language: ru-RU`, `redirect: 'follow'` and a 15 s timeout. The delay
-(`args.delay`, 800 ms by default) is applied only after a real download; a cache hit
-never sleeps and never touches the network.
+скачивает по очереди, по одному GET на ссылку, с user agent скрапера,
+`accept-language: ru-RU`, `redirect: 'follow'` и тайм-аутом 15 с. Пауза
+(`args.delay`, по умолчанию 800 мс) выдерживается только после настоящего скачивания;
+попадание в кеш никогда не ждёт и не обращается к сети.
 
-- Cache file: `<cacheDir>/<sha256(canonical)>.json`. The file stores the original
-  URL, final URL, status, reason, title, company, location, text, `truncated` and
-  `fetchedAt`; `cached` is not stored (it is set on read).
-- A cache hit, success or failure, is reported again on the next run without a
-  retry. `--links-fresh` skips the read and rewrites the entry. A cache file that is
-  unreadable or does not have the expected shape is logged and treated as a miss:
-  the page is fetched and the entry rewritten.
-- Failure reasons are values, never exceptions:
-  - `HTTP 403`, `HTTP 404`, `HTTP 429`, `HTTP 5xx` — the site refused or the page
-    is gone;
-  - `не HTML: application/pdf` — the link is not an HTML page;
-  - `Ошибка сети: истекло время ожидания` — the request timed out;
+- Файл кеша: `<cacheDir>/<sha256(canonical)>.json`. В файле хранятся исходный URL,
+  итоговый URL, статус, причина, название, компания, место, текст, `truncated` и
+  `fetchedAt`; `cached` не хранится (он выставляется при чтении).
+- Попадание в кеш — успешное или с ошибкой — снова показывается при следующем запуске
+  без повтора. `--links-fresh` пропускает чтение и перезаписывает запись. Нечитаемый файл
+  кеша или файл неожиданной формы попадает в лог и считается промахом: страница
+  скачивается, запись переписывается.
+- Причины ошибок — это значения, а не исключения:
+  - `HTTP 403`, `HTTP 404`, `HTTP 429`, `HTTP 5xx` — сайт отказал или страницы больше нет;
+  - `не HTML: application/pdf` — ссылка ведёт не на HTML-страницу;
+  - `Ошибка сети: истекло время ожидания` — запрос не успел за тайм-аут;
   - `Ошибка сети: сайт не найден (ENOTFOUND)`,
     `Ошибка сети: соединение отклонено (ECONNREFUSED)`,
     `Ошибка сети: соединение оборвано (ECONNRESET)`, `Ошибка сети: нет сети
-    (ENETUNREACH)`, `Ошибка сети: сайт недоступен (EHOSTUNREACH)` — common network
-    failures, said in Russian with the technical code kept for debugging;
-  - `Ошибка сети: <error> (CODE)` — any other network error, e.g.
+    (ENETUNREACH)`, `Ошибка сети: сайт недоступен (EHOSTUNREACH)` — частые сетевые
+    ошибки, названные по-русски, а технический код оставлен для отладки;
+  - `Ошибка сети: <error> (CODE)` — любая другая сетевая ошибка, например
     `Ошибка сети: fetch failed (ERR_INVALID_URL)`;
-  - `разбор: <error>` — the page downloaded but could not be parsed; only that
-    link fails.
-- A link failure never fails the channel and never changes the exit code. A cache
-  read/write error is printed for the channel and the run continues with the pages
-  it has.
-- `expandPostLinks(posts, options)` attaches `linked` to every post and returns
-  `{ posts, stats }`, where `stats = { selected, fetched, cached, failed, failures }`.
-  `failures` is `[{ url, reason }]`. `start.mjs` prints
+  - `разбор: <error>` — страница скачалась, но разобрать её не удалось; падает только
+    эта ссылка.
+- Ошибка ссылки никогда не валит канал и не меняет код завершения. Ошибка чтения или
+  записи кеша печатается для канала, и запуск продолжается с теми страницами, что уже есть.
+- `expandPostLinks(posts, options)` добавляет `linked` к каждому посту и возвращает
+  `{ posts, stats }`, где `stats = { selected, fetched, cached, failed, failures }`.
+  `failures` — это `[{ url, reason }]`. `start.mjs` печатает
   `Ссылки-вакансии @<channel>: <selected> отобрано, <cached> из кеша, <fetched> скачано, <failed> ошибок.`
-  followed by one `  не скачано: <url> — <reason>` line per failure.
+  и следом по строке `  не скачано: <url> — <reason>` на каждую ошибку.
 
-## One hop
+## Один переход
 
-Only links found in the Telegram post are followed. A fetched page is never
-rescanned for further links: a board page that points at a company site stays one
-page. Login walls, paywalls and JavaScript-only pages are recorded as failures, not
-bypassed.
+Скачиваются только ссылки, найденные в посте Telegram. Скачанная страница никогда не
+просматривается на новые ссылки: доска, которая ведёт на сайт компании, остаётся одной
+страницей. Страницы, где нужен вход или платный доступ, и страницы, работающие только на
+JavaScript, записываются как ошибки, а не обходятся.
 
-## How to add a host
+## Как добавить хост
 
-1. Add a `{ host, path }` pair to `WHITELIST` in `scripts/post-links.mjs`. Anchor
-   both regexes: host against the hostname (subdomains included), path against
-   `url.pathname` with the concrete id part.
-2. Add a test to `tests/post-links.test.mjs` with a real URL from that host and the
-   expected `reason: 'whitelist'`.
-3. If the host also publishes index or search pages that match the path regex,
-   widen `INDEX_PATH` instead of special-casing the host.
-4. Update the table in this manual and the README §4 subsection in the same commit.
+1. Добавь пару `{ host, path }` в `WHITELIST` в `scripts/post-links.mjs`. Закрепи оба
+   регулярных выражения: хост — по имени хоста (с поддоменами), путь — по `url.pathname`
+   вместе с конкретной частью id.
+2. Добавь тест в `tests/post-links.test.mjs` с настоящим URL этого хоста и ожидаемым
+   `reason: 'whitelist'`.
+3. Если хост публикует ещё и страницы индексов или поиска, подходящие под регулярное
+   выражение пути, расширь `INDEX_PATH`, а не делай исключение для хоста.
+4. Обнови таблицу в этом руководстве и подраздел README §4 в том же коммите.
 
-## robots.txt and terms of service
+## robots.txt и условия использования
 
-`robots.txt` is not parsed. This is a user-initiated read of a page the user already
-opens from Telegram: one request per vacancy, throttled, with no crawling and no
-parallelism. The decision is deliberate and documented here so it is visible, not
-implicit. If a site blocks the bot (`403`) or requires an account, the failure is
-recorded and shown in the card; the scraper does not attempt to work around it.
+`robots.txt` не разбирается. Это чтение по инициативе пользователя: страницу он и так
+открывает из Telegram. Один запрос на вакансию, с паузами, без обхода сайта и без
+параллельности. Решение принято сознательно и записано здесь, чтобы оно было явным, а не
+подразумеваемым. Если сайт блокирует бота (`403`) или требует аккаунт, ошибка записывается
+и показывается в карточке; скрапер не пытается её обойти.
 
-## Determinism
+## Детерминизм
 
-Selection and extraction are pure functions of the post and the HTML. The URL →
-page mapping is pinned by the cache, so the same dump plus the same cache produces
-the same `--links` output. A fresh download is requested explicitly with
-`--links-fresh`; nothing else silently refreshes a cached page.
+Выбор ссылок и извлечение текста — чистые функции от поста и HTML. Соответствие
+URL → страница закреплено кешем, поэтому один и тот же дамп с одним и тем же кешем даёт
+один и тот же результат `--links`. Свежее скачивание запрашивается явно через
+`--links-fresh`; больше ничто не обновляет страницу в кеше молча.

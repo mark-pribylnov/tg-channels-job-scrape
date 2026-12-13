@@ -655,15 +655,15 @@ test('classification methodology documents the rules and refresh commands', asyn
 
 test('channel review manual documents the keep/drop rule and the human gate', async () => {
   const doc = await readFile(new URL('../docs/manuals/channel-review.md', import.meta.url), 'utf8');
-  assert.match(doc, /Keep.*publishes job posts/i);
-  assert.match(doc, /Drop.*never posts jobs/i);
-  assert.match(doc, /heuristics from the preview/);
-  assert.match(doc, /Every candidate must be confirmed by reading recent posts/);
-  assert.match(doc, /Human review gate/);
+  assert.match(doc, /Оставить.*публикует вакансии/);
+  assert.match(doc, /Удалить.*не публикует вакансии никогда/);
+  assert.match(doc, /эвристики по превью/);
+  assert.match(doc, /Каждого кандидата нужно подтвердить, прочитав последние посты/);
+  assert.match(doc, /Решение принимает человек/);
   assert.match(doc, /kept-channels\.json/);
   assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /tgstat/);
-  assert.match(doc, /generic .*Contact/i);
+  assert.match(doc, /общую страницу .*Contact/);
   assert.match(doc, /UNVERIFIED/);
 });
 

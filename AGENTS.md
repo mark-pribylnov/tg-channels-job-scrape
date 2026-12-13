@@ -36,7 +36,8 @@ checked, not remembered by the next session.
 ### Style
 
 - Write user-facing docs in Russian, in the existing README voice; keep an English term only
-  where it is the normal word (API, бот, канал), otherwise translate it.
+  where it is the normal word (API, бот, канал), otherwise translate it. `README.md` and every
+  file under `docs/manuals/` are user-facing and follow this rule.
 - Keep command examples copy-pasteable and show the real syntax.
 - Never document behavior that does not exist; never ship a command or option that the
   docs do not mention.
