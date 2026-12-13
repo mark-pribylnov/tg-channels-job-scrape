@@ -1,11 +1,39 @@
-// Page parser, profile rules and orchestration for scripts/check-channels.mjs.
-// No network, no filesystem and no process state: fetch and sleep are injected.
+// Option parser, page parser, profile rules and orchestration for
+// scripts/check-channels.mjs.
+// No network, no filesystem and no process state: arguments, fetch and sleep
+// are injected.
 
 export const STATUS = Object.freeze({
   OK: 'OK',
   BROKEN: 'BROKEN',
   UNVERIFIED: 'UNVERIFIED',
 });
+
+// Reads the same flags the CLI has always accepted. A flag with no value after
+// it (last argument) falls back to the default instead of crashing.
+export function parseCliOptions(argv = []) {
+  const has = (name) => argv.includes(name);
+  const value = (name, fallback) => {
+    if (!has(name)) return fallback;
+    const next = argv[argv.indexOf(name) + 1];
+    return next === undefined ? fallback : next;
+  };
+  return {
+    out: value('--out', null),
+    limit: has('--limit') ? Number(value('--limit', '0')) : 0,
+    concurrency: Math.max(1, Number(value('--concurrency', '1'))),
+    delay: Math.max(0, Number(value('--delay', '800'))),
+    url: value('--url', null),
+  };
+}
+
+// A single-URL run must not overwrite the shared evidence file with one row.
+export function validateCliOptions(options = {}) {
+  if (options.url && !options.out) {
+    return '--url требует --out <tmp>: иначе общий evidence/channels_check.json перезапишется одной строкой';
+  }
+  return null;
+}
 
 const un = (s) =>
   (s || '')

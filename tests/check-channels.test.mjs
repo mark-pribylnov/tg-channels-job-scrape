@@ -9,6 +9,8 @@ import {
   checkChannel,
   recheckRows,
   summarize,
+  parseCliOptions,
+  validateCliOptions,
   STATUS,
 } from '../scripts/check-channels-core.mjs';
 
@@ -356,4 +358,23 @@ test('summarize counts statuses and rechecks', () => {
     recheckedBroken: 1,
     recheckedUnverified: 1,
   });
+});
+
+test('parseCliOptions applies defaults and rejects a --url run without --out', () => {
+  assert.deepEqual(parseCliOptions([]), {
+    out: null,
+    limit: 0,
+    concurrency: 1,
+    delay: 800,
+    url: null,
+  });
+
+  const one = parseCliOptions(['--url', 'https://t.me/devjobs']);
+  assert.equal(one.url, 'https://t.me/devjobs');
+  assert.equal(one.out, null);
+  assert.equal(
+    validateCliOptions(one),
+    '--url требует --out <tmp>: иначе общий evidence/channels_check.json перезапишется одной строкой',
+  );
+  assert.equal(validateCliOptions({ ...one, out: '.cache/check-one.json' }), null);
 });
