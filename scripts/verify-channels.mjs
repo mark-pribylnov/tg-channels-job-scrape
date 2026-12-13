@@ -16,6 +16,7 @@ export function verifyChannels({
   groups,
   kept,
   removed,
+  notReadYet,
   byRole,
   byRoleRaw,
   audit,
@@ -93,6 +94,40 @@ export function verifyChannels({
     if (live.has(item.url)) errors.push(`removed ${item.url}: still present in channels.json`);
   }
 
+  // Invites we cannot read yet. Not a denylist: a parked channel invite may
+  // sit in channels.json again, only a parked group may never be there.
+  if (notReadYet !== undefined) {
+    if (!Array.isArray(notReadYet?.invites)) {
+      errors.push('invites-not-read-yet.json: missing invites array');
+    }
+    const parked = new Set();
+    for (const item of notReadYet?.invites || []) {
+      if (!item?.url) {
+        errors.push('invites-not-read-yet.json: entry without url');
+        continue;
+      }
+      if (!TME.test(item.url)) {
+        errors.push(`invites-not-read-yet.json ${item.url}: not a telegram link`);
+      } else if (!/^https:\/\/(?:t\.me|telegram\.me)\/(?:\+|joinchat\/)/i.test(item.url)) {
+        errors.push(`invites-not-read-yet.json ${item.url}: not an invite link`);
+      }
+      if (parked.has(item.url)) errors.push(`invites-not-read-yet.json ${item.url}: duplicate`);
+      parked.add(item.url);
+      if (item.kind !== 'channel' && item.kind !== 'group') {
+        errors.push(`invites-not-read-yet.json ${item.url}: kind must be channel or group`);
+      }
+      if (!DATE.test(item.checkedAt || '')) {
+        errors.push(`invites-not-read-yet.json ${item.url}: checkedAt must be YYYY-MM-DD`);
+      }
+      if (removedUrls.has(item.url)) {
+        errors.push(`invites-not-read-yet.json ${item.url}: also in removed-channels.json`);
+      }
+      if (item.kind === 'group' && live.has(item.url)) {
+        errors.push(`invites-not-read-yet.json ${item.url}: group still present in channels.json`);
+      }
+    }
+  }
+
   const byRoleUrls = new Set();
   for (const group of byRole?.roles || []) {
     for (const channel of group.channels || []) {
@@ -161,6 +196,7 @@ function main() {
       groups: readJson(path.join(ROOT, 'channels.json')),
       kept: readJson(path.join(ROOT, 'evidence', 'kept-channels.json')),
       removed: readJson(path.join(ROOT, 'evidence', 'removed-channels.json')),
+      notReadYet: readJson(path.join(ROOT, 'evidence', 'invites-not-read-yet.json')),
       byRole: JSON.parse(byRoleRaw.replace(/^\uFEFF/, '')),
       byRoleRaw,
       audit: fs.readFileSync(path.join(ROOT, 'evidence', 'channels-audit.md'), 'utf8'),

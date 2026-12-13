@@ -3,9 +3,10 @@
 Open work only. Completed items are moved to `docs/DONE.md` and keep their `BL-*` ids; the open
 items below still reference them.
 
-## BL-2 — Scrape invite-only (private) channels with Playwright + Chromium
+## BL-2 — Scrape invite-only (private) channels with an MTProto user session
 
-**Status:** open
+**Status:** in progress 2026-12-13 — the reader is implemented on
+`feature/invite-channels-mtproto`; the real `--login`/`--join` run is the last step
 **Added:** 2026-12-12
 
 ### Motivation
@@ -22,48 +23,74 @@ This is not a corner case. BL-1 replacements already landed on private successor
 «UI/UX Jobs | Работа | Вакансии | Удалёнка [IT MATCH]» (7.6k subs) — and more redirects will
 resolve the same way. Without invite support those channels never contribute a single vacancy.
 
-### Idea (from the user)
+### Idea: MTProto, not a browser
 
-Drive a real browser with Playwright + Chromium, log in to Telegram Web once, open the invite link
-(the account joins the channel), and read messages from the DOM. The dependency is already there:
-`playwright-core@1.66.0`, used by `scripts/extract-telegram-links.mjs:118`
-(`chromium.launch({ headless })`), so the launch pattern and headless/headed switch exist.
+The original plan (Playwright + `web.telegram.org`) was rejected after the design session:
+the message list is a virtualized DOM, dates come from rendered text, deep history is the
+weakest part, and selectors break on every web-client update. It reads a UI, not a protocol.
 
-### Open questions to settle before coding
+The implemented reader is a **user-session MTProto client** — `teleproto@1.237.0`, the
+maintained fork of GramJS (`telegram` is archived on npm since 2026-07-14) — hidden behind
+`scripts/telegram-client.mjs`. Public channels keep the `t.me/s` preview path unchanged.
 
-- **Which web client:** `web.telegram.org/a/` vs `/k/`. Selectors, virtualized message list,
-  scrollback depth and stability all differ; pick one and pin it.
-- **Login and session:** QR or phone login once, then persist `storageState` (and the browser
-  profile) **outside the repo and git-ignored**. Never commit cookies/tokens; never log them.
-- **Joining:** an invite may be valid, expired, or require admin approval. Joining changes the
-  user's account, so it must be an explicit opt-in step, not a silent side effect of `--list`.
-- **History depth:** `--days` / `--since` need scrollback through a virtualized list. Decide
-  whether deep history is supported or only "everything currently loadable"; document the limit.
-- **Rate limits / account safety:** Telegram throttles and can restrict accounts on aggressive
-  automation. Throttle, one page at a time, backoff on `FLOOD_WAIT`-like errors, and resume.
-- **Output contract:** must produce the same per-post Markdown + hints and the same result folders
-  as the preview scraper, so downstream behavior and tests do not fork.
-- **Dead invites:** expired links must be reported as dead (same treatment as the `dead` group),
-  not skipped silently.
-- **ToS:** personal use, the user's own account, respect Telegram limits; document the caveat.
+- Design: `docs/superpowers/specs/2026-12-13-invite-channels-mtproto-design.md`
+- Plan: `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md`
+
+### The 7 parked invites (measured 2026-12-13)
+
+These left `channels.json` (372 → 365 links) and are listed in
+`evidence/invites-not-read-yet.json`, which is the machine-readable list; the table is the
+human copy. `npm run verify` validates every entry (kind, date, duplicates, not in
+`removed-channels.json`, a group never back in `channels.json`).
+
+| Role | URL | Title | Subs |
+|---|---|---|---|
+| design | `https://t.me/+t0FXfu2dPWQwMGEy` | UI/UX Jobs \| Работа \| Вакансии \| Удалёнка [IT MATCH] | 7594 |
+| marketing | `https://telegram.me/+5pSqok-B6RkxZjky` | Работа в Digital от 100 000 рублей или 1200 долларов | 4665 |
+| marketing | `https://telegram.me/+fD0O8M65mVgxNjE6` | SEO HR, digital-вакансии, офис и удалёнка | 25324 |
+| content | `https://t.me/+pK3bY69vzClkZDdi` | Замечания и правки: вакансии в Digital, SMM и IT | 18682 |
+| junior | `https://t.me/+_4OZTSkAl3xhYTk6` | Junior Level: вакансії, івенти, можливості | 45971 |
+| general-it | `https://t.me/+PbMkU2XV5qoxMmUy` | MilTech & IT Careers \| ITExpert | 7040 |
+| general-it | `https://t.me/joinchat/M1ptF1Zse90yMjYy` | Вакансии айти IT 💻 | 27456 |
+
+They are **not** on the denylist: they are readable as soon as a session exists. The file is
+hand-maintained — the run never writes it — and group invites go there instead of being joined.
+
+### Decisions settled during the design
+
+- Session path outside the repo: `%LOCALAPPDATA%\auto-job-search\telegram.session`,
+  override `TG_SESSION_PATH`; credentials only from `TG_API_ID`/`TG_API_HASH`.
+- `--join` is the only command that changes the account; a group invite is refused before
+  anything is joined.
+- A waiting invite never makes `--all` exit 1: without a session or credentials it is skipped
+  with «нет сессии — node start.mjs --login».
+- Result identity is the channel id (`invite_<id>`), never the invite hash; per-post links are
+  `t.me/c/<id>/<postId>`.
+- `--days`/`all` mean "all history the account can see"; `hidden_prehistory` is reported, not
+  hidden.
+
+### Still open
+
+- The real run: `node start.mjs --login`, then one of the 7 with `--days 7`, compared field by
+  field against a public dump. Needs the user's go-ahead and a Telegram account.
+- Whether the 7 return to `channels.json` or stay parked after that run — the user's call.
 
 ### Acceptance criteria
 
-- An invite channel from `channels.json` can be scraped end to end, producing the same output as a
-  public channel (posts, hints, media, links, resume on interrupt).
-- Public-preview mode is untouched and remains the default; browser mode is an explicit opt-in
-  flag/documented command, not a surprise fallback.
-- Login state lives outside the repo, is git-ignored, and never appears in logs or evidence.
-- Expired/inaccessible invites are reported with a reason; the run continues.
+- An invite channel can be scraped end to end, producing the same output as a public channel
+  (posts, hints, media, links, resume on interrupt).
+- Public-preview mode is untouched and remains the default; `--login`/`--join` are explicit.
+- Login state lives outside the repo and never appears in logs, evidence or results.
+- Expired/inaccessible invites are reported with a reason; the run continues (a dead session
+  stops the run with an instruction to log in again).
 - `README.md`, `usage()` in `start.mjs`, and the usage/README contract tests are updated in the same
-  change (see `AGENTS.md`), including a troubleshooting row for login/expired-invite failures.
+  change (see `AGENTS.md`), including a troubleshooting row for every new failure.
 
 ### Related
 
-- `start.mjs:117` — usage text that promises only public previews.
-- `start.mjs:914` — `https://t.me/s/${channel}` is the only data source today.
-- `scripts/extract-telegram-links.mjs:118` — existing `chromium.launch` precedent.
-- `docs/manuals/channel-classification.md` § Operational caveat — invites are rejected by the list parser.
+- `usage()` in `start.mjs` — the help text now documents `--login`, `--join` and the reasons.
+- `scripts/telegram-client.mjs` — the only module that touches the MTProto package.
+- `docs/manuals/channel-classification.md` § Operational caveat — invites are no longer rejected.
 - BL-1 — more invite successors may appear as redirect stubs get resolved.
 
 ## BL-3 — Denylist for removed channels so the harvest does not bring them back
@@ -363,7 +390,7 @@ Verified 2026-12-13 on `t.me/s/durov`, `t.me/s/telegram`, `t.me/s/careerspace`,
 marker** (`pinned` / `is_pinned` — 0 matches), and page 1 contains only the newest 15-20 posts in
 ascending id order. Pinned content can still appear in an `all` dump as a regular post, but it
 cannot be identified as pinned from the public preview. Options: v1 reads bios and posts only and
-documents the gap; pinned extraction waits for the BL-2 browser/MTProto work, or the user enters
+documents the gap; pinned extraction waits for the BL-2 MTProto work, or the user enters
 pins manually and the entry is marked `foundIn: "pinned (manual)"`. Never claim pinned coverage
 that does not exist.
 
@@ -437,7 +464,7 @@ that does not exist.
 - **Gate strength:** recommendation is human approval for `verified`; auto-detected entries stay
   `candidate`. Should a candidate ever be shown in `SERVICES.md` (e.g. a collapsed «unverified»
   list)?
-- **Pinned:** manual entry + BL-2 later, or hold the whole feature until browser mode exists?
+- **Pinned:** manual entry + BL-2 later, or hold the whole feature until the pinned reader exists?
   Recommendation: ship bio+post extraction now, pinned as a manual source.
 - **Freshness:** how often to re-check `verified` entries and when to call one `dead` — a
   `checked` date is mandatory; a stale threshold (e.g. 6 months) needs a decision.
@@ -445,7 +472,8 @@ that does not exist.
 ### Related
 
 - BL-1 — service channels were removed as vacancy sources; their services belong here.
-- BL-2 — pinned messages and private channels need the browser; pinned extraction depends on it.
+- BL-2 — private channels are read through the MTProto session now; pinned messages still need
+  their own reader, so pinned extraction depends on it.
 - BL-5 — `POST-CV-HERE.md` is the mirror directory («where to post a resume»); same curated-list +
   `checked` date pattern and the same standalone-file shape as `SERVICES.md`. Consider one shared
   registry format.

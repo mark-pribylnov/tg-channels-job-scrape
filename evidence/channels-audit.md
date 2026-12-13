@@ -11,9 +11,9 @@ Audit date: 2026-12-13
 
 ## 1. Completeness
 
-- Links in `channels.json`: **372** unique
-- Links in `channels-by-role.json`: **372** (372 unique)
-- Active links: **372**
+- Links in `channels.json`: **365** unique
+- Links in `channels-by-role.json`: **365** (365 unique)
+- Active links: **365**
 - Missing links: **0**
 - Extra links: **0**
 
@@ -21,10 +21,10 @@ Dead links are removed from `channels.json` entirely; the list contains only lin
 
 ## 2. Evidence coverage
 
-- Active entries with a fetched title: **360/372**
-- Active entries with a fetched description: **310/372**
-- Active entries with at least one source: **372/372**
-- Active private invites / folder lists without normal channel metadata: **7**
+- Active entries with a fetched title: **353/365**
+- Active entries with a fetched description: **303/365**
+- Active entries with at least one source: **365/365**
+- Active private invites / folder lists without normal channel metadata: **0**
 
 Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confidence`, `evidence` (a snippet of the fetched description or dead-check reason) and `sources`.
 
@@ -32,14 +32,14 @@ Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confi
 
 | Confidence | Channels | Lexically supported by their own name/title/description |
 |---|---:|---:|
-| high | 370 | 349/363 (96%) |
+| high | 363 | 343/356 (96%) |
 | medium | 2 | 1/2 (50%) |
 
 Lexical support means the assigned role has at least one explicit keyword in the channel handle/title/description. It is a sanity check, not a substitute for human judgment.
 
 ## 3b. Determinism
 
-SHA-256 of `channels-by-role.json`: `d44ad91d0ba645f689398fce61186e52a62dd4e5e78967330c176988b21feed5`
+SHA-256 of `channels-by-role.json`: `266b4c67c4e45d513b254226164fc8fa4c1143a4d9b30142ab29c01fbd7b034a`
 
 Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.
 
@@ -122,7 +122,6 @@ These were assigned from context (e.g. source list, handle, or an explicit taxon
 | [@JobsforDevsandOps](https://t.me/JobsforDevsandOps) | DevOps / SRE / Sysadmin | high | Вакансии для ИТ-инженеров, админов, разработчиков. IT-курсы от Слёрма: https://slurm.io/ Предложить вакансию и |
 | [@sysadm_in_job](https://t.me/sysadm_in_job) | DevOps / SRE / Sysadmin | high | Sys-Admin Job — IT job search and offers group. |
 | [@manager_job_geeklink](https://t.me/manager_job_geeklink) | Architecture / Tech Leadership | high | Title only: Вакансии директоров, менеджеров в IT |
-| [@invite:pK3bY69vzClkZDdi](https://t.me/invite:pK3bY69vzClkZDdi) | Copywriting / Editorial / Content | high | Приятные Digital, SMM и IT вакансии ручной работы. Сеть promopoisk.com. Размещение вакансии: @perezvonyubot. |
 | [@video_sound_job](https://t.me/video_sound_job) | Copywriting / Editorial / Content | high | Title only: Вакансии видеомонтаж и звук |
 | [@joboneC](https://t.me/joboneC) | 1C / Bitrix / ERP | high | Вакансии 1С для синьоров № 7322196714 https://t.me/r1job - для джунов и мидлов https://t.me/r1_Management_job  |
 | [@univwork](https://t.me/univwork) | Junior / Internship | high | 🤟 Тут розпочинається твоя кар'єра 💼 Вакансії, стажування й кар'єрні можливості для студентів КНУ, КНЕУ, Моги |

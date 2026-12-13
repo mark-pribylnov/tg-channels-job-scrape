@@ -3,11 +3,11 @@
   "sourceFile": "channels.json",
   "method": "Each active public channel was visited through its t.me preview page (title, description, recent posts). Roles were assigned from the channel name, title, description and content. Private invite links were checked through their invite preview; links with no public metadata are marked unknown. The DEAD CHANNELS block from channels.json was verified live and is kept in a separate dead group.",
   "summary": {
-    "totalLinks": 372,
-    "activeLinks": 372,
+    "totalLinks": 365,
+    "activeLinks": 365,
     "deadLinks": 0,
     "publicChannels": 365,
-    "privateInvites": 7,
+    "privateInvites": 0,
     "folderLinks": 0,
     "deadPublicChannels": 0,
     "deadInviteLinks": 0,
@@ -22,24 +22,24 @@
       "mobile": 19,
       "devops": 12,
       "security": 6,
-      "design": 17,
+      "design": 16,
       "product": 9,
       "project": 5,
       "leadership": 5,
       "hr": 5,
-      "marketing": 19,
-      "content": 11,
+      "marketing": 17,
+      "content": 10,
       "web3": 12,
       "onec-bitrix": 13,
       "embedded": 2,
-      "junior": 18,
+      "junior": 17,
       "relocation": 16,
       "career-services": 5,
-      "general-it": 57,
+      "general-it": 55,
       "other": 7
     },
     "byType": {
-      "vacancies": 355,
+      "vacancies": 348,
       "mixed": 12,
       "community": 1,
       "service": 4
@@ -2840,7 +2840,7 @@
       "role": "design",
       "label": "Design / UX-UI / 3D",
       "description": "Product, UI/UX, graphic, motion, 3D/CG design and design communities.",
-      "count": 17,
+      "count": 16,
       "channels": [
         {
           "url": "https://t.me/animator_modeller_2d_3d_job",
@@ -2993,20 +2993,6 @@
           ],
           "confidence": "high",
           "evidence": "Вакансии для Дизайнеров, Арт-директоров, UX/UI проектировщиков. По вопросам рекламы и размещения вакансий: ad@new.hr № 5212659938",
-          "sources": [
-            "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/+t0FXfu2dPWQwMGEy",
-          "handle": "invite:t0FXfu2dPWQwMGEy",
-          "telegram": null,
-          "title": "UI/UX Jobs | Работа | Вакансии | Удалёнка [IT MATCH]",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Вакансии для UI/UX дизайнеров. Админ/реклама: @chezarius. Разместить вакансию: https://t.me/it_match_bot.",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
           ]
@@ -3539,7 +3525,7 @@
       "role": "marketing",
       "label": "Marketing / SEO / SMM / PR / Ads",
       "description": "Digital marketing, SEO, SMM, PR, traffic arbitrage, media buying.",
-      "count": 19,
+      "count": 17,
       "channels": [
         {
           "url": "https://t.me/dnative_job",
@@ -3589,34 +3575,6 @@
           "evidence": "Вакансии для специалистов и руководителей: медиабаинг, маркетинг, продажи, HR и разработка Найди команду для следующего шага в карьере @guacamolepay - по размещению hrcpa.pro - сай",
           "sources": [
             "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://telegram.me/+5pSqok-B6RkxZjky",
-          "handle": "invite:5pSqok-B6RkxZjky",
-          "telegram": null,
-          "title": "Работа в Digital от 100 000 рублей или 1200 долларов",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Вакансии из digital-отрасли с минимальной зарплатой 100 000 рублей.",
-          "sources": [
-            "https://huntflow.media/it-vacancies-chats-and-channels/"
-          ]
-        },
-        {
-          "url": "https://telegram.me/+fD0O8M65mVgxNjE6",
-          "handle": "invite:fD0O8M65mVgxNjE6",
-          "telegram": null,
-          "title": "SEO HR, digital-вакансии, офис и удалёнка",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Разместить вакансию: t.me/seohr/911. Digital-вакансии.",
-          "sources": [
-            "https://huntflow.media/it-vacancies-chats-and-channels/"
           ]
         },
         {
@@ -3841,7 +3799,7 @@
       "role": "content",
       "label": "Copywriting / Editorial / Content",
       "description": "Copywriters, editors, writers, translators, content managers.",
-      "count": 11,
+      "count": 10,
       "channels": [
         {
           "url": "https://t.me/Copy_Digital",
@@ -3921,20 +3879,6 @@
           "evidence": "Вакансии для редакторов, журналистов, копирайтеров и контент-менеджеров. По вопросам рекламы и размещения вакансий: ad@new.hr № 5212775562",
           "sources": [
             "https://geekjob.ru/content/channels"
-          ]
-        },
-        {
-          "url": "https://t.me/+pK3bY69vzClkZDdi",
-          "handle": "invite:pK3bY69vzClkZDdi",
-          "telegram": null,
-          "title": "Замечания и правки: вакансии в Digital, SMM и IT",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Приятные Digital, SMM и IT вакансии ручной работы. Сеть promopoisk.com. Размещение вакансии: @perezvonyubot.",
-          "sources": [
-            "https://digitalbroccoli.com/ru/30-telegram-channels-it/"
           ]
         },
         {
@@ -4457,7 +4401,7 @@
       "role": "junior",
       "label": "Junior / Internship",
       "description": "Cross-role channels for juniors, interns, trainees and first-job seekers.",
-      "count": 18,
+      "count": 17,
       "channels": [
         {
           "url": "https://t.me/DevZoneJunior",
@@ -4474,20 +4418,6 @@
           "evidence": "Публикуем вакансии для начинающих специалистов в сфере Gamedev • IT • Digital • КиберСпорт 💫 Связь @ZoneGD",
           "sources": [
             "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/+_4OZTSkAl3xhYTk6",
-          "handle": "invite:_4OZTSkAl3xhYTk6",
-          "telegram": null,
-          "title": "Junior Level: вакансії, івенти, можливості",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Канал для розвитку в Digital та ІТ: вакансії, стажування, івенти, курси.",
-          "sources": [
-            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
           ]
         },
         {
@@ -5106,7 +5036,7 @@
       "role": "general-it",
       "label": "General IT / Mixed",
       "description": "Broad IT/digital job channels covering several roles, or company-wide tech vacancies.",
-      "count": 57,
+      "count": 55,
       "channels": [
         {
           "url": "https://t.me/alfadigital_jobs",
@@ -5349,34 +5279,6 @@
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
             "https://tgstat.ru/tag/it-vacancies"
-          ]
-        },
-        {
-          "url": "https://t.me/joinchat/M1ptF1Zse90yMjYy",
-          "handle": "invite:M1ptF1Zse90yMjYy",
-          "telegram": null,
-          "title": "Вакансии айти IT 💻",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Только свежие вакансии в IT сфере.",
-          "sources": [
-            "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
-          ]
-        },
-        {
-          "url": "https://t.me/+PbMkU2XV5qoxMmUy",
-          "handle": "invite:PbMkU2XV5qoxMmUy",
-          "telegram": null,
-          "title": "MilTech & IT Careers | ITExpert",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Вакансії від ITExpert, MilTech та IT-компаній. Кар’єрні інсайти від рекрутерів.",
-          "sources": [
-            "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
           ]
         },
         {
