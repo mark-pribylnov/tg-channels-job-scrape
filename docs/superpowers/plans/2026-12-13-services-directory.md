@@ -4,11 +4,11 @@
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps
 > use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Собрать `SERVICES.md` — справочник сервисов для поиска работы (сайты и Telegram-боты) — из кандидатов, найденных в описаниях каналов и скачанных постах, с человеческим подтверждением и машинным реестром `data/services.json`.
+**Goal:** Собрать `SERVICES.md` — справочник сервисов для поиска работы (сайты и Telegram-боты) — из кандидатов, найденных в описаниях каналов и постах, с однократным подтверждением, автоматической проверкой живости и громким сигналом, когда человек всё-таки нужен.
 
-**Architecture:** Чистый модуль правил (`scripts/services-signals.mjs`) находит сайты и боты и объясняет, откуда они взяты; `scripts/find-services.mjs` дописывает кандидатов в реестр, не трогая решения человека; `scripts/enrich-services.mjs` один раз скачивает публичную страницу; `scripts/services-registry.mjs` проверяет реестр и детерминированно рисует `SERVICES.md`; `verify-services` не даёт закоммитить расхождение файла и реестра.
+**Architecture:** `scripts/services-signals.mjs` — чистые правила поиска; `scripts/find-services.mjs` дописывает кандидатов в реестр, не трогая решения человека; `scripts/check-services.mjs` раз в 30 дней сам проверяет сайты и ботов, обновляет `autoChecked` и метит мёртвое после двух провалов; `scripts/service-gate.mjs` печатает большую карточку перед запуском и баннер в конце; `scripts/services-registry.mjs` проверяет реестр и детерминированно рисует `SERVICES.md`.
 
-**Tech Stack:** Node.js 23, ESM, встроенный `node:test` + `node:assert/strict`, `fetch` (без новых зависимостей). Windows/PowerShell для команд.
+**Tech Stack:** Node.js 23, ESM, встроенный `node:test` + `node:assert/strict`, `fetch` и `AbortSignal.timeout` (без новых зависимостей). Windows/PowerShell для команд.
 
 **Spec:** `docs/superpowers/specs/2026-12-13-services-directory-design.md`
 
@@ -19,42 +19,51 @@
 
 | Decision | Status | Gate / owner |
 |---|---|---|
-| Гибрид: авто-поиск кандидатов, ручное подтверждение, `SERVICES.md` из реестра | confirmed | — |
-| «Полезное» = фиксированные категории; остальное в `other` и только с человеческим «да» | confirmed 2026-12-13 | человеческое «да» = `status: verified` |
+| Гибрид: авто-поиск, однократное одобрение, `SERVICES.md` из реестра | confirmed | — |
+| «Полезное» = фиксированные категории; остальное в `other` с человеческим «да» | confirmed 2026-12-13 | «да» = `status: verified` |
 | Неподтверждённые кандидаты не попадают в `SERVICES.md` | confirmed 2026-12-13 | — |
 | Закрепы: описания и посты сейчас, закреп вручную как `pinned (manual)` | confirmed 2026-12-13 | BL-2 позже |
-| Скрипт не решает, жив ли сервис: `checked` ставит человек, скрипт предупреждает после 90 дней | confirmed 2026-12-13 | — |
-| Стартовые записи из BL-1/BL-5 и находки пользователя — сразу `verified` | proposed | пользователь может отклонить строку правкой |
-| `digitalcv` остаётся в BL-5, не в этом реестре | proposed | пользователь может добавить |
-| Точность измерена на ручной выборке | open | Task 8: пользователь размечает выборку |
+| Никакого рутинного ручного обслуживания: сайты и боты проверяются сами, дата обновляется сама | confirmed 2026-12-13 | — |
+| Человек не должен помнить: карточка перед запуском, баннер в конце, `SERVICES-TO-CHECK.md` | confirmed 2026-12-13 | — |
+| Ручная глубокая проверка раз в 180 дней, всплывает через те же карточки | confirmed 2026-12-13 | человек отвечает на карточку |
+| Однократное одобрение списка, дальше автоматика | confirmed 2026-12-13 | Task 9: пользователь размечает выборку |
+| `channels.json` — отдельным пунктом BL-11, не здесь | confirmed 2026-12-13 | BL-11 |
+| Стартовые записи из BL-1/BL-5 и находки пользователя — сразу `verified` | proposed | пользователь может отклонить строку |
+| `digitalcv` остаётся в BL-5 | proposed | пользователь может добавить |
+| Точность измерена на ручной выборке | open | Task 9 |
 
 ## Global Constraints
 
-- Никаких новых зависимостей: только `node:` модули и глобальный `fetch`.
-- `start.mjs <канал>` и `--list` вывод `.md` не меняется; нового флага в `usage()` нет.
-- `results/` и `.cache/` остаются в `.gitignore`; `data/` и `SERVICES.md` коммитятся.
-- Правила и пороги — только в `scripts/services-signals.mjs`; ни один другой файл не
-  повторяет регулярки.
-- `data/services.json` детерминирован: сортировка по `id`, без дат, кроме `checked`.
-- `SERVICES.md` детерминирован: одинаковый реестр даёт байт-в-байт тот же файл.
+- Никаких новых зависимостей: только `node:` модули, глобальный `fetch`, `AbortSignal.timeout`.
+- `start.mjs` вывод `.md` не меняется. Добавляется ровно один флаг `--no-service-check`.
+- `results/`, `.cache/` и `SERVICES-TO-CHECK.md` остаются в `.gitignore`; `data/` и
+  `SERVICES.md` коммитятся.
+- Правила поиска — только в `scripts/services-signals.mjs`; пороги проверки — только в
+  `scripts/check-services.mjs` (`AUTO_TTL_DAYS = 30`, `HUMAN_TTL_DAYS = 180`, два провала
+  минимум через 24 часа).
+- `data/services.json` детерминирован: сортировка по `id`, даты только в `checked` и
+  `autoChecked`.
+- `SERVICES.md` детерминирован: одинаковый реестр даёт байт-в-байт тот же файл, никаких
+  вычислений «сегодня» при рендере.
+- Неинтерактивный запуск (нет TTY, вывод в файл, CI) никогда не ждёт ввода.
 - `npm test` и `npm run verify` зелёные после каждой задачи; в конце ещё
   `npm run verify:services`.
-- Документация — по-русски, в голосе README; новые ошибки — строка в
-  `README.md` §9 только если они видны пользователю из CLI.
+- Документация по-русски; новые пользовательские ошибки — строка в `README.md` §9.
 - Параллельно работают BL-5 и BL-6: правки `README.md`, `evidence/README.md`,
   `BACKLOG.md`, `docs/DONE.md` держать минимальными и мержить `main` до финиша.
 
 ## Review Focus
 
-1. **Повторный запуск майнинга не должен затирать решения человека** — `verified`,
-   `checked`, `what`, `name`, `category` и `rejected` остаются как были. Тест: Task 4.
-2. **Сокращённая ссылка (`clck.ru`) не должна создавать второй сервис** рядом с настоящим
-   доменом и не должна тянуться в реестр. Тест: Task 1.
-3. **Своя ссылка канала, ссылка на вакансию hh.ru и соцпрофиль — не сервис.** Тест: Task 1.
-4. **Пустые входные данные не ломают прогон** — нет описаний, нет дампов, битый дамп:
-   майнинг печатает нули и не трогает реестр. Тест: Task 4.
-5. **Бот — полноценная запись без сайта** — валидируется, рисуется и не требует `http`
-   домена. Тест: Task 3 и Task 6.
+1. **Повторный майнинг не затирает решения и даты** — `verified`, `rejected`, `checked`,
+   `autoChecked`, `what`, `name`, `category` остаются. Тест: Task 4.
+2. **Один сбой не убивает сервис** — `dead` только после двух жёстких провалов с интервалом
+   ≥ 24 ч; офлайн-прогон не меняет статусы. Тест: Task 5.
+3. **Генеральная проверка не висит на пайпе** — без TTY карточка печатается, ввода нет,
+   скрейп продолжается. Тест: Task 7.
+4. **Сокращённые ссылки, своя ссылка канала, hh-вакансия и соцпрофиль — не сервис.**
+   Тест: Task 1.
+5. **Бот — полноценная запись без сайта** — валидируется, рисуется, проверяется по карточке
+   `t.me`, а не сообщением. Тест: Task 3, 5, 6.
 
 ---
 
@@ -71,11 +80,11 @@
   - `EXCLUDED_HOSTS: string[]`
   - `normalizeServiceUrl(raw: string): string | null`
   - `isExcludedServiceUrl(url: string): boolean`
-  - `botHandle(value: string): string | null` — первый `@…bot` или `t.me/<…bot>`
-  - `serviceKey({ kind: 'website'|'bot', url: string }): string` — `web:<host><path>` или `bot:<handle>`
+  - `botHandle(value: string): string | null`
+  - `serviceKey({ kind: 'website'|'bot', url: string }): string` — `web:<host><path>` / `bot:<handle>`
   - `slugifyServiceId(key: string): string` — `^[a-z0-9][a-z0-9-]*$`
   - `guessCategory(text: string, kind?: 'website'|'bot'): string`
-  - `snippetAround(text: string, needle: string, max?: number): string` — ≤ 200 символов
+  - `snippetAround(text: string, needle: string, max?: number): string`
   - `extractCandidates({ channel, description, posts }): Candidate[]`
     where `Candidate = { key, kind, url, name, category, sources: [{ channel, foundIn, snippet }] }`
   - `parseResultDump(markdown: string): { channel, posts: [{ id, links, text }] }`
@@ -94,10 +103,7 @@ import {
 } from '../scripts/services-signals.mjs';
 
 test('normalizeServiceUrl strips www, query, hash and a trailing slash', () => {
-  assert.equal(
-    normalizeServiceUrl('https://WWW.H.Careers/for-business/?utm=1#x'),
-    'https://h.careers/for-business',
-  );
+  assert.equal(normalizeServiceUrl('https://WWW.H.Careers/for-business/?utm=1#x'), 'https://h.careers/for-business');
   assert.equal(normalizeServiceUrl('https://youngjunior.ru/'), 'https://youngjunior.ru');
   assert.equal(normalizeServiceUrl('tg://resolve?domain=x'), null);
   assert.equal(normalizeServiceUrl('mailto:a@b.c'), null);
@@ -122,7 +128,7 @@ test('serviceKey and slugifyServiceId are stable for websites and bots', () => {
 test('extractCandidates finds a website and a bot in a bio', () => {
   const candidates = extractCandidates({
     channel: 'hcareers_jobs',
-    description: 'Подборка вакансий для продактов и проджект-менеджеров — https://h.careers . Размещение: https://h.careers/for-business . Бот: @h4companies_bot . Короткая: https://clck.ru/3GMYg6',
+    description: 'Подборка вакансий для продактов — https://h.careers . Размещение: https://h.careers/for-business . Бот: @h4companies_bot . Короткая: https://clck.ru/3GMYg6',
     posts: [],
   });
   assert.deepEqual(candidates.map((c) => c.url).sort(), [
@@ -171,7 +177,7 @@ test('parseResultDump reads card ids, links and the full text', async () => {
   assert.equal(dump.channel, 'hcareers_jobs');
   assert.deepEqual(dump.posts.map((p) => p.id), [101, 102]);
   assert.deepEqual(dump.posts[0].links, ['https://h.careers', 'https://h.careers/for-business']);
-  assert.match(dump.posts[1].text, /Резюме|резюме/);
+  assert.match(dump.posts[1].text, /резюме/i);
 });
 ```
 
@@ -210,12 +216,11 @@ Expected: FAIL with `Cannot find module .../scripts/services-signals.mjs`.
 
 - [ ] **Step 3: Implement the rule set in `scripts/services-signals.mjs`**
 
-One file, no imports except nothing. Order of categories in `guessCategory`: `resume`,
-`salary`, `interview`, `relocation`, `community`, `ai-search`, then `posting` (bots with
-«размещ|опублик» first), then `boards`, else `other`. URLs in a bio are always candidates;
-a post URL only when `SERVICE_PHRASES` matches the post text; a bot handle is always a
-candidate. `snippetAround` returns the line containing the finding, truncated to 200 chars
-with `…`; falling back to the first 160 chars of the text.
+One file, no imports. `guessCategory` order: `resume`, `salary`, `interview`, `relocation`,
+`community`, `ai-search`, then `posting` (bots: «размещ|опублик» first), then `boards`,
+else `other`. Bio URLs are always candidates; a post URL only when `SERVICE_PHRASES` matches
+the post text; a bot handle is always a candidate. `snippetAround` returns the line that
+contains the finding, ≤ 200 chars ending with `…`; fallback: first 160 chars of the text.
 
 - [ ] **Step 4: Run and verify it passes**
 
@@ -234,19 +239,18 @@ git commit -m "feat: add service mining rules"
 ### Task 2: Захват описания канала без изменения дампа
 
 **Files:**
-- Modify: `start.mjs` (`readPage` around line 1077, `scrapeChannel` return, `runSingle` after `writeOutputs`, `runBatch` after `writeMarkdownFile`, the export list)
+- Modify: `start.mjs` (`readPage` around line 1077, `scrapeChannel` return, `runSingle`, `runBatch`, the export list)
 - Create: `tests/fixtures/preview-bio-no-pin.html`
 - Create: `tests/channel-meta.test.mjs`
 
 **Interfaces:**
-- Consumes: `toPlainText`, `decodeEntities` (already in `start.mjs`).
+- Consumes: `toPlainText`, `decodeEntities`.
 - Produces:
-  - `parseChannelMeta(html: string): { title: string, description: string }`
-  - `saveChannelMeta(outDir: string, channel: string, { title, description }): Promise<void>` —
-    merges into `<outDir>/.cache/channels.json` under `https://t.me/<channel>`, keeps an
-    earlier non-empty description when the new one is empty.
+  - `parseChannelMeta(html): { title, description }`
+  - `saveChannelMeta(outDir, channel, { title, description }): Promise<void>` — merges into
+    `<outDir>/.cache/channels.json` under `https://t.me/<channel>`, keeps an earlier non-empty
+    description when the new one is empty.
   - `scrapeChannel(...)` result gains `description: string` (`''` for invites).
-  - Both `parseChannelMeta` and `saveChannelMeta` are exported from `start.mjs`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -258,7 +262,6 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseChannelMeta, saveChannelMeta, scrapeChannel } from '../start.mjs';
 
 const fixture = await readFile(new URL('./fixtures/preview-bio-no-pin.html', import.meta.url), 'utf8');
@@ -271,8 +274,7 @@ test('parseChannelMeta reads the bio and og:title', () => {
 });
 
 test('the public preview has a bio but no pinned marker', () => {
-  const meta = parseChannelMeta(fixture);
-  assert.ok(meta.description.length > 0);
+  assert.ok(parseChannelMeta(fixture).description.length > 0);
   assert.doesNotMatch(fixture, /pinned|is_pinned/);
 });
 
@@ -297,7 +299,7 @@ test('saveChannelMeta merges and keeps an earlier description', async () => {
 });
 ```
 
-`tests/fixtures/preview-bio-no-pin.html` — a minimal `t.me/s` page:
+`tests/fixtures/preview-bio-no-pin.html`:
 
 ```html
 <!DOCTYPE html><html><head>
@@ -322,18 +324,16 @@ Expected: FAIL — `parseChannelMeta is not a function`.
 
 - [ ] **Step 3: Implement in `start.mjs`**
 
-`parseChannelMeta` uses the existing `toPlainText` on
-`<div class="tgme_channel_info_description">…</div>` and `decodeEntities` on `og:title`.
-`readPage` returns `description` in both branches (`''` for invite). `scrapeChannel` keeps
-the first non-empty description and returns it. Call `saveChannelMeta` after a successful
-`writeOutputs` in `runSingle` and after `writeMarkdownFile` in `runBatch`, only for
-`ref.kind !== 'invite'`. `writeOutputs` signature does not change; the `.md` bytes do not
-change. Add both helpers to the export block at the end of `start.mjs`.
+`parseChannelMeta` uses `toPlainText` on `tgme_channel_info_description` and `decodeEntities`
+on `og:title`. `readPage` returns `description` in both branches (`''` for invite).
+`scrapeChannel` keeps the first non-empty description and returns it. Call `saveChannelMeta`
+after a successful `writeOutputs` in `runSingle` and after `writeMarkdownFile` in `runBatch`,
+only for `ref.kind !== 'invite'`. The `.md` bytes do not change. Export both helpers.
 
 - [ ] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/channel-meta.test.mjs`
-Expected: PASS (4 tests). Then `npm test` → still 199+ passing.
+Expected: PASS (4 tests). Then `npm test` → still green.
 
 - [ ] **Step 5: Commit**
 
@@ -352,15 +352,13 @@ git commit -m "feat: capture the channel bio without changing the dump"
 - Create: `tests/services-registry.test.mjs`
 
 **Interfaces:**
-- Consumes: `serviceKey` from `scripts/services-signals.mjs`.
 - Produces:
   - `REGISTRY_PATH: string`
   - `loadRegistry(file?): Promise<object>`
-  - `validateRegistry(data: object): string[]` — `[]` means valid; each error names the
-    service id and the broken rule.
-  - `renderServices(data: object): string` (implemented now, first tested in Task 6)
+  - `validateRegistry(data): string[]` — `[]` means valid
   - Category ids in this exact order: `boards`, `ai-search`, `resume`, `salary`,
     `interview`, `community`, `relocation`, `posting`, `other`.
+  - `renderServices` is added to this module in Task 6.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -403,6 +401,15 @@ test('validateRegistry requires what, sources and checked on verified entries', 
   assert.match(validateRegistry(noDate).join('\n'), /checked/);
 });
 
+test('autoChecked is empty or a date', () => {
+  const ok = structuredClone(seed);
+  ok.services[0].autoChecked = '';
+  assert.deepEqual(validateRegistry(ok), []);
+  const bad = structuredClone(seed);
+  bad.services[0].autoChecked = 'вчера';
+  assert.match(validateRegistry(bad).join('\n'), /autoChecked/);
+});
+
 test('a bot needs a t.me handle and no website', () => {
   const bot = seed.services.find((s) => s.kind === 'bot');
   assert.match(bot.url, /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31}$/);
@@ -432,7 +439,7 @@ test('REGISTRY_PATH points at data/services.json', () => {
 - [ ] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/services-registry.test.mjs`
-Expected: FAIL — `Cannot find module .../data/services.json` or the registry module.
+Expected: FAIL — missing module or registry file.
 
 - [ ] **Step 3: Write `data/services.json`**
 
@@ -450,36 +457,37 @@ Nine categories in the order above; nine `verified` seed entries:
 | `bot-it-jobs-resumes-bot` | @it_jobs_resumes_bot | bot | `https://t.me/it_jobs_resumes_bot` | `resume` | `file (manual)`, `POST-CV-HERE.md` |
 | `solvery` | Solvery | website | `https://solvery.io/` | `community` | `@Solvery` bio |
 
-Facts for `what`/`price` come from the BL-7 item and the cached bios:
+`what` and `price` come from the BL-7 item and cached bios:
+
 - Sofi: «Ищет вакансии, пишет письмо под каждую, откликается, оценивает резюме»;
-  price «3 дня бесплатно, затем от 245 ₽/неделю (2026-12-13)» — the dates are part of the
-  strings, not a timestamp field.
+  price «3 дня бесплатно, затем от 245 ₽/неделю (2026-12-13)».
 - Young Junior: «Платформа вакансий и стажировок для начинающих в IT».
-- h.careers: «Доска вакансий для продактов и проджект-менеджеров; размещение —
-  h.careers/for-business».
+- h.careers: «Доска вакансий для продактов и проджект-менеджеров; размещение — h.careers/for-business».
 - budu.jobs: «Доска вакансий budu.jobs».
 - h4companies bot: «Бот для размещения вакансий на h.careers».
 - habrcareer bot: «Бот «Хабр Карьеры» для размещения вакансий».
 - refer_me_it bot: «Реферальные рекомендации: сотрудники рекомендуют кандидатов».
 - it_jobs_resumes bot: «GeekLink: размещение резюме кандидата».
 - Solvery: «Менторинг и карьерные консультации для IT-специалистов».
-All `checked: "2026-12-13"`, `status: "verified"`, `language: "ru"`, `statusReason: null`,
-`snippet` is the cached bio phrase that named the service.
+
+All: `checked: "2026-12-13"`, `autoChecked: ""` (the first automatic check fills it),
+`status: "verified"`, `language: "ru"`, `statusReason: null`; `snippet` is the cached bio
+phrase that named it.
 
 - [ ] **Step 4: Implement `validateRegistry`**
 
-Checks, one error string per violation: `version === 1`; unique category ids; unique
+Errors name the service id and the broken rule: `version === 1`; unique category ids; unique
 service ids matching `^[a-z0-9][a-z0-9-]*$`; unique normalized URL per kind; `kind` in
-`website|bot`; `url` is `https://` (and `https://t.me/<handle>` for a bot); `category` in
-the list; `what` ≤ 200 and non-empty for `verified|stale|dead`; `sources` non-empty with
-`foundIn` in the allowed set; `checked` matching `^\d{4}-\d{2}-\d{2}$` for
-`verified|stale|dead`; `status` in the five values; `statusReason` non-empty for
-`rejected|stale|dead`; a non-empty `price` ends with `(YYYY-MM-DD)`.
+`website|bot`; `url` is `https://` (`https://t.me/<handle>` for a bot); `category` in the
+list; `what` ≤ 200 and non-empty for `verified|stale|dead`; `sources` non-empty with a valid
+`foundIn`; `checked` and non-empty `autoChecked` match `^\d{4}-\d{2}-\d{2}$`; `status` in the
+five values; `statusReason` non-empty for `rejected|stale|dead`; non-empty `price` ends with
+`(YYYY-MM-DD)`.
 
 - [ ] **Step 5: Run and verify it passes**
 
 Run: `node --test tests/services-registry.test.mjs`
-Expected: PASS (7 tests).
+Expected: PASS (8 tests).
 
 - [ ] **Step 6: Commit**
 
@@ -497,20 +505,18 @@ git commit -m "feat: add the services registry with seed entries"
 - Create: `tests/find-services.test.mjs`
 
 **Interfaces:**
-- Consumes: `extractCandidates`, `parseResultDump`, `serviceKey`, `slugifyServiceId` from
-  Task 1; `loadRegistry`, `validateRegistry`, `REGISTRY_PATH` from Task 3.
+- Consumes: `extractCandidates`, `parseResultDump`, `serviceKey`, `slugifyServiceId`,
+  `loadRegistry`, `validateRegistry`, `REGISTRY_PATH`.
 - Produces:
-  - `mergeCandidates(registry: object, candidates: Candidate[]): { registry, added: number, updated: number }`
-    — pure; never mutates the input; new entry shape:
-    `{ id, name, kind, url, category, what: '', price: '', language: 'ru', sources, checked: '', status: 'candidate', statusReason: null }`
-  - `parseArgs(argv: string[]): { channels, results, registry, sample, out, dryRun }` with
-    defaults `.cache/channels-raw.json`, `results`, `data/services.json`.
-  - CLI:
-    `node scripts/find-services.mjs [--channels FILE] [--results DIR] [--registry FILE] [--sample N] [--out FILE] [--dry-run]`.
-- Behaviour: read the bio cache (`.cache/channels-raw.json`, values with `ok` and a
-  description), then `results/.cache/channels.json` (overrides a bio only when non-empty),
-  then every `results/**/*.md` except `invite_*`. Merge. Write the registry sorted by `id`
-  with 2-space indent and a trailing newline unless `--dry-run`.
+  - `mergeCandidates(registry, candidates): { registry, added, updated }` — pure. New entry:
+    `{ id, name, kind, url, category, what: '', price: '', language: 'ru', sources, checked: '', autoChecked: '', status: 'candidate', statusReason: null }`
+  - `parseArgs(argv): { channels, results, registry, sample, out, dryRun }` with defaults
+    `.cache/channels-raw.json`, `results`, `data/services.json`.
+  - CLI: `node scripts/find-services.mjs [--channels FILE] [--results DIR] [--registry FILE] [--sample N] [--out FILE] [--dry-run]`.
+- Behaviour: read `.cache/channels-raw.json` (values with `ok` and a description), then
+  `results/.cache/channels.json` (overrides only when non-empty), then every
+  `results/**/*.md` except `invite_*`. Merge, sort by `id`, write 2-space JSON + trailing
+  newline unless `--dry-run`.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -532,7 +538,7 @@ const base = () => ({
     id: 'h-careers', name: 'h.careers', kind: 'website', url: 'https://h.careers/',
     category: 'boards', what: 'Доска', price: '', language: 'ru',
     sources: [{ channel: 'hcareers_jobs', foundIn: 'bio', snippet: 'h.careers' }],
-    checked: '2026-12-13', status: 'verified', statusReason: null,
+    checked: '2026-12-13', autoChecked: '2026-12-13', status: 'verified', statusReason: null,
   }],
 });
 const candidate = (overrides = {}) => ({
@@ -542,7 +548,7 @@ const candidate = (overrides = {}) => ({
   ...overrides,
 });
 
-test('mergeCandidates adds a new candidate and keeps the registry immutable', () => {
+test('mergeCandidates adds a candidate and keeps the registry immutable', () => {
   const registry = base();
   const before = structuredClone(registry);
   const { registry: merged, added, updated } = mergeCandidates(registry, [candidate()]);
@@ -552,16 +558,19 @@ test('mergeCandidates adds a new candidate and keeps the registry immutable', ()
   const entry = merged.services.find((s) => s.id === 'youngjunior-ru');
   assert.equal(entry.status, 'candidate');
   assert.equal(entry.checked, '');
+  assert.equal(entry.autoChecked, '');
   assert.equal(merged.services.map((s) => s.id).join(), 'h-careers,youngjunior-ru');
 });
 
-test('mergeCandidates keeps verified status and appends a new source only', () => {
+test('mergeCandidates keeps verified dates and appends a new source only', () => {
   const { registry, updated } = mergeCandidates(base(), [
     candidate({ key: 'web:h.careers', url: 'https://h.careers', sources: [{ channel: 'habr_career', foundIn: 'post #9', snippet: 'h.careers' }] }),
   ]);
   const entry = registry.services.find((s) => s.id === 'h-careers');
   assert.equal(updated, 1);
   assert.equal(entry.status, 'verified');
+  assert.equal(entry.checked, '2026-12-13');
+  assert.equal(entry.autoChecked, '2026-12-13');
   assert.equal(entry.what, 'Доска');
   assert.deepEqual(entry.sources.map((s) => s.channel), ['hcareers_jobs', 'habr_career']);
 });
@@ -601,13 +610,13 @@ Expected: FAIL — module not found.
 
 - [ ] **Step 3: Implement `scripts/find-services.mjs`**
 
-Walk `--results` recursively, ignore `.cache`, `invite_*` and files not ending in `.md`.
-A broken dump is skipped with a warning, never fatal. Print one summary line:
+Walk `--results` recursively, ignore `.cache`, `invite_*` and non-`.md` files. A broken dump
+is skipped with a warning, never fatal. Print one line:
 `каналов: N, кандидатов: M, новых: A, дополнено: U`. `--sample N` prints (or writes to
 `--out` as UTF-8) a Markdown table `| id | сервис | тип | категория | источник | фрагмент |`
-for the first N `candidate` entries in `id` order. `--registry` may be a missing file:
-create the skeleton with the nine categories. If two different keys slugify to the same id,
-append `-2`, `-3` (never overwrite an existing entry).
+for the first N `candidate` entries in `id` order. `--registry` may be missing: create the
+skeleton with the nine categories. If two keys slugify to the same id, append `-2`, `-3`;
+never overwrite an existing entry.
 
 - [ ] **Step 4: Run and verify it passes**
 
@@ -623,139 +632,210 @@ git commit -m "feat: mine service candidates from bios and post dumps"
 
 ---
 
-### Task 5: Один кэшированный запрос страницы на кандидата
+### Task 5: Автоматическая проверка сервисов и однострочный вердикт человека
 
 **Files:**
-- Create: `scripts/enrich-services.mjs`
-- Create: `tests/enrich-services.test.mjs`
+- Create: `scripts/check-services.mjs`
+- Create: `scripts/mark-service.mjs`
+- Create: `tests/check-services.test.mjs`
 
 **Interfaces:**
 - Consumes: `loadRegistry`, `validateRegistry`, `REGISTRY_PATH`.
 - Produces:
-  - `enrich({ registry, cache = {}, fetchText, limit = 0, force = false }): Promise<{ registry, cache, report }>`
-    where `fetchText(url) => Promise<{ status, finalUrl, html }>` and
-    `report: [{ url, ok, error }]`.
-  - `pageMeta(html: string, url: string): { title, description }` — `og:title` /
-    `<title>` and `og:description` / `<meta name="description">`, HTML-entity decoded.
-  - CLI: `node scripts/enrich-services.mjs [--registry FILE] [--cache FILE] [--limit N] [--force]`
-    with cache `.cache/services-pages.json`.
-- Rules: cache key is the entry `url`; a cached ok/error is reused unless `--force`.
-  Website and bot both go through the same `fetchText` (the bot URL is its `t.me` card).
-  Backfill `name` only when empty and `what` only when empty; ignore the `Telegram: Contact @…`
-  heading. A failure is recorded and printed, never thrown. No timestamp is written into
-  `data/services.json`.
+  - `AUTO_TTL_DAYS = 30`, `HUMAN_TTL_DAYS = 180`
+  - `checkServices({ registry, cache = {}, fetchText, now = new Date(), limit = 15, force = false }): Promise<{ registry, cache, needsHuman, checked, failed }>`
+    where `fetchText(url) => Promise<{ status, finalUrl, html }>`,
+    `needsHuman = [{ id, url, kind, status, checked, autoChecked, reason, what }]`.
+  - `markService(registry, id, { verdict, reason = '', today = new Date() }): { registry, entry }`
+    with `verdict` in `ok|dead|stale`; `ok` sets `checked` and `autoChecked` to today and
+    clears the reason; `dead|stale` set the status and require a reason.
+  - CLI: `node scripts/check-services.mjs [--registry FILE] [--cache FILE] [--report FILE] [--limit N] [--force]`
+    with cache `.cache/services-health.json` and report `SERVICES-TO-CHECK.md`.
+  - CLI: `node scripts/mark-service.mjs <id> --ok | --dead --reason "…" | --stale --reason "…"`
+    with `--registry FILE` for tests.
 
 - [ ] **Step 1: Write the failing tests**
 
-`tests/enrich-services.test.mjs`:
+`tests/check-services.test.mjs`:
 
 ```js
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { enrich } from '../scripts/enrich-services.mjs';
+import { checkServices, markService } from '../scripts/check-services.mjs';
 
-const registry = () => ({
-  version: 1,
-  categories: [{ id: 'other', label: 'Другое' }],
-  services: [{
-    id: 'x', name: '', kind: 'website', url: 'https://x.test/', category: 'other',
-    what: '', price: '', language: 'ru',
-    sources: [{ channel: 'c', foundIn: 'bio', snippet: 'x.test' }],
-    checked: '', status: 'candidate', statusReason: null,
-  }],
+const day = (n) => new Date(`2026-12-${String(n).padStart(2, '0')}T12:00:00Z`);
+
+const entry = (overrides = {}) => ({
+  id: 'h-careers', name: 'h.careers', kind: 'website', url: 'https://h.careers/',
+  category: 'boards', what: 'Доска вакансий', price: '', language: 'ru',
+  sources: [{ channel: 'hcareers_jobs', foundIn: 'bio', snippet: 'h.careers' }],
+  checked: '2026-12-13', autoChecked: '', status: 'verified', statusReason: null, ...overrides,
+});
+const registry = (service = entry()) => ({
+  version: 1, categories: [{ id: 'boards', label: 'Доски' }], services: [service],
 });
 
-test('a 200 page backfills name and what', async () => {
-  const { registry: out, report } = await enrich({
-    registry: registry(),
-    fetchText: async () => ({
-      status: 200,
-      finalUrl: 'https://x.test/',
-      html: '<title>X Jobs</title><meta name="description" content="Вакансии для дизайнеров">',
-    }),
-  });
-  assert.equal(out.services[0].name, 'X Jobs');
-  assert.equal(out.services[0].what, 'Вакансии для дизайнеров');
-  assert.deepEqual(report, [{ url: 'https://x.test/', ok: true, error: null }]);
-});
-
-test('a 404 is recorded and the run continues', async () => {
-  const two = registry();
-  two.services.push({ ...structuredClone(two.services[0]), id: 'y', url: 'https://y.test/' });
-  const { registry: out, report } = await enrich({
-    registry: two,
-    fetchText: async (url) => (url.includes('x.test') ? { status: 404, finalUrl: url, html: '' } : { status: 200, finalUrl: url, html: '<title>Y</title>' }),
-  });
-  assert.equal(out.services.find((s) => s.id === 'y').name, 'Y');
-  assert.deepEqual(report.map((r) => r.ok), [false, true]);
-});
-
-test('a cached result is not fetched again; --force refetches', async () => {
+test('a fresh autoChecked entry costs no request', async () => {
   let calls = 0;
-  const fetchText = async () => { calls++; return { status: 200, finalUrl: 'https://x.test/', html: '<title>X</title>' }; };
-  const cache = { 'https://x.test/': { ok: true, status: 200, finalUrl: 'https://x.test/', title: 'Cached', description: 'd' } };
-  const first = await enrich({ registry: registry(), cache, fetchText });
+  const { checked } = await checkServices({
+    registry: registry(entry({ autoChecked: '2026-12-10' })),
+    now: day(13),
+    fetchText: async () => { calls++; return { status: 200, finalUrl: 'x', html: '<title>X</title>' }; },
+  });
   assert.equal(calls, 0);
-  assert.equal(first.registry.services[0].name, 'Cached');
-  await enrich({ registry: registry(), cache, fetchText, force: true });
+  assert.equal(checked, 0);
+});
+
+test('a successful page updates autoChecked and backfills empty text', async () => {
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(entry({ name: '', what: '' })),
+    now: day(13),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://h.careers/', html: '<title>H Careers</title><meta name="description" content="Вакансии для продактов">' }),
+  });
+  assert.equal(out.services[0].autoChecked, '2026-12-13');
+  assert.equal(out.services[0].name, 'H Careers');
+  assert.equal(out.services[0].what, 'Вакансии для продактов');
+  assert.deepEqual(needsHuman, []);
+});
+
+test('a soft-404 page is suspect: date unchanged, human list has a reason', async () => {
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(entry({ autoChecked: '' })),
+    now: day(13),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://h.careers/', html: '<title>Domain for sale</title>' }),
+  });
+  assert.equal(out.services[0].autoChecked, '');
+  assert.equal(out.services[0].status, 'verified');
+  assert.match(needsHuman[0].reason, /404|парков|domain/i);
+});
+
+test('a generic Telegram Contact page does not confirm a bot', async () => {
+  const { needsHuman, registry: out } = await checkServices({
+    registry: registry(entry({ kind: 'bot', url: 'https://t.me/x_bot', autoChecked: '' })),
+    now: day(13),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://t.me/x_bot', html: '<title>Telegram: Contact @x_bot</title>' }),
+  });
+  assert.equal(out.services[0].autoChecked, '');
+  assert.match(needsHuman[0].reason, /бот|Contact/);
+});
+
+test('one hard failure is recorded, two after 24h mark dead', async () => {
+  const first = await checkServices({
+    registry: registry(entry({ autoChecked: '' })),
+    now: day(10),
+    fetchText: async () => ({ status: 404, finalUrl: 'https://h.careers/', html: '' }),
+  });
+  assert.equal(first.registry.services[0].status, 'verified');
+  assert.equal(first.cache['https://h.careers/'].failures.length, 1);
+  const second = await checkServices({
+    registry: first.registry, cache: first.cache, now: day(12),
+    fetchText: async () => ({ status: 404, finalUrl: 'https://h.careers/', html: '' }),
+  });
+  assert.equal(second.registry.services[0].status, 'dead');
+  assert.match(second.registry.services[0].statusReason, /404/);
+});
+
+test('an offline run marks nothing dead, even twice', async () => {
+  const first = await checkServices({
+    registry: registry(entry({ autoChecked: '' })),
+    now: day(13),
+    fetchText: async () => { throw new Error('getaddrinfo ENOTFOUND'); },
+  });
+  assert.equal(first.registry.services[0].status, 'verified');
+  assert.equal(first.cache['https://h.careers/'].lastError, 'getaddrinfo ENOTFOUND');
+  assert.equal(first.needsHuman.length, 1);
+  const second = await checkServices({
+    registry: first.registry, cache: first.cache, now: day(20), force: true,
+    fetchText: async () => { throw new Error('getaddrinfo ENOTFOUND'); },
+  });
+  assert.equal(second.registry.services[0].status, 'verified');
+});
+
+test('180 days since the human check puts a verified entry on the human list', async () => {
+  const { needsHuman } = await checkServices({
+    registry: registry(entry({ checked: '2026-06-01', autoChecked: '2026-12-10' })),
+    now: day(13),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://h.careers/', html: '<title>H</title>' }),
+  });
+  assert.match(needsHuman[0].reason, /180|полгода/);
+});
+
+test('dead and rejected entries are not checked again', async () => {
+  let calls = 0;
+  const data = registry(entry());
+  data.services.push({ ...structuredClone(entry({ id: 'dead-one' })), status: 'dead', statusReason: 'x' });
+  data.services.push({ ...structuredClone(entry({ id: 'rejected-one' })), status: 'rejected', statusReason: 'x' });
+  await checkServices({
+    registry: data, now: day(13),
+    fetchText: async () => { calls++; return { status: 200, finalUrl: 'x', html: '<title>X</title>' }; },
+  });
   assert.equal(calls, 1);
 });
 
-test('an existing what is never overwritten', async () => {
-  const reg = registry();
-  reg.services[0].what = 'руками написано';
-  const { registry: out } = await enrich({
-    registry: reg,
-    fetchText: async () => ({ status: 200, finalUrl: 'https://x.test/', html: '<title>X</title><meta name="description" content="авто">' }),
-  });
-  assert.equal(out.services[0].what, 'руками написано');
+test('markService --ok sets both dates; --dead requires a reason', () => {
+  const ok = markService(registry(entry({ autoChecked: '' })), 'h-careers', { verdict: 'ok', today: day(20) });
+  assert.equal(ok.entry.checked, '2026-12-20');
+  assert.equal(ok.entry.autoChecked, '2026-12-20');
+  const dead = markService(registry(), 'h-careers', { verdict: 'dead', reason: 'домен продан', today: day(20) });
+  assert.equal(dead.entry.status, 'dead');
+  assert.equal(dead.entry.statusReason, 'домен продан');
+  assert.throws(() => markService(registry(), 'h-careers', { verdict: 'dead' }), /reason/);
 });
 ```
 
 - [ ] **Step 2: Run and verify it fails**
 
-Run: `node --test tests/enrich-services.test.mjs`
+Run: `node --test tests/check-services.test.mjs`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement `scripts/enrich-services.mjs`**
+- [ ] **Step 3: Implement `scripts/check-services.mjs` and `scripts/mark-service.mjs`**
 
-`fetchText` default: `fetch(url, { headers: { 'user-agent': UA, 'accept-language': 'ru,en;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(15000) })`
-then `{ status: res.status, finalUrl: res.url, html: await res.text() }`. `--limit` caps the
-number of uncached entries; never fetch more than one page per URL. When the registry
-changes, write it with `--registry`; otherwise print a summary.
+`fetchText` default: `fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(10000) })`
+→ `{ status, finalUrl, html }`; a throw is recorded as `lastError`. Only 404/410/451 append
+to `failures` and can lead to `dead`; a thrown network error never does. Suspect: 200 with a
+soft-404 title, an empty `<title>`, or the generic `Telegram: Contact @` page. Cache entries:
+`{ ok, status, finalUrl, title, description, failures: [{ at, reason }], lastError }`. Two
+failures with `Date.parse(previous.at) <= now - 24h` set `dead`. Do not check
+`dead`/`rejected` unless `--force`. `checked` older than 180 days adds
+`reason: "больше 180 дней с ручной проверки"`. The report is Markdown, sorted by id, each row
+with the URL, the reason and `node scripts/mark-service.mjs <id> --ok` /
+`--dead --reason "…"`.
 
 - [ ] **Step 4: Run and verify it passes**
 
-Run: `node --test tests/enrich-services.test.mjs`
-Expected: PASS (4 tests).
+Run: `node --test tests/check-services.test.mjs`
+Expected: PASS (9 tests).
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add scripts/enrich-services.mjs tests/enrich-services.test.mjs
-git commit -m "feat: enrich service candidates with one cached page fetch"
+git add scripts/check-services.mjs scripts/mark-service.mjs tests/check-services.test.mjs
+git commit -m "feat: check service health automatically and record a human verdict"
 ```
 
 ---
 
-### Task 6: `SERVICES.md` и проверка реестра
+### Task 6: `SERVICES.md`, сборка и проверка реестра
 
 **Files:**
 - Create: `scripts/build-services.mjs`
 - Create: `scripts/verify-services.mjs`
-- Create: `SERVICES.md` (generated by the build)
-- Modify: `package.json` (add `"verify:services": "node scripts/verify-services.mjs"`)
-- Modify: `tests/services-registry.test.mjs` (render and CLI tests)
+- Create: `SERVICES.md` (generated)
+- Modify: `scripts/services-registry.mjs` (add `renderServices`)
+- Modify: `package.json` (`"verify:services": "node scripts/verify-services.mjs"`)
+- Modify: `.gitignore` (`SERVICES-TO-CHECK.md`)
+- Modify: `tests/services-registry.test.mjs` (render + CLI tests)
 
 **Interfaces:**
 - Consumes: `loadRegistry`, `validateRegistry`, `renderServices`, `REGISTRY_PATH`.
 - Produces:
-  - `renderServices(data): string` — verified only, categories in registry order, rows
-    sorted by `id`; `| [name](url) · сайт/бот | what | sources | checked |`.
+  - `renderServices(data): string` — verified only, categories in registry order, rows sorted
+    by `id`; `| [name](url) · сайт/бот | what | sources | checked | autoChecked |`.
   - `node scripts/build-services.mjs [--registry FILE] [--out FILE] [--check]` — `--check`
-    exits 1 when the file on disk differs from the rendered text.
-  - `npm run verify:services` → prints `verify:services: OK (V verified, C candidates, R rejected)`
-    and exits 0; on errors prints them and exits 1; also fails when `SERVICES.md` is stale.
+    exits 1 when the file differs.
+  - `npm run verify:services` → `verify:services: OK (V verified, C candidates, R rejected)`;
+    exits 1 on schema errors or a stale `SERVICES.md`; prints a non-fatal
+    `старше 180 дней: N — ждут человека` line.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -774,7 +854,7 @@ test('renderServices is deterministic and shows verified entries only', () => {
     id: 'zz-candidate', name: 'Кандидат', kind: 'website', url: 'https://zz.test/',
     category: 'other', what: '', price: '', language: 'ru',
     sources: [{ channel: 'x', foundIn: 'bio', snippet: 'zz.test' }],
-    checked: '', status: 'candidate', statusReason: null,
+    checked: '', autoChecked: '', status: 'candidate', statusReason: null,
   });
   const text = renderServices(data);
   assert.equal(renderServices(data), text);
@@ -782,7 +862,8 @@ test('renderServices is deterministic and shows verified entries only', () => {
   assert.match(text, /h\.careers/);
   assert.match(text, /@h4companies_bot/);
   assert.match(text, /Доски и агрегаторы вакансий/);
-  assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}T/); // no timestamps
+  assert.match(text, /Автопроверка/);
+  assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}T/);
 });
 
 test('stale and dead services are listed with a reason, never removed', () => {
@@ -810,11 +891,11 @@ test('build --check fails when SERVICES.md is stale and passes when fresh', asyn
 - [ ] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/services-registry.test.mjs`
-Expected: FAIL — `renderServices is not a function` or the script is missing.
+Expected: FAIL — `renderServices is not a function` or missing script.
 
 - [ ] **Step 3: Implement the renderer and the two scripts**
 
-`renderServices` writes this structure, with no dates other than `checked`:
+`renderServices` emits, with no dates other than `checked`/`autoChecked`:
 
 ```markdown
 # Сервисы для поиска работы
@@ -823,16 +904,16 @@ Expected: FAIL — `renderServices is not a function` or the script is missing.
 Вакансии и каналы живут в `channels.json`; это отдельный справочник.
 
 - «сайт» открывается в браузере, «бот» — ссылка ведёт в Telegram.
-- «Проверено» — дата, когда человек последний раз открыл сервис и подтвердил, что он работает.
-  Скрипт не решает, жив ли сервис.
-- Список пополняется вручную: кандидаты лежат в `data/services.json` и появляются здесь
-  только после подтверждения.
+- «Проверено человеком» — когда человек последний раз подтвердил, что сервис делает то, что
+  написано. «Автопроверка» — когда сайт или бот последний раз ответил. Даты обновляются сами,
+  кроме ручной проверки раз в 180 дней.
+- Список пополняется вручную один раз; дальше за ним следит `scripts/check-services.mjs`.
 
 ## Как добавить
 
-1. `node scripts/find-services.mjs` — найти кандидатов в описаниях каналов и постах.
-2. `node scripts/enrich-services.mjs` — подтянуть название и описание со страницы.
-3. Открыть ссылку, вписать `what`, `checked` и `status: "verified"` в `data/services.json`.
+1. `node scripts/find-services.mjs` — найти кандидатов.
+2. `node scripts/check-services.mjs` — проверить страницы и заполнить названия.
+3. `node scripts/mark-service.mjs <id> --ok` — подтвердить запись.
 4. `node scripts/build-services.mjs` — пересобрать этот файл.
 
 Закреплённые сообщения в публичном превью Telegram не помечены, поэтому сервис из закрепа
@@ -840,29 +921,27 @@ Expected: FAIL — `renderServices is not a function` or the script is missing.
 
 ## <label категории>
 
-| Сервис | Что делает | Источник | Проверено |
-|---|---|---|---|
-| [h.careers](https://h.careers/) · сайт | Доска вакансий… | @hcareers_jobs, bio | 2026-12-13 |
+| Сервис | Что делает | Источник | Проверено человеком | Автопроверка |
+|---|---|---|---|---|
+| [h.careers](https://h.careers/) · сайт | Доска вакансий… | @hcareers_jobs, bio | 2026-12-13 | 2026-12-13 |
 
 ## Устаревшие и закрытые
 
-| Сервис | Статус | Причина | Проверено |
+| Сервис | Статус | Причина | Проверено человеком |
 |---|---|---|---|
 | [Софи](https://sofi-assistant.com/landing/) · сайт | закрыт | домен не открывается | 2026-12-13 |
 ```
 
-Source cell: `@channel, bio` / `@channel, пост #123` / `вручную, чат` / `вручную, файл`;
-several joined with `; `. Omit an empty category section and the closed section when empty.
-Footer: `Машинный список: [data/services.json](data/services.json).`
+Source cell: `@channel, bio` / `@channel, пост #123` / `вручную, чат` / `вручную, файл`,
+joined with `; `. Omit empty category sections and the closed section when empty. Footer:
+`Машинный список: [data/services.json](data/services.json).`
 
-`verify-services.mjs`: validate, then compare `readFile(SERVICES.md)` with
-`renderServices(data)`; print all errors and `SERVICES.md устарел: запусти node scripts/build-services.mjs`.
-On success print the counts line. Also print (not fail) `старше 90 дней: N — перепроверить`
-when `checked` is older than 90 days.
+`verify-services.mjs`: validate, then compare `SERVICES.md` with `renderServices(data)`; print
+every error and `SERVICES.md устарел: запусти node scripts/build-services.mjs`. On success
+print the counts line.
 
 - [ ] **Step 4: Run, generate and verify**
 
-Run:
 ```powershell
 node --test tests/services-registry.test.mjs
 node scripts/build-services.mjs
@@ -874,22 +953,160 @@ Then `npm test` → all green.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add scripts/build-services.mjs scripts/verify-services.mjs scripts/services-registry.mjs SERVICES.md package.json tests/services-registry.test.mjs
-git commit -m "feat: generate SERVICES.md from the verified registry"
+git add scripts/build-services.mjs scripts/verify-services.mjs scripts/services-registry.mjs SERVICES.md package.json .gitignore tests/services-registry.test.mjs
+git commit -m "feat: generate SERVICES.md and verify the registry"
 ```
 
 ---
 
-### Task 7: Документация — README, мануал, evidence
+### Task 7: Карточка перед запуском, баннер в конце и флаг `--no-service-check`
 
 **Files:**
-- Modify: `README.md` (§10 files table + one-line pointer; no service table)
+- Create: `scripts/service-gate.mjs`
+- Modify: `start.mjs` (`parseArgs`, `usage()`, `main()` before scraping and after the summary, export list)
+- Modify: `tests/batch-list.test.mjs` (usage contract)
+- Create: `tests/service-gate.test.mjs`
+
+**Interfaces:**
+- Consumes: `checkServices`, `loadRegistry`, `REGISTRY_PATH`.
+- Produces:
+  - `buildGateCard(needsHuman, { reportPath }): string` — the boxed pre-run card.
+  - `buildEndBanner(needsHuman, { reportPath }): string` — the boxed end banner.
+  - `askGate({ stdin, stdout, isTTY, reportPath }): Promise<'show'|'continue'>` — prints the
+    card; reads one line only when `isTTY`; Enter/`2`/anything unknown → `continue`;
+    `1` → `show`.
+  - `writeCheckReport(needsHuman, { reportPath }): Promise<string>` — Markdown, sorted by id,
+    each item with URL, reason and the exact `mark-service.mjs` command.
+  - `runGate({ check = checkServices, registryPath = REGISTRY_PATH, cachePath, reportPath, stdin, stdout, isTTY, now })`
+    → `{ needsHuman, action }`; on a check error prints a short line and returns
+    `{ needsHuman: [], action: 'continue' }`.
+  - `parseArgs(...).noServiceCheck: boolean`; `usage()` documents `--no-service-check`.
+
+- [ ] **Step 1: Write the failing tests**
+
+`tests/service-gate.test.mjs`:
+
+```js
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildGateCard, buildEndBanner, askGate, runGate } from '../scripts/service-gate.mjs';
+import { Readable, Writable } from 'node:stream';
+
+const human = [{
+  id: 'h-careers', url: 'https://h.careers/', kind: 'website', status: 'verified',
+  checked: '2026-06-01', autoChecked: '2026-12-10',
+  reason: 'больше 180 дней с ручной проверки', what: 'доска вакансий',
+}];
+
+test('the pre-run card is a box with the reason and the exact command', () => {
+  const card = buildGateCard(human, { reportPath: 'SERVICES-TO-CHECK.md' });
+  assert.match(card, /=====/);
+  assert.match(card, /ПРОВЕРКА СЕРВИСОВ/);
+  assert.match(card, /h-careers/);
+  assert.match(card, /180 дней/);
+  assert.match(card, /mark-service\.mjs h-careers --ok/);
+  assert.match(card, /SERVICES-TO-CHECK\.md/);
+  assert.match(card, /\[1\]/);
+  assert.match(card, /\[2\]/);
+});
+
+test('the end banner repeats the count and the report path', () => {
+  const banner = buildEndBanner(human, { reportPath: 'SERVICES-TO-CHECK.md' });
+  assert.match(banner, /=====/);
+  assert.match(banner, /1/);
+  assert.match(banner, /SERVICES-TO-CHECK\.md/);
+});
+
+test('answer 1 exits to review, answer 2 continues', async () => {
+  const out = [];
+  const stdout = new Writable({ write: (c, _e, cb) => { out.push(String(c)); cb(); } });
+  const one = await askGate({ stdin: Readable.from(['1\n']), stdout, isTTY: true, reportPath: 'r.md' });
+  const two = await askGate({ stdin: Readable.from(['2\n']), stdout, isTTY: true, reportPath: 'r.md' });
+  const enter = await askGate({ stdin: Readable.from(['\n']), stdout, isTTY: true, reportPath: 'r.md' });
+  assert.equal(one, 'show');
+  assert.equal(two, 'continue');
+  assert.equal(enter, 'continue');
+});
+
+test('without a TTY it never reads and never waits', async () => {
+  const stdout = new Writable({ write: (_c, _e, cb) => cb() });
+  const stdin = new Readable({ read() { throw new Error('must not read'); } });
+  assert.equal(await askGate({ stdin, stdout, isTTY: false, reportPath: 'r.md' }), 'continue');
+});
+
+test('runGate writes the report and returns show when the human answers 1', async () => {
+  const { mkdtemp } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'gate-'));
+  const reportPath = join(dir, 'SERVICES-TO-CHECK.md');
+  const stdout = new Writable({ write: (_c, _e, cb) => cb() });
+  const result = await runGate({
+    check: async () => ({ registry: { version: 1, categories: [], services: [] }, cache: {}, needsHuman: human, checked: 1, failed: 0 }),
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    reportPath,
+    stdin: Readable.from(['1\n']),
+    stdout,
+    isTTY: true,
+  });
+  assert.equal(result.action, 'show');
+  const report = await (await import('node:fs/promises')).readFile(reportPath, 'utf8');
+  assert.match(report, /h-careers/);
+  assert.match(report, /mark-service\.mjs/);
+});
+```
+
+Append to `tests/batch-list.test.mjs`:
+
+```js
+test('usage documents --no-service-check', () => {
+  assert.match(usage(), /--no-service-check/);
+  assert.equal(parseArgs(['workvc', '--no-service-check']).noServiceCheck, true);
+  assert.equal(parseArgs(['workvc']).noServiceCheck, false);
+});
+```
+
+- [ ] **Step 2: Run and verify it fails**
+
+Run: `node --test tests/service-gate.test.mjs`
+Expected: FAIL — module not found.
+
+- [ ] **Step 3: Implement the gate and wire it into `main()`**
+
+`buildGateCard` prints `=` box lines, a title with the count, up to 5 entries (id, URL,
+`почему`, `что сделать`, both commands), the report path, and the two answers.
+`buildEndBanner` prints a shorter box: count, first three ids, path, and the command to open
+the list. `runGate` calls `check`, writes the registry/cache/report when `needsHuman` is
+non-empty, prints the card and asks. Wire into `main()` after argument parsing and before
+scraping; after the final summary call `buildEndBanner` when the list is non-empty. Skip both
+when `args.noServiceCheck`, when `--help`/`--login`, or when `data/services.json` is missing.
+On a check error print `Проверка сервисов не удалась: <reason>` and continue.
+
+- [ ] **Step 4: Run and verify it passes**
+
+Run: `node --test tests/service-gate.test.mjs` and `node --test tests/batch-list.test.mjs`
+Expected: PASS; `npm test` green.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add scripts/service-gate.mjs start.mjs tests/service-gate.test.mjs tests/batch-list.test.mjs
+git commit -m "feat: interrupt the run when services need a human"
+```
+
+---
+
+### Task 8: Документация — README, мануал, evidence
+
+**Files:**
+- Modify: `README.md` (top check block, §4 command table, §10 files table + pointer, §9 row)
 - Create: `docs/manuals/services-directory.md`
 - Modify: `evidence/README.md`
 - Create: `tests/services-docs.test.mjs`
 
 **Interfaces:**
-- Consumes: file names and commands from Tasks 1–6.
+- Consumes: file names and commands from Tasks 1–7.
 - Produces: the user-facing contract pinned by tests.
 
 - [ ] **Step 1: Write the failing doc tests**
@@ -903,21 +1120,25 @@ import { readFile } from 'node:fs/promises';
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 
-test('README links SERVICES.md and its registry', async () => {
+test('README announces the automatic check at the top and links SERVICES.md', async () => {
   const readme = await read('README.md');
+  assert.match(readme, /Проверка сервисов/);
+  assert.match(readme, /SERVICES-TO-CHECK\.md/);
+  assert.match(readme, /--no-service-check/);
   assert.match(readme, /\| `SERVICES\.md`/);
   assert.match(readme, /\| `data\/services\.json`/);
   assert.match(readme, /node scripts\/find-services\.mjs/);
   assert.match(readme, /docs\/manuals\/services-directory\.md/);
 });
 
-test('the services manual documents rules, commands, the human gate and the pinned gap', async () => {
+test('the services manual documents rules, commands, the gate and the pinned gap', async () => {
   const doc = await read('docs/manuals/services-directory.md');
   for (const needle of [
     'scripts/services-signals.mjs', 'node scripts/find-services.mjs',
-    'node scripts/enrich-services.mjs', 'node scripts/build-services.mjs',
-    'npm run verify:services', 'verified', 'candidate', 'rejected',
-    'pinned (manual)', '90', 'checked',
+    'node scripts/check-services.mjs', 'node scripts/mark-service.mjs',
+    'node scripts/build-services.mjs', 'npm run verify:services',
+    '--no-service-check', 'verified', 'candidate', 'rejected',
+    'pinned (manual)', '30', '180', 'два', 'checked', 'autoChecked',
   ]) assert.ok(doc.includes(needle), needle);
 });
 
@@ -936,53 +1157,56 @@ Expected: FAIL on the README assertions.
 
 - [ ] **Step 3: Write the docs**
 
-`README.md` §10: add four rows (`SERVICES.md`, `data/services.json`,
-`scripts/find-services.mjs`, `scripts/build-services.mjs`) in the existing table style, and
-one line after the table:
-`Справочник сервисов для поиска работы — \`SERVICES.md\`; правила и порядок пополнения — \`docs/manuals/services-directory.md\`.`
-Do not add a service table to README.
+README, right after the intro, a static blockquote (not a live counter):
+
+```markdown
+> **Проверка сервисов.** Перед запуском скрипт сам проверяет сайты и Telegram-ботов из
+> `SERVICES.md`. Если что-то требует вашего решения, вы увидите большую карточку до начала
+> работы и баннер в конце, а список появится в `SERVICES-TO-CHECK.md`. Запоминать даты не
+> нужно: просроченное всплывёт само. Отключить проверку для автоматического запуска —
+> `--no-service-check`.
+```
+
+§4 command table: `| проверить сервисы вручную | node scripts/check-services.mjs |` and
+`| запустить без проверки сервисов | node start.mjs <канал> --no-service-check |`.
+§10 files table: `SERVICES.md`, `data/services.json`, `scripts/find-services.mjs`,
+`scripts/check-services.mjs`, `scripts/mark-service.mjs`, `scripts/build-services.mjs`,
+`docs/manuals/services-directory.md`, `SERVICES-TO-CHECK.md` (explain it is local/generated).
+One-line pointer after the table. §9 troubleshooting row: «почему скрипт спрашивает про
+сервисы» → the gate, `SERVICES-TO-CHECK.md`, `--no-service-check`.
 
 `docs/manuals/services-directory.md` (Russian): what gets listed and what does not; the
-stable category list; the rule table (signals, exclusions, dedupe, snippet) with a pointer
-to `scripts/services-signals.mjs`; the four commands and what each writes; the human gate
-(`candidate → verified`, veto → `rejected` with a reason, re-mining keeps verdicts); the
-`checked` rule and the 90-day recheck warning (the script cannot tell whether a service is
-alive; the human opens the link); the pinned gap and `pinned (manual)`; failure handling
-(403/404 recorded, run continues); how to measure precision on a labeled sample.
+stable category list; the rule table with a pointer to `scripts/services-signals.mjs`; the
+four commands + `mark-service`; the 30-day automatic check and what it can prove; the two
+hard failures → `dead` rule; the 180-day human recheck and the gate/banner;
+`SERVICES-TO-CHECK.md` and `--no-service-check`; the one-time approval; the pinned gap and
+`pinned (manual)`; the 403/404 handling; how to measure precision.
 
-`evidence/README.md`: two new subsections, `services-sample.json` (mined candidates with
-the human labels and the verdict per row) and `services-mining.md` (rule set, sample size,
-precision, method limits), plus a row in the «Почему эти файлы нужны вместе» table.
+`evidence/README.md`: subsections `services-sample.json` and `services-mining.md`, plus a row
+in the «Почему эти файлы нужны вместе» table.
 
 - [ ] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/services-docs.test.mjs` then `npm test`
-Expected: PASS; `npm test` still green. Also `npm run verify` → `verify: OK`.
+Expected: PASS; `npm run verify` → `verify: OK`.
 
 - [ ] **Step 5: Commit**
 
 ```bash
 git add README.md docs/manuals/services-directory.md evidence/README.md tests/services-docs.test.mjs
-git commit -m "docs: document the services directory and how it is filled"
+git commit -m "docs: explain the services directory and the automatic check"
 ```
 
 ---
 
-### Task 8: Реальный прогон и измеренная точность (GATE)
+### Task 9: Реальный прогон и измеренная точность (GATE)
 
 **Files:**
 - Create: `evidence/services-sample.json`
 - Create: `evidence/services-mining.md`
 - Modify: `data/services.json` (verdicts for the answered sample)
 
-**Interfaces:**
-- Consumes: the CLIs from Tasks 4–6 and `data/services.json`.
-- Produces: the labeled sample and the precision numbers the acceptance criteria require.
-
 - [ ] **Step 1: Give the worktree the git-ignored inputs**
-
-From the repo root (`C:\Users\marug\Documents\MY_FILES\AUTO_JOB_SEARCH`, which holds the
-dumps) into the worktree:
 
 ```powershell
 $main = 'C:\Users\marug\Documents\MY_FILES\AUTO_JOB_SEARCH'
@@ -992,30 +1216,31 @@ Copy-Item "$main\.cache\channels-raw.json" "$wt\.cache\channels-raw.json" -Force
 Copy-Item "$main\results" "$wt\results" -Recurse -Force
 ```
 
-- [ ] **Step 2: Run mining and enrichment**
+- [ ] **Step 2: Mine, check and rebuild**
 
 ```powershell
 node scripts/find-services.mjs
-node scripts/enrich-services.mjs --limit 40
+node scripts/check-services.mjs --limit 40
 node scripts/find-services.mjs
+node scripts/build-services.mjs
 ```
-Expected: a non-zero candidate count, second mining run reports `новых: 0`; failures in
-enrichment are printed with a reason and the run still exits 0.
+Expected: candidates appear; the second mining reports `новых: 0`; failed pages are printed
+with a reason and the run exits 0.
 
 - [ ] **Step 3: Produce the review table**
 
 ```powershell
 node scripts/find-services.mjs --sample 40 --out evidence/services-sample.md
 ```
-Show the table to the user and ask «полезно / нет» for every row.
+Show the table and ask «полезно / нет» for every row.
 
 **STOP — open gate.** Do not write `verified` verdicts, precision numbers or a `Result`
-section until the user answers. If the user is unavailable, leave the sample file and end
-the session with the table in the handoff.
+section until the user answers. If the user is unavailable, leave the sample file and the
+table in the handoff.
 
 - [ ] **Step 4: Record the answers**
 
-Write `evidence/services-sample.json`:
+`evidence/services-sample.json`:
 
 ```json
 {
@@ -1028,17 +1253,15 @@ Write `evidence/services-sample.json`:
 }
 ```
 
-`label` is `useful` or `not-useful`. Then set the approved entries `verified` with
-`checked` and a one-line `what`; set `not-useful` entries `rejected` with
+`label` is `useful` or `not-useful`. Approved entries become `verified` with `checked`,
+`autoChecked` and a one-line `what`; rejected entries become `rejected` with
 `statusReason: "отклонено на разборе выборки"`. Rebuild `SERVICES.md`.
 
 - [ ] **Step 5: Write `evidence/services-mining.md`**
 
-Include: the rule set (link to the module and the manual), the sample size and where it
-came from, the useful/not-useful split, precision = useful / answered, the per-source
-split (bio vs post) if the sample allows it, the date, and the limitation that the sample
-is in-sample (rules were built while looking at the same dumps), so it proves the rules
-explain this sample, not that they generalise.
+The rule set (module + manual), sample size and origin, useful/not-useful split,
+precision = useful / answered, per-source split (bio vs post) when possible, the date, and
+the in-sample limitation.
 
 - [ ] **Step 6: Verify and commit**
 
@@ -1047,8 +1270,7 @@ npm test
 npm run verify:services
 node scripts/build-services.mjs --check
 ```
-Expected: green, `verify:services: OK`, no diff. Commit the evidence, registry and
-regenerated `SERVICES.md`.
+Expected: green, `verify:services: OK`, no diff.
 
 ```bash
 git add data/services.json SERVICES.md evidence/services-sample.json evidence/services-sample.md evidence/services-mining.md
@@ -1057,27 +1279,29 @@ git commit -m "test: measure service mining on a labeled sample"
 
 ---
 
-### Task 9: Закрыть BL-7 и свести всё вместе
+### Task 10: Закрыть BL-7, завести BL-11, свести всё вместе
 
 **Files:**
-- Modify: `BACKLOG.md` (remove the BL-7 item)
-- Modify: `docs/DONE.md` (add the item with `**Status:** done` and a `### Result`)
+- Modify: `BACKLOG.md` (remove BL-7, add BL-11)
+- Modify: `docs/DONE.md` (BL-7 with `**Status:** done` and `### Result`)
 - Modify: `docs/superpowers/specs/2026-12-13-services-directory-design.md` (status → implemented)
-- Modify: `docs/superpowers/plans/2026-12-13-services-directory.md` (mark steps as done)
+- Modify: `docs/superpowers/plans/2026-12-13-services-directory.md` (tick steps)
 
-- [ ] **Step 1: Move the item**
+- [ ] **Step 1: Move BL-7 and add BL-11**
 
 Cut the whole BL-7 section from `BACKLOG.md`, paste it into `docs/DONE.md` after BL-4, keep
-the `BL-7` id, change `**Status:** open` to `**Status:** done 2026-12-13`, and add a
-`### Result` with the real numbers: services in the registry (verified / candidates /
-rejected), the measured precision and sample size, which commands exist, the pinned gap,
-and the freshness rule. Do not copy stale counts from BL-7's motivation; use the current
-numbers.
+the id, set `**Status:** done 2026-12-13`, add `### Result` with the real current numbers:
+verified/candidates/rejected, precision + sample size, commands, the pinned gap, the 30/180
+day rules. Add a new item **BL-11 — Automatic freshness for channels.json without manual
+review** with `Status: open`: same pattern for `channels.json` — rotate `check-channels.mjs`
+over stale channels, two failed checks → `removed-channels.json` with a reason, the same
+pre-run card/banner, and BL-8 false-positive handling. Note that destructive removal needs
+explicit user approval per AGENTS.md.
 
 - [ ] **Step 2: Update the spec and plan status**
 
 Spec header → `**Status:** approved; implemented 2026-12-13 (see BL-7 in docs/DONE.md).`
-Tick the plan steps that were completed.
+Tick the completed plan steps.
 
 - [ ] **Step 3: Full verification**
 
@@ -1088,15 +1312,14 @@ npm run verify
 npm run verify:services
 git status --short
 ```
-Expected: `pass` for all tests, `verify: OK`, `verify:services: OK`, clean status after the
-commit. If `main` moved, resolve conflicts in `README.md`, `evidence/README.md`,
-`BACKLOG.md`, `docs/DONE.md` by keeping both features.
+Expected: all pass, `verify: OK`, `verify:services: OK`, clean status after the commit.
+Resolve doc conflicts by keeping both features.
 
 - [ ] **Step 4: Commit**
 
 ```bash
 git add BACKLOG.md docs/DONE.md docs/superpowers/specs/2026-12-13-services-directory-design.md docs/superpowers/plans/2026-12-13-services-directory.md
-git commit -m "docs: close BL-7 in the done log"
+git commit -m "docs: close BL-7 and schedule automatic channel checks"
 ```
 
 - [ ] **Step 5: Merge and clean up (after the user accepts)**
@@ -1121,24 +1344,23 @@ git branch -d feature/bl7-services-directory
   already run, baseline 195 tests pass, `verify: OK`).
 - **Branch:** `feature/bl7-services-directory`.
 - **Start with:** Task 1; run `git merge main` first if `main` moved (BL-5/BL-6 are active
-  in parallel worktrees and touch the same doc files).
+  and touch the same doc files).
 - **Commands:** `node --test tests/<file>.test.mjs` per task; `npm test`;
-  `npm run verify`; `npm run verify:services` (exists after Task 6);
+  `npm run verify`; `npm run verify:services` (after Task 6);
   `node scripts/build-services.mjs --check`.
 - **Expected output:** `npm test` all pass; `verify: OK`; `verify:services: OK (...)`.
-- **Before Task 8:** copy the git-ignored inputs from the main checkout:
-  `.cache\channels-raw.json` and `results\` (exact PowerShell in Task 8, Step 1). Without
-  them mining sees nothing.
-- **Open gates:** Task 8, Step 3 — the user must label the 40-row sample before any
-  `verified` verdict or precision number is written. Task 3 seed entries are `verified` as
-  described in the spec; the user may veto a row.
-- **Files touched:** `start.mjs`, `data/services.json`, `SERVICES.md`, `README.md`,
-  `package.json`, `scripts/services-signals.mjs`, `scripts/find-services.mjs`,
-  `scripts/enrich-services.mjs`, `scripts/services-registry.mjs`,
-  `scripts/build-services.mjs`, `scripts/verify-services.mjs`,
+- **Before Task 9:** copy `.cache\channels-raw.json` and `results\` from the main checkout
+  (Task 9, Step 1). Without them mining sees nothing.
+- **Open gates:** Task 9, Step 3 — the user labels the 40-row sample before any `verified`
+  verdict or precision number. Task 3 seed entries are `verified`; the user may veto a row.
+- **Files touched:** `start.mjs`, `.gitignore`, `package.json`, `data/services.json`,
+  `SERVICES.md`, `README.md`, `scripts/services-signals.mjs`, `scripts/find-services.mjs`,
+  `scripts/check-services.mjs`, `scripts/mark-service.mjs`, `scripts/service-gate.mjs`,
+  `scripts/services-registry.mjs`, `scripts/build-services.mjs`, `scripts/verify-services.mjs`,
   `docs/manuals/services-directory.md`, `evidence/README.md`,
   `evidence/services-sample.json`, `evidence/services-mining.md`, `BACKLOG.md`,
   `docs/DONE.md`, `tests/services-signals.test.mjs`, `tests/channel-meta.test.mjs`,
   `tests/services-registry.test.mjs`, `tests/find-services.test.mjs`,
-  `tests/enrich-services.test.mjs`, `tests/services-docs.test.mjs`,
+  `tests/check-services.test.mjs`, `tests/service-gate.test.mjs`,
+  `tests/services-docs.test.mjs`, `tests/batch-list.test.mjs`,
   `tests/fixtures/channel-dump.md`, `tests/fixtures/preview-bio-no-pin.html`.
