@@ -120,3 +120,13 @@ test('markService --ok sets both dates; --dead requires a reason', () => {
   assert.equal(dead.entry.statusReason, 'домен продан');
   assert.throws(() => markService(registry(), 'h-careers', { verdict: 'dead' }), /reason/);
 });
+
+test('a long page description is trimmed to the 200-char what limit', async () => {
+  const long = 'Вакансии и стажировки для продактов, '.repeat(10);
+  const { registry: out } = await checkServices({
+    registry: registry(entry({ name: '', what: '' })),
+    now: day(13),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://h.careers/', html: `<title>H</title><meta name="description" content="${long}">` }),
+  });
+  assert.ok(out.services[0].what.length <= 200, String(out.services[0].what.length));
+});

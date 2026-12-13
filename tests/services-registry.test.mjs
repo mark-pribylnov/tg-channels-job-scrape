@@ -23,15 +23,19 @@ test('validateRegistry rejects duplicate ids and unknown categories', () => {
 });
 
 test('validateRegistry requires what, sources and checked on verified entries', () => {
+  // data/services.json gains mined candidates in Task 9; these rules apply to a
+  // verified entry, so pick one instead of assuming services[0].
+  const verified = () => seed.services.find((s) => s.status === 'verified');
   const bad = structuredClone(seed);
-  bad.services[0].what = '';
+  bad.services.find((s) => s.status === 'verified').what = '';
   assert.match(validateRegistry(bad).join('\n'), /what/);
   const noSource = structuredClone(seed);
-  noSource.services[0].sources = [];
+  noSource.services.find((s) => s.status === 'verified').sources = [];
   assert.match(validateRegistry(noSource).join('\n'), /source/);
   const noDate = structuredClone(seed);
-  noDate.services[0].checked = '';
+  noDate.services.find((s) => s.status === 'verified').checked = '';
   assert.match(validateRegistry(noDate).join('\n'), /checked/);
+  assert.ok(verified());
 });
 
 test('autoChecked is empty or a date', () => {

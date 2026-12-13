@@ -83,3 +83,25 @@ test('parseResultDump reads card ids, links and the full text', async () => {
   assert.deepEqual(dump.posts[0].links, ['https://h.careers', 'https://h.careers/for-business']);
   assert.match(dump.posts[1].text, /резюме/i);
 });
+
+test('a link to one vacancy or an application is not a service', () => {
+  for (const url of [
+    'https://apply.workable.com/3-oaks-gaming/j/442933332A',
+    'https://jobs.ashbyhq.com/openai/12345678-abcd',
+    'https://career.habr.com/vacancies/1000123456',
+    'https://aicodejobs.com/jobs/front-end-developer-3665568069',
+  ]) assert.equal(isExcludedServiceUrl(url), true, url);
+  assert.equal(isExcludedServiceUrl('https://career.habr.com/'), false);
+  assert.equal(isExcludedServiceUrl('https://dou.ua/'), false);
+});
+
+test('deep career, job and blog pages are not services', () => {
+  for (const url of [
+    'https://artworkout.app/career/qa-engineer-manual-automation',
+    'https://azurgames.com/ru/jobs/senior-ui-ux-designer',
+    'https://animatedjobs.com/job/2607670-junior-animation',
+    'https://blog.n8n.io/series-c',
+  ]) assert.equal(isExcludedServiceUrl(url), true, url);
+  assert.equal(isExcludedServiceUrl('https://jobs.dou.ua/'), false);
+  assert.equal(isExcludedServiceUrl('https://h.careers/for-business'), false);
+});

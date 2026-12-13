@@ -12,7 +12,19 @@ export const EXCLUDED_HOSTS = [
   'clck.ru', 'bit.ly', 'goo.gl', 'tinyurl.com', 'cutt.ly', 'u.habr.com',
   'vk.com', 'instagram.com', 'youtube.com', 'youtu.be', 'facebook.com',
   'x.com', 'twitter.com', 'linkedin.com', 't.me', 'telegram.me', 'telegram.dog',
+  // applicant tracking systems: they host applications to one employer, not services
+  'apply.workable.com', 'jobs.lever.co', 'boards.greenhouse.io', 'job-boards.greenhouse.io',
+  'jobs.ashbyhq.com', 'hire.withgoogle.com', 'apply.homerun.co', 'jobs.smartrecruiters.com',
+  'recruitee.com', 'teamtailor.com',
 ];
+
+// A link to one vacancy or one application is not a service, the same rule the
+// spec states for hh.ru vacancy/employer links. Deep /career/, /job/ and /blog/
+// pages name one employer's opening or one article, not a service.
+const PER_VACANCY_RE = /\/(?:jobs?|careers?|vacanc(?:y|ies)|employment)\//i;
+const PER_JOB_ID_RE = /\/[^/]*\d{4,}[^/]*$/;
+const WORKABLE_JOB_RE = /\/j\/[A-Z0-9]{6,}$/i;
+const ARTICLE_RE = /\/(?:blog|news|article|articles|posts)\//i;
 
 const CATEGORY_RULES = [
   ['resume', /резюме|сопроводительн|(?<![\p{L}])cv(?![a-z])/iu],
@@ -50,6 +62,11 @@ export function isExcludedServiceUrl(url) {
   const parsed = new URL(normalized);
   const host = parsed.hostname;
   if (host === 'hh.ru') return /^\/(vacancy|employer)\b/i.test(parsed.pathname);
+  if (PER_VACANCY_RE.test(parsed.pathname)) return true;
+  if (PER_JOB_ID_RE.test(parsed.pathname)) return true;
+  if (WORKABLE_JOB_RE.test(parsed.pathname)) return true;
+  if (ARTICLE_RE.test(parsed.pathname)) return true;
+  if (/^(?:blog|news)\./i.test(host)) return true;
   return EXCLUDED_HOSTS.some((excluded) => host === excluded || host.endsWith(`.${excluded}`));
 }
 

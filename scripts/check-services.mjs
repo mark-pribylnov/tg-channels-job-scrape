@@ -37,14 +37,17 @@ function pageText(html, pattern) {
 function inspectHtml(kind, html) {
   const title = pageText(html, /<title[^>]*>([\s\S]*?)<\/title>/i);
   const description = pageText(html, /<meta\s+name="description"\s+content="([^"]*)"/i);
-  if (!title) return { ok: false, title, description, reason: 'страница открылась, но заголовок пустой' };
+  // what is one sentence capped at 200 chars (validateRegistry); a long meta
+  // description must not fail the whole registry after a successful check.
+  const what = description.length > 200 ? `${description.slice(0, 199)}…` : description;
+  if (!title) return { ok: false, title, description: what, reason: 'страница открылась, но заголовок пустой' };
   if (kind === 'bot' && TELEGRAM_CONTACT_RE.test(title)) {
-    return { ok: false, title, description, reason: 'страница бота выглядит как общая заглушка Telegram: Contact @' };
+    return { ok: false, title, description: what, reason: 'страница бота выглядит как общая заглушка Telegram: Contact @' };
   }
   if (kind !== 'bot' && SOFT_404_RE.test(title)) {
-    return { ok: false, title, description, reason: `страница открылась, но похожа на 404 или заглушку: «${title}»` };
+    return { ok: false, title, description: what, reason: `страница открылась, но похожа на 404 или заглушку: «${title}»` };
   }
-  return { ok: true, title, description };
+  return { ok: true, title, description: what };
 }
 
 export async function checkServices({

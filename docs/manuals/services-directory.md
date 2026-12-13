@@ -16,6 +16,10 @@ Telegram-боты. Источник истины — `data/services.json`; `SERV
 - сокращённые ссылки (`clck.ru`, `bit.ly`, `goo.gl`, `tinyurl.com`, `cutt.ly`, `u.habr.com`):
   они не раскрываются здесь, раскрытием займётся отдельная задача BL-6;
 - ссылки на вакансии и работодателей `hh.ru` (`/vacancy/…`, `/employer/…`);
+- ссылки на одну вакансию или отклик на неё: глубокие страницы `/jobs/…`, `/career(s)/…`,
+  `/vacancies/…`, `/j/<код>` и домены систем отбора вроде `apply.workable.com`,
+  `jobs.ashbyhq.com`, `boards.greenhouse.io` — это не сервис, а одна вакансия;
+- статьи и новости: путь `/blog/…`, `/news/…`, `/article/…` и хосты `blog.*`, `news.*`;
 - соцпрофили (`vk.com`, `instagram.com`, `youtube.com`, `facebook.com`, `x.com`,
   `twitter.com`, `linkedin.com`);
 - собственный канал (`t.me/<канал>`), папки и приглашения Telegram;
