@@ -36,6 +36,13 @@ already cost a real session on 2026-12-13.
 6. **The login code usually arrives inside Telegram**, in the service chat «Telegram», not
    by SMS — and SMS from Telegram to some numbers (e.g. `+375`) is simply blocked. The
    prompt names the delivery type and accepts `resend` to ask for another channel.
+7. **The service chat also holds *web* login codes for my.telegram.org**, with the wording
+   «Web login code … log in on my.telegram.org». Seeing one there proves the account and
+   the chat work, but it is **not** the code for `node start.mjs --login`: the client code
+   is a separate message, arrives at the moment of the request, and can land in the service
+   chat of a *different* signed-in device (e.g. Telegram Desktop). A refused `resend`
+   («The login code cannot be resent») means Telegram offered no alternative channel for
+   that request; wait a minute and start `--login` again instead of asking for a resend.
 
 ## Commands
 
