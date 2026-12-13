@@ -19,6 +19,16 @@ state: **358 links**, 4 non-job (`service`) channels kept with an explicit `keep
 list files (`evidence/channels-drop-candidates.*`) were deleted after closure;
 `scripts/generate-drop-list.mjs` can rebuild them on demand (pre-filling the `keep` verdicts from
 `kept-channels.json`), and they are git-ignored.
+
+**Post-closure tgstat import (2026-12-13):** 14 channels from
+`https://tgstat.ru/tag/it-vacancies` were added to their roles (`general-it` 3, `backend` 2,
+`devops` 1, `qa` 1, `business-analysis` 1, `product` 2, `onec-bitrix` 2, `other` 2). The scan
+matched 82 already-listed channels (65 gained the source, 17 already had it) and found 14 new
+ones; the 2 education channels (`@frontendInterview`, `@it_sobes`) were already on the denylist,
+so `removed-channels.json` still holds **171** entries. `@WebWorkerr` is no longer on the tag
+page but stays in `general-it` by user decision. Current totals: **372 links**, **97** channels
+with the tgstat source, 5 non-job channels with a `keep` verdict. The live check's three
+transient `BROKEN` rows were rechecked OK; the false-positive investigation is BL-8.
 **Added:** 2026-12-12
 **Motivation:** `channels.json` contains channels that never post vacancies. They got in because the
 harvest took every `t.me` link from a source page wholesale, and nothing later checked what the

@@ -1,7 +1,7 @@
 # tgstat IT-vacancies tag import — design
 
 **Date:** 2026-12-13
-**Status:** proposed; the two drop entries are still subject to the human review gate.
+**Status:** approved; implemented 2026-12-13 (see "Outcome" at the end).
 **Worktree:** `C:\Users\marug\.local\share\opencode\worktree\9ed0e2\tgstat-it-vacancies`
 **Branch:** `feature/tgstat-it-vacancies`
 **Plan:** `docs/superpowers/plans/2026-12-13-tgstat-it-vacancies.md`
@@ -12,8 +12,8 @@
 |---|---|---|
 | Import through the existing extractor (approach A) | confirmed | — |
 | The 14 kept channels and their roles | proposed | the user may override any role |
-| Drop `@frontendInterview` | open | explicit user approval in plan Task 2 |
-| Drop `@it_sobes` | open | explicit user approval in plan Task 2 |
+| Drop `@frontendInterview` | approved 2026-12-13 | explicit user approval in plan Task 2 |
+| Drop `@it_sobes` | approved 2026-12-13 | explicit user approval in plan Task 2 |
 | `@puniapple_findjob` → `other` | proposed | the user may override |
 
 ## Intent
@@ -171,3 +171,20 @@ them and the empty `unclassified` group is removed.
 - Docs updated: classification manual (tgstat mapping), review manual (worked example),
   README §4, `evidence/README.md` counts/date, `docs/DONE.md` BL-1 note.
 - `node --test "tests/*.test.mjs"` passes.
+
+## Outcome (2026-12-13)
+
+- Decision 1's `a[href]` selector was too broad: canonical tgstat pages also link to the site's
+  own bots and channels in the footer, which the normalizer accepts as `t.me` links.
+  `anchorSelector(source)` now scopes canonical tgstat hosts to `a[href*="/channel/"]` and keeps
+  the `t.me` selectors for every other source.
+- The tag page yielded 98 usernames: 2 denylisted, 14 new, 82 already listed. Of the 82, 65
+  gained the source and 17 already had it.
+- `@WebWorkerr` was no longer on the tag page (its only source), but it is alive and the user
+  chose to keep it in `general-it`. Final totals: **372 links**, **97** channels with the tgstat
+  source, no `unclassified` group.
+- Both education drops were already on `evidence/removed-channels.json` from the earlier BL-1
+  review, so the denylist stays at **171** entries; nothing was appended.
+- The full live check marked `@devjobs`, `@DevZoneGD` and `@forgamedev` `BROKEN` transiently;
+  targeted rechecks and manual visits were `OK`, all 372 rows are `OK`, and the false-positive
+  investigation is BL-8.

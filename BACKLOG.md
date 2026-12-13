@@ -93,7 +93,9 @@ next run. The old `dead` group was silently acting as a denylist; deleting it re
 - `evidence/removed-channels.json` held **164 entries** at that point: 43 from the dead/stub/folder
   cleanup, 120 from the media/education/community review, and `@budujobs` (service, dropped the same
   day). Each has `kind`, `reason`, `removedAt`, and `replacedBy` where a successor exists. The
-  2026-12-13 BL-1 review round added 7 more entries; the file now holds **171**.
+  2026-12-13 BL-1 review round added 7 more entries; the file now holds **171**. The
+  2026-12-13 tgstat import added none: both education channels from that review
+  (`@frontendInterview`, `@it_sobes`) were already listed.
 - `mergePages(entries, pages, { denylist })` skips denylisted harvested links and strips
   denylisted channels (with their `sources`) from an existing list.
 - `extract-telegram-links.mjs` loads `evidence/removed-channels.json` by default (override with `--denylist FILE`)
@@ -131,9 +133,12 @@ Kept in BL-1 but needing post-level sorting (marked during the 2026-12-13 review
   studies).
 - `@habr_career` — vacancy digests/lists mixed with articles and case studies. The channel stays;
   only the job posts are wanted.
+- `@devjobs` — gamedev job posts mixed with news. The user confirmed the channel is live and
+  useful during the 2026-12-13 tgstat review (the batch check had marked it `BROKEN`).
+- `@DevZoneGD` — gamedev job posts mixed with news; same 2026-12-13 review and confirmation.
 
-For both: score each post, flag `is_job`, and expose an opt-in jobs-only view. Do **not** drop the
-channel and do not delete posts — the full text stays available.
+For all four: score each post, flag `is_job`, and expose an opt-in jobs-only view. Do **not** drop
+the channel and do not delete posts — the full text stays available.
 
 ### Goal
 
@@ -451,3 +456,54 @@ that does not exist.
 - `start.mjs:966`, `start.mjs:995` — only `og:title` is read from the channel page today.
 - `evidence/channels-by-role.json` — descriptions kept as classifier evidence; a ready source of
   candidate services for the first pass.
+
+## BL-8 — Live check false positives: batch `BROKEN` vs. transient Telegram `Contact` page
+
+**Status:** open
+**Added:** 2026-12-13
+
+### Motivation
+
+During the 2026-12-13 tgstat import, a full `check-channels.mjs` run marked `@devjobs`,
+`@DevZoneGD` and `@forgamedev` as `BROKEN` with reason `username does not exist`. All three are
+live job channels: the user visited them manually, and targeted rechecks
+(`node scripts/check-channels.mjs --url <url>`) immediately returned `OK` / `public` with
+`Telegram: View @…`. Telegram intermittently serves the generic `Telegram: Contact @<handle>`
+page to a busy checker; `check-channels.mjs` treats that page as proof that the username does
+not exist.
+
+This matters because BL-1 turns a `BROKEN` row into a proposed drop. A false positive can
+silently remove a good channel, and the user explicitly asked to pin the lesson: a batch
+`BROKEN` is a hypothesis, not a verdict. The immediate guard is documented in
+`docs/manuals/channel-review.md` and `channel-classification.md`; this item makes the checker
+itself trustworthy.
+
+### What to investigate
+
+- Reproduce the generic Contact response: batch vs. single request, concurrency, the 800 ms
+  delay, response headers, and how long the state lasts.
+- Find a second signal that separates a missing username from a transient/preview-limited
+  response: `og:title`/`og:description` present, a subscriber count in `tgme_page_extra`, the
+  action button, or `t.me/s/<handle>`.
+- Decide the detection rule: a larger retry budget with backoff, a second pass over all
+  `BROKEN` rows at the end of the batch, or a distinct reason such as
+  `unverified-contact` instead of `BROKEN`.
+- Add fixtures/tests for the `View`, transient `Contact` and genuinely missing pages so the
+  classification of a check result is pinned.
+
+### Required behavior until the checker is fixed
+
+- Never remove a pre-existing channel on one `BROKEN` row. Recheck with `--url`, open the
+  link, and present it to the user before removal (BL-1 human gate).
+- A newly imported channel may be dropped on a failed check, but only after a recheck, and the
+  reason is recorded in `removed-channels.json`.
+
+### Acceptance criteria
+
+- One generic Contact page is not enough to call a live channel dead; a second signal or a
+  delayed recheck decides.
+- Tests cover `View`, transient `Contact` and a missing username; the false-positive case is
+  one of them.
+- A full batch run reports rechecked failures separately, and the manuals say what to do.
+- If the `status`/`reason` vocabulary changes, `README.md`, `evidence/README.md` and the
+  usage/README contract tests are updated in the same change.
