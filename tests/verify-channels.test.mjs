@@ -132,3 +132,16 @@ test('an unread group must not be in channels.json, an unread invite not in remo
     /also in removed-channels\.json/,
   );
 });
+
+test('warns on an UNVERIFIED live check and rejects an unknown status', () => {
+  const unverified = verifyChannels(
+    fixture({ check: [{ url: LIVE, status: 'UNVERIFIED', reason: 'unverified-contact' }] }),
+  );
+  assert.deepEqual(unverified.errors, []);
+  assert.match(unverified.warnings.join('\n'), /UNVERIFIED/);
+
+  const unknown = verifyChannels(
+    fixture({ check: [{ url: LIVE, status: 'MAYBE', reason: 'x' }] }),
+  );
+  assert.match(unknown.errors.join('\n'), /unknown status MAYBE/);
+});
