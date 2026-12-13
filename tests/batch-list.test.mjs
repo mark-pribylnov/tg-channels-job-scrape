@@ -932,3 +932,9 @@ test('readme documents the install step and the closed-channel path', async () =
   assert.match(readme, /SetEnvironmentVariable/);
   assert.match(readme, /\$null/);
 });
+
+test('usage documents --no-service-check', () => {
+  assert.match(usage(), /--no-service-check/);
+  assert.equal(parseArgs(['workvc', '--no-service-check']).noServiceCheck, true);
+  assert.equal(parseArgs(['workvc']).noServiceCheck, false);
+});

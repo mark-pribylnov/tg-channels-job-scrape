@@ -30,6 +30,7 @@ import { classifyPost, jobCounts } from './scripts/job-filter.mjs';
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
+import { buildEndBanner, runGate, servicesRegistryExists } from './scripts/service-gate.mjs';
 
 const DEFAULT_DELAY = 800;
 const HEADERS = {
@@ -138,6 +139,7 @@ other.
   --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       начать заново, не продолжая с сохранённого места
+  --no-service-check  не проверять сервисы перед запуском и не печатать баннер
   --help        эта справка
 
 --job-flags и --jobs-only не выбрасывают посты: полный текст остаётся в файле.
@@ -354,6 +356,7 @@ function parseArgs(argv) {
     roles: [],
     jobFlags: false,
     jobsOnly: false,
+    noServiceCheck: false,
   };
   const positional = [];
 
@@ -369,6 +372,7 @@ function parseArgs(argv) {
     else if (a === '--join') out.join = true;
     else if (a === '--job-flags') out.jobFlags = true;
     else if (a === '--jobs-only') out.jobsOnly = true;
+    else if (a === '--no-service-check') out.noServiceCheck = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
@@ -1521,9 +1525,25 @@ async function main() {
   process.on('SIGINT', handleSignal);
   process.on('SIGTERM', handleSignal);
 
+  // The services gate: check what the scrape does not need, interrupt before
+  // the work starts if a human decision is overdue, repeat a short banner at
+  // the end. --no-service-check is for unattended runs.
+  let gate = { needsHuman: [], action: 'continue' };
+  if (!args.noServiceCheck && (await servicesRegistryExists())) {
+    gate = await runGate({});
+    if (gate.action === 'show') {
+      console.log(`Список: SERVICES-TO-CHECK.md`);
+      return;
+    }
+  }
+  const endBanner = () => {
+    if (gate.needsHuman.length) console.log(`\n${buildEndBanner(gate.needsHuman)}`);
+  };
+
   if (args.listPath) {
     const result = await runBatch({ ...args, notReadYet: unreadInvites() });
     process.exitCode = result.exitCode;
+    endBanner();
     return;
   }
 
@@ -1579,6 +1599,7 @@ async function main() {
       await api.disconnect().catch(() => {});
     }
   }
+  endBanner();
 }
 
 async function runSingle(args, { channel, ref, sourceDeps }) {
