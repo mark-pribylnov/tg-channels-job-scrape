@@ -658,7 +658,7 @@ test('channel review manual documents the keep/drop rule and the human gate', as
   assert.match(doc, /Оставить.*публикует вакансии/);
   assert.match(doc, /Удалить.*не публикует вакансии никогда/);
   assert.match(doc, /эвристики по превью/);
-  assert.match(doc, /Каждого кандидата нужно подтвердить, прочитав последние посты/);
+  assert.match(doc, /Кандидата нельзя подтвердить, не прочитав его последние посты/);
   assert.match(doc, /Решение принимает человек/);
   assert.match(doc, /kept-channels\.json/);
   assert.match(doc, /removed-channels\.json/);
