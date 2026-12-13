@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parsePosts } from '../start.mjs';
-import { canonicalUrl, extractJobPage, selectVacancyLinks } from '../scripts/post-links.mjs';
+import { canonicalUrl, expandPostLinks, extractJobPage, followPostLinks, selectVacancyLinks } from '../scripts/post-links.mjs';
 
 const preview = () => readFile(new URL('./fixtures/hcareers_jobs.html', import.meta.url), 'utf8');
 
@@ -106,4 +108,88 @@ test('a description longer than the cap is cut once with a marker', () => {
   assert.equal(page.truncated, true);
   assert.equal(page.text.startsWith('а'.repeat(100)), true);
   assert.match(page.text, /\[…обрезано: показаны первые 20000 символов\]$/);
+});
+
+const jobHtml = '<html><body><script type="application/ld+json">{"@type":"JobPosting","title":"Dev","description":"Body"}</script></body></html>';
+
+function postWith(urls) {
+  return { text: 'Ищем разработчика', links: urls, linkTexts: {} };
+}
+
+test('the first run downloads and the second run is served from cache', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-cache-'));
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    calls++;
+    return { ok: true, status: 200, url, headers: new Map([['content-type', 'text/html; charset=utf-8']]), text: async () => jobHtml };
+  };
+  const post = postWith(['https://hh.ru/vacancy/1']);
+
+  const first = await followPostLinks(post, { cacheDir, fetchImpl });
+  assert.equal(first.fetched, 1);
+  assert.equal(first.cached, 0);
+  assert.equal(first.links[0].title, 'Dev');
+
+  const second = await followPostLinks(post, { cacheDir, fetchImpl });
+  assert.equal(calls, 1);
+  assert.equal(second.cached, 1);
+  assert.equal(second.fetched, 0);
+});
+
+test('a cached failure is reported again without a retry', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-fail-cache-'));
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    calls++;
+    return { ok: false, status: 404, url, headers: new Map(), text: async () => '' };
+  };
+  const post = postWith(['https://hh.ru/vacancy/404']);
+  const first = await followPostLinks(post, { cacheDir, fetchImpl });
+  const second = await followPostLinks(post, { cacheDir, fetchImpl });
+  assert.equal(first.failed, 1);
+  assert.equal(second.failed, 1);
+  assert.equal(second.links[0].reason, 'HTTP 404');
+  assert.equal(calls, 1);
+});
+
+test('--links-fresh bypasses the cache', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-fresh-'));
+  let calls = 0;
+  const fetchImpl = async (url) => {
+    calls++;
+    return { ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml };
+  };
+  const post = postWith(['https://hh.ru/vacancy/1']);
+  await followPostLinks(post, { cacheDir, fetchImpl });
+  await followPostLinks(post, { cacheDir, fetchImpl, fresh: true });
+  assert.equal(calls, 2);
+});
+
+test('a failed link is reported with a reason and does not stop the others', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-fail-'));
+  const fetchImpl = async (url) => {
+    if (url.endsWith('/2')) return { ok: false, status: 403, url, headers: new Map(), text: async () => '' };
+    return { ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml };
+  };
+  const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1', 'https://hh.ru/vacancy/2']), { cacheDir, fetchImpl });
+  assert.equal(result.failed, 1);
+  assert.equal(result.links[1].ok, false);
+  assert.equal(result.links[1].reason, 'HTTP 403');
+  assert.equal(result.links[0].ok, true);
+});
+
+test('a non-HTML response is recorded, not extracted', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-pdf-'));
+  const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'application/pdf']]), text: async () => 'pdf' });
+  const result = await followPostLinks(postWith(['https://hh.ru/vacancy/1']), { cacheDir, fetchImpl });
+  assert.equal(result.links[0].ok, false);
+  assert.equal(result.links[0].reason, 'не HTML: application/pdf');
+});
+
+test('expandPostLinks attaches linked pages and a channel summary', async () => {
+  const cacheDir = await mkdtemp(join(tmpdir(), 'links-expand-'));
+  const fetchImpl = async (url) => ({ ok: true, status: 200, url, headers: new Map([['content-type', 'text/html']]), text: async () => jobHtml });
+  const { posts, stats } = await expandPostLinks([postWith(['https://hh.ru/vacancy/1'])], { cacheDir, fetchImpl });
+  assert.equal(posts[0].linked.length, 1);
+  assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] });
 });

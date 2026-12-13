@@ -5,6 +5,10 @@
 // node:fs/promises only. Selection and extraction are pure functions; fetching
 // is isolated in followPostLinks / expandPostLinks.
 
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
 // ---------- HTML -> text helpers (shared with start.mjs) ----------
 
 export function decodeEntities(s) {
@@ -307,4 +311,199 @@ export function extractJobPage(html, { maxChars = MAX_TEXT_CHARS } = {}) {
   }
 
   return { title, company, location, text, truncated };
+}
+
+// ---------- fetching and cache ----------
+
+const SCRAPER_UA =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
+const FETCH_TIMEOUT_MS = 15000;
+const HTML_TYPES = new Set(['text/html', 'application/xhtml+xml']);
+const defaultSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function cachePath(cacheDir, canonical) {
+  return join(cacheDir, `${createHash('sha256').update(canonical).digest('hex')}.json`);
+}
+
+// A missing or unreadable entry is a cache miss: the page is fetched again.
+async function readCacheEntry(file) {
+  try {
+    return JSON.parse(await readFile(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function failureEntry(link, reason, { finalUrl = null, fetchedAt = new Date().toISOString(), cached = false } = {}) {
+  return {
+    url: link.url,
+    canonical: link.canonical,
+    anchor: link.anchor,
+    ok: false,
+    status: reason,
+    reason,
+    title: '',
+    company: '',
+    location: '',
+    text: '',
+    truncated: false,
+    finalUrl,
+    fetchedAt,
+    cached,
+  };
+}
+
+function timeoutReason(err) {
+  const name = String(err?.name ?? '');
+  if (name === 'TimeoutError' || name === 'AbortError') return 'сеть: timed out';
+  const message = String(err?.message ?? err ?? 'ошибка').replace(/\s+/g, ' ').trim();
+  return `сеть: ${name || message}`;
+}
+
+// One GET per link. Every outcome — page, HTTP error, non-HTML, network error
+// — comes back as a value; a single bad link never rejects the run.
+async function fetchLink(link, { fetchImpl, maxChars }) {
+  let res;
+  try {
+    res = await fetchImpl(link.canonical, {
+      headers: { 'user-agent': SCRAPER_UA, 'accept-language': 'ru-RU' },
+      redirect: 'follow',
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+  } catch (err) {
+    return failureEntry(link, timeoutReason(err));
+  }
+
+  const finalUrl = res.url || link.canonical;
+  if (!res.ok) {
+    return failureEntry(link, `HTTP ${res.status}`, { finalUrl });
+  }
+
+  const type = String(res.headers?.get?.('content-type') ?? '').split(';')[0].trim().toLowerCase();
+  if (!HTML_TYPES.has(type)) {
+    return failureEntry(link, `не HTML: ${type || 'не указан'}`, { finalUrl });
+  }
+
+  let html;
+  try {
+    html = await res.text();
+  } catch (err) {
+    return failureEntry(link, timeoutReason(err), { finalUrl });
+  }
+
+  const page = extractJobPage(html, { maxChars });
+  return {
+    url: link.url,
+    canonical: link.canonical,
+    anchor: link.anchor,
+    ok: true,
+    status: 'ok',
+    reason: '',
+    title: page.title,
+    company: page.company,
+    location: page.location,
+    text: page.text,
+    truncated: page.truncated,
+    finalUrl,
+    fetchedAt: new Date().toISOString(),
+    cached: false,
+  };
+}
+
+export async function followPostLinks(post, options = {}) {
+  const {
+    cacheDir = join('.cache', 'post-links'),
+    fetchImpl = fetch,
+    delayMs = 0,
+    fresh = false,
+    maxChars = MAX_TEXT_CHARS,
+    sleep = defaultSleep,
+  } = options;
+
+  const { links } = selectVacancyLinks(post);
+  const out = [];
+  let fetched = 0;
+  let cached = 0;
+  let failed = 0;
+
+  try {
+    await mkdir(cacheDir, { recursive: true });
+  } catch (err) {
+    // The cache is an optimisation: with no directory the run still fetches.
+    console.error(`  кеш ссылок недоступен: ${err.code ?? err.message}`);
+  }
+
+  for (const link of links) {
+    const file = cachePath(cacheDir, link.canonical);
+
+    if (!fresh) {
+      const hit = await readCacheEntry(file);
+      if (hit) {
+        const entry = {
+          ...hit,
+          url: link.url,
+          canonical: link.canonical,
+          anchor: link.anchor,
+          cached: true,
+        };
+        cached++;
+        if (!entry.ok) failed++;
+        out.push(entry);
+        continue;
+      }
+    }
+
+    const entry = await fetchLink(link, { fetchImpl, maxChars });
+    fetched++;
+    if (!entry.ok) failed++;
+
+    try {
+      const { cached: _cached, ...stored } = entry;
+      await writeFile(file, JSON.stringify(stored), 'utf8');
+    } catch (err) {
+      // A read-only or full disk loses the cache entry, not the page.
+      console.error(`  кеш ссылок не записан: ${err.code ?? err.message}`);
+    }
+
+    out.push(entry);
+    if (delayMs > 0) await sleep(delayMs);
+  }
+
+  return { links: out, fetched, cached, failed };
+}
+
+export async function expandPostLinks(posts, options = {}) {
+  const stats = { selected: 0, fetched: 0, cached: 0, failed: 0, failures: [] };
+  const expanded = [];
+
+  for (const post of posts) {
+    const selection = selectVacancyLinks(post);
+    stats.selected += selection.links.length;
+
+    let result;
+    try {
+      result = await followPostLinks(post, options);
+    } catch (err) {
+      // A cache I/O error must not lose the channel: report it on the first
+      // selected link and let the rest of the run continue.
+      const reason = `кеш: ${err?.code ?? err?.message ?? 'ошибка'}`;
+      result = {
+        links: selection.links.slice(0, 1).map((link) => failureEntry(link, reason)),
+        fetched: 0,
+        cached: 0,
+        failed: selection.links.length ? 1 : 0,
+      };
+    }
+
+    stats.fetched += result.fetched;
+    stats.cached += result.cached;
+    stats.failed += result.failed;
+    for (const entry of result.links) {
+      if (!entry.ok) stats.failures.push({ url: entry.url, reason: entry.reason });
+    }
+
+    expanded.push({ ...post, linked: result.links });
+  }
+
+  return { posts: expanded, stats };
 }
