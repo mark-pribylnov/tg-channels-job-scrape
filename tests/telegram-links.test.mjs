@@ -307,3 +307,33 @@ test('denylist matches http and telegram.me aliases', () => {
   assert.deepEqual(result.entries[0].channels, []);
   assert.equal(result.skipped, 1);
 });
+
+test('maps tgstat channel cards to t.me links', () => {
+  const links = collectTelegramLinks([
+    'https://tgstat.ru/channel/@vakansii_it',
+    'https://tgstat.com/ru/channel/@JobBoardOtus',
+    'https://tgstat.ru/channel/@php_jobs/stat',
+  ]);
+  assert.deepEqual(links, [
+    'https://t.me/vakansii_it',
+    'https://t.me/JobBoardOtus',
+    'https://t.me/php_jobs',
+  ]);
+});
+
+test('skips tgstat cards without a username and non-canonical tgstat pages', () => {
+  const links = collectTelegramLinks([
+    'https://tgstat.ru/channel/K_KVBCc3-KAxN2Ni',
+    'https://tgstat.ru/tag/it-vacancies',
+    'https://by.tgstat.com/channel/%40jobsdevby',
+  ]);
+  assert.deepEqual(links, []);
+});
+
+test('dedupes a tgstat card with the same direct t.me link regardless of case', () => {
+  const links = collectTelegramLinks([
+    'https://tgstat.ru/channel/@JobBoardOtus',
+    'https://t.me/jobboardotus',
+  ]);
+  assert.deepEqual(links, ['https://t.me/JobBoardOtus']);
+});

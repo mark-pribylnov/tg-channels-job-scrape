@@ -2,6 +2,8 @@ const TME_DIRECT = /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/
 const TME_ANY = /https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/[^\s"'<>]+/i;
 const TME_SHARE = /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/share(?:[/?#]|$)/i;
 const TME_BARE = /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\/?$/i;
+const TGSTAT_CHANNEL =
+  /^https?:\/\/(?:www\.)?tgstat\.(?:ru|com)\/(?:[a-z]{2}\/)?channel\/@([A-Za-z0-9_]+)(?:[/?#].*)?$/i;
 
 function finish(url) {
   let cleaned = url.trim().replace(/[.,;]+$/, '');
@@ -26,6 +28,9 @@ export function normalizeTelegramHref(href) {
   } catch {
     // Not valid percent-encoding; fall through with the raw value.
   }
+  const tgstat = decoded.match(TGSTAT_CHANNEL);
+  if (tgstat) return `https://t.me/${tgstat[1]}`;
+
   const match = (decoded === raw ? raw : decoded).match(TME_ANY);
   return match ? finish(match[0]) : null;
 }

@@ -115,9 +115,7 @@ async function extractFromPage(browser, source) {
     await settle(page);
     const { hrefs, text } = await page.evaluate(() => ({
       hrefs: Array.from(
-        document.querySelectorAll(
-          'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]',
-        ),
+        document.querySelectorAll('a[href]'),
       ).map((anchor) => anchor.href),
       text: document.body ? document.body.innerText : '',
     }));
