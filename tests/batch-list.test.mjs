@@ -611,6 +611,7 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.doesNotMatch(readme, /поля `role`, `label` и `sources` игнорируются/);
   assert.match(readme, /evidence\/channels-by-role\.json/);
   assert.match(readme, /evidence\/channels_check\.json/);
+  assert.match(readme, /check-channels-core\.mjs/);
   assert.match(readme, /evidence\/channel-sources\.json/);
   assert.match(readme, /tgstat/);
   assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
@@ -624,6 +625,9 @@ test('evidence docs explain what each proof file is for', async () => {
   assert.match(doc, /channels-by-role\.json/);
   assert.match(doc, /channels-audit\.md/);
   assert.match(doc, /channels_check\.json/);
+  assert.match(doc, /UNVERIFIED/);
+  assert.match(doc, /unverified-contact/);
+  assert.match(doc, /t\.me\/s\//);
   assert.match(doc, /channel-sources\.json/);
   assert.match(doc, /channels-drop-candidates\.md/);
   assert.match(doc, /scripts\/generate-drop-list\.mjs/);
@@ -640,6 +644,9 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /scripts\/generate-drop-list\.mjs/);
   assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /dead/);
+  assert.match(doc, /UNVERIFIED/);
+  assert.match(doc, /t\.me\/s\//);
+  assert.match(doc, /--out/);
   assert.match(doc, /--role/);
   assert.match(doc, /tgstat/);
   assert.match(doc, /tgstat\.com\/ru/);
@@ -657,6 +664,7 @@ test('channel review manual documents the keep/drop rule and the human gate', as
   assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /tgstat/);
   assert.match(doc, /generic .*Contact/i);
+  assert.match(doc, /UNVERIFIED/);
 });
 
 test('resume-posting doc lists verified publishing places', async () => {

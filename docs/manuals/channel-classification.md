@@ -41,8 +41,12 @@ Useful options:
 - `check-channels.mjs`: `--limit N`, `--url URL`, `--out FILE`, `--concurrency N`, `--delay MS`.
   Defaults are one request at a time with an 800 ms pause, because Telegram
   serves an anti-scrape `Telegram: Contact @…` page under parallel load.
-  During feature work, check only what changed (`--url <url>` or `--limit N`); run the
-  full refresh before merging or releasing.
+  `--url` requires `--out`: the default destination is the shared
+  `evidence/channels_check.json`, and a single-row run must not overwrite it. A `--url`
+  that is not present in `channels.json` is an error and writes no file.
+  During feature work, check only what changed (`--url <url> --out <tmp>` or `--limit N`);
+  run the full refresh before merging or releasing. The Contact confirmation and the
+  end-of-batch recheck are automatic; there is no separate flag for them.
 - `classify-channels.mjs`: `--raw FILE`, `--check FILE`, `--out FILE`.
 - `fetch-channel-previews.mjs`: refreshes only missing entries in `.cache/channels-raw.json`.
 
@@ -135,16 +139,31 @@ support"; treat those roles as hypotheses.
 
 ## Dead links
 
-A public username is dead when `t.me/<handle>` shows the generic
-`Telegram: Contact @<handle>` page with no subscriber/member count.
+The live check reports one of three statuses:
 
-A single batch run can be wrong: Telegram sometimes serves that generic Contact page
-transiently to many requests, and `check-channels.mjs` then writes `BROKEN` with
-`username does not exist` for a live channel. Recheck a suspicious row with
-`node scripts/check-channels.mjs --url <url> --out <tmp>`, open the channel manually, and
-ask the user before removing a **pre-existing** link. Only a newly imported channel may be
-dropped on a failed check, and even then record the reason. The false-positive
-investigation is BL-8.
+- `OK` — the channel is alive: a View profile with a subscriber count (`public`), a View
+  profile without a visible count (`public (preview-limited)`), a Contact page confirmed by
+  the public preview or by a later recheck (`public (contact page, …)`), a private invite,
+  or a folder.
+- `BROKEN` — `username does not exist` or `invalid/expired invite link`.
+- `UNVERIFIED` — Telegram gave no usable answer: `unverified-contact`, `fetch failed: …`,
+  `http <status>` or `unexpected page`.
+
+A generic `Telegram: Contact @<handle>` page on `t.me/<handle>` is a hypothesis, not a
+verdict. The checker confirms it against the public post feed `t.me/s/<handle>`: a page
+with `tgme_channel_info` or a `… – Telegram` title (or a redirect back to a View profile)
+means the channel is alive, a Contact page means the handle is missing, and anything else
+is an error. After the batch the checker waits 5 s and rechecks every `BROKEN` and
+`UNVERIFIED` row once, 1 s apart, and stores the second verdict in the row's `recheck`
+field. There is no separate flag: the confirmation and the recheck are always on.
+
+A username is `BROKEN` only when the profile and the preview both showed Contact and the
+recheck agreed. A single batch run can still be wrong if both pages fail the same way, so
+a **pre-existing** link is removed only after a manual recheck
+(`node scripts/check-channels.mjs --url <url> --out <tmp>`), opening the channel and the
+user's approval (BL-1 gate). Only a newly imported channel may be dropped on a confirmed
+check, and even then record the reason. `UNVERIFIED` is never removed automatically:
+recheck it by hand and look at the channel. The false-positive investigation is BL-8.
 
 An invite link is **not** dead just because it exposes no channel name and no member
 count: since the MTProto reader landed, a `t.me/+…` / `t.me/joinchat/…` entry is read
@@ -154,11 +173,12 @@ member). An invite is dead only when Telegram answers `INVITE_HASH_EXPIRED` /
 истекла» for that one channel and continues. Remove it from `channels.json` only after
 a person confirms the link is gone; a group invite is not a channel and is refused.
 
-Dead links are **removed from `channels.json`**, not kept in a `dead` group. The
-raw live check stays in `evidence/channels_check.json` as proof. `classify-channels.mjs`
-still understands a `dead` group (it reads `BROKEN` rows from the check file), so
-if a refresh finds new broken links, remove those URLs from `channels.json`
-before running the classifier — otherwise it rebuilds the group.
+Dead links are **removed from `channels.json`**, not kept in a `dead` group. The raw live
+check stays in `evidence/channels_check.json` as proof. `classify-channels.mjs` reads only
+`BROKEN` rows from the check file, so `UNVERIFIED` is ignored there and never becomes a
+dead record; a `dead` group in `channels.json` is still understood. If a refresh finds new
+`BROKEN` links, remove those URLs from `channels.json` before running the classifier —
+otherwise it rebuilds the group.
 
 Caveat: the source harvest is indiscriminate, so a dead username that still appears
 on a source page can come back on the next `extract-telegram-links` run. That is
@@ -219,11 +239,13 @@ Group invites are refused, never joined, and are listed in
 
 1. Run `node scripts/fetch-channel-previews.mjs` to refresh `.cache/channels-raw.json`.
 2. Run `node scripts/check-channels.mjs` to refresh `evidence/channels_check.json`.
-3. Recheck every `BROKEN` row individually (`--url <url> --out <tmp>`) and open the
-   channel before removing it. Confirm new imports that stay broken; present pre-existing
-   `BROKEN` links to the user and wait for approval (BL-1 gate, BL-8 false positives).
-   Removed URLs go to `evidence/removed-channels.json` (reason + date) — dead links are
-   not kept in the list.
+3. Every `BROKEN` and `UNVERIFIED` row is rechecked automatically at the end of the batch;
+   the second verdict is in `recheck`. A confirmed `BROKEN` row still needs the human gate:
+   recheck it manually (`--url <url> --out <tmp>`), open the channel, and wait for approval
+   before removing a pre-existing link (BL-1, BL-8). New imports that stay `BROKEN` are
+   confirmed and recorded. `UNVERIFIED` rows are rechecked by hand and are never removed
+   automatically. Removed URLs go to `evidence/removed-channels.json` (reason + date) — dead
+   links are not kept in the list.
 4. Run `node scripts/classify-channels.mjs` to refresh `evidence/channels-by-role.json`.
 5. Run `node scripts/audit-channels.mjs` to refresh `evidence/channels-audit.md`.
 6. If new channels need a BL-1 review, run `node scripts/generate-drop-list.mjs` on demand; its
@@ -248,6 +270,7 @@ Group invites are refused, never joined, and are listed in
 | `evidence/channel-sources.json` | Previous source-grouped list for provenance |
 | `scripts/fetch-channel-previews.mjs` | Builds the preview cache |
 | `scripts/check-channels.mjs` | Writes `channels_check.json` |
+| `scripts/check-channels-core.mjs` | Page parsing and the Contact/recheck rule (pure, no network) |
 | `scripts/classify-channels.mjs` | Writes `channels-by-role.json` |
 | `scripts/audit-channels.mjs` | Writes `channels-audit.md` |
 | `scripts/generate-drop-list.mjs` | On-demand review list for the closed BL-1 pass (see `docs/DONE.md`); writes git-ignored `channels-drop-candidates.md` + `.json` |

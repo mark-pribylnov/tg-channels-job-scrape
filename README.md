@@ -689,13 +689,14 @@ node start.mjs --list channels.json --jobs-only
 | `evidence/README.md`                     | что доказывает каждый файл и как проверять                                                  |
 | `evidence/channels-by-role.json`         | роль, уверенность, evidence и sources каждого канала                                        |
 | `evidence/channels-audit.md`             | аудит полноты и live spot-check                                                             |
-| `evidence/channels_check.json`           | live-проверка всех ссылок (working/dead)                                                    |
+| `evidence/channels_check.json`           | live-проверка всех ссылок (`OK` / `BROKEN` / `UNVERIFIED`)                                  |
 | `evidence/channel-sources.json`          | старый список с разбивкой по источникам (справочник)                                        |
 | `docs/manuals/channel-classification.md` | методология, правила ролей и пересборка                                                     |
 | `docs/manuals/channel-review.md`         | как проверить канал и решить, оставить его или удалить                                      |
 | `docs/manuals/job-filter.md`             | правила «вакансия или нет», порог и пересборка оценки                                       |
 | `scripts/fetch-channel-previews.mjs`     | кэш публичных превью для классификатора                                                     |
 | `scripts/check-channels.mjs`             | live-проверка ссылок                                                                        |
+| `scripts/check-channels-core.mjs`        | правило проверки: страница канала, публичная лента последних постов, перепроверка           |
 | `scripts/job-filter.mjs`                 | детерминированная оценка каждого поста: вакансия или нет                                   |
 | `scripts/evaluate-job-filter.mjs`        | precision/recall правил на ручной выборке                                                   |
 | `evidence/job-posts-labeled.json`        | ручная разметка 166 постов из четырёх смешанных каналов                                    |

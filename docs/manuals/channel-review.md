@@ -38,7 +38,7 @@ is typed `community`, `qa_automation` `community`, `hcareers_jobs` `service`,
 | `.cache/channels-raw.json` | Cached previews; `messages` holds the last 20 posts, git-ignored. |
 | `evidence/channels-by-role.json` | `role`, `type`, `confidence`, quoted `evidence`, `sources` per channel. |
 | `channels.json` | Actual membership and per-channel `sources` provenance. |
-| `evidence/channels_check.json` | Last live link check: `OK` / `BROKEN` and the reason. |
+| `evidence/channels_check.json` | Last live link check: `OK` / `BROKEN` / `UNVERIFIED` and the reason. |
 
 Read the last several posts, not one. A job board can have a week of ads, and a media
 channel can quote a vacancy once. For invite-only links only the invite preview is
@@ -63,9 +63,11 @@ available; private scraping is tracked in BL-2.
    removed before that. A vetoed channel stays and the veto is recorded.
    A batch `BROKEN` / `username does not exist` can be a false positive: Telegram
    intermittently serves the generic `Telegram: Contact @…` page to a busy checker while
-   the channel itself is fine. Recheck with
-   `node scripts/check-channels.mjs --url <url> --out <tmp>` and open the link manually
-   before proposing a pre-existing channel for removal (BL-8).
+   the channel itself is fine. The checker confirms such a page against the public preview
+   `t.me/s/<handle>` and rechecks every `BROKEN` and `UNVERIFIED` row at the end of the
+   batch, so only a confirmed `BROKEN` is proposed. A person still opens the link and asks
+   the user before a pre-existing channel is dropped (BL-8). `UNVERIFIED` means Telegram
+   gave no clear answer: recheck it by hand; it is never a drop candidate.
 5. **Record the verdicts.**
    - Kept despite a non-job `type` → `evidence/kept-channels.json`
      (`url`, `type`, `verdict: "keep"`, `reason`, `reviewedAt`).
@@ -131,7 +133,7 @@ promise.
 | Dropping on `type` alone | The type is a preview heuristic; it misses community/service job channels. |
 | Dropping without reading posts | The rule is about what the channel publishes, not its description. |
 | Removing without the human gate | BL-1 requires explicit approval for every drop. |
-| Dropping on a batch `BROKEN` without rechecking | Telegram may serve the generic `Contact @…` page transiently; recheck with `--url`, open the channel, and ask the user (BL-8). |
+| Dropping on a batch `BROKEN` without a human check | The checker already confirms Contact against `t.me/s/<handle>` and rechecks every suspect, so a `BROKEN` row has a second signal; a person still opens the link and approves a pre-existing drop. `UNVERIFIED` is not a verdict — recheck it by hand (BL-8). |
 | Deleting the `removed-channels.json` entry later | The denylist is the only thing stopping a re-scan from re-adding the channel. |
 | Recording a `keep` only in the git-ignored review file | The review artifact is deleted after closure; use `kept-channels.json`. |
 | Editing the preview cache by hand | It is regenerated; fix the source list or the classifier instead. |

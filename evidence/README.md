@@ -97,17 +97,46 @@ node scripts/generate-drop-list.mjs
 
 - `url` и `checked_url`;
 - `http_status` и `final_url`;
-- `status` — `OK` или `BROKEN`;
-- `reason` — `public`, `private invite`, `folder`, `username does not exist`, `invalid/expired invite link` и т.п.;
+- `status` — `OK`, `BROKEN` или `UNVERIFIED`;
+- `reason` — почему получился такой статус;
 - `title` — что показала страница;
-- `extra` — подписчики/участники, если видны.
+- `extra` — подписчики/участники, если видны;
+- `contact_check` — только у ссылок, где первая страница профиля оказалась общей страницей
+  `Telegram: Contact @…`: `preview` (`alive` / `missing` / `error`) — что показала публичная
+  лента последних постов `t.me/s/<handle>`, `recheck` (`alive` / `missing` / `error` /
+  `null`) — что показала перепроверка в конце прогона;
+- `recheck` — у каждой перепроверенной строки: второй вердикт `{ status, reason }`.
 
-В текущем снимке: **365 OK** и **0 BROKEN** (2026-12-13, после удаления 7 инвайтов из
-`channels.json`). Пять `BROKEN` из общего прогона (`@devjobs`, `@DevZoneGD`, `@forgamedev`,
-`@GameDev_and_Tech_vacancy`, `@gamedev_unity_unreal_engine_jobs`) оказались ложными:
-Telegram на время отдал общую страницу `Telegram: Contact @…`; точечная перепроверка
-(`--url`) показала `OK`/`public` для всех пяти, строки заменены. Причина и закрепление
-поведения — BL-8 в `BACKLOG.md`.
+| `status` | `reason` | Что значит |
+| --- | --- | --- |
+| `OK` | `public` | страница канала с числом подписчиков |
+| `OK` | `public (preview-limited)` | страница канала без видимого числа |
+| `OK` | `public (contact page, preview confirms)` | профиль показал Contact, но публичная лента `t.me/s/<handle>` показала настоящий канал |
+| `OK` | `public (contact page, recheck confirms)` | профиль показал Contact во время прогона, а перепроверка позже — страницу канала |
+| `OK` | `private invite` | ссылка-приглашение в закрытый канал |
+| `OK` | `folder` | папка каналов |
+| `BROKEN` | `username does not exist` | имя свободно: и первый прогон, и перепроверка увидели Contact на профиле и в ленте |
+| `BROKEN` | `invalid/expired invite link` | ссылка-приглашение отозвана или истекла |
+| `UNVERIFIED` | `unverified-contact` | профиль — Contact, но лента и перепроверка не дали ясного ответа |
+| `UNVERIFIED` | `fetch failed: <сообщение>` | страница профиля не загрузилась после повторов |
+| `UNVERIFIED` | `http <статус>` | ответ не 2xx |
+| `UNVERIFIED` | `unexpected page` | итоговый адрес вне `t.me`/`telegram.me` (например, `telegram.org`) или публичная страница, которая не является ни страницей канала, ни Contact |
+
+`UNVERIFIED` — третий статус: Telegram не дал пригодного ответа. Для `npm run verify` это
+предупреждение (`channels_check.json: <url> is UNVERIFIED (<reason>) — recheck manually`),
+а не ошибка; `classify-channels.mjs` читает только `BROKEN`, поэтому `UNVERIFIED` не попадает
+в группу `dead`.
+
+В текущем снимке: **365 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-13, после удаления
+7 инвайтов из `channels.json`). Пять `BROKEN` из общего прогона (`@devjobs`, `@DevZoneGD`,
+`@forgamedev`, `@GameDev_and_Tech_vacancy`, `@gamedev_unity_unreal_engine_jobs`) оказались
+ложными: Telegram на время отдал общую страницу `Telegram: Contact @…`. Одна такая страница —
+не вердикт: проверяющий скрипт открывает как второй источник публичную ленту `t.me/s/<handle>`,
+а после прогона перепроверяет каждую строку `BROKEN` и `UNVERIFIED` (пауза 5 с перед началом,
+1 с между строками) и записывает второй вердикт в `recheck`. Ручная перепроверка одной ссылки —
+`node scripts/check-channels.mjs --url <url> --out <tmp>`; без `--out` скрипт откажется
+работать, чтобы не перезаписать общий `evidence/channels_check.json`. Причина и закрепление
+поведения — BL-8.
 
 Зачем нужен: это доказательство того, что канал живой или мёртвый. Именно поэтому оставлен JSON, а не CSV и не краткий отчёт: JSON содержит по одной записи на ссылку и позволяет проверить любую строку.
 
@@ -192,10 +221,10 @@ Telegram на время отдал общую страницу `Telegram: Conta
 Проверка живости:
 
 ```powershell
-node -e "const c=require('./evidence/channels_check.json'); console.log(c.length, c.filter(x=>x.status==='OK').length, c.filter(x=>x.status==='BROKEN').length)"
+node -e "const c=require('./evidence/channels_check.json'); console.log(c.length, c.filter(x=>x.status==='OK').length, c.filter(x=>x.status==='BROKEN').length, c.filter(x=>x.status==='UNVERIFIED').length)"
 ```
 
-Ожидаемо для этого снимка: `365 365 0`.
+Ожидаемо для этого снимка: `365 365 0 0`.
 
 Проверка ролей:
 
