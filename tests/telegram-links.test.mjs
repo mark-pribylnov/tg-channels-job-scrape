@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { collectTelegramLinks, extractMentionedLinks, mergePages } from '../scripts/telegram-links.mjs';
+import {
+  anchorSelector,
+  collectTelegramLinks,
+  extractMentionedLinks,
+  mergePages,
+} from '../scripts/telegram-links.mjs';
 
 test('collects t.me links and dedupes exact duplicates', () => {
   const links = collectTelegramLinks([
@@ -336,4 +341,23 @@ test('dedupes a tgstat card with the same direct t.me link regardless of case', 
     'https://t.me/jobboardotus',
   ]);
   assert.deepEqual(links, ['https://t.me/JobBoardOtus']);
+});
+
+test('scopes tgstat sources to channel cards instead of the site footer', () => {
+  for (const source of [
+    'https://tgstat.ru/tag/it-vacancies',
+    'https://www.tgstat.ru/tag/it-vacancies',
+    'https://tgstat.com/ru/tag/it-vacancies',
+  ]) {
+    assert.equal(anchorSelector(source), 'a[href*="/channel/"]', source);
+  }
+});
+
+test('keeps the t.me selector for non-canonical tgstat and other sources', () => {
+  for (const source of [
+    'https://example.com/jobs',
+    'https://by.tgstat.com/channel/@jobsdevby',
+  ]) {
+    assert.match(anchorSelector(source), /a\[href\*="t\.me"\]/, source);
+  }
 });

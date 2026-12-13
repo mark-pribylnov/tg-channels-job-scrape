@@ -161,6 +161,24 @@ export function extractMentionedLinks(text) {
   return links;
 }
 
+/**
+ * CSS selector for the anchors worth reading on a source page.
+ *
+ * tgstat catalogue pages also link to the site's own bots and channels in the
+ * footer; those are `t.me` links, so the generic selector would import them.
+ * On a canonical tgstat page only channel cards (`/channel/@handle`) are data.
+ */
+export function anchorSelector(source) {
+  let host = '';
+  try {
+    host = new URL(String(source)).hostname;
+  } catch {
+    // Not a valid URL: use the generic selector and let the normalizer decide.
+  }
+  if (/^(?:www\.)?tgstat\.(?:ru|com)$/i.test(host)) return 'a[href*="/channel/"]';
+  return 'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]';
+}
+
 /** Same result as the browser-console snippet, plus alias/redirect handling and share-button removal. */
 export function collectTelegramLinks(hrefs) {
   const seen = new Set();
