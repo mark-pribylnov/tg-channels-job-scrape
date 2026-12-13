@@ -50,6 +50,7 @@ the reason; after two failed checks at least 24 h apart propose the channel in
 
 **Status:** open
 **Added:** 2026-12-13
+**Blocks:** BL-15 — the candidate review must not show dead or unusable bots to the human.
 
 ### Motivation
 
@@ -104,6 +105,7 @@ and the manual must be updated in the same change.
 
 **Status:** open
 **Added:** 2026-12-13
+**Blocks:** BL-15 — a silent or off-topic service must be filtered before the human sample.
 
 ### Motivation
 
@@ -141,6 +143,7 @@ fallback from BL-12 may read the description and decide.
 
 **Status:** open
 **Added:** 2026-12-13
+**Blocks:** BL-15 — courses and Ukrainian-only services must never reach the human sample.
 
 ### Motivation
 
@@ -178,8 +181,12 @@ education. The rules live in `scripts/services-signals.mjs` and are repeated in 
 
 ## BL-15 — Review the remaining service candidates in batches
 
-**Status:** open
+**Status:** open (blocked by BL-12, BL-13, BL-14)
 **Added:** 2026-12-13
+**Blocked by:** BL-12, BL-13, BL-14. They **must** be done first, not optionally: each removes
+candidates the human should never see (dead bots, silent or off-topic channels, courses and
+Ukrainian-only services). Reviewing the queue before them would spend the human's attention on
+rows the miner itself should have dropped.
 
 ### Motivation
 
@@ -196,7 +203,8 @@ person cannot tell whether the miner improved or just moved the noise.
 
 ### Scope
 
-Drain the queue in batches of 40, one batch per review session:
+Start only after BL-12, BL-13 and BL-14 have landed and the queue has been re-mined with their
+filters. Then drain the queue in batches of 40, one batch per review session:
 
 1. `node scripts/check-services.mjs --limit 40` — fill names and page descriptions.
 2. `node scripts/find-services.mjs --sample 40 --out evidence/services-sample-2.md` — the next
@@ -216,6 +224,8 @@ stays `candidate`; nothing is published without the human yes.
 
 ### Acceptance criteria
 
+- BL-12, BL-13 and BL-14 are done, and their filters are applied to the queue before the first
+  sample is taken.
 - Every batch has a committed sample file with the human verdicts, and the corresponding
   `evidence/services-sample*.json` with `useful` / `not-useful` labels.
 - Precision is measured on the current rule set and written to `evidence/services-mining.md`
