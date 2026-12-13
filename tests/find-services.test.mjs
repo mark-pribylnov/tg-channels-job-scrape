@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, readFile, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mergeCandidates } from '../scripts/find-services.mjs';
+
+const base = () => ({
+  version: 1,
+  categories: [{ id: 'boards', label: 'Доски' }, { id: 'other', label: 'Другое' }],
+  services: [{
+    id: 'h-careers', name: 'h.careers', kind: 'website', url: 'https://h.careers/',
+    category: 'boards', what: 'Доска', price: '', language: 'ru',
+    sources: [{ channel: 'hcareers_jobs', foundIn: 'bio', snippet: 'h.careers' }],
+    checked: '2026-12-13', autoChecked: '2026-12-13', status: 'verified', statusReason: null,
+  }],
+});
+const candidate = (overrides = {}) => ({
+  key: 'web:youngjunior.ru', kind: 'website', url: 'https://youngjunior.ru',
+  name: 'youngjunior.ru', category: 'boards',
+  sources: [{ channel: 'bigtechjobs', foundIn: 'bio', snippet: 'youngjunior.ru' }],
+  ...overrides,
+});
+
+test('mergeCandidates adds a candidate and keeps the registry immutable', () => {
+  const registry = base();
+  const before = structuredClone(registry);
+  const { registry: merged, added, updated } = mergeCandidates(registry, [candidate()]);
+  assert.deepEqual(registry, before);
+  assert.equal(added, 1);
+  assert.equal(updated, 0);
+  const entry = merged.services.find((s) => s.id === 'youngjunior-ru');
+  assert.equal(entry.status, 'candidate');
+  assert.equal(entry.checked, '');
+  assert.equal(entry.autoChecked, '');
+  assert.equal(merged.services.map((s) => s.id).join(), 'h-careers,youngjunior-ru');
+});
+
+test('mergeCandidates keeps verified dates and appends a new source only', () => {
+  const { registry, updated } = mergeCandidates(base(), [
+    candidate({ key: 'web:h.careers', url: 'https://h.careers', sources: [{ channel: 'habr_career', foundIn: 'post #9', snippet: 'h.careers' }] }),
+  ]);
+  const entry = registry.services.find((s) => s.id === 'h-careers');
+  assert.equal(updated, 1);
+  assert.equal(entry.status, 'verified');
+  assert.equal(entry.checked, '2026-12-13');
+  assert.equal(entry.autoChecked, '2026-12-13');
+  assert.equal(entry.what, 'Доска');
+  assert.deepEqual(entry.sources.map((s) => s.channel), ['hcareers_jobs', 'habr_career']);
+});
+
+test('mergeCandidates is idempotent and does not resurrect a rejected service', () => {
+  const first = mergeCandidates(base(), [candidate()]).registry;
+  assert.deepEqual(mergeCandidates(first, [candidate()]).registry, first);
+  const rejected = structuredClone(first);
+  rejected.services.find((s) => s.id === 'youngjunior-ru').status = 'rejected';
+  rejected.services.find((s) => s.id === 'youngjunior-ru').statusReason = 'реклама';
+  const again = mergeCandidates(rejected, [candidate()]).registry;
+  assert.equal(again.services.find((s) => s.id === 'youngjunior-ru').status, 'rejected');
+});
+
+test('the CLI writes the registry and --dry-run does not', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'find-services-'));
+  const channels = join(dir, 'raw.json');
+  await writeFile(channels, JSON.stringify({
+    'https://t.me/bigtechjobs': { ok: true, title: 'Jobs', description: 'Вакансии: https://youngjunior.ru/' },
+  }));
+  const registry = join(dir, 'services.json');
+  await writeFile(registry, JSON.stringify(base(), null, 2));
+  await mkdir(join(dir, 'results'), { recursive: true });
+  const script = new URL('../scripts/find-services.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  execFileSync(process.execPath, [script, '--channels', channels, '--results', join(dir, 'results'), '--registry', registry], { stdio: 'pipe' });
+  const written = JSON.parse(await readFile(registry, 'utf8'));
+  assert.ok(written.services.some((s) => s.id === 'youngjunior-ru'));
+  execFileSync(process.execPath, [script, '--channels', channels, '--results', join(dir, 'results'), '--registry', registry, '--dry-run'], { stdio: 'pipe' });
+  assert.deepEqual(JSON.parse(await readFile(registry, 'utf8')), written);
+});

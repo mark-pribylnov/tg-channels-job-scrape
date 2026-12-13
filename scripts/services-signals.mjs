@@ -69,8 +69,7 @@ export function serviceKey({ kind, url }) {
   }
   const normalized = normalizeServiceUrl(url);
   if (!normalized) throw new Error(`некорректная ссылка сервиса: ${url}`);
-  const parsed = new URL(normalized);
-  return `web:${parsed.hostname}${parsed.pathname}`;
+  return `web:${normalized.replace(/^https:\/\//, '')}`;
 }
 
 export function slugifyServiceId(key) {
@@ -130,7 +129,7 @@ export function extractCandidates({ channel, description = '', posts = [] }) {
     if (parsed.hostname === 't.me' && parsed.pathname.slice(1).toLowerCase() === own) return;
     const snippet = snippetAround(text, clean);
     upsert({
-      key: `web:${parsed.hostname}${parsed.pathname}`,
+      key: serviceKey({ kind: 'website', url: normalized }),
       kind: 'website',
       url: normalized,
       name: parsed.hostname,

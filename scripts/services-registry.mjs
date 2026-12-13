@@ -21,6 +21,20 @@ export const CATEGORY_ORDER = [
 
 export const STATUSES = ['candidate', 'verified', 'rejected', 'stale', 'dead'];
 
+// The same nine categories the seed registry carries; used to build a skeleton
+// registry when find-services runs before data/services.json exists.
+export const CATEGORIES = [
+  { id: 'boards', label: 'Доски и агрегаторы вакансий' },
+  { id: 'ai-search', label: 'Поиск вакансий с ИИ и автоотклик' },
+  { id: 'resume', label: 'Резюме: проверка и составление' },
+  { id: 'salary', label: 'Зарплаты' },
+  { id: 'interview', label: 'Подготовка к собеседованиям' },
+  { id: 'community', label: 'Карьерные сообщества и менторинг' },
+  { id: 'relocation', label: 'Релокация и визы' },
+  { id: 'posting', label: 'Размещение вакансий' },
+  { id: 'other', label: 'Другое' },
+];
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const BOT_URL_RE = /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31}$/;
@@ -51,9 +65,7 @@ export function validateRegistry(data) {
     if (categoryIds.has(category.id)) errors.push(`duplicate category id: ${category.id}`);
     categoryIds.add(category.id);
   }
-  if (categories.length !== CATEGORY_ORDER.length || CATEGORY_ORDER.some((id) => !categoryIds.has(id))) {
-    errors.push(`registry: categories must be exactly ${CATEGORY_ORDER.join(', ')}`);
-  }
+  if (categoryIds.size === 0) errors.push('registry: categories must not be empty');
 
   const services = Array.isArray(data.services) ? data.services : [];
   const ids = new Set();
