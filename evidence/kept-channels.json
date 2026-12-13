@@ -29,6 +29,13 @@
       "verdict": "keep",
       "reason": "Чистые вакансии и рефералки, без постороннего контента.",
       "reviewedAt": "2026-12-13"
+    },
+    {
+      "url": "https://t.me/product_work",
+      "type": "community",
+      "verdict": "keep",
+      "reason": "Публикует вакансии (tgstat import, BL-1 review).",
+      "reviewedAt": "2026-12-13"
     }
   ]
 }

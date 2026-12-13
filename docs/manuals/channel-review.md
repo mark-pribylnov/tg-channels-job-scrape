@@ -61,6 +61,11 @@ available; private scraping is tracked in BL-2.
 4. **Human review gate — required.** Present the full proposed drop list to the user:
    handle, `type`, `role`, reason, sample post. Wait for explicit approval. Nothing is
    removed before that. A vetoed channel stays and the veto is recorded.
+   A batch `BROKEN` / `username does not exist` can be a false positive: Telegram
+   intermittently serves the generic `Telegram: Contact @…` page to a busy checker while
+   the channel itself is fine. Recheck with
+   `node scripts/check-channels.mjs --url <url> --out <tmp>` and open the link manually
+   before proposing a pre-existing channel for removal (BL-8).
 5. **Record the verdicts.**
    - Kept despite a non-job `type` → `evidence/kept-channels.json`
      (`url`, `type`, `verdict: "keep"`, `reason`, `reviewedAt`).
@@ -102,6 +107,12 @@ New channels normally arrive through `scripts/extract-telegram-links.mjs`:
    and channels without a public `@username` cannot be scraped by `start.mjs` and are out
    of scope until BL-2.
 
+On 2026-12-13 `https://tgstat.ru/tag/it-vacancies` showed 111 «каналов и чатов»:
+99 channel cards (98 with a username, 1 without) and 12 chats. The extractor found the
+98 usernames, skipped the 2 denylisted education channels, and imported the remaining 96;
+the chat tab and the username-less card were ignored. Those counts are an example, not a
+promise.
+
 ## Worked examples
 
 - `@careerspace` — about half job posts, half career content → **keep (mixed)**, tracked
@@ -120,6 +131,7 @@ New channels normally arrive through `scripts/extract-telegram-links.mjs`:
 | Dropping on `type` alone | The type is a preview heuristic; it misses community/service job channels. |
 | Dropping without reading posts | The rule is about what the channel publishes, not its description. |
 | Removing without the human gate | BL-1 requires explicit approval for every drop. |
+| Dropping on a batch `BROKEN` without rechecking | Telegram may serve the generic `Contact @…` page transiently; recheck with `--url`, open the channel, and ask the user (BL-8). |
 | Deleting the `removed-channels.json` entry later | The denylist is the only thing stopping a re-scan from re-adding the channel. |
 | Recording a `keep` only in the git-ignored review file | The review artifact is deleted after closure; use `kept-channels.json`. |
 | Editing the preview cache by hand | It is regenerated; fix the source list or the classifier instead. |

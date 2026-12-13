@@ -587,6 +587,7 @@ test('readme and the example JSON tell a new user what to run', async () => {
   assert.match(readme, /evidence\/channels-by-role\.json/);
   assert.match(readme, /evidence\/channels_check\.json/);
   assert.match(readme, /evidence\/channel-sources\.json/);
+  assert.match(readme, /tgstat/);
   assert.doesNotMatch(readme, /channels\.example\.txt|channels\.txt/);
   assert.match(readme, /results\/workayte\//);
   assert.equal(gitExit(['check-ignore', '-q', 'channels.json']), 1);
@@ -615,6 +616,8 @@ test('classification methodology documents the rules and refresh commands', asyn
   assert.match(doc, /removed-channels\.json/);
   assert.match(doc, /dead/);
   assert.match(doc, /--role/);
+  assert.match(doc, /tgstat/);
+  assert.match(doc, /tgstat\.com\/ru/);
   assert.doesNotMatch(doc, /игнорирует `role`/);
 });
 
@@ -627,6 +630,8 @@ test('channel review manual documents the keep/drop rule and the human gate', as
   assert.match(doc, /Human review gate/);
   assert.match(doc, /kept-channels\.json/);
   assert.match(doc, /removed-channels\.json/);
+  assert.match(doc, /tgstat/);
+  assert.match(doc, /generic .*Contact/i);
 });
 
 test('resume-posting doc lists verified publishing places', async () => {

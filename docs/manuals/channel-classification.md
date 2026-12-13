@@ -138,6 +138,14 @@ support"; treat those roles as hypotheses.
 A public username is dead when `t.me/<handle>` shows the generic
 `Telegram: Contact @<handle>` page with no subscriber/member count.
 
+A single batch run can be wrong: Telegram sometimes serves that generic Contact page
+transiently to many requests, and `check-channels.mjs` then writes `BROKEN` with
+`username does not exist` for a live channel. Recheck a suspicious row with
+`node scripts/check-channels.mjs --url <url> --out <tmp>`, open the channel manually, and
+ask the user before removing a **pre-existing** link. Only a newly imported channel may be
+dropped on a failed check, and even then record the reason. The false-positive
+investigation is BL-8.
+
 An invite link is dead when it exposes no channel name and no member count and
 is listed as invalid/expired in `channels.json`.
 
@@ -176,6 +184,21 @@ New channels that cannot be matched to an existing role go into
 `role: unclassified` for later manual classification. The legacy
 `{ source, channels }` format is still supported.
 
+Catalogue pages such as `https://tgstat.ru/tag/it-vacancies` are supported: a card that
+links to `tgstat.ru/channel/@handle` or the `tgstat.com/ru/channel/@handle` mirror is
+normalized to `https://t.me/handle`. Cards without a public username (`/channel/K_…`),
+tag/channel pages themselves, and regional subdomains such as `by.tgstat.com` are
+ignored. A tgstat tag counter counts channels and chats together; only channel cards
+with a username become entries in `channels.json`. On canonical tgstat hosts the
+extractor reads only `a[href*="/channel/"]` and does not scan plain-text `t.me` mentions:
+the site footer also links to tgstat's own `t.me` bots and channels, and those are not
+vacancy sources.
+
+A selected page that yields **zero** links is skipped instead of merged: its `sources`
+arrays are left untouched and the command exits with code 1. A zero-link page is a failed
+harvest (anti-bot page, changed layout), not proof that the source became empty. Pages that
+still yield some links keep the normal last-source rule.
+
 ## Operational caveat
 
 `channels.json` no longer contains `dead` or `unknown` groups. It still has
@@ -188,9 +211,11 @@ keep invite-only channels out until BL-2 lands.
 
 1. Run `node scripts/fetch-channel-previews.mjs` to refresh `.cache/channels-raw.json`.
 2. Run `node scripts/check-channels.mjs` to refresh `evidence/channels_check.json`.
-3. Remove every `BROKEN` URL from `channels.json` and add it to
-   `evidence/removed-channels.json` (reason + date) —
-   dead links are not kept in the list.
+3. Recheck every `BROKEN` row individually (`--url <url> --out <tmp>`) and open the
+   channel before removing it. Confirm new imports that stay broken; present pre-existing
+   `BROKEN` links to the user and wait for approval (BL-1 gate, BL-8 false positives).
+   Removed URLs go to `evidence/removed-channels.json` (reason + date) — dead links are
+   not kept in the list.
 4. Run `node scripts/classify-channels.mjs` to refresh `evidence/channels-by-role.json`.
 5. Run `node scripts/audit-channels.mjs` to refresh `evidence/channels-audit.md`.
 6. If new channels need a BL-1 review, run `node scripts/generate-drop-list.mjs` on demand; its

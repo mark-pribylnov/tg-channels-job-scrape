@@ -1,7 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { collectTelegramLinks, extractMentionedLinks, mergePages } from '../scripts/telegram-links.mjs';
+import {
+  allowTextMentions,
+  anchorSelector,
+  collectTelegramLinks,
+  extractMentionedLinks,
+  mergePages,
+} from '../scripts/telegram-links.mjs';
 
 test('collects t.me links and dedupes exact duplicates', () => {
   const links = collectTelegramLinks([
@@ -189,6 +195,21 @@ test('role-grouped matching treats telegram.me and t.me as the same channel', ()
   ]);
 });
 
+test('a scanned page with zero links does not prune its channels', () => {
+  const entries = [
+    {
+      role: 'backend',
+      label: 'Backend',
+      channels: ['https://t.me/only_a'],
+      sources: { 'https://t.me/only_a': ['https://source-a'] },
+    },
+  ];
+  const result = mergePages(entries, [{ source: 'https://source-a', channels: [] }]);
+  assert.deepEqual(result.entries[0].channels, ['https://t.me/only_a']);
+  assert.deepEqual(result.entries[0].sources['https://t.me/only_a'], ['https://source-a']);
+  assert.equal(result.removed, 0);
+});
+
 test('role-grouped rerun keeps a channel with no recorded sources', () => {
   const entries = [
     {
@@ -306,4 +327,60 @@ test('denylist matches http and telegram.me aliases', () => {
   const result = mergePages(entries, pages, { denylist: ['https://t.me/dead_channel'] });
   assert.deepEqual(result.entries[0].channels, []);
   assert.equal(result.skipped, 1);
+});
+
+test('maps tgstat channel cards to t.me links', () => {
+  const links = collectTelegramLinks([
+    'https://tgstat.ru/channel/@vakansii_it',
+    'https://tgstat.com/ru/channel/@JobBoardOtus',
+    'https://tgstat.ru/channel/@php_jobs/stat',
+  ]);
+  assert.deepEqual(links, [
+    'https://t.me/vakansii_it',
+    'https://t.me/JobBoardOtus',
+    'https://t.me/php_jobs',
+  ]);
+});
+
+test('skips tgstat cards without a username and non-canonical tgstat pages', () => {
+  const links = collectTelegramLinks([
+    'https://tgstat.ru/channel/K_KVBCc3-KAxN2Ni',
+    'https://tgstat.ru/tag/it-vacancies',
+    'https://by.tgstat.com/channel/%40jobsdevby',
+  ]);
+  assert.deepEqual(links, []);
+});
+
+test('dedupes a tgstat card with the same direct t.me link regardless of case', () => {
+  const links = collectTelegramLinks([
+    'https://tgstat.ru/channel/@JobBoardOtus',
+    'https://t.me/jobboardotus',
+  ]);
+  assert.deepEqual(links, ['https://t.me/JobBoardOtus']);
+});
+
+test('scopes tgstat sources to channel cards instead of the site footer', () => {
+  for (const source of [
+    'https://tgstat.ru/tag/it-vacancies',
+    'https://www.tgstat.ru/tag/it-vacancies',
+    'https://tgstat.com/ru/tag/it-vacancies',
+  ]) {
+    assert.equal(anchorSelector(source), 'a[href*="/channel/"]', source);
+  }
+});
+
+test('does not scan plain-text mentions on canonical tgstat pages', () => {
+  assert.equal(allowTextMentions('https://tgstat.ru/tag/it-vacancies'), false);
+  assert.equal(allowTextMentions('https://tgstat.com/ru/tag/it-vacancies'), false);
+  assert.equal(allowTextMentions('https://example.com/jobs'), true);
+  assert.equal(allowTextMentions('https://by.tgstat.com/channel/@jobsdevby'), true);
+});
+
+test('keeps the t.me selector for non-canonical tgstat and other sources', () => {
+  for (const source of [
+    'https://example.com/jobs',
+    'https://by.tgstat.com/channel/@jobsdevby',
+  ]) {
+    assert.match(anchorSelector(source), /a\[href\*="t\.me"\]/, source);
+  }
 });

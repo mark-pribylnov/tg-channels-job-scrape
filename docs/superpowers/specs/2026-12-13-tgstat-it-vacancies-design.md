@@ -1,7 +1,7 @@
 # tgstat IT-vacancies tag import — design
 
 **Date:** 2026-12-13
-**Status:** proposed; the two drop entries are still subject to the human review gate.
+**Status:** approved; implemented 2026-12-13 (see "Outcome" at the end).
 **Worktree:** `C:\Users\marug\.local\share\opencode\worktree\9ed0e2\tgstat-it-vacancies`
 **Branch:** `feature/tgstat-it-vacancies`
 **Plan:** `docs/superpowers/plans/2026-12-13-tgstat-it-vacancies.md`
@@ -12,8 +12,8 @@
 |---|---|---|
 | Import through the existing extractor (approach A) | confirmed | — |
 | The 14 kept channels and their roles | proposed | the user may override any role |
-| Drop `@frontendInterview` | open | explicit user approval in plan Task 2 |
-| Drop `@it_sobes` | open | explicit user approval in plan Task 2 |
+| Drop `@frontendInterview` | approved 2026-12-13 | explicit user approval in plan Task 2 |
+| Drop `@it_sobes` | approved 2026-12-13 | explicit user approval in plan Task 2 |
 | `@puniapple_findjob` → `other` | proposed | the user may override |
 
 ## Intent
@@ -150,9 +150,10 @@ them and the empty `unclassified` group is removed.
 - **Card markup changes** (e.g. a new mirror domain). Mitigation: tests pin the two known
   forms; a zero-result run is a failure signal, not an empty import.
 - **Source pruning**: a scanned page that yields no links can remove channels whose only
-  source was that page. Only the tag URL is scanned here, and no channel lists it as its
-  only source yet, so the risk is nil for this import; the merge tests already cover the
-  last-source rule.
+  source was that page. The original "risk is nil" claim was wrong — 18 base channels
+  (including `@WebWorkerr`) already had the tag page as their only source. The extractor now
+  ignores zero-link pages and exits non-zero, so a failed tgstat scan cannot prune them; the
+  last-source rule still applies to pages that yield some links.
 - **Case differences** (`@JobBoardOtus`, `@ADina_1C`) must dedupe against existing
   `t.me` links; the dedupe key already lowercases.
 
@@ -171,3 +172,24 @@ them and the empty `unclassified` group is removed.
 - Docs updated: classification manual (tgstat mapping), review manual (worked example),
   README §4, `evidence/README.md` counts/date, `docs/DONE.md` BL-1 note.
 - `node --test "tests/*.test.mjs"` passes.
+
+## Outcome (2026-12-13)
+
+- Decision 1's `a[href]` selector was too broad: canonical tgstat pages also link to the site's
+  own bots and channels in the footer, which the normalizer accepts as `t.me` links.
+  `anchorSelector(source)` now scopes canonical tgstat hosts to `a[href*="/channel/"]` and keeps
+  the `t.me` selectors for every other source.
+- The tag page yielded 98 usernames: 2 denylisted, 14 new, 82 already listed. Of the 82, 65
+  gained the source and 17 already had it.
+- Plain-text `t.me` mentions are also suppressed on canonical tgstat hosts
+  (`allowTextMentions`), so the "cards only" guarantee holds for both anchors and body text.
+- A zero-link page is now skipped instead of merged: it cannot prune its channels. This
+  corrects the risk assessment above at 18 base + 14 new channels with this sole source.
+- `@WebWorkerr` was no longer on the tag page (its only source), but it is alive and the user
+  chose to keep it in `general-it`. Final totals: **372 links**, **97** channels with the tgstat
+  source, no `unclassified` group.
+- Both education drops were already on `evidence/removed-channels.json` from the earlier BL-1
+  review, so the denylist stays at **171** entries; nothing was appended.
+- The full live check marked `@devjobs`, `@DevZoneGD` and `@forgamedev` `BROKEN` transiently;
+  targeted rechecks and manual visits were `OK`, all 372 rows are `OK`, and the false-positive
+  investigation is BL-8.

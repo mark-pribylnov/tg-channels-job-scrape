@@ -99,6 +99,12 @@ export function verifyChannels({
       if (!channel?.url) continue;
       if (byRoleUrls.has(channel.url)) errors.push(`channels-by-role.json: duplicate ${channel.url}`);
       byRoleUrls.add(channel.url);
+      const expectedRole = live.get(channel.url);
+      if (expectedRole && group.role && group.role !== expectedRole) {
+        errors.push(
+          `channels-by-role.json: ${channel.url} group ${group.role} does not match channels.json ${expectedRole}`,
+        );
+      }
     }
   }
   for (const url of live.keys()) if (!byRoleUrls.has(url)) errors.push(`channels-by-role.json: missing ${url}`);

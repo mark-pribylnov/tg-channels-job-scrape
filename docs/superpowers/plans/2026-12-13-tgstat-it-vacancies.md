@@ -111,7 +111,10 @@ In `scripts/extract-telegram-links.mjs`, replace the anchored selector
 'a[href*="t.me"], a[href*="telegram.me"], a[href*="telegram.dog"]'
 ```
 
-with `'a[href]'`. `collectTelegramLinks` already rejects everything that is not a supported link.
+with the source-aware `anchorSelector(source)` from `scripts/telegram-links.mjs`: canonical
+tgstat hosts read `a[href*="/channel/"]`, other sources keep the three `t.me` selectors.
+Do not use a bare `'a[href]'`: on tgstat it also imports the site's own footer bots
+(`@TGStat`, `@SearcheeBot`, …), which are not vacancy sources.
 
 - [ ] **Step 5: Run the tests and verify they pass**
 
