@@ -402,12 +402,15 @@ final-state line:
 ```
 **Post-closure tgstat import (2026-12-13):** 14 channels from
 `https://tgstat.ru/tag/it-vacancies` added to their roles; 82 existing channels gained the
-source; the 2 education channels (`@frontendInterview`, `@it_sobes`) were denylisted after
-review. Current totals: 372 links, 173 removed URLs.
+source; the 2 education channels (`@frontendInterview`, `@it_sobes`) were already denylisted.
+Current totals: 372 links, 171 removed URLs.
 ```
 
-In `BACKLOG.md` (BL-3 result), update "the file now holds **171**" to "**173** after the
-2026-12-13 tgstat import". Adjust both numbers if a drop was vetoed or a channel was dead.
+The denylist stays at **171** here: the import added none, because both education channels were
+already listed. The plan first expected 173; the live run showed 171, and the later Junior Level
+drop on the same day brought the file to 172. In the BL-3 section of `docs/DONE.md`, state the
+count that the file actually held at that point and call it a dated snapshot, not a promise:
+every later removal appends one entry, so the number changes by design.
 
 - [ ] **Step 7: Run the tests and commit**
 

@@ -27,9 +27,11 @@ list files (`evidence/channels-drop-candidates.*`) were deleted after closure;
 matched 82 already-listed channels (65 gained the source, 17 already had it) and found 14 new
 ones; the 2 education channels (`@frontendInterview`, `@it_sobes`) were already on the denylist,
 so `removed-channels.json` still holds **171** entries. `@WebWorkerr` is no longer on the tag
-page but stays in `general-it` by user decision. Current totals: **372 links**, **97** channels
-with the tgstat source, 5 non-job channels with a `keep` verdict. The live check's three
-transient `BROKEN` rows were rechecked OK; the false-positive investigation is BL-8.
+page but stays in `general-it` by user decision. Totals after that import: **372 links**, **97**
+channels with the tgstat source, 5 non-job channels with a `keep` verdict. The live check's three
+transient `BROKEN` rows were rechecked OK; the false-positive investigation is BL-8. The same
+day's Junior Level drop (BL-2) then left **365 links** and **172** removed URLs; the tgstat source
+stayed on **97** channels.
 **Motivation:** `channels.json` contains channels that never post vacancies. They got in because the
 harvest took every `t.me` link from a source page wholesale, and nothing later checked what the
 channel actually publishes. Example: `@exploitex` arrived from the dzen.ru block
@@ -427,3 +429,58 @@ no closed channel can be read.
 - BL-2 — the reader this blocks; plan Task 9 is the live proof.
 - `docs/manuals/local-setup.md` — the setup traps found while debugging this.
 - `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md` — Task 9.
+
+---
+
+## BL-3 — Denylist for removed channels so the harvest does not bring them back
+
+**Status:** done 2026-12-12; re-verified end to end 2026-12-13. Implemented as
+`evidence/removed-channels.json` plus denylist support in `scripts/telegram-links.mjs`.
+**Added:** 2026-12-12
+
+### Motivation
+
+The 31 dead links, the two unusable handles (`@DEJobs`, `@vmv31`) and the removed folder/redirect
+stubs were deleted from `channels.json`. But the harvest is indiscriminate: `extract-telegram-links`
+still sees those `t.me` links on the source pages and would add them again as `unclassified` on the
+next run. The old `dead` group had been silently acting as a denylist; deleting it removed that
+protection.
+
+### Plan
+
+- Keep a small separate file, e.g. `evidence/removed-channels.json` (or a `removed` array inside `channels.json`),
+  holding URLs and the reason/date they were removed.
+- Make `scripts/telegram-links.mjs` (`mergePages`) drop any harvested URL that is on the denylist
+  instead of appending it as `unclassified`.
+- Never auto-remove entries from the denylist; it is maintained manually, like the old `dead` group.
+- Record the 43 links removed in the BL-1 pass as the initial contents.
+
+### Result
+
+- `evidence/removed-channels.json` held **164 entries** at that point: 43 from the dead/stub/folder
+  cleanup, 120 from the media/education/community review, and `@budujobs` (service, dropped the same
+  day). Each has `kind`, `reason`, `removedAt`, and `replacedBy` where a successor exists. The
+  2026-12-13 BL-1 review round added 7 more entries; the 2026-12-13 tgstat import added none
+  (both education channels from that review, `@frontendInterview` and `@it_sobes`, were already
+  listed); the same day's Junior Level drop (BL-2) added one. The file held **172 entries** on
+  2026-12-13. The number is a snapshot, not a promise: every later removal appends one entry.
+- `mergePages(entries, pages, { denylist })` skips denylisted harvested links and strips
+  denylisted channels (with their `sources`) from an existing list.
+- `extract-telegram-links.mjs` loads `evidence/removed-channels.json` by default (override with `--denylist FILE`)
+  and prints how many links were filtered.
+- Documented in `README.md`, `docs/manuals/channel-classification.md` and `evidence/README.md`;
+  5 new tests cover skipping, stripping, alias matching, the file format, and the no-provenance
+  regression (`jobsdevby` used to be silently deleted because its `sources` array was empty).
+- **Re-verified end to end 2026-12-13:** a headless harvest of a fixture page with 7 `t.me` links
+  (3 denylisted, one written as a `telegram.me` alias and one an invite) filtered exactly 3; a
+  denylisted channel injected into a copy of `channels.json` was stripped together with its
+  `sources`; a new handle and a plain-text mention still landed in `unclassified`; no denylisted
+  URL survived in the output. `tests/telegram-links.test.mjs` passed 28/28.
+
+### Acceptance criteria
+
+- Re-running `extract-telegram-links` against the old sources does not re-add any denylisted URL.
+- The denylist survives a re-scan and is documented in `evidence/README.md` and
+  `docs/manuals/channel-classification.md`.
+- Tests cover "harvested link on the denylist is skipped".
+- `README.md`, `usage()` and the contract tests are updated if the user-visible list behavior changes.

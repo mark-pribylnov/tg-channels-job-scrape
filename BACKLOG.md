@@ -1,53 +1,9 @@
 # Backlog
 
-Open work only. Completed items are moved to `docs/DONE.md` and keep their `BL-*` ids; the open
-items below still reference them.
-
-## BL-3 — Denylist for removed channels so the harvest does not bring them back
-
-**Status:** done 2026-12-12 — implemented as `evidence/removed-channels.json` + denylist support in
-`scripts/telegram-links.mjs`
-**Added:** 2026-12-12
-
-### Motivation
-
-The 31 dead links, the two unusable handles (`@DEJobs`, `@vmv31`) and the removed folder/redirect
-stubs are now deleted from `channels.json`. But the harvest is indiscriminate: `extract-telegram-links`
-still sees those `t.me` links on the source pages and will add them again as `unclassified` on the
-next run. The old `dead` group was silently acting as a denylist; deleting it removed that protection.
-
-### Plan
-
-- Keep a small separate file, e.g. `evidence/removed-channels.json` (or a `removed` array inside `channels.json`),
-  holding URLs and the reason/date they were removed.
-- Make `scripts/telegram-links.mjs` (`mergePages`) drop any harvested URL that is on the denylist
-  instead of appending it as `unclassified`.
-- Never auto-remove entries from the denylist; it is maintained manually, like the old `dead` group.
-- Record the 43 links removed in the BL-1 pass as the initial contents.
-
-### Result
-
-- `evidence/removed-channels.json` held **164 entries** at that point: 43 from the dead/stub/folder
-  cleanup, 120 from the media/education/community review, and `@budujobs` (service, dropped the same
-  day). Each has `kind`, `reason`, `removedAt`, and `replacedBy` where a successor exists. The
-  2026-12-13 BL-1 review round added 7 more entries; the file now holds **171**. The
-  2026-12-13 tgstat import added none: both education channels from that review
-  (`@frontendInterview`, `@it_sobes`) were already listed.
-- `mergePages(entries, pages, { denylist })` skips denylisted harvested links and strips
-  denylisted channels (with their `sources`) from an existing list.
-- `extract-telegram-links.mjs` loads `evidence/removed-channels.json` by default (override with `--denylist FILE`)
-  and prints how many links were filtered.
-- Documented in `README.md`, `docs/manuals/channel-classification.md` and `evidence/README.md`;
-  5 new tests cover skipping, stripping, alias matching, the file format, and the no-provenance
-  regression (`jobsdevby` used to be silently deleted because its `sources` array was empty).
-
-### Acceptance criteria
-
-- Re-running `extract-telegram-links` against the old sources does not re-add any denylisted URL.
-- The denylist survives a re-scan and is documented in `evidence/README.md` and
-  `docs/manuals/channel-classification.md`.
-- Tests cover "harvested link on the denylist is skipped".
-- `README.md`, `usage()` and the contract tests are updated if the user-visible list behavior changes.
+Open work only. An item with `Status: done` does not belong here: when its acceptance criteria are
+met, move the whole item to `docs/DONE.md` in the same commit and keep its `BL-*` id — the open items
+below and the docs refer to finished work by that id. `tests/backlog.test.mjs` fails when a finished
+item is left behind, so this is checked, not remembered.
 
 ## BL-4 — Split job posts from other posts inside mixed channels
 

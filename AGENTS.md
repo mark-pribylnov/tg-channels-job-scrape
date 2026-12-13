@@ -23,6 +23,16 @@ Before you call a change done, update all of these that apply:
 A user who reads only `node start.mjs --help`, or only README §4, can run the new
 behavior without asking anyone. If that is not true, the docs are incomplete.
 
+### Backlog is open work only
+
+`BACKLOG.md` lists open items only; a `Status: done` entry must not be left there. When an item's
+acceptance criteria are met, move the whole item — motivation, plan, result and acceptance
+criteria — to `docs/DONE.md` in the same commit, and keep its `BL-*` id: open items and the
+manuals refer to finished work by that id. Update the numbers in the moved item to the current
+state instead of copying a stale count. `tests/backlog.test.mjs` fails the build when a finished
+item stays in the backlog or an open item is missing its `Status: open` line, so the move is
+checked, not remembered by the next session.
+
 ### Style
 
 - Write user-facing docs in Russian, in the existing README voice; keep an English term only
@@ -100,6 +110,8 @@ git branch -d feature/<name>
       explicitly gated rather than silently assumed.
 - [ ] Destructive data changes (channel drops, denylist entries) have explicit user
       approval; the procedure is in `docs/manuals/channel-review.md`.
+- [ ] Every finished backlog item has been moved to `docs/DONE.md` and removed from
+      `BACKLOG.md`; `tests/backlog.test.mjs` is green.
 - [ ] The branch is merged with current `main`, not a stale base.
 - [ ] `git status` is clean after the merge, and the worktree and branch are removed.
 
