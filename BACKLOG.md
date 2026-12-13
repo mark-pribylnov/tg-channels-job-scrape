@@ -175,3 +175,62 @@ education. The rules live in `scripts/services-signals.mjs` and are repeated in 
 
 - BL-7 — the review that produced the rules.
 - `docs/manuals/services-directory.md` — where the language rule is stated.
+
+## BL-15 — Review the remaining service candidates in batches
+
+**Status:** open
+**Added:** 2026-12-13
+
+### Motivation
+
+BL-7 shipped with the registry, `SERVICES.md`, the automatic check, the gate and the denylist,
+but only the first 40-row sample was reviewed. `data/services.json` still holds **246
+`candidate` entries** (213 websites, 33 bots; 134 found only in channel bios, 108 only in posts,
+4 in both). None of them is published, and a candidate is not a promise: 122 have the guessed
+category `other`, and none has a `what` or an `autoChecked` date after the last rebuild. They are
+a queue, and the queue needs the same one-time human yes the first 40 got.
+
+The precision measured so far — 6 of 40, 15% — belongs to the rules **before** the vacancy veto.
+The current rules have not been measured at all. Leaving 246 entries unlabelled means the next
+person cannot tell whether the miner improved or just moved the noise.
+
+### Scope
+
+Drain the queue in batches of 40, one batch per review session:
+
+1. `node scripts/check-services.mjs --limit 40` — fill names and page descriptions.
+2. `node scripts/find-services.mjs --sample 40 --out evidence/services-sample-2.md` — the next
+   batch. The sample is the first 40 `candidate` entries in `id` order, so reviewed and rejected
+   rows leave the front of the queue.
+3. For every non-bot link, fetch the page and write what it actually is next to the row (the
+   agent does this; the human does not open 40 links blind). For bots, read the `t.me` card, and
+   use BL-12 when it is empty.
+4. The human answers «полезно / нет» per row, in the file, with a comment.
+5. Useful rows become `verified` with a one-line `what`, `checked` and `autoChecked`; rejected
+   rows get `status: "rejected"` with the reason from the comment, and a host/bot entry in
+   `evidence/removed-services.json`.
+6. Rebuild `SERVICES.md` and update the precision numbers in `evidence/services-mining.md`.
+
+Repeat until the queue is empty or explicitly deferred. A batch that cannot be reviewed now
+stays `candidate`; nothing is published without the human yes.
+
+### Acceptance criteria
+
+- Every batch has a committed sample file with the human verdicts, and the corresponding
+  `evidence/services-sample*.json` with `useful` / `not-useful` labels.
+- Precision is measured on the current rule set and written to `evidence/services-mining.md`
+  together with the batch date and the in-sample limitation.
+- Approved rows are `verified` with `what`, `checked`, `autoChecked` and a source; `SERVICES.md`
+  is rebuilt and `npm run verify:services` is green.
+- Rejected rows never come back: `status: "rejected"` plus the host/bot in
+  `evidence/removed-services.json`.
+- The queue count in `README.md`/`evidence/` is updated; no stale "246" once the queue changes.
+- No network or human action is required for a candidate that has already been decided.
+
+### Related
+
+- BL-7 — the implementation this queue came from (`docs/DONE.md`).
+- BL-12 — the `/start` check for bots with an empty card.
+- BL-13 — the linked-channel check that may remove some candidates before the human sees them.
+- BL-14 — the language/education filter that should shrink the queue first.
+- `evidence/services-sample.md`, `evidence/services-mining.md` — the first batch and its numbers.
