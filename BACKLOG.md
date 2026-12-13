@@ -5,47 +5,6 @@ met, move the whole item to `docs/DONE.md` in the same commit and keep its `BL-*
 below and the docs refer to finished work by that id. `tests/backlog.test.mjs` fails when a finished
 item is left behind, so this is checked, not remembered.
 
-## BL-5 — Find places to POST a resume (channels, chats, bots), not read vacancies
-
-**Status:** open
-**Added:** 2026-12-12
-
-### Motivation
-
-This project is built around reading vacancies. The opposite use case matters too: publishing your
-CV where recruiters and companies look. It started with `POST-CV-HERE.md`, which currently lists
-`@digitalcv` and the GeekLink bot `@it_jobs_resumes_bot`. There is no systematic list yet, and the
-user explicitly wants to remember to build one — possibly its own project later.
-
-### Scope
-
-“Where can I put my CV” — channels, chats, bots and platforms that accept resumes from candidates.
-Not a vacancy feed, and not a place to scrape.
-
-### Plan
-
-1. Harvest candidates from the bios and link posts of known resume channels (`@digitalcv`,
-   `@geeklink_ru`), “ищу работу” hashtags, and referral/job communities.
-2. Verify each one: how to submit (DM / bot / form), price, moderation, whether recent resumes
-   actually appear, audience size, roles, language and region.
-3. Record verified entries in `POST-CV-HERE.md` with a checked date; flag or remove stale ones.
-4. Keep this list separate from `channels.json` — those channels are sources of vacancies, not
-   publishing targets.
-5. If the list outgrows the file, split it into a separate project/repo.
-
-### Acceptance criteria
-
-- Every entry states how to submit, price, moderation and a `checked` date.
-- Closed or dead entries are flagged or removed, never left silently.
-- `README.md` links `POST-CV-HERE.md`.
-- No vacancy scraping is added to this track; it stays a publishing directory.
-
-### Related
-
-- `POST-CV-HERE.md` — the starting list.
-- https://t.me/digitalcv/11 — submission rules for `@digitalcv`.
-- https://t.me/geeklink_ru/583 — GeekLink bot submission flow and pricing.
-
 ## BL-6 — Follow external links inside digest posts and fetch the vacancy text
 
 **Status:** open

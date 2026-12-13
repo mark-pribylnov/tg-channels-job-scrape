@@ -588,3 +588,71 @@ the source of truth; the flag only helps downstream sorting and filtering.
 - BL-1 review (2026-12-13) — `@careerspace` and `@habr_career` are the marked examples;
   `@careerspace` was the motivating case in the first review pass.
 - `start.mjs` — post parsing and the per-post Markdown output live here.
+
+---
+
+## BL-5 — Find places to POST a resume (channels, chats, bots), not read vacancies
+
+**Status:** done 2026-12-13. `POST-CV-HERE.md` now holds 11 checked places in five sections,
+9 candidates and one paused place (`@digitalcv`); `tests/post-cv.test.mjs` pins the fields.
+**Added:** 2026-12-12
+
+### Motivation
+
+This project is built around reading vacancies. The opposite use case matters too: publishing your
+CV where recruiters and companies look. It started with `POST-CV-HERE.md`, which listed
+`@digitalcv` and the GeekLink bot `@it_jobs_resumes_bot`. There was no systematic list, and the
+user explicitly wanted to remember to build one — possibly its own project later.
+
+### Scope
+
+“Where can I put my CV” — channels, chats, bots and platforms that accept resumes from candidates.
+Not a vacancy feed, and not a place to scrape.
+
+### Plan
+
+1. Harvest candidates from the bios and link posts of known resume channels (`@digitalcv`,
+   `@geeklink_ru`), “ищу работу” hashtags, and referral/job communities.
+2. Verify each one: how to submit (DM / bot / form), price, moderation, whether recent resumes
+   actually appear, audience size, roles, language and region.
+3. Record verified entries in `POST-CV-HERE.md` with a checked date; flag or remove stale ones.
+4. Keep this list separate from `channels.json` — those channels are sources of vacancies, not
+   publishing targets.
+5. If the list outgrows the file, split it into a separate project/repo.
+
+### Result
+
+The first pass produced 11 checked places: 3 channels (`@DevJobs_Resume`,
+`@GameDev_and_Tech_resume`, `@youritjob`), 0 chats (a group's posts are not visible in the public
+preview, so none could be proven), 3 bots (`@it_jobs_resumes_bot`, `@gamedevHR_bot`,
+`@MPdesigns_bot`), 3 platforms (hh.ru, Хабр Карьера, getmatch) and 2 services (Sofi, Runello).
+Nine places stay in **Кандидаты** as «не проверено» with the date of the attempt, and one place is
+**paused**.
+
+The checks that changed the list: `@digitalcv` moved to **Приостановленные** (last post 2026-02-10
+says the channel is on pause and no fresh resumes appeared after it); `@uiux_jobs` no longer offers
+resumes in its current bio («вакансии и аналитика»), so it moved to candidates;
+`@DevJobs_Resume` and `@GameDev_and_Tech_resume` were added as checked channels; the GeekLink
+pricing and moderation were recorded from `https://t.me/geeklink_ru/583` (100 ⭐ general/level,
+300 ⭐ niche, up to 24 h, stars refunded if rejected).
+
+`tests/post-cv.test.mjs` checks the text's structure, not the internet: every checked entry has the
+eight labelled lines and a `Проверено` date, every candidate says «не проверено», every paused
+entry states `Закрыто` and `Причина`, and the file still says these places do not go into
+`channels.json`.
+
+### Acceptance criteria
+
+- Every entry states how to submit, price, moderation and a `checked` date.
+- Closed or dead entries are flagged or removed, never left silently.
+- `README.md` links `POST-CV-HERE.md`.
+- No vacancy scraping is added to this track; it stays a publishing directory.
+
+### Related
+
+- `POST-CV-HERE.md` — the directory.
+- `tests/post-cv.test.mjs` — the structure contract.
+- `docs/superpowers/specs/2026-12-13-post-cv-here-design.md` and
+  `docs/superpowers/plans/2026-12-13-post-cv-here.md` — the design and the plan.
+- https://t.me/digitalcv/11 — submission rules for `@digitalcv` (paused).
+- https://t.me/geeklink_ru/583 — GeekLink bot submission flow and pricing.

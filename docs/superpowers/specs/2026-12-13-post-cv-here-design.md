@@ -13,8 +13,8 @@
 | Scope: every place with a real resume flow, not only Telegram | confirmed | user answer, 2026-12-13 |
 | Storage: hand-written Markdown with fixed fields + a contract test | confirmed | user answer, 2026-12-13 |
 | Test checks the text's structure, not the internet | confirmed | user asked what the test means, 2026-12-13 |
-| `@digitalcv` is paused (last post 2026-02-10 says the channel is on pause) | proposed | the user may keep it visible as a warning instead |
-| `@geeklink_ru` bot stays verified although the channel has not posted since 2026-03-10 | proposed | the user may mark it stale |
+| `@digitalcv` is paused (last post 2026-02-10 says the channel is on pause) | confirmed 2026-12-13 | default taken: kept visible under **Приостановленные** |
+| `@geeklink_ru` bot stays verified although the channel has not posted since 2026-03-10 | confirmed 2026-12-13 | default taken: the bot card works, the stale channel date is in the evidence line |
 | No CLI flag, no scraper, no `channels.json` change | confirmed | BL-5 acceptance |
 
 ## Intent
@@ -166,7 +166,8 @@ In one line: the test pins what the text promises, not what the internet current
 
 - Keep `@digitalcv` visible in **Приостановленные** as a caution, or drop it from the file
   entirely? Recommendation: keep it with the 2022 pause and the 2026-02-10 "relaunch" post, so a
-  reader does not try a dead channel.
+  reader does not try a dead channel. **Resolved 2026-12-13:** kept under **Приостановленные**.
 - Include AI services (Sofi, Runello) in this file or leave them to BL-7's `SERVICES.md`?
   Recommendation: include them under **Сервисы** because the user chose the broad scope, and state
   that they do not publish into a recruiter-visible catalog; BL-7 will own the full list.
+  **Resolved 2026-12-13:** included under **Сервисы**; BL-7 owns the full services list.

@@ -25,7 +25,7 @@ No scraper, no CLI flag, no `channels.json` change.
 |---|---|---|
 | Scope includes Telegram and platforms/services with a resume flow | confirmed | user answer, 2026-12-13 |
 | Markdown with fixed fields plus a structure test | confirmed | user answer, 2026-12-13 |
-| `@digitalcv` goes to **Приостановленные** | proposed | user may keep it as a warning; default is as written |
+| `@digitalcv` goes to **Приостановленные** | confirmed 2026-12-13 | default taken; the user may keep it as a warning |
 | Sofi and Runello go under **Сервисы** | confirmed | user chose broad scope; default is as written |
 | Test checks the text's structure, not the live internet | confirmed | user asked, 2026-12-13 |
 
