@@ -163,7 +163,8 @@ a **pre-existing** link is removed only after a manual recheck
 (`node scripts/check-channels.mjs --url <url> --out <tmp>`), opening the channel and the
 user's approval (BL-1 gate). Only a newly imported channel may be dropped on a confirmed
 check, and even then record the reason. `UNVERIFIED` is never removed automatically:
-recheck it by hand and look at the channel. The false-positive investigation is BL-8.
+recheck it by hand and look at the channel. The rule, its tests and the false-positive
+history are BL-8 in `docs/DONE.md`.
 
 An invite link is **not** dead just because it exposes no channel name and no member
 count: since the MTProto reader landed, a `t.me/+…` / `t.me/joinchat/…` entry is read

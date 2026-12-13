@@ -656,3 +656,116 @@ entry states `Закрыто` and `Причина`, and the file still says thes
   `docs/superpowers/plans/2026-12-13-post-cv-here.md` — the design and the plan.
 - https://t.me/digitalcv/11 — submission rules for `@digitalcv` (paused).
 - https://t.me/geeklink_ru/583 — GeekLink bot submission flow and pricing.
+
+---
+
+## BL-8 — Live check false positives: batch `BROKEN` vs. transient Telegram `Contact` page
+
+**Status:** done 2026-12-13. A Contact page is no longer a verdict: `t.me/s/<handle>` confirms the
+channel, every `BROKEN`/`UNVERIFIED` row is rechecked at the end of the batch, and the new
+`UNVERIFIED` status covers the cases where Telegram gave no usable answer. The 2026-12-13 full
+batch: **365 links, 365 OK, 0 BROKEN, 0 UNVERIFIED**; `tests/check-channels.test.mjs` (20 tests)
+pins the rule on stored HTML fixtures.
+**Added:** 2026-12-13
+
+### Motivation
+
+During the 2026-12-13 tgstat import, a full `check-channels.mjs` run marked `@devjobs`,
+`@DevZoneGD` and `@forgamedev` as `BROKEN` with reason `username does not exist`. All three are
+live job channels: the user visited them manually, and targeted rechecks
+(`node scripts/check-channels.mjs --url <url>`) immediately returned `OK` / `public` with
+`Telegram: View @…`. Telegram intermittently serves the generic `Telegram: Contact @<handle>`
+page to a busy checker; `check-channels.mjs` treats that page as proof that the username does
+not exist.
+
+This matters because BL-1 turns a `BROKEN` row into a proposed drop. A false positive can
+silently remove a good channel, and the user explicitly asked to pin the lesson: a batch
+`BROKEN` is a hypothesis, not a verdict. The immediate guard is documented in
+`docs/manuals/channel-review.md` and `channel-classification.md`; this item makes the checker
+itself trustworthy.
+
+### What to investigate
+
+- Reproduce the generic Contact response: batch vs. single request, concurrency, the 800 ms
+  delay, response headers, and how long the state lasts.
+- Find a second signal that separates a missing username from a transient/preview-limited
+  response: `og:title`/`og:description` present, a subscriber count in `tgme_page_extra`, the
+  action button, or `t.me/s/<handle>`.
+- Decide the detection rule: a larger retry budget with backoff, a second pass over all
+  `BROKEN` rows at the end of the batch, or a distinct reason such as
+  `unverified-contact` instead of `BROKEN`.
+- Add fixtures/tests for the `View`, transient `Contact` and genuinely missing pages so the
+  classification of a check result is pinned.
+
+### Result
+
+The rule lives in `scripts/check-channels-core.mjs` (parsing and decisions, no network) and
+`scripts/check-channels.mjs` (the only file that touches the network, `channels.json` and the
+evidence file). A profile that answers with the generic `Telegram: Contact @…` page is no longer
+a verdict:
+
+- the public feed `t.me/s/<handle>` is the second signal: `tgme_channel_info` or a
+  `… – Telegram` title means the channel exists — `OK` with reason
+  `public (contact page, preview confirms)`; a Contact page on the feed means the username is
+  missing;
+- after the whole batch, every `BROKEN` and `UNVERIFIED` row is checked again — 5 s pause before
+  the first recheck, 1 s between rows. A row that turns into View is
+  `OK` / `public (contact page, recheck confirms)`, and the second verdict is recorded in
+  `recheck`;
+- a username is `BROKEN` / `username does not exist` only when the profile and the feed both say
+  Contact and the recheck agrees. Invites and folders keep their old rules;
+- `UNVERIFIED` is the new third status: `unverified-contact` (Contact page, no clear answer from
+  the feed and the recheck), `fetch failed: …` (the profile never loaded after the retries),
+  `http <status>` and `unexpected page` (a redirect to `telegram.org`, or a public page that is
+  neither View nor Contact). `npm run verify` warns on such a row instead of failing, and
+  `classify-channels.mjs` still reads only `BROKEN`, so `UNVERIFIED` never lands in the `dead`
+  group;
+- `--url` refuses to run without `--out`, so a targeted recheck cannot overwrite the shared
+  `evidence/channels_check.json` with one row.
+
+`tests/check-channels.test.mjs` pins the rule on stored HTML fixtures in
+`tests/fixtures/check-pages/`: `view.html` and `view-no-count.html` (a View page with and without
+a count), `contact.html` and `contact-tilde.html` (a real Contact page, including the
+`og:title` = `~` shape), `preview.html` and `preview-empty.html` (a public feed with posts and a
+zero-post preview), `telegram-org.html` (the unexpected redirect), `invite.html` and
+`folder.html` (the unchanged rules). A fake `getPage` covers the fetch-error recovery: a first
+failed request followed by a View page ends `OK`, not as a confirmed contact.
+
+The 2026-12-13 full batch: **365 links, 365 OK, 0 BROKEN, 0 UNVERIFIED**, every row
+`reason: "public"`. No profile returned a Contact page in that run (no row has `contact_check`),
+so nothing needed a recheck and the new path was exercised by the fixtures, not by the live run.
+The five false `BROKEN` rows that started this item (`@devjobs`, `@DevZoneGD`, `@forgamedev`,
+`@GameDev_and_Tech_vacancy`, `@gamedev_unity_unreal_engine_jobs`) all returned `OK` / `public`.
+
+Docs updated in the same change: `README.md` (the `channels_check.json` row and
+`check-channels-core.mjs`), `evidence/README.md` (status vocabulary, rechecks, the counts
+check), `docs/manuals/channel-classification.md` and `docs/manuals/channel-review.md` (what to do
+with `BROKEN` and `UNVERIFIED`), plus the usage/README contract assertions in
+`tests/batch-list.test.mjs`.
+
+### Required behavior until the checker is fixed
+
+- Never remove a pre-existing channel on one `BROKEN` row. Recheck with
+  `node scripts/check-channels.mjs --url <url> --out <tmp>`, open the link, and present it
+  to the user before removal (BL-1 human gate). Always pass `--out`: the default rewrites
+  the full `evidence/channels_check.json` with the single row.
+- A newly imported channel may be dropped on a failed check, but only after a recheck, and the
+  reason is recorded in `removed-channels.json`.
+
+### Acceptance criteria
+
+- One generic Contact page is not enough to call a live channel dead; a second signal or a
+  delayed recheck decides.
+- Tests cover `View`, transient `Contact` and a missing username; the false-positive case is
+  one of them.
+- A full batch run reports rechecked failures separately, and the manuals say what to do.
+- If the `status`/`reason` vocabulary changes, `README.md`, `evidence/README.md` and the
+  usage/README contract tests are updated in the same change.
+
+### Related
+
+- `scripts/check-channels-core.mjs`, `scripts/check-channels.mjs` — the rule and its I/O shell.
+- `tests/check-channels.test.mjs`, `tests/fixtures/check-pages/` — the classification contract.
+- `tests/verify-channels.test.mjs` — `verify` warns on `UNVERIFIED` and still fails on `BROKEN`.
+- `docs/superpowers/specs/2026-12-13-live-check-contact-design.md` and
+  `docs/superpowers/plans/2026-12-13-live-check-contact.md` — the design and the plan.
