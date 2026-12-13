@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -71,4 +71,11 @@ test('a hidden prompt buffers keystrokes and never echoes the password', () => {
   assert.deepEqual(applyKeystrokes('ab', '\u007fc'), { value: 'ac', done: false, cancel: false });
   assert.deepEqual(applyKeystrokes('secret', '\r'), { value: 'secret', done: true, cancel: false });
   assert.deepEqual(applyKeystrokes('x', '\u0003'), { value: 'x', done: false, cancel: true });
+});
+
+test('a hidden prompt still shows that keys are landing', () => {
+  assert.equal(renderHiddenInput('', ''), '');
+  assert.equal(renderHiddenInput('', 'a'), '*');
+  assert.equal(renderHiddenInput('a', 'ab'), '*');
+  assert.equal(renderHiddenInput('ab', 'a'), '\b \b');
 });

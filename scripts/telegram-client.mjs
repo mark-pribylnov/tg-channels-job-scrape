@@ -118,6 +118,14 @@ function applyKeystrokes(buffer, chunk) {
   return { value, done: false, cancel: false };
 }
 
+// A hidden prompt must still prove that keys are landing: one star per
+// character, erased on backspace. The value itself is never echoed.
+function renderHiddenInput(previous, next) {
+  if (next.length > previous.length) return '*'.repeat(next.length - previous.length);
+  if (next.length < previous.length) return '\b \b'.repeat(previous.length - next.length);
+  return '';
+}
+
 // A connected client for the saved session. Public channels never come here.
 async function connect({ env = process.env } = {}) {
   const creds = credentials(env);
@@ -178,7 +186,7 @@ async function askCode(prompt, info) {
 // A hidden prompt: the 2FA password and the login code are never echoed.
 async function askHidden(question) {
   if (!process.stdin.isTTY) return terminalPrompt(question);
-  process.stdout.write(question);
+  process.stdout.write(`${question}(ввод скрыт, вместо символов — *; Enter — принять, Ctrl+C — отмена) `);
   return new Promise((resolve, reject) => {
     const { stdin } = process;
     stdin.resume();
@@ -193,8 +201,10 @@ async function askHidden(question) {
       else resolve(buffer.trim());
     };
     const onData = (chunk) => {
+      const previous = buffer;
       const state = applyKeystrokes(buffer, chunk);
       buffer = state.value;
+      process.stdout.write(renderHiddenInput(previous, buffer));
       if (state.cancel) finish(new Error('вход отменён'));
       else if (state.done) finish(null);
     };
@@ -373,6 +383,7 @@ export {
   applyKeystrokes,
   askCode,
   askHidden,
+  renderHiddenInput,
   cachePath,
   clientParams,
   connect,

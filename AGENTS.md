@@ -116,6 +116,8 @@ worktree, branch, exact commands, expected output and open gates.
 ## Where the procedures live
 
 - Channel keep/drop review: `docs/manuals/channel-review.md`
+- Local MTProto setup and its pitfalls (keys, session, masked login prompt):
+  `docs/manuals/local-setup.md`
 - Classification pipeline and evidence refresh: `docs/manuals/channel-classification.md`
 - Design specs: `docs/superpowers/specs/`
 - Implementation plans: `docs/superpowers/plans/`
