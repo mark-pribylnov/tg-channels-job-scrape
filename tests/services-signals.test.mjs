@@ -116,3 +116,14 @@ test('a vacancy post proposes a bot but not its company website', () => {
   });
   assert.equal(bot[0].url, 'https://t.me/jobs_bot');
 });
+
+test('a post that links a bot by URL is mined, even with a start payload', () => {
+  const byUrl = extractCandidates({
+    channel: 'x', description: '', posts: [{ id: 9, text: 'Разместить вакансию: https://t.me/jobs_bot', links: ['https://t.me/jobs_bot'] }],
+  });
+  assert.deepEqual(byUrl.map((c) => c.url), ['https://t.me/jobs_bot']);
+  const withPayload = extractCandidates({
+    channel: 'x', description: '', posts: [{ id: 10, text: 'Бот: https://t.me/jobs_bot?start=ref', links: [] }],
+  });
+  assert.deepEqual(withPayload.map((c) => c.url), ['https://t.me/jobs_bot']);
+});

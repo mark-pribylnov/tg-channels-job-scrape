@@ -1,10 +1,10 @@
 // Automatic health check for services: the routine maintenance the human must
 // not do. A successful page bumps autoChecked; a hard 404/410/451 twice at
 // least 24h apart means dead; anything else goes to the human list.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { REGISTRY_PATH, loadRegistry, validateRegistry } from './services-registry.mjs';
+import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from './services-registry.mjs';
 
 export const AUTO_TTL_DAYS = 30;
 export const HUMAN_TTL_DAYS = 180;
@@ -130,7 +130,7 @@ export async function checkServices({
     }
 
     if (outcome) {
-      if (outcome.hard && outcome.confirmed) {
+      if (outcome.hard && outcome.confirmed && wasPublic) {
         service.status = 'dead';
         service.statusReason = `автопроверка: ${outcome.reason} (2 проверки)`;
       }
@@ -169,9 +169,15 @@ export function markService(registry, id, { verdict, reason = '', today = new Da
   const date = isoDate(today);
 
   if (verdict === 'ok') {
+    if (entry.status === 'candidate') {
+      if (!String(entry.what ?? '').trim()) {
+        throw new Error('у кандидата пустое what: добавь одну строку описания в data/services.json и повтори --ok');
+      }
+      entry.status = 'verified';
+    }
+    if (entry.status === 'dead' || entry.status === 'stale') entry.status = 'verified';
     entry.checked = date;
     entry.autoChecked = date;
-    if (entry.status === 'dead' || entry.status === 'stale') entry.status = 'verified';
     entry.statusReason = null;
     return { registry: next, entry };
   }
@@ -211,13 +217,23 @@ export function renderCheckReport(needsHuman) {
 
 // Persist the automatic dates and the local report. Called by the CLI and by
 // the pre-run gate; the caller decides whether the registry is written.
-export async function saveCheckState({ registry, cache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', needsHuman = [] } = {}) {
+export async function saveCheckState({ registry, cache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', servicesPath, needsHuman = [] } = {}) {
   await mkdir(dirname(resolve(registryPath)), { recursive: true });
   await writeFile(resolve(registryPath), `${JSON.stringify(registry, null, 2)}\n`, 'utf8');
   await mkdir(dirname(resolve(cachePath)), { recursive: true });
   await writeFile(resolve(cachePath), `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
   await mkdir(dirname(resolve(reportPath)), { recursive: true });
-  await writeFile(resolve(reportPath), renderCheckReport(needsHuman), 'utf8');
+  if (needsHuman.length) {
+    await writeFile(resolve(reportPath), renderCheckReport(needsHuman), 'utf8');
+  } else {
+    await unlink(resolve(reportPath)).catch(() => {});
+  }
+  // The auto-check owns autoChecked, and autoChecked is rendered: rebuild the
+  // generated file here, otherwise a routine run leaves SERVICES.md stale.
+  if (servicesPath) {
+    await mkdir(dirname(resolve(servicesPath)), { recursive: true });
+    await writeFile(resolve(servicesPath), renderServices(registry), 'utf8');
+  }
 }
 
 function parseArgs(argv) {
@@ -267,11 +283,15 @@ export async function main(argv = process.argv.slice(2)) {
     throw new Error(`реестр не прошёл проверку: ${errors.length}`);
   }
 
+  // The committed file lives at the repo root; a custom --registry keeps its
+  // run isolated and does not touch the repo's SERVICES.md.
+  const atDefault = registryPath === resolve(REGISTRY_PATH);
   await saveCheckState(result, {
     registryPath,
     cachePath: args.cache,
     reportPath: args.report,
     needsHuman: result.needsHuman,
+    servicesPath: atDefault ? fileURLToPath(new URL('../SERVICES.md', import.meta.url)) : undefined,
   });
 
   console.log(`проверено: ${result.checked}, с ошибкой: ${result.failed}, ждут человека: ${result.needsHuman.length}`);

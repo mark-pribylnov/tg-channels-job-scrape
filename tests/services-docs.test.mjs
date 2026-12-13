@@ -32,3 +32,10 @@ test('evidence README explains the services proofs', async () => {
   assert.match(doc, /services-mining\.md/);
   assert.match(doc, /SERVICES\.md/);
 });
+
+test('the labeled services sample exists with 40 useful/not-useful rows', async () => {
+  const sample = JSON.parse(await read('evidence/services-sample.json'));
+  assert.equal(sample.rows.length, 40);
+  for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
+  assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 6);
+});

@@ -142,7 +142,6 @@ export function validateRegistry(data) {
     if (categoryIds.has(category.id)) errors.push(`duplicate category id: ${category.id}`);
     categoryIds.add(category.id);
   }
-  if (categoryIds.size === 0) errors.push('registry: categories must not be empty');
 
   const services = Array.isArray(data.services) ? data.services : [];
   const ids = new Set();

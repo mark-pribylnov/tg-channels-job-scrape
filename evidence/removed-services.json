@@ -20,6 +20,7 @@
     { "kind": "host", "value": "blist.bet", "reason": "не открывается; не сервис поиска работы", "removedAt": "2026-12-13" },
     { "kind": "host", "value": "boardoutsource.com", "reason": "биржа заказов, а не вакансий; страница не открывается", "removedAt": "2026-12-13" },
     { "kind": "host", "value": "boosty.to", "reason": "Boosty — платформа донатов", "removedAt": "2026-12-13" },
+    { "kind": "host", "value": "asp.net", "reason": "ASP.NET — фреймворк, упомянут в тексте вакансии", "removedAt": "2026-12-13" },
     { "kind": "host", "value": "dotnet.microsoft.com", "reason": "ASP.NET — фреймворк, упомянут в тексте вакансии", "removedAt": "2026-12-13" },
     { "kind": "bot", "value": "adtgassetsbot", "reason": "мёртвый бот, не отвечает", "removedAt": "2026-12-13" },
     { "kind": "bot", "value": "Bloconomicabot", "reason": "бот с вопросами, не сервис", "removedAt": "2026-12-13" },

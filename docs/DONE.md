@@ -1055,7 +1055,7 @@ none of the 18 post-derived rows was useful. That result changed the rule set in
 branch: a link inside a post that `scripts/job-filter.mjs` calls a vacancy is no longer a
 candidate, deep job/application/article pages are excluded, and rejected hosts and bots go to
 `evidence/removed-services.json`, which the miner skips. A second mining run produced 273
-candidates instead of 533.
+candidates instead of 533; 246 are waiting after the reviewed rows became rejected.
 
 Automatic freshness works as specified: `scripts/check-services.mjs` checks entries every 30
 days, updates `autoChecked`, needs two 404/410/451 failures at least 24 h apart to mark

@@ -130,3 +130,46 @@ test('a long page description is trimmed to the 200-char what limit', async () =
   });
   assert.ok(out.services[0].what.length <= 200, String(out.services[0].what.length));
 });
+
+import { validateRegistry } from '../scripts/services-registry.mjs';
+
+test('two hard failures never turn an unapproved candidate into an invalid dead entry', async () => {
+  const candidate = entry({ id: 'cand', what: '', checked: '', status: 'candidate', autoChecked: '' });
+  const first = await checkServices({
+    registry: registry(candidate), now: day(10),
+    fetchText: async () => ({ status: 404, finalUrl: 'https://h.careers/', html: '' }),
+  });
+  const second = await checkServices({
+    registry: first.registry, cache: first.cache, now: day(12),
+    fetchText: async () => ({ status: 404, finalUrl: 'https://h.careers/', html: '' }),
+  });
+  assert.equal(second.registry.services[0].status, 'candidate');
+  assert.deepEqual(validateRegistry(second.registry), []);
+});
+
+test('markService --ok publishes a candidate that already has what', () => {
+  const data = registry(entry({ status: 'candidate', checked: '', autoChecked: '' }));
+  const ok = markService(data, 'h-careers', { verdict: 'ok', today: day(20) });
+  assert.equal(ok.entry.status, 'verified');
+  assert.equal(ok.entry.checked, '2026-12-20');
+  assert.throws(
+    () => markService(registry(entry({ status: 'candidate', what: '', checked: '', autoChecked: '' })), 'h-careers', { verdict: 'ok' }),
+    /what/,
+  );
+});
+
+test('saveCheckState rebuilds SERVICES.md when it is given a path', async () => {
+  const { mkdtemp } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { readFile } = await import('node:fs/promises');
+  const { renderServices } = await import('../scripts/services-registry.mjs');
+  const { saveCheckState } = await import('../scripts/check-services.mjs');
+  const dir = await mkdtemp(join(tmpdir(), 'save-state-'));
+  const data = registry(entry({ autoChecked: '2026-12-20' }));
+  await saveCheckState(
+    { registry: data, cache: {}, needsHuman: [] },
+    { registryPath: join(dir, 'services.json'), cachePath: join(dir, 'cache.json'), reportPath: join(dir, 'report.md'), servicesPath: join(dir, 'SERVICES.md') },
+  );
+  assert.equal(await readFile(join(dir, 'SERVICES.md'), 'utf8'), renderServices(data));
+});

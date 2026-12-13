@@ -72,7 +72,7 @@ export function isExcludedServiceUrl(url) {
 
 export function botHandle(value) {
   const text = String(value ?? '').trim();
-  const fromUrl = text.match(/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z][A-Za-z0-9_]{3,31})\/?$/i);
+  const fromUrl = text.match(/^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/([A-Za-z][A-Za-z0-9_]{3,31})\/?(?:[?#].*)?$/i);
   const handle = fromUrl?.[1] ?? text.match(/^@?([A-Za-z][A-Za-z0-9_]{3,31})$/)?.[1];
   if (!handle || !/bot$/i.test(handle)) return null;
   return handle;
@@ -140,6 +140,13 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
 
   function addUrl(raw, foundIn, text) {
     const clean = trimUrl(raw);
+    // A t.me link to a bot is a bot entry, not a website: «разместить
+    // вакансию: https://t.me/jobs_bot» must mine like an @handle.
+    const handle = botHandle(clean);
+    if (handle) {
+      addBot(handle, foundIn, text);
+      return;
+    }
     const normalized = normalizeServiceUrl(clean);
     if (!normalized || isExcludedServiceUrl(normalized)) return;
     const parsed = new URL(normalized);

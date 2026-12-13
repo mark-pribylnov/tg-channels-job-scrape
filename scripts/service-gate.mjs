@@ -2,7 +2,9 @@
 // not be the maintenance loop: when the software cannot decide, it interrupts
 // the next run instead of leaving a line in a file nobody opens.
 import { access, readFile } from 'node:fs/promises';
-import { REGISTRY_PATH, CATEGORIES, loadRegistry } from './services-registry.mjs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { REGISTRY_PATH, CATEGORIES, loadRegistry, validateRegistry } from './services-registry.mjs';
 import { checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
 
 const BOX = '='.repeat(60);
@@ -51,7 +53,7 @@ export function buildEndBanner(needsHuman, { reportPath = 'SERVICES-TO-CHECK.md'
     `  ПРОВЕРКА СЕРВИСОВ: ${count} ${plural(count, 'запись ждёт', 'записи ждут', 'записей ждут')} человека`,
     `  ${ids}${more}`,
     `  Список: ${reportPath}`,
-    `  Открыть: cat ${reportPath}`,
+    '  Открыть этот файл в редакторе или браузере.',
     BOX,
   ];
   return `${lines.join('\n')}\n`;
@@ -134,7 +136,18 @@ export async function runGate({
   if (needsHuman.length === 0 && !result.checked) return { needsHuman, action: 'continue' };
 
   try {
-    await saveCheckState(result, { registryPath, cachePath, reportPath, needsHuman });
+    // Never write a registry that the rest of the toolchain cannot read: a
+    // broken save would freeze every services command.
+    const errors = validateRegistry(result.registry);
+    if (errors.length) throw new Error(errors[0]);
+    const atDefault = resolve(registryPath) === resolve(REGISTRY_PATH);
+    await saveCheckState(result, {
+      registryPath,
+      cachePath,
+      reportPath,
+      needsHuman,
+      servicesPath: atDefault ? fileURLToPath(new URL('../SERVICES.md', import.meta.url)) : undefined,
+    });
   } catch (error) {
     stdout.write(`Не удалось сохранить проверку сервисов: ${error.message}\n`);
   }
