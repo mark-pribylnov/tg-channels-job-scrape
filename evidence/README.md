@@ -115,7 +115,7 @@ node scripts/generate-drop-list.mjs
 | `OK` | `public (contact page, recheck confirms)` | профиль показал Contact во время прогона, а перепроверка позже — страницу канала |
 | `OK` | `private invite` | ссылка-приглашение в закрытый канал |
 | `OK` | `folder` | папка каналов |
-| `BROKEN` | `username does not exist` | имя свободно: и первый прогон, и перепроверка увидели Contact на профиле и в ленте |
+| `BROKEN` | `username does not exist` | имя свободно: в раунде, давшем итоговый вердикт (первый прогон или перепроверка), и профиль, и публичная лента показали Contact, и перепроверка это не опровергла |
 | `BROKEN` | `invalid/expired invite link` | ссылка-приглашение отозвана или истекла |
 | `UNVERIFIED` | `unverified-contact` | профиль — Contact, но лента и перепроверка не дали ясного ответа |
 | `UNVERIFIED` | `fetch failed: <сообщение>` | страница профиля не загрузилась после повторов |

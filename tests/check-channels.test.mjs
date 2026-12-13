@@ -292,6 +292,27 @@ test('a non-2xx response and a non-Telegram final URL are unverified', async () 
   });
   assert.equal(redirected.status, 'UNVERIFIED');
   assert.equal(redirected.reason, 'unexpected page');
+
+  const viewOffsite = await checkChannel(url, {
+    getPage: async () => page(await html('view.html'), 'https://telegram.org/'),
+    sleep: noSleep,
+  });
+  assert.equal(viewOffsite.status, 'UNVERIFIED');
+  assert.equal(viewOffsite.reason, 'unexpected page');
+
+  const contactUrl = 'https://t.me/zzqqxx_nonexistent';
+  const previewOffsite = await checkChannel(contactUrl, {
+    getPage: getPageFrom({
+      [contactUrl]: page(await html('contact.html'), contactUrl),
+      'https://t.me/s/zzqqxx_nonexistent': page(
+        await html('preview.html'),
+        'https://telegram.org/',
+      ),
+    }),
+    sleep: noSleep,
+  });
+  assert.equal(previewOffsite.status, 'UNVERIFIED');
+  assert.equal(previewOffsite.reason, 'unverified-contact');
 });
 
 test('retries inside the first pass turn Contact into OK', async () => {
