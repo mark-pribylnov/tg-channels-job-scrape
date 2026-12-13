@@ -631,3 +631,74 @@ The context budget is part of the acceptance: the pointer must not grow into a s
 - `AGENTS.md` § Style — the Russian user-facing docs rule this extends.
 - `docs/manuals/` — the existing home for procedures; the skill stays out of them because it
   is invoked, not read.
+
+## BL-10 — Telegram does not deliver the login code for the MTProto session
+
+**Status:** open (blocks Task 9 of the invite-channels plan and the closure of BL-2)
+**Added:** 2026-12-13
+
+### What happens
+
+`node start.mjs --login` asks for the phone number, then shows
+`Код из Telegram (приложение Telegram):`. No code arrives anywhere the user can see.
+Entering `resend` answers `The login code cannot be resent`. The wizard ends with no
+session, so every invite entry is skipped with «нет сессии — node start.mjs --login» and
+no closed channel can be read.
+
+### What was tried (2026-12-13)
+
+- **Keys.** `TG_API_ID` (8 digits) and `TG_API_HASH` (32 hex) were written to
+  `%TEMP%\opencode\tg-env.ps1` and shapes checked without printing values. The first
+  attempts failed with `API ID invalid. (caused by auth.SendCode)` because the file still
+  held the documentation's sample pair (`1234567` / `0123…cdef`); after replacing them
+  Telegram accepts the request. This cost two full sessions — see
+  `docs/manuals/local-setup.md`.
+- **Phone.** `+375…` number copied from my.telegram.org for the same account. Telegram
+  accepts it and names delivery «приложение Telegram», so the number is registered and the
+  international format is not the problem.
+- **The service chat.** The phone's chat with «Telegram» shows a message at 18:39, but it is
+  a **web login code for my.telegram.org**, not the client's: the text says «log in on
+  my.telegram.org». The `--login` request at ~20:06 produced no message in that chat.
+- **`resend`.** Refused: teleproto throws `The login code cannot be resent` when
+  `sentCode.nextType` is absent, i.e. Telegram offered no alternative delivery channel.
+- **SMS and other devices.** No SMS observed. Telegram Desktop on the PC was not checked at
+  the time of writing — the in-app code may be sitting in *its* service chat.
+- **Input.** The masked prompt was reported as «I cannot type anything» and fixed: it now
+  echoes `*` per character. That was a UI bug, not this one.
+
+### What does not work
+
+- In-app delivery to the phone's service chat: the code never appears there.
+- `resend`: Telegram refuses it for this request.
+- Any fallback inside the CLI: without a session nothing else can run.
+
+### Hypotheses, in order
+
+1. The code was delivered to the service chat of another signed-in session (desktop /
+   second device) — in-app codes go to the active session.
+2. Telegram allows only in-app delivery for this account and SMS to `+375` is blocked by
+   the operator.
+3. The api_id is new, so Telegram throttles delivery (`FLOOD_TEST_PHONE_WAIT`-class) and
+   the code needs a longer wait before a retry.
+
+### What would close it
+
+- Open the service chat on **every** signed-in device right after running `--login`; the
+  code is a separate message from the 18:39 web-login one. Type it, then Task 9 of
+  `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md` proceeds.
+- If in-app delivery stays broken: QR login (not implemented), the manual-export fallback
+  from the spec, or another account.
+
+### Acceptance criteria
+
+- `node start.mjs --login` prints `Сессия сохранена: <path>` and the file is outside the
+  repository.
+- One parked invite is read with `--days 7 --join`, the dump compared field by field with a
+  public channel dump, and the resume proven with `START_STOP_AFTER_PAGES`.
+- BL-2 closes.
+
+### Related
+
+- BL-2 — the reader this blocks; plan Task 9 is the live proof.
+- `docs/manuals/local-setup.md` — the setup traps found while debugging this.
+- `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md` — Task 9.
