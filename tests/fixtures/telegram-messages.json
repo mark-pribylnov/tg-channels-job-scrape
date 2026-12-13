@@ -1,0 +1,58 @@
+[
+  {
+    "className": "Message",
+    "id": 1,
+    "date": 1765000000,
+    "message": "Ищем QA"
+  },
+  {
+    "className": "Message",
+    "id": 2,
+    "date": 1765000001,
+    "message": "Фото вакансии",
+    "views": 120,
+    "media": { "className": "MessageMediaPhoto", "photo": {} }
+  },
+  {
+    "className": "Message",
+    "id": 3,
+    "date": 1765000002,
+    "message": "Голосование",
+    "media": { "className": "MessageMediaPoll", "poll": {} }
+  },
+  {
+    "className": "Message",
+    "id": 4,
+    "date": 1765000003,
+    "message": "Вакансия из другого канала",
+    "views": 7,
+    "fwdFrom": { "className": "MessageFwdHeader", "fromName": "HR" }
+  },
+  {
+    "className": "MessageService",
+    "id": 5,
+    "date": 1765000004,
+    "message": "",
+    "action": { "className": "MessageActionChatEditTitle" }
+  },
+  {
+    "className": "Message",
+    "id": 6,
+    "date": 1765000005,
+    "message": "Отклик https://hh.ru/vacancy/1",
+    "entities": [{ "className": "MessageEntityTextUrl", "url": "https://forms.gle/x" }]
+  },
+  {
+    "className": "Message",
+    "id": 7,
+    "date": 1765000006,
+    "message": "Реакции",
+    "reactions": {
+      "className": "MessageReactions",
+      "results": [
+        { "className": "ReactionCount", "reaction": { "className": "ReactionEmoji", "emoticon": "🔥" }, "count": 2 },
+        { "className": "ReactionCount", "reaction": { "className": "ReactionEmoji", "emoticon": "🔥" }, "count": 3 }
+      ]
+    }
+  }
+]
