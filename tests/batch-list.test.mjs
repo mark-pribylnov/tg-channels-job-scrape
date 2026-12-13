@@ -663,7 +663,7 @@ test('resume-posting doc lists verified publishing places', async () => {
   const doc = await readFile(new URL('../POST-CV-HERE.md', import.meta.url), 'utf8');
   assert.match(doc, /digitalcv/);
   assert.match(doc, /it_jobs_resumes_bot/);
-  assert.match(doc, /проверено 2026-12-12/);
+  assert.match(doc, /Проверено:\*\* 2026-12-13/);
   assert.match(doc, /Пополнение/);
 });
 
