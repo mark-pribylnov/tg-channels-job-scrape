@@ -59,35 +59,46 @@ first services review the user found two bots whose card looked fine but which n
 than the channel bio suggested (`@gamedevjobBot`). A dead or unusable bot must not reach the
 catalog, and the user should not be the one who discovers it.
 
-### Open question
+### Decision
 
-Seeing the first message requires the account to send `/start` through MTProto. That is messaging
-a bot: it subscribes the account, may notify it, and the current spec says «never message a bot».
-Options:
+**Approved by the user 2026-12-13: use the existing MTProto session to press `/start`.** The
+repo already logs in once with `node start.mjs --login` or `--login-qr` and keeps the session
+outside the repo (`%LOCALAPPDATA%\auto-job-search\telegram.session`). The user confirmed the
+session can be reused and re-created by QR if it expired, so sending `/start` from their account
+is allowed. Manual checking and the agent fallback are the last resort, not the default.
 
-1. Ask the user once, then send `/start` from their session only to bots already approved for
-   review, and record the reply (needs explicit consent and a way to unsubscribe).
-2. Read the public card only, and use an agent to judge the description when it is empty.
-3. Keep it manual: the gate asks the user, and the reason is recorded.
+Constraints:
 
-The user explicitly allowed the agent fallback for edge cases (2026-12-13): «в крайнем случае
-можно и с помощью агента запускать, чтобы только в самых крайних случаях он читал описание,
-понимал, стоит ли держать такой канал и какова его тематика».
+- `/start` goes only to bots in the review queue or already approved, never to arbitrary users or
+  mass-messaged; respect `FLOOD_WAIT` and the same rate limits the invite reader uses.
+- The bot's first message (and what it says about posting a resume/vacancy) is stored on the
+  entry with a date; a bot that does not answer after a bounded number of attempts is `stale`.
+- The session is the same one the invite reader uses; no new credentials and no second login.
+- `--no-service-check` still skips the whole check.
+- The agent fallback stays for descriptions that say nothing at all: «в крайнем случае можно и
+  с помощью агента запускать, чтобы только в самых крайних случаях он читал описание, понимал,
+  стоит ли держать такой канал и какова его тематика» (user, 2026-12-13).
+
+This supersedes the BL-7 spec line «never message the bot» when BL-12 is implemented; the spec
+and the manual must be updated in the same change.
 
 ### Acceptance criteria
 
+- The checker sends `/start` through the existing session and records the reply, its date and
+  whether the bot allows posting a resume/vacancy.
 - A bot entry records whether the bot answered, when, and by which method (session, agent, hand).
 - A bot that does not answer is `stale`/`dead` with a reason and appears in the report, never
   silently in `SERVICES.md`.
-- No message is sent to a bot without explicit consent; the default path never messages.
-- Tests cover: card exists but bot silent; empty description decided by the agent fallback; an
-  answered `/start` recorded.
-- The manual explains the three paths and their side effects.
+- Rate limits are respected; a `FLOOD_WAIT` is waited out like the invite reader does.
+- Tests cover: card exists but bot silent; an answered `/start` recorded; the agent fallback for
+  an empty description; a session that is missing or expired (documented reason, no crash).
+- The manual explains the session requirement, the reply check and the side effects.
 
 ### Related
 
 - BL-7 — bots are first-class services; `scripts/check-services.mjs` owns the card check.
-- `docs/superpowers/specs/2026-12-13-services-directory-design.md` — «never message the bot».
+- `docs/superpowers/specs/2026-12-13-services-directory-design.md` — the BL-7 line «never
+  message the bot», superseded by this item.
 
 ## BL-13 — Follow the channel a service links to, judge its rhythm and derive the role
 
