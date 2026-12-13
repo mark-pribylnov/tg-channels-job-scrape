@@ -71,7 +71,7 @@ available; private scraping is tracked in BL-2.
    - Mixed channels that need post-level filtering → mark them in `BACKLOG.md` (BL-4).
 6. **Rebuild and verify.** Re-run the pipeline in step 1, confirm the SHA-256 in
    `evidence/channels-audit.md` matches `evidence/channels-by-role.json`, then run
-   `node --test tests/*.test.mjs`.
+   `npm run verify` and `npm test`.
 7. **Report.** Give counts before and after (`links`, `removed`, `kept`), and list every
    decision with its reason. No silent removals.
 

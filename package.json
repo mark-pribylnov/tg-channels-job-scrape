@@ -4,6 +4,8 @@
   "private": true,
   "description": "Telegram channel dumper for AI-readable job data",
   "scripts": {
+    "test": "node --test \"tests/*.test.mjs\"",
+    "verify": "node scripts/verify-channels.mjs",
     "extract-telegram-links": "node scripts/extract-telegram-links.mjs"
   },
   "devDependencies": {

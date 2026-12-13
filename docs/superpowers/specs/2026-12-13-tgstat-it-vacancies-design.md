@@ -6,6 +6,16 @@
 **Branch:** `feature/tgstat-it-vacancies`
 **Plan:** `docs/superpowers/plans/2026-12-13-tgstat-it-vacancies.md`
 
+## Decisions and gates
+
+| Decision | Status | Gate |
+|---|---|---|
+| Import through the existing extractor (approach A) | confirmed | — |
+| The 14 kept channels and their roles | proposed | the user may override any role |
+| Drop `@frontendInterview` | open | explicit user approval in plan Task 2 |
+| Drop `@it_sobes` | open | explicit user approval in plan Task 2 |
+| `@puniapple_findjob` → `other` | proposed | the user may override |
+
 ## Intent
 
 Add the channels listed on `https://tgstat.ru/tag/it-vacancies` to the project database,

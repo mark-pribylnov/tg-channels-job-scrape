@@ -52,6 +52,16 @@ and makes "which changes belong to this feature?" answerable.
   only reliable way to avoid working in the wrong checkout.
 - Docs-only changes that touch one file may go directly on `main`; anything that changes
   behavior, data or the CLI gets a worktree.
+- Features that edit `channels.json` are data features. Do not run two of them in
+  parallel: merge them one at a time or fold them into one branch. Role changes and
+  provenance are too easy to conflict silently.
+
+## Branch and commit names
+
+- Branches: `feature/<slug>`, `fix/<slug>`, `docs/<slug>`, `chore/<slug>`.
+- Commits: `feat:`, `fix:`, `docs:`, `test:`, `chore:`, `refactor:`, then a short
+  imperative summary. One logical change per commit; keep data/evidence regeneration in
+  the same commit as the code that caused it.
 
 Conflict hotspots in this repository: `channels.json`, `README.md`, `docs/DONE.md`, and the
 tables in `docs/manuals/channel-classification.md`. Keep edits to them small, and merge
@@ -78,7 +88,7 @@ git branch -d feature/<name>
 
 ## Before you merge
 
-- [ ] `node --test "tests/*.test.mjs"` passes.
+- [ ] `npm test` passes and `npm run verify` reports `verify: OK`.
 - [ ] The docs listed above are updated, including the counts and dates in
       `evidence/README.md` when channel data changed.
 - [ ] The design or plan status is `approved`, and every open decision is resolved or
@@ -88,12 +98,28 @@ git branch -d feature/<name>
 - [ ] The branch is merged with current `main`, not a stale base.
 - [ ] `git status` is clean after the merge, and the worktree and branch are removed.
 
+`npm run verify` is the data-side check: unique roles and links, provenance entries,
+kept/removed consistency, evidence coverage, the audit hash, and broken links that are
+still in `channels.json`. While a batch is still being sorted, run it with
+`--allow-unclassified`.
+
+## Specs and decisions
+
+Every file in `docs/superpowers/specs/` starts with `Status: proposed` or
+`Status: approved` and a short "Decisions and gates" table. A decision that needs the
+human partner (a drop, a destructive data change, a scope change) gets `Status: open` and
+names the gate. Do not implement past an open gate; ask.
+
+Write plans from `docs/superpowers/plans/_template.md` and fill in its handoff section:
+worktree, branch, exact commands, expected output and open gates.
+
 ## Where the procedures live
 
 - Channel keep/drop review: `docs/manuals/channel-review.md`
 - Classification pipeline and evidence refresh: `docs/manuals/channel-classification.md`
 - Design specs: `docs/superpowers/specs/`
 - Implementation plans: `docs/superpowers/plans/`
+- Plan template: `docs/superpowers/plans/_template.md`
 
 ## Handoffs between sessions
 

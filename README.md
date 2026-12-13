@@ -214,6 +214,8 @@ node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
 
 Для ролевого `channels.json` скрипт обновляет `sources` у каждого канала, а новые каналы добавляет в группу `unclassified`. Старый формат `{ source, channels }` тоже поддерживается.
 
+Страницы вроде tgstat могут показать проверку Cloudflare. Скрипт по умолчанию открывает настоящий браузер (без `--headless`) — дождитесь загрузки карточек и повторите. Если ссылок найдено 0, не правьте `channels.json` вручную: это признак неудавшегося сбора.
+
 Всё, что лежит в `evidence/removed-channels.json` (мёртвые ссылки, заглушки, папки, переходники), при обновлении пропускается и вычищается из `channels.json`, даже если ссылка снова встретилась на странице-источнике. Файл пополняется вручную; записи из него не удаляются автоматически.
 
 ---
@@ -530,6 +532,8 @@ node start.mjs workayte all --fresh
 | `scripts/check-channels.mjs` | live-проверка ссылок |
 | `scripts/classify-channels.mjs` | классификация каналов по ролям |
 | `scripts/audit-channels.mjs` | аудит и live spot-check |
+| `scripts/verify-channels.mjs` | проверка инвариантов данных перед merge |
+| `docs/superpowers/plans/_template.md` | шаблон плана для новой сессии |
 | `results/<дата>_<время>/*.md` | результат списка: один Markdown на канал |
 
 Для работы достаточно `start.mjs`.

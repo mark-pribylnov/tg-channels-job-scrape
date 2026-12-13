@@ -41,6 +41,8 @@ Useful options:
 - `check-channels.mjs`: `--limit N`, `--url URL`, `--out FILE`, `--concurrency N`, `--delay MS`.
   Defaults are one request at a time with an 800 ms pause, because Telegram
   serves an anti-scrape `Telegram: Contact @…` page under parallel load.
+  During feature work, check only what changed (`--url <url>` or `--limit N`); run the
+  full refresh before merging or releasing.
 - `classify-channels.mjs`: `--raw FILE`, `--check FILE`, `--out FILE`.
 - `fetch-channel-previews.mjs`: refreshes only missing entries in `.cache/channels-raw.json`.
 
@@ -195,7 +197,7 @@ keep invite-only channels out until BL-2 lands.
    output (`evidence/channels-drop-candidates.md` + `.json`) is git-ignored. Reviewed `keep`
    verdicts are stored in `evidence/kept-channels.json` and are pre-filled on the next run.
 7. Confirm the SHA-256 in the audit matches `evidence/channels-by-role.json`.
-8. Run `node --test tests/*.test.mjs`.
+8. Run `npm run verify` and `npm test`.
 
 ## File map
 
@@ -216,3 +218,4 @@ keep invite-only channels out until BL-2 lands.
 | `scripts/classify-channels.mjs` | Writes `channels-by-role.json` |
 | `scripts/audit-channels.mjs` | Writes `channels-audit.md` |
 | `scripts/generate-drop-list.mjs` | On-demand review list for the closed BL-1 pass (see `docs/DONE.md`); writes git-ignored `channels-drop-candidates.md` + `.json` |
+| `scripts/verify-channels.mjs` | Pre-merge data invariants: roles, links, provenance, evidence hash, kept/removed consistency |
