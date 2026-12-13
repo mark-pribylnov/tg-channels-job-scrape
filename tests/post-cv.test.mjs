@@ -57,6 +57,8 @@ test('paused places state when and why they closed', async () => {
 test('candidates are visibly unverified', async () => {
   const doc = sections(await read('POST-CV-HERE.md'));
   assert.ok(doc.has('Кандидаты'), 'missing section: Кандидаты');
+  const guide = doc.get('Как читать список');
+  assert.match(guide, /содержит слова\s+«не проверено»/, 'the guide must describe the candidate format the bullets actually use');
   const bullets = doc.get('Кандидаты').split('\n').filter((line) => line.startsWith('- '));
   assert.ok(bullets.length > 0, 'Кандидаты must list at least one place');
   for (const bullet of bullets) {
@@ -66,9 +68,14 @@ test('candidates are visibly unverified', async () => {
 });
 
 test('the directory stays separate from channels.json and is linked from README', async () => {
-  const doc = await read('POST-CV-HERE.md');
-  assert.match(doc, /channels\.json/);
-  assert.match(doc, /Пополнение/);
+  const text = await read('POST-CV-HERE.md');
+  const doc = sections(text);
+  const intro = text.split(/^## /m)[0];
+  const separate = /не добавляются в `channels\.json`/;
+  assert.match(intro, separate, 'intro must say these places do not go into channels.json');
+  assert.ok(doc.has('Пополнение'), 'missing section: Пополнение');
+  assert.match(doc.get('Пополнение'), separate, 'Пополнение must repeat that these places do not go into channels.json');
   const readme = await read('README.md');
   assert.match(readme, /POST-CV-HERE\.md/);
+  assert.match(readme, /отдельный список/, 'README needs its own pointer sentence, not only the file table row');
 });

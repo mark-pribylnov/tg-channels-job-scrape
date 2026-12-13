@@ -87,12 +87,13 @@ Rules:
 
 - `Проверено` is a date plus what was actually seen. For a channel/chat, that means at least one
   resume post in the public preview; for a bot, that means the bot card opens and the instruction
-  post states the flow; for a platform, that means the resume page opens.
+  post states the flow; for a platform, that means the resume page opens or the page states how a
+  resume is submitted.
 - Price is "бесплатно", an exact tariff, or "не указана — уточнить"; it is never guessed. A price
   carries the check date because it changes.
 - Moderation is "нет", "ручная через <контакт>", or "автоматическая" only when stated.
 - A place we cannot verify does not go into a checked section. It stays under **Кандидаты** as a
-  bullet that starts with the phrase «не проверено» and ends with the date of the attempt, so a
+  bullet that contains the phrase «не проверено» and ends with the date of the attempt, so a
   reader can see the difference between a checked place and an unchecked one without reading the
   history. Example: `- **@refer_me_it** — бот-предложка; приём резюме не проверен (2026-12-13).`
 - A place that stopped working moves to **Приостановленные** with `Закрыто` date and `Причина`;

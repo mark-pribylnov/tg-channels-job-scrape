@@ -325,4 +325,22 @@ git commit -m "docs: link the resume directory and close BL-5"
 - **Open gates:** none blocking; `@digitalcv` handling and the services section are approved by
   default, and the user may overrule either after reading the file.
 - **Files touched:** `POST-CV-HERE.md`, `tests/post-cv.test.mjs`, `tests/batch-list.test.mjs`,
-  `README.md`, `BACKLOG.md`, `docs/DONE.md`, `docs/superpowers/specs/2026-12-13-post-cv-here-design.md`.
+  `README.md`, `BACKLOG.md`, `docs/DONE.md`, `docs/superpowers/specs/2026-12-13-post-cv-here-design.md`,
+  `docs/superpowers/plans/2026-12-13-post-cv-here.md`, `docs/comprehension-log.md` (merge with
+  main kept all rows).
+
+## Completion (2026-12-13)
+
+All three tasks are done on `feature/post-cv-here`:
+
+- Task 1 — `5742ab5` `test: pin the POST-CV-HERE entry structure`.
+- Task 2 — `1b5c4ec` `docs: build the verified resume publishing directory`.
+- Task 3 — `3943903` `docs: link the resume directory and close BL-5`.
+- Merge with `main` — `8760449`; the only conflict was `docs/comprehension-log.md`, resolved by
+  keeping the BL-5 row and both BL-7 rows.
+
+The review pass tightened the contract test to assert the actual `channels.json` sentences in the
+intro and `Пополнение` and the README pointer, changed the candidate guide from «начинается со
+слов» to «содержит слова» (matching the handle-first bullets and the spec example), and recorded
+verifiable evidence for Sofi's tariff, the `@RunelloBot` card and the platform resume pages.
+
