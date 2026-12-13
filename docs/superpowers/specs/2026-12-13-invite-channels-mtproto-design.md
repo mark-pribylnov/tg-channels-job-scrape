@@ -11,20 +11,20 @@
 
 | Decision | Status | Gate |
 |---|---|---|
-| Read invites with an MTProto user client (GramJS), not the browser | confirmed 2026-12-13 | — |
+| Read invites with an MTProto user client (`teleproto`), not the browser | confirmed 2026-12-13 | — |
 | Public channels keep the `t.me/s` preview path | confirmed | — |
-| New dependency `telegram` (GramJS), pinned | confirmed 2026-12-13 | — |
+| New dependency `teleproto@1.237.0` (maintained GramJS fork), pinned | confirmed 2026-12-13 | — |
 | Session file lives outside the repo, path override by env | confirmed 2026-12-13 | — |
 | Joining an invite is opt-in (`--join`) | confirmed 2026-12-13 | — |
 | `--list` reads invites automatically when a session exists | confirmed 2026-12-13 | — |
 | Remove the 7 invite URLs from `channels.json`, record them in BL-2 | approved 2026-12-13 | — |
 | Do not denylist those 7 URLs (not read yet, not rejected) | confirmed 2026-12-13 | — |
 | Output links use `t.me/c/<channelId>`, never the invite hash | confirmed 2026-12-13 (builder call) | — |
-| GramJS is a normal dependency; `npm install` is expected | confirmed 2026-12-13 | — |
+| GramJS-compatible client is a normal dependency; `npm install` is expected | confirmed 2026-12-13 | — |
 | An invite not read yet and without a session is skipped (exit 0), not a failure | confirmed 2026-12-13 (builder call) | — |
 | Group/chat invites are refused before joining | approved 2026-12-13 | — |
 | Group and pending invite links live in `evidence/invites-not-read-yet.json` | approved 2026-12-13 | — |
-| MTProto package: GramJS (`telegram`) or the maintained fork `teleproto` | open | plan Task 3 asks the user before installing |
+| MTProto package: GramJS (`telegram`) or the maintained fork `teleproto` | confirmed 2026-12-13 by the user: `teleproto@1.237.0` | — |
 
 ## Intent
 
@@ -125,7 +125,8 @@ step dispatches on `kind`.
 
 ### 2. Dependency and credentials
 
-- `npm i telegram@<pinned>` (GramJS). One module, `scripts/telegram-client.mjs`, wraps it;
+- `npm i teleproto@<pinned>` (the maintained GramJS fork; `telegram`/GramJS itself is
+  archived on npm since 2026-07-14). One module, `scripts/telegram-client.mjs`, wraps it;
   `start.mjs` imports it normally. No dynamic-import gymnastics: `npm install` becomes a
   documented, ordinary first step, and the README line claiming the project has no
   dependencies is removed. The library stays behind the wrapper, so it is replaceable.

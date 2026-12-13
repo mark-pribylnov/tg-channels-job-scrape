@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "playwright-core": "1.66.0"
+  },
+  "dependencies": {
+    "teleproto": "1.237.0"
   }
 }

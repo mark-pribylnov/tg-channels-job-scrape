@@ -31,12 +31,13 @@ new dependency), JSON data files. No other new packages.
 | `--join` is the only command that changes the account; groups refused first | confirmed | — |
 | No invite hash in results, file names, headers or per-post URLs | confirmed | — |
 | The 7 invites leave `channels.json` into `evidence/invites-not-read-yet.json` | confirmed | user approved 2026-12-13 |
-| Which package: `telegram` (GramJS) or `teleproto` | **open** | **ask the user before Task 3** |
+| Which package: `telegram` (GramJS) or `teleproto` | **resolved 2026-12-13: `teleproto@1.237.0`** | user picked the maintained fork |
 
-> **Why this gate exists:** on 2026-12-13 the npm registry marks `telegram` (GramJS,
-> `2.26.22`) as *archived and no longer maintained*, pointing at `teleproto` (`1.237.0`), a
-> largely compatible fork. The design names GramJS. Do not install either until the user picks;
-> record the answer in this table and in the spec.
+> **Resolution:** the user chose `teleproto@1.237.0` on 2026-12-13. The npm registry marks
+> `telegram` (GramJS, `2.26.22`) as *archived and no longer maintained* (last publish
+> 2026-07-14), pointing at `teleproto`, a largely compatible fork. All package calls stay in
+> `scripts/telegram-client.mjs`; where a method name differs from GramJS, only that module
+> adapts.
 
 ## Global Constraints
 

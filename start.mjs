@@ -26,6 +26,7 @@ import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir,
 import { join, resolve, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { channelRefFromInput, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
+import { login as telegramLogin } from './scripts/telegram-client.mjs';
 
 const DEFAULT_DELAY = 800;
 const HEADERS = {
@@ -92,6 +93,8 @@ other.
 
 Опции:
   --list FILE   файл со списком каналов
+  --login       войти в Telegram один раз и сохранить сессию для закрытых
+                каналов по ссылке-приглашению (нужны TG_API_ID и TG_API_HASH)
   --all         все каналы из channels.json (то же, что --list channels.json)
   --role РОЛИ   только эти роли из списка: backend,qa,frontend (без --list — channels.json)
   --days N      все посты за последние N суток (период от момента запуска)
@@ -301,6 +304,7 @@ function parseArgs(argv) {
     delay: DEFAULT_DELAY,
     help: false,
     fresh: false,
+    login: false,
     listPath: null,
     roles: [],
   };
@@ -313,6 +317,7 @@ function parseArgs(argv) {
     else if (a === '--days') out.days = parseDays(argv[++i]);
     else if (a === '--since') out.since = parseSince(argv[++i]);
     else if (a === '--fresh') out.fresh = true;
+    else if (a === '--login') out.login = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
@@ -1200,6 +1205,13 @@ function parkedInvites() {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
+
+  if (args.login) {
+    const { sessionPath: saved } = await telegramLogin({ env: process.env });
+    console.log(`Сессия сохранена: ${saved}`);
+    return;
+  }
+
   if (args.help || (!args.channel && !args.listPath)) {
     console.log(usage());
     process.exit(args.help ? 0 : 1);
