@@ -1,6 +1,6 @@
 # Backlog
 
-Open work only. Completed items are moved to `DONE.md` and keep their `BL-*` ids; the open
+Open work only. Completed items are moved to `docs/DONE.md` and keep their `BL-*` ids; the open
 items below still reference them.
 
 ## BL-2 — Scrape invite-only (private) channels with Playwright + Chromium
