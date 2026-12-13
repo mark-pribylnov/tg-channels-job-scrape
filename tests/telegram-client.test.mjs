@@ -20,6 +20,22 @@ test('redact strips sessions, api hashes and invite hashes', () => {
   assert.ok(!msg.includes('deadbeef'));
 });
 
+test('a resend that Telegram refuses keeps waiting for the code', async () => {
+  const asked = [];
+  const prompt = async (question) => {
+    asked.push(question);
+    return asked.length === 1 ? 'resend' : '777777';
+  };
+  const info = {
+    type: 'app',
+    resend: async () => {
+      throw new Error('The login code cannot be resent');
+    },
+  };
+  assert.equal(await askCode(prompt, info), '777777');
+  assert.doesNotMatch(asked[1], /resend/);
+});
+
 test('known Telegram failures become readable reasons', () => {
   assert.equal(friendlyError(new Error('INVITE_HASH_EXPIRED')),
     'ссылка-приглашение недействительна или истекла — возьмите новую у админа канала');

@@ -78,6 +78,9 @@ function friendlyError(err) {
   if (/CHANNELS_TOO_MUCH/i.test(message)) {
     return 'в аккаунте слишком много каналов — лимит Telegram';
   }
+  if (/cannot be resent/i.test(message)) {
+    return 'Telegram не предлагает другой способ отправки кода — повторите node start.mjs --login позже';
+  }
   const flood = /FLOOD_WAIT[_:]?(\d+)/i.exec(message);
   if (flood) return `Telegram просит подождать ${flood[1]} с`;
   return message;
@@ -166,7 +169,7 @@ const DELIVERY_TYPE = {
 
 function codeQuestion(info) {
   const where = info?.type ? DELIVERY_TYPE[info.type] ?? info.type : 'Telegram';
-  return `Код из Telegram (${where}):${info?.resend ? ' не пришёл — введите resend.' : ''} `;
+  return `Код из Telegram (${where})${info?.resend ? ', или resend' : ''}: `;
 }
 
 // The code arrives in the Telegram app more often than by SMS; say which one
@@ -179,14 +182,21 @@ async function askCode(prompt, info) {
     if (!current?.resend) {
       throw new Error('код не пришёл — повторите node start.mjs --login позже');
     }
-    current = await current.resend();
+    try {
+      current = await current.resend();
+    } catch (err) {
+      // Telegram refuses a second delivery (no nextType): the current code
+      // may still arrive, so keep waiting instead of killing the login.
+      current = { type: current.type };
+      process.stdout.write(`\n${friendlyError(err)}\n`);
+    }
   }
 }
 
 // A hidden prompt: the 2FA password and the login code are never echoed.
 async function askHidden(question) {
   if (!process.stdin.isTTY) return terminalPrompt(question);
-  process.stdout.write(`${question}(ввод скрыт, вместо символов — *; Enter — принять, Ctrl+C — отмена) `);
+  process.stdout.write(`${question}(ввод скрыт: *) `);
   return new Promise((resolve, reject) => {
     const { stdin } = process;
     stdin.resume();
