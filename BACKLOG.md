@@ -3,10 +3,11 @@
 ## BL-1 — SORT THE CHANNELS: keep only channels that actually post jobs
 
 **Status:** done 2026-12-13. Two review rounds covered every candidate; nothing is pending. Final
-state: **358 links**, 4 non-job (`service`) channels kept with an explicit `keep` verdict, **171**
-removed URLs in `evidence/removed-channels.json`. The review list files
-(`evidence/channels-drop-candidates.*`) were deleted after closure; `scripts/generate-drop-list.mjs`
-can rebuild them on demand, and they are git-ignored.
+state: **358 links**, 4 non-job (`service`) channels kept with an explicit `keep` verdict in
+`evidence/kept-channels.json`, **171** removed URLs in `evidence/removed-channels.json`. The review
+list files (`evidence/channels-drop-candidates.*`) were deleted after closure;
+`scripts/generate-drop-list.mjs` can rebuild them on demand (pre-filling the `keep` verdicts from
+`kept-channels.json`), and they are git-ignored.
 **Added:** 2026-12-12
 **Motivation:** `channels.json` contains channels that never post vacancies. They got in because the
 harvest took every `t.me` link from a source page wholesale, and nothing later checked what the
@@ -45,8 +46,9 @@ e.g. `javascript_jobs` is typed `community`, `qa_automation` `community`, `hcare
    column for review) and `.json`. 175 candidates out of 484: 43 mechanical
    (dead/folder/unknown/inactive/redirect) and 132 needing a content check
    (media 38, education 49, community 33, service 12). Verdicts written in the `.md`
-   (or `.json`) survive regeneration. The output is a working review artifact, git-ignored and
-   deleted after closure (2026-12-13).
+   (or `.json`) survive regeneration, and closed `keep` verdicts are stored in
+   `evidence/kept-channels.json` so they survive even after the artifact is deleted. The output is a
+   working review artifact, git-ignored and deleted after closure (2026-12-13).
 2. For each candidate, read the channel preview / recent posts and record the verdict:
    `keep (jobs)` / `keep (mixed)` / `drop (no jobs)`. Store the evidence next to the verdict.
 3. **Human review gate — required.** Present the full proposed drop list to the user (handle,
@@ -144,8 +146,8 @@ user during the review:
   `@refer_me_it` — чистые вакансии/рефералки.
 
 Every removal is in `evidence/removed-channels.json` with `kind`, `reason` and `removedAt`
-(2026-12-13). Evidence state after both rounds: **358 links**, 4 drop candidates left (all
-`service`, every one marked `keep`), **171** removed entries.
+(2026-12-13). Evidence state after both rounds: **358 links**, 4 drop candidates left (all typed
+`service`, every one recorded as `keep` in `evidence/kept-channels.json`), **171** removed entries.
 
 ### Acceptance criteria
 
@@ -254,9 +256,10 @@ next run. The old `dead` group was silently acting as a denylist; deleting it re
 
 ### Result
 
-- `evidence/removed-channels.json` now holds **163 entries**: 43 from the dead/stub/folder cleanup and
-  120 from the media/education/community review. Each has `kind`, `reason`, `removedAt`, and
-  `replacedBy` where a successor exists.
+- `evidence/removed-channels.json` held **164 entries** at that point: 43 from the dead/stub/folder
+  cleanup, 120 from the media/education/community review, and `@budujobs` (service, dropped the same
+  day). Each has `kind`, `reason`, `removedAt`, and `replacedBy` where a successor exists. The
+  2026-12-13 BL-1 review round added 7 more entries; the file now holds **171**.
 - `mergePages(entries, pages, { denylist })` skips denylisted harvested links and strips
   denylisted channels (with their `sources`) from an existing list.
 - `extract-telegram-links.mjs` loads `evidence/removed-channels.json` by default (override with `--denylist FILE`)
@@ -432,3 +435,185 @@ whitelist of known boards/ATS unless a custom career page proves worth it.
 - BL-1 — `@hcareers_jobs` was kept as `service` on the strength of these digest posts.
 - BL-4 — post-level job filtering decides which posts are worth expanding.
 - `@refer_me_it` — keeps full vacancy text in the post, so it does not need this.
+
+## BL-7 — Collect useful job-search services (websites and bots) advertised by channels
+
+**Status:** open
+**Added:** 2026-12-13
+
+### Motivation
+
+Channels advertise services around job search, not only vacancies: in the channel bio, in the
+pinned post (often «как разместить вакансию», «наш бот», «наша платформа»), and inside regular
+posts (bot usernames, external links, promo lines). Today the scraper throws that away. `start.mjs`
+parses post text and only takes `og:title` from the channel page (`start.mjs:966`, `start.mjs:995`);
+the bio block `tgme_channel_info_description` is fetched with every page but never read. The
+classification scripts do read descriptions (`scripts/fetch-channel-previews.mjs:49-57`,
+`scripts/check-channels.mjs:51`, consumed in `scripts/classify-channels.mjs:340`), but only as
+evidence for a role, never as a directory of services.
+
+The user asked for this directly (2026-12-13): when a channel like https://t.me/bigtechjobs has a
+useful service in its description, pinned message or elsewhere, that service should be collected
+in a separate `SERVICES.md` directory, not inside README. **Telegram bots count as services just
+like websites** — a bot handle is a first-class entry, not a link that needs a website behind it.
+The user also came across https://sofi-assistant.com/landing/ in a chat, could not find the chat
+again, and wants a place that remembers such finds.
+
+Concrete yield already visible in the repo:
+
+- `@bigtechjobs` bio: https://youngjunior.ru/ (job platform), advertising/placement contact
+  `@ads_young`, phone `8415544368`, `https://clck.ru/3XFKmo`. The same Young Junior network is
+  named on the Sofi landing as a vacancy source («310 Telegram-каналов платформы Young Junior»).
+- `@hcareers_jobs` bio: https://h.careers/ (product/project-manager board),
+  https://h.careers/for-business, bot `@h4companies_bot`, tracking link.
+- `@habr_career` bio: `u.habr.com/...` links and `@habrcareer_bot`.
+- Bots already seen in the repo: `@h4companies_bot` (vacancy posting), `@habrcareer_bot`,
+  `@refer_me_it_bot` (referrals), `@it_jobs_resumes_bot` (GeekLink resumes) — all count as
+  services, with their handle as the entry URL.
+- The live check of the 484-link snapshot stored in `.cache/check-full.json`: **289** channels have
+  a real description, and **133** of those mention at least one non-`t.me` URL, `@…bot` or domain.
+  Most are ad/short links, so filtering is the actual work, not finding candidates.
+- BL-1 dropped several `service` channels (`@budujobs` → budu.jobs, `@Solvery`, `@digitalcv`,
+  `@geeklink_ru` and its bot). Their services are still useful to a job seeker; this track captures
+  them instead of losing them.
+
+### Non-goals
+
+- Do not re-add service channels to `channels.json` as vacancy sources.
+- Do not turn `SERVICES.md` into an unfiltered link farm or an ad board; no paid/affiliate
+  placement.
+- Do not crawl the services themselves beyond one summary page (title, meta description, price
+  if visible). This is not a service scraper; a bot is described from what its bio/landing says,
+  not by messaging it.
+- Do not silently publish auto-detected candidates as verified services.
+
+### Approaches considered
+
+- **Manual list only.** Cheapest, no false positives, but does not scale and defeats the point:
+  services sit in 289 bios and thousands of posts; nobody will read them by hand.
+- **Fully automatic extraction straight into `SERVICES.md`.** Maximum coverage, but the signal is
+  noisy: short links, ad contacts and tracking URLs look like services. The file would churn and
+  be wrong.
+- **Hybrid (recommended): auto-mine candidates, human-gated registry, `SERVICES.md` generated from
+  the registry.** Descriptions and posts produce candidates with provenance; the user approves
+  what counts as a useful service; only approved entries reach `SERVICES.md`. Same gate BL-1 used.
+
+### Where the list lives
+
+`SERVICES.md` is the deliverable — a standalone directory in the style of `POST-CV-HERE.md`;
+README only links to it (files table + a one-line pointer). No README table.
+
+- `data/services.json` — machine source of truth. One entry per service: `name`, `kind`
+  (`website` / `bot`), `url` (for a bot, `https://t.me/<handle>`), `category`, `what`, `price`,
+  `language`, `sources[{channel, foundIn, note}]`, `checked`, `status`
+  (`verified` / `candidate` / `dead`), `evidence` (the bio/post snippet that named it).
+- `SERVICES.md` — generated from the verified entries: short intro (what gets listed and how), a
+  table grouped by category, one row per service with a link, a one-line purpose, the source
+  channel and a `checked` date. Long details stay in the JSON. A bot entry is complete with just
+  its handle and what it does; it does not need a website.
+- Categories to settle once and keep stable: job boards/aggregators (websites), Telegram bots
+  (search, vacancy posting, resume, auto-apply), AI search/auto-apply (websites/apps), resume
+  review and writing, salary data, interview prep, career communities/mentoring,
+  relocation/visa job services, other. Bots are not an appendix — they get the same weight as
+  websites.
+
+### Pinned messages: known limitation
+
+Verified 2026-12-13 on `t.me/s/durov`, `t.me/s/telegram`, `t.me/s/careerspace`,
+`t.me/s/hcareers_jobs` and the `t.me/hcareers_jobs` card: the preview HTML has **no pinned-message
+marker** (`pinned` / `is_pinned` — 0 matches), and page 1 contains only the newest 15-20 posts in
+ascending id order. Pinned content can still appear in an `all` dump as a regular post, but it
+cannot be identified as pinned from the public preview. Options: v1 reads bios and posts only and
+documents the gap; pinned extraction waits for the BL-2 browser/MTProto work, or the user enters
+pins manually and the entry is marked `foundIn: "pinned (manual)"`. Never claim pinned coverage
+that does not exist.
+
+### Plan
+
+1. Parse the bio once per channel: `tgme_channel_info_description` (already in the fetched HTML),
+   decoded with the existing `toPlainText`/`decodeEntities` helpers. Keep it out of the per-post
+   cards; it is channel-level metadata for the services pass.
+2. Mine candidates from (a) the bio, (b) all downloaded post texts and `links`, (c) bot mentions
+   (`@…bot`). Signals: non-`t.me` domains, bot usernames, and phrases like «разместить вакансию»,
+   «бот», «сервис», «платформа», «отклик», «резюме», «подписка», «бесплатно». Exclude the
+   channel's own links, hh vacancy links, social/contact noise and ad/tracking short links
+   (`clck.ru` and friends) unless the landing target is itself a service.
+3. Dedupe by normalized domain/handle. One service can have many sources; keep every source
+   channel, the place it was found (bio / post id / pinned-manual) and the snippet.
+4. Enrich each candidate with one cached public page fetch — for a website, `<title>`, meta
+   description, visible price, language, reachable/dead, final URL; for a bot, its `t.me` card
+   (name, bio). Throttle and cache like BL-6; 403/404/paywall is recorded, never fatal. Never
+   message a bot to find out what it does.
+5. Human review gate (BL-1 precedent): present the candidate table with URL, claimed purpose,
+   source channel and snippet; the user approves or vetoes. Nothing becomes `verified` without it.
+   Candidates live in `data/services.json` with `status: "candidate"` until then.
+6. Write `SERVICES.md` from the verified entries, grouped by category. Regeneration must be
+   deterministic (stable order, no timestamps inside the table except `checked`).
+7. Seed the registry with what is already known, so this backlog item does not lose it:
+   - **Софи / Sofi** — https://sofi-assistant.com/landing/. AI job-search assistant: finds
+     vacancies (hh.ru, company career sites, Telegram, 310 Young Junior channels), writes a cover
+     letter per vacancy, auto-applies, scores/rewrites the resume, drafts recruiter replies.
+     3-day trial, then paid (from 245 ₽/week at the time of checking; plans and prices change).
+     Source: user's chat, chat not recorded → `foundIn: "chat (manual)"`, checked 2026-12-13.
+   - **Young Junior** — https://youngjunior.ru/. Job platform; source `@bigtechjobs` bio.
+   - **h.careers** — https://h.careers/. Product/project-manager job board, posting via
+     h.careers/for-business, bot `@h4companies_bot`; source `@hcareers_jobs` bio.
+   - **Bots** — `@h4companies_bot` (vacancy posting, `@hcareers_jobs`), `@habrcareer_bot`
+     (`@habr_career`), `@refer_me_it_bot` (`@refer_me_it`), `@it_jobs_resumes_bot` (GeekLink
+     resumes) — each a `kind: "bot"` entry with the handle as URL.
+   - Services from BL-1 dropped channels (budu.jobs, Solvery, digitalcv) — include only if they
+     are useful for finding/applying, with their source channel as provenance.
+8. Add a way to re-run the mining: prefer `scripts/find-services.mjs` that reads existing dumps +
+   the preview cache and prints candidates, so the scraper contract stays untouched. A CLI flag on
+   `start.mjs` (`--services`) only if the script proves insufficient; then README, `usage()` and
+   the contract tests change in the same commit.
+
+### Acceptance criteria
+
+- `SERVICES.md` exists with: what gets listed, a stable category list, a table with service,
+  purpose, source and `checked` date, and a link to the machine-readable registry. README only
+  links to it (files table + one-line pointer).
+- Both kinds are first-class: a website entry needs a URL; a bot entry needs its handle and works
+  with no external site. Bots get the same categories and the same verification as websites.
+- `data/services.json` validates, is deduped, and every entry carries at least one source with
+  channel + where found + snippet, or an explicit `manual` source when the origin is unknown.
+- Descriptions are extracted for every public channel in both single-channel and `--list` runs
+  without extra flags; the default dump format stays unchanged.
+- Candidate mining is measured on a hand-checked sample: precision and the rule set are written to
+  `evidence/`, like BL-4 requires for job flags.
+- Human gate: only approved entries are `verified` and visible in `SERVICES.md`; vetoed or
+  unverified candidates never appear there.
+- Dead or changed services are marked with a date and reason, never silently deleted; prices carry
+  a `checked` date because they change.
+- The pinned-message gap is documented in `SERVICES.md` and in this item; no output claims pinned
+  coverage. A fixture asserts what the preview really contains (bio yes, pin marker no).
+- If any CLI flag or output field is added: `README.md`, `usage()` in `start.mjs` and the
+  usage/README contract tests are updated in the same change (see `AGENTS.md`).
+
+### Open questions
+
+- **Scope of «useful»:** only job-search tooling, or adjacent things (courses, mock interviews,
+  relocation/visa help, salary analytics)? Recommendation: fixed categories above, anything else
+  goes to `other` and needs a human yes. Bots and websites are already settled as equal kinds.
+- **Gate strength:** recommendation is human approval for `verified`; auto-detected entries stay
+  `candidate`. Should a candidate ever be shown in `SERVICES.md` (e.g. a collapsed «unverified»
+  list)?
+- **Pinned:** manual entry + BL-2 later, or hold the whole feature until browser mode exists?
+  Recommendation: ship bio+post extraction now, pinned as a manual source.
+- **Freshness:** how often to re-check `verified` entries and when to call one `dead` — a
+  `checked` date is mandatory; a stale threshold (e.g. 6 months) needs a decision.
+
+### Related
+
+- BL-1 — service channels were removed as vacancy sources; their services belong here.
+- BL-2 — pinned messages and private channels need the browser; pinned extraction depends on it.
+- BL-5 — `POST-CV-HERE.md` is the mirror directory («where to post a resume»); same curated-list +
+  `checked` date pattern and the same standalone-file shape as `SERVICES.md`. Consider one shared
+  registry format.
+- BL-6 — outbound-link following; a service page is just another outbound link, so caching and
+  failure handling should be shared.
+- `README.md` §10 — gets a `SERVICES.md` row and a one-line pointer; no service table in README.
+- `scripts/fetch-channel-previews.mjs:49-57` — description extraction already exists.
+- `start.mjs:966`, `start.mjs:995` — only `og:title` is read from the channel page today.
+- `evidence/channels-by-role.json` — descriptions kept as classifier evidence; a ready source of
+  candidate services for the first pass.

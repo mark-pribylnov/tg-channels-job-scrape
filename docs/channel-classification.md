@@ -17,7 +17,8 @@ channels.json
 Optional, on demand (BL-1 review is closed):
 
 ```text
-scripts/generate-drop-list.mjs             (non-job candidates -> evidence/channels-drop-candidates.*, git-ignored)
+scripts/generate-drop-list.mjs             (non-job candidates -> evidence/channels-drop-candidates.*, git-ignored;
+                                            keep verdicts pre-filled from evidence/kept-channels.json)
 ```
 
 Commands:
@@ -188,7 +189,8 @@ keep invite-only channels out until BL-2 lands.
 4. Run `node scripts/classify-channels.mjs` to refresh `evidence/channels-by-role.json`.
 5. Run `node scripts/audit-channels.mjs` to refresh `evidence/channels-audit.md`.
 6. If new channels need a BL-1 review, run `node scripts/generate-drop-list.mjs` on demand; its
-   output (`evidence/channels-drop-candidates.md` + `.json`) is git-ignored.
+   output (`evidence/channels-drop-candidates.md` + `.json`) is git-ignored. Reviewed `keep`
+   verdicts are stored in `evidence/kept-channels.json` and are pre-filled on the next run.
 7. Confirm the SHA-256 in the audit matches `evidence/channels-by-role.json`.
 8. Run `node --test tests/*.test.mjs`.
 
@@ -198,6 +200,7 @@ keep invite-only channels out until BL-2 lands.
 |---|---|
 | `channels.json` | Runtime role-grouped list with per-channel `sources` |
 | `evidence/removed-channels.json` | Removed channels; harvest skips them and strips them from the list |
+| `evidence/kept-channels.json` | Reviewed non-job channels kept as job sources; `generate-drop-list.mjs` reads their `keep` verdicts |
 | `channels.example.json` | Minimal role-grouped example |
 | `evidence/channels-by-role.json` | Per-channel role, confidence, evidence, sources |
 | `evidence/channels-audit.md` | Aggregate verification report |

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const IN = path.join(ROOT, 'evidence', 'channels-by-role.json');
+const KEPT = path.join(ROOT, 'evidence', 'kept-channels.json');
 const OUT_JSON = path.join(ROOT, 'evidence', 'channels-drop-candidates.json');
 const OUT_MD = path.join(ROOT, 'evidence', 'channels-drop-candidates.md');
 
@@ -45,7 +46,22 @@ function loadVerdicts() {
   }
   return map;
 }
-const previousVerdicts = loadVerdicts();
+// Reviewed channels that were kept despite a non-job preview type. Stored in the repo, unlike
+// the working review files, so closure survives a regeneration.
+function loadKeptVerdicts() {
+  const map = new Map();
+  if (!fs.existsSync(KEPT)) return map;
+  try {
+    for (const it of JSON.parse(fs.readFileSync(KEPT, 'utf8')).kept || []) {
+      if (it.url) map.set(it.url, String(it.verdict || 'keep').trim().toLowerCase());
+    }
+  } catch {
+    // A broken kept file must not block regeneration.
+  }
+  return map;
+}
+
+const previousVerdicts = new Map([...loadKeptVerdicts(), ...loadVerdicts()]);
 
 const typeOrder = ['media', 'education', 'community', 'service', 'redirect', 'inactive', 'folder', 'unknown', 'dead'];
 const typeNote = {
@@ -94,11 +110,13 @@ items.sort(sortKey);
 
 const verdictCounts = { keep: 0, drop: 0, '?': 0 };
 for (const it of items) if (it.verdict) verdictCounts[it.verdict] += 1;
+const keptFromFile = items.filter((i) => i.verdict === 'keep' && previousVerdicts.has(i.url)).length;
 
 const payload = {
   generatedAt: new Date().toISOString().slice(0, 10),
   sourceFile: 'evidence/channels-by-role.json',
   snapshotDate: data.generatedAt,
+  verdictsFile: fs.existsSync(KEPT) ? 'evidence/kept-channels.json' : null,
   rule: 'type not in {vacancies, mixed}',
   reviewGate: 'Backlog BL-1 step 3: nothing is removed until the user approves this list.',
   summary: {
@@ -108,6 +126,7 @@ const payload = {
     mechanical,
     judgement,
     verdicts: verdictCounts,
+    keptFromFile,
     byType,
   },
   items,
@@ -134,7 +153,8 @@ lines.push('heuristic. Step 2 of BL-1 is to confirm each candidate against recen
 lines.push('removed from `channels.json` until the user approves this list (step 3).');
 lines.push('');
 lines.push('To review: write `keep`, `drop` or `?` in the **verdict** column. Channels marked `keep`');
-lines.push('stay in `channels.json` even if their type is non-job.');
+lines.push('stay in `channels.json` even if their type is non-job. Verdicts already closed are stored');
+lines.push('in `evidence/kept-channels.json` and are pre-filled here; they survive regeneration.');
 lines.push('');
 lines.push('## Summary');
 lines.push('');
@@ -203,6 +223,7 @@ fs.writeFileSync(OUT_MD, lines.join('\n'));
 
 console.log(`candidates: ${total} (mechanical ${mechanical}, judgement ${judgement})`);
 console.log(`verdicts: keep ${verdictCounts.keep}, drop ${verdictCounts.drop}, ? ${verdictCounts['?']}`);
+if (keptFromFile) console.log(`kept verdicts from evidence/kept-channels.json: ${keptFromFile}`);
 console.log(`keep: ${kept} of ${data.summary.totalLinks}`);
 for (const t of typeOrder) if (byType[t]) console.log(String(byType[t]).padStart(4), t);
 console.log('wrote', OUT_JSON);

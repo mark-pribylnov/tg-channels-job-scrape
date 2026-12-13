@@ -236,6 +236,36 @@ test('harvested links on the denylist are skipped, not added', () => {
   assert.ok(!result.entries.some((entry) => entry.role === 'unclassified'));
 });
 
+test('kept-channels.json records reviewed non-job channels that stay live', async () => {
+  const [keptRaw, removedRaw, channelsRaw, byRoleRaw] = await Promise.all([
+    readFile(new URL('../evidence/kept-channels.json', import.meta.url), 'utf8'),
+    readFile(new URL('../evidence/removed-channels.json', import.meta.url), 'utf8'),
+    readFile(new URL('../channels.json', import.meta.url), 'utf8'),
+    readFile(new URL('../evidence/channels-by-role.json', import.meta.url), 'utf8'),
+  ]);
+  const kept = JSON.parse(keptRaw).kept;
+  const removed = JSON.parse(removedRaw).removed;
+  const live = new Set(JSON.parse(channelsRaw).flatMap((group) => group.channels));
+  const removedUrls = new Set(removed.map((item) => item.url));
+  const types = new Map(
+    JSON.parse(byRoleRaw).roles.flatMap((group) => group.channels).map((c) => [c.url, c.type]),
+  );
+
+  assert.ok(Array.isArray(kept) && kept.length > 0);
+  for (const item of kept) {
+    assert.match(item.url, /^https:\/\/(?:t\.me|telegram\.me)\//);
+    assert.equal(item.verdict, 'keep', `${item.url}: verdict must be keep`);
+    assert.ok(item.reason, `${item.url}: reason is required`);
+    assert.match(item.reviewedAt, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(live.has(item.url), `${item.url}: kept channel must stay in channels.json`);
+    assert.ok(!removedUrls.has(item.url), `${item.url}: kept channel cannot be on the denylist`);
+    assert.ok(
+      !['vacancies', 'mixed'].includes(types.get(item.url)),
+      `${item.url}: kept file is only for non-job preview types`,
+    );
+  }
+});
+
 test('removed-channels.json is a valid, duplicate-free denylist', async () => {
   const data = JSON.parse(
     await readFile(new URL('../evidence/removed-channels.json', import.meta.url), 'utf8'),
