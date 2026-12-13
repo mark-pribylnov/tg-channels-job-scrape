@@ -66,10 +66,7 @@ notepad channels.json
 Минимальный формат — массив ссылок, по одной на канал:
 
 ```json
-[
-  "https://t.me/workvc",
-  "https://t.me/workayte"
-]
+["https://t.me/workvc", "https://t.me/workayte"]
 ```
 
 В репозитории `channels.json` уже сгруппирован по ролям. Формат такой:
@@ -158,32 +155,32 @@ backend,qa` и `--all --role backend,qa` равнозначны.
 
 Доступные роли (`channels.json` в репозитории):
 
-| Слаг для `--role`  | Что это                       |
-| ------------------ | ----------------------------- |
-| `gamedev`          | GameDev                       |
-| `qa`               | QA / Testing                  |
-| `business-analysis` | Business / System Analysis    |
-| `data-ai`          | Data Science / ML / AI        |
-| `frontend`         | Frontend / Web                |
-| `backend`          | Backend                       |
-| `mobile`           | Mobile                        |
-| `devops`           | DevOps / SRE / Sysadmin       |
-| `security`         | Information Security          |
-| `design`           | Design / UX-UI / 3D           |
-| `product`          | Product Management            |
-| `project`          | Project / Delivery Management |
-| `leadership`       | Architecture / Tech Leadership |
-| `hr`               | HR / Recruiting               |
-| `marketing`        | Marketing / SEO / SMM / PR / Ads |
-| `content`          | Copywriting / Editorial / Content |
-| `web3`             | Web3 / Crypto / Blockchain    |
-| `onec-bitrix`      | 1C / Bitrix / ERP             |
-| `embedded`         | Embedded / Hardware           |
-| `junior`           | Junior / Internship           |
-| `relocation`       | Relocation / Jobs Abroad      |
-| `career-services`  | Career Services / Job Platforms |
-| `general-it`       | General IT / Mixed            |
-| `other`            | Other / Non-IT                |
+| Слаг для `--role`   | Что это                           |
+| ------------------- | --------------------------------- |
+| `gamedev`           | GameDev                           |
+| `qa`                | QA / Testing                      |
+| `business-analysis` | Business / System Analysis        |
+| `data-ai`           | Data Science / ML / AI            |
+| `frontend`          | Frontend / Web                    |
+| `backend`           | Backend                           |
+| `mobile`            | Mobile                            |
+| `devops`            | DevOps / SRE / Sysadmin           |
+| `security`          | Information Security              |
+| `design`            | Design / UX-UI / 3D               |
+| `product`           | Product Management                |
+| `project`           | Project / Delivery Management     |
+| `leadership`        | Architecture / Tech Leadership    |
+| `hr`                | HR / Recruiting                   |
+| `marketing`         | Marketing / SEO / SMM / PR / Ads  |
+| `content`           | Copywriting / Editorial / Content |
+| `web3`              | Web3 / Crypto / Blockchain        |
+| `onec-bitrix`       | 1C / Bitrix / ERP                 |
+| `embedded`          | Embedded / Hardware               |
+| `junior`            | Junior / Internship               |
+| `relocation`        | Relocation / Jobs Abroad          |
+| `career-services`   | Career Services / Job Platforms   |
+| `general-it`        | General IT / Mixed                |
+| `other`             | Other / Non-IT                    |
 
 Если правишь `channels.json` и добавляешь роль, добавь её в эту таблицу и в
 `node start.mjs --help` — иначе тест на синхронизацию документации упадёт.
@@ -242,9 +239,9 @@ node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
 попадают:
 
 ```powershell
-[Environment]::SetEnvironmentVariable("TG_API_ID", "1234567", "User")
-[Environment]::SetEnvironmentVariable("TG_API_HASH", "0123456789abcdef0123456789abcdef", "User")
-# откройте НОВОЕ окно PowerShell, чтобы переменные подхватились
+[Environment]::SetEnvironmentVariable("TG_API_ID", "<ЗДЕСЬ ВСТАВИТЬ api_id>", "User")
+[Environment]::SetEnvironmentVariable("TG_API_HASH", "<ЗДЕСЬ ВСТАВИТЬ api_hash>", "User")
+# откройте НОВОЕ окно PowerShell находясь в папке проекта, чтобы переменные подхватились
 node start.mjs --login-qr
 ```
 
@@ -329,33 +326,33 @@ node start.mjs --login-qr
 node start.mjs <ссылка-приглашение> [сколько|all] [--days N | --since ГГГГ-ММ-ДД] [--join]
 ```
 
-| Задача                               | Команда                                  |
-| ------------------------------------ | ---------------------------------------- |
-| 100 последних постов                 | `node start.mjs workvc`                  |
-| 500 последних                        | `node start.mjs workvc 500`              |
-| **все посты за всё время**           | `node start.mjs workvc all`              |
-| другой канал                         | `node start.mjs durov 50`                |
-| полная ссылка тоже работает          | `node start.mjs https://t.me/workvc all` |
-| сохранить в свою папку               | `node start.mjs workvc 200 --out dumps`  |
-| быстрее (для больших архивов)        | `node start.mjs workvc all --delay 300`  |
-| начать канал заново, забыть прогресс | `node start.mjs workvc all --fresh`      |
-| несколько каналов, по 100 постов     | `node start.mjs --list channels.json`    |
-| то же, по 200 постов                 | `node start.mjs --list channels.json 200` |
-| список в свою папку                  | `node start.mjs --list channels.json --out dumps` |
-| список заново, без старого прогресса | `node start.mjs --list channels.json --fresh` |
-| все посты за 90 суток                | `node start.mjs workvc --days 90`        |
-| все посты с даты                     | `node start.mjs progjob --since 2026-09-13` |
-| все каналы из `channels.json`        | `node start.mjs --all`                   |
-| только роли backend и qa             | `node start.mjs --role backend,qa`       |
-| роли и посты за 90 суток             | `node start.mjs --role backend,qa --days 90` |
-| все каналы, посты за 90 суток        | `node start.mjs --all --days 90`         |
-| список каналов, посты за 90 суток    | `node start.mjs --list channels.json --days 90` |
-| задать число постов опцией           | `node start.mjs workvc --limit 200`      |
-| войти в аккаунт для закрытых каналов | `node start.mjs --login`                 |
-| войти по QR-коду, если код не приходит | `node start.mjs --login-qr`             |
-| закрытый канал по ссылке             | `node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100` |
-| вступить в закрытый канал и скачать  | `node start.mjs "https://t.me/+…" --days 7 --join` |
-| справка                              | `node start.mjs --help`                  |
+| Задача                                 | Команда                                               |
+| -------------------------------------- | ----------------------------------------------------- |
+| 100 последних постов                   | `node start.mjs workvc`                               |
+| 500 последних                          | `node start.mjs workvc 500`                           |
+| **все посты за всё время**             | `node start.mjs workvc all`                           |
+| другой канал                           | `node start.mjs durov 50`                             |
+| полная ссылка тоже работает            | `node start.mjs https://t.me/workvc all`              |
+| сохранить в свою папку                 | `node start.mjs workvc 200 --out dumps`               |
+| быстрее (для больших архивов)          | `node start.mjs workvc all --delay 300`               |
+| начать канал заново, забыть прогресс   | `node start.mjs workvc all --fresh`                   |
+| несколько каналов, по 100 постов       | `node start.mjs --list channels.json`                 |
+| то же, по 200 постов                   | `node start.mjs --list channels.json 200`             |
+| список в свою папку                    | `node start.mjs --list channels.json --out dumps`     |
+| список заново, без старого прогресса   | `node start.mjs --list channels.json --fresh`         |
+| все посты за 90 суток                  | `node start.mjs workvc --days 90`                     |
+| все посты с даты                       | `node start.mjs progjob --since 2026-09-13`           |
+| все каналы из `channels.json`          | `node start.mjs --all`                                |
+| только роли backend и qa               | `node start.mjs --role backend,qa`                    |
+| роли и посты за 90 суток               | `node start.mjs --role backend,qa --days 90`          |
+| все каналы, посты за 90 суток          | `node start.mjs --all --days 90`                      |
+| список каналов, посты за 90 суток      | `node start.mjs --list channels.json --days 90`       |
+| задать число постов опцией             | `node start.mjs workvc --limit 200`                   |
+| войти в аккаунт для закрытых каналов   | `node start.mjs --login`                              |
+| войти по QR-коду, если код не приходит | `node start.mjs --login-qr`                           |
+| закрытый канал по ссылке               | `node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100` |
+| вступить в закрытый канал и скачать    | `node start.mjs "https://t.me/+…" --days 7 --join`    |
+| справка                                | `node start.mjs --help`                               |
 
 Канал можно писать как `workvc`, `@workvc`, `t.me/workvc`, `t.me/s/workvc`
 или полной ссылкой. Вместо `all` можно написать `все`. `--limit N` — то же,
@@ -477,7 +474,7 @@ node start.mjs workayte all --fresh
 В шапке: канал, ссылка, дата парсинга, количество постов, диапазон дат и
 легенда. Дальше — карточка на каждый пост:
 
-```md
+````md
 ## 1. 2026-10-09 14:12 UTC | #4820
 
 - url: https://t.me/workvc/4820
@@ -497,7 +494,9 @@ node start.mjs workayte all --fresh
 Удалёнка, от 80 000 р.
 ...
 ```
-```
+````
+
+````
 
 Что означают поля:
 
@@ -533,7 +532,8 @@ node start.mjs workayte all --fresh
   Зарплата: до 120 000 руб
   Зарплатная вилка: 200 000 - 300 000 ₽
   Оклад: 50К + KPI
-  ```
+````
+
 - Хэштеги в заголовке (`#java #middle`) не мешают: они убираются из
   «должности», но остаются в полном тексте.
 
@@ -586,78 +586,78 @@ node start.mjs workayte all --fresh
 
 ## 9. Если что-то не работает
 
-| Симптом                                   | Что делать                                                                                                               |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `node` не распознан                       | Установить Node.js LTS и открыть PowerShell заново                                                                       |
-| «Не похоже на имя канала»                 | Проверить имя: только латиница, цифры, `_`                                                                               |
-| «Нет доступа: …»                         | У канала нет открытого веб-превью: он приватный, имя неверное или превью отключено. Такие чаты читаются только со своего аккаунта (MTProto) |
-| `@канал — нет постов за <период>.`       | В выбранном периоде у канала нет постов. Это не сбой: расширить период или убрать `--days/--since`                       |
-| Очень долго на `all`                      | Это нормально; можно `--delay 300` или Ctrl+C и продолжить позже                                                         |
-| В PowerShell видно `????` вместо русского | Это просмотрщик читает UTF-8 как ANSI. Файлы корректные: открой их в VS Code / Notepad++ как UTF-8 или отдай ИИ как есть |
-| «Файл списка не найден» | Проверить путь. Список уже лежит в `channels.json`; `channels.example.json` — только образец формата |
-| `--list принимает только JSON-файл (.json)` | Переименовать файл в `.json` |
-| `Файл списка должен быть корректным JSON` | Проверить кавычки и запятые в JSON |
-| «В списке нет каналов» | В JSON-массиве нет ссылок. Добавить ссылки на каналы |
-| `--days требует целое число дней больше нуля` | Передать целое число: `--days 90` |
-| `--since требует дату в формате ГГГГ-ММ-ДД` | Передать дату вида `2026-09-13` |
-| `Выберите один период: --days или --since.` | Передать только одно из `--days` и `--since` |
-| `--days/--since заменяют число постов: уберите число или all.` | Убрать число, `all` или `--limit` — период и количество не совмещаются |
-| «--all означает все каналы из channels.json» | Для всего архива одного канала писать `node start.mjs <канал> all` |
-| `--role требует название роли` | Передать слаг роли: `--role backend` или `--role backend,qa` |
-| «Неизвестная роль» | Опечатка в слаге. Команда печатает доступные роли; взять имя из списка |
-| «нет групп с полем role» | В файле плоский массив ссылок или старый формат; `--role` работает только с группами `{role, channels}` |
-| `--role выбирает роли из списка каналов` | `--role` работает только в режиме списка; для одного канала запустить `node start.mjs <канал>` без этой опции |
-| «Файл channels.json не найден» | Скопировать `channels.example.json` в `channels.json` |
-| Один канал с ошибкой, остальные скачались | Так и задумано. Команда заканчивается с кодом 1 и пишет, какой канал не открылся |
-| «нет сессии — node start.mjs --login» | Сначала войти в аккаунт: `node start.mjs --login` при заданных `TG_API_ID`/`TG_API_HASH`. В `--list`/`--all` такая ссылка просто пропускается |
-| «нет TG_API_ID/TG_API_HASH» | Взять ключи на my.telegram.org (API development tools) и задать переменные окружения `TG_API_ID` и `TG_API_HASH` |
-| «не участник — добавьте --join» | Добавить `--join` (скрипт вступит) или вступить в канал вручную в Telegram. В `--list`/`--all` можно просто обновить список позже |
-| «заявка отправлена, нужно одобрение админа» | Канал принимает по заявке. Дождаться одобрения и повторить — следующий запуск прочитает канал |
-| «это группа — не вступаю» | Ссылка ведёт на группу или чат. Скрипт читает только каналы; ничего не вступит |
-| «ссылка-приглашение недействительна или истекла» | Ссылка отозвана или истекла. Взять новую у админа канала |
-| «Telegram просит подождать N с» | Лимит Telegram на аккаунт. Скрипт уже подождал до трёх раз; запустить позже |
-| «API ID invalid» при `--login` | Ключи неверные или от другого приложения: `api_id` — 7–8 цифр, `api_hash` — ровно 32 hex-символа, оба из одного приложения на my.telegram.org |
-| Код для `--login` не приходит | Смотреть служебный чат «Telegram» в приложении, а не SMS. Не пришёл — ввести `resend`; если Telegram отвечает, что другой способ недоступен, войти по QR: `node start.mjs --login-qr` |
-| В приглашении кода «ничего не печатается» | Так и задумано: код и пароль скрыты, вместо символов печатаются `*`, Enter — принять |
-| «сессия недействительна — выполните node start.mjs --login» | Сессию закрыли в Telegram. Войти заново: `node start.mjs --login` |
+| Симптом                                                        | Что делать                                                                                                                                                                            |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `node` не распознан                                            | Установить Node.js LTS и открыть PowerShell заново                                                                                                                                    |
+| «Не похоже на имя канала»                                      | Проверить имя: только латиница, цифры, `_`                                                                                                                                            |
+| «Нет доступа: …»                                               | У канала нет открытого веб-превью: он приватный, имя неверное или превью отключено. Такие чаты читаются только со своего аккаунта (MTProto)                                           |
+| `@канал — нет постов за <период>.`                             | В выбранном периоде у канала нет постов. Это не сбой: расширить период или убрать `--days/--since`                                                                                    |
+| Очень долго на `all`                                           | Это нормально; можно `--delay 300` или Ctrl+C и продолжить позже                                                                                                                      |
+| В PowerShell видно `????` вместо русского                      | Это просмотрщик читает UTF-8 как ANSI. Файлы корректные: открой их в VS Code / Notepad++ как UTF-8 или отдай ИИ как есть                                                              |
+| «Файл списка не найден»                                        | Проверить путь. Список уже лежит в `channels.json`; `channels.example.json` — только образец формата                                                                                  |
+| `--list принимает только JSON-файл (.json)`                    | Переименовать файл в `.json`                                                                                                                                                          |
+| `Файл списка должен быть корректным JSON`                      | Проверить кавычки и запятые в JSON                                                                                                                                                    |
+| «В списке нет каналов»                                         | В JSON-массиве нет ссылок. Добавить ссылки на каналы                                                                                                                                  |
+| `--days требует целое число дней больше нуля`                  | Передать целое число: `--days 90`                                                                                                                                                     |
+| `--since требует дату в формате ГГГГ-ММ-ДД`                    | Передать дату вида `2026-09-13`                                                                                                                                                       |
+| `Выберите один период: --days или --since.`                    | Передать только одно из `--days` и `--since`                                                                                                                                          |
+| `--days/--since заменяют число постов: уберите число или all.` | Убрать число, `all` или `--limit` — период и количество не совмещаются                                                                                                                |
+| «--all означает все каналы из channels.json»                   | Для всего архива одного канала писать `node start.mjs <канал> all`                                                                                                                    |
+| `--role требует название роли`                                 | Передать слаг роли: `--role backend` или `--role backend,qa`                                                                                                                          |
+| «Неизвестная роль»                                             | Опечатка в слаге. Команда печатает доступные роли; взять имя из списка                                                                                                                |
+| «нет групп с полем role»                                       | В файле плоский массив ссылок или старый формат; `--role` работает только с группами `{role, channels}`                                                                               |
+| `--role выбирает роли из списка каналов`                       | `--role` работает только в режиме списка; для одного канала запустить `node start.mjs <канал>` без этой опции                                                                         |
+| «Файл channels.json не найден»                                 | Скопировать `channels.example.json` в `channels.json`                                                                                                                                 |
+| Один канал с ошибкой, остальные скачались                      | Так и задумано. Команда заканчивается с кодом 1 и пишет, какой канал не открылся                                                                                                      |
+| «нет сессии — node start.mjs --login»                          | Сначала войти в аккаунт: `node start.mjs --login` при заданных `TG_API_ID`/`TG_API_HASH`. В `--list`/`--all` такая ссылка просто пропускается                                         |
+| «нет TG_API_ID/TG_API_HASH»                                    | Взять ключи на my.telegram.org (API development tools) и задать переменные окружения `TG_API_ID` и `TG_API_HASH`                                                                      |
+| «не участник — добавьте --join»                                | Добавить `--join` (скрипт вступит) или вступить в канал вручную в Telegram. В `--list`/`--all` можно просто обновить список позже                                                     |
+| «заявка отправлена, нужно одобрение админа»                    | Канал принимает по заявке. Дождаться одобрения и повторить — следующий запуск прочитает канал                                                                                         |
+| «это группа — не вступаю»                                      | Ссылка ведёт на группу или чат. Скрипт читает только каналы; ничего не вступит                                                                                                        |
+| «ссылка-приглашение недействительна или истекла»               | Ссылка отозвана или истекла. Взять новую у админа канала                                                                                                                              |
+| «Telegram просит подождать N с»                                | Лимит Telegram на аккаунт. Скрипт уже подождал до трёх раз; запустить позже                                                                                                           |
+| «API ID invalid» при `--login`                                 | Ключи неверные или от другого приложения: `api_id` — 7–8 цифр, `api_hash` — ровно 32 hex-символа, оба из одного приложения на my.telegram.org                                         |
+| Код для `--login` не приходит                                  | Смотреть служебный чат «Telegram» в приложении, а не SMS. Не пришёл — ввести `resend`; если Telegram отвечает, что другой способ недоступен, войти по QR: `node start.mjs --login-qr` |
+| В приглашении кода «ничего не печатается»                      | Так и задумано: код и пароль скрыты, вместо символов печатаются `*`, Enter — принять                                                                                                  |
+| «сессия недействительна — выполните node start.mjs --login»    | Сессию закрыли в Telegram. Войти заново: `node start.mjs --login`                                                                                                                     |
 
 ---
 
 ## 10. Файлы проекта
 
-| Файл                    | Что это                                  |
-| ----------------------- | ---------------------------------------- |
-| `start.mjs`             | основной инструмент (всё в одном)        |
-| `results/`                  | результаты: `.md`                         |
-| `results/<канал>/`          | папка канала, когда у него больше одного результата |
-| `results/.partial/`         | сохранённый прогресс прерванных запусков |
-| `vacancies-to-list.mjs` | старый конвертер текстового результата в короткий список |
-| `channels.example.json` | образец формата JSON-списка каналов |
-| `channels.json` | список каналов, сгруппированный по ролям |
-| `evidence/removed-channels.json` | удалённые каналы: сборщик их пропускает и вычищает из списка |
-| `evidence/kept-channels.json` | проверенные каналы, оставленные несмотря на невакансийный тип: вердикты `keep` |
-| `POST-CV-HERE.md` | где опубликовать своё резюме: каналы, чаты, боты |
-| `docs/DONE.md` | завершённые пункты бэклога (BL-1 и следующие): решения, доказательства, acceptance criteria |
-| `docs/comprehension-log.md` | журнал непонятных слов и неудачных переводов: как сказать понятнее |
-| `evidence/` | доказательства классификации и проверки ссылок |
-| `evidence/README.md` | что доказывает каждый файл и как проверять |
-| `evidence/channels-by-role.json` | роль, уверенность, evidence и sources каждого канала |
-| `evidence/channels-audit.md` | аудит полноты и live spot-check |
-| `evidence/channels_check.json` | live-проверка всех ссылок (working/dead) |
-| `evidence/channel-sources.json` | старый список с разбивкой по источникам (справочник) |
-| `docs/manuals/channel-classification.md` | методология, правила ролей и пересборка |
-| `docs/manuals/channel-review.md` | как проверить канал и решить, оставить его или удалить |
-| `scripts/fetch-channel-previews.mjs` | кэш публичных превью для классификатора |
-| `scripts/check-channels.mjs` | live-проверка ссылок |
-| `scripts/classify-channels.mjs` | классификация каналов по ролям |
-| `scripts/audit-channels.mjs` | аудит и live spot-check |
-| `scripts/verify-channels.mjs` | проверка инвариантов данных перед merge |
-| `scripts/invites.mjs` | разбор ссылок-приглашений, список «ещё не читается» |
-| `scripts/telegram-client.mjs` | единственное место, где используется MTProto-клиент |
-| `scripts/telegram-source.mjs` | страницы закрытого канала: вступление, обход, flood wait |
-| `scripts/telegram-map.mjs` | сообщение MTProto → пост того же формата, что у превью |
-| `docs/superpowers/plans/_template.md` | шаблон плана для новой сессии |
-| `results/<дата>_<время>/*.md` | результат списка: один Markdown на канал |
+| Файл                                     | Что это                                                                                     |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `start.mjs`                              | основной инструмент (всё в одном)                                                           |
+| `results/`                               | результаты: `.md`                                                                           |
+| `results/<канал>/`                       | папка канала, когда у него больше одного результата                                         |
+| `results/.partial/`                      | сохранённый прогресс прерванных запусков                                                    |
+| `vacancies-to-list.mjs`                  | старый конвертер текстового результата в короткий список                                    |
+| `channels.example.json`                  | образец формата JSON-списка каналов                                                         |
+| `channels.json`                          | список каналов, сгруппированный по ролям                                                    |
+| `evidence/removed-channels.json`         | удалённые каналы: сборщик их пропускает и вычищает из списка                                |
+| `evidence/kept-channels.json`            | проверенные каналы, оставленные несмотря на невакансийный тип: вердикты `keep`              |
+| `POST-CV-HERE.md`                        | где опубликовать своё резюме: каналы, чаты, боты                                            |
+| `docs/DONE.md`                           | завершённые пункты бэклога (BL-1 и следующие): решения, доказательства, acceptance criteria |
+| `docs/comprehension-log.md`              | журнал непонятных слов и неудачных переводов: как сказать понятнее                          |
+| `evidence/`                              | доказательства классификации и проверки ссылок                                              |
+| `evidence/README.md`                     | что доказывает каждый файл и как проверять                                                  |
+| `evidence/channels-by-role.json`         | роль, уверенность, evidence и sources каждого канала                                        |
+| `evidence/channels-audit.md`             | аудит полноты и live spot-check                                                             |
+| `evidence/channels_check.json`           | live-проверка всех ссылок (working/dead)                                                    |
+| `evidence/channel-sources.json`          | старый список с разбивкой по источникам (справочник)                                        |
+| `docs/manuals/channel-classification.md` | методология, правила ролей и пересборка                                                     |
+| `docs/manuals/channel-review.md`         | как проверить канал и решить, оставить его или удалить                                      |
+| `scripts/fetch-channel-previews.mjs`     | кэш публичных превью для классификатора                                                     |
+| `scripts/check-channels.mjs`             | live-проверка ссылок                                                                        |
+| `scripts/classify-channels.mjs`          | классификация каналов по ролям                                                              |
+| `scripts/audit-channels.mjs`             | аудит и live spot-check                                                                     |
+| `scripts/verify-channels.mjs`            | проверка инвариантов данных перед merge                                                     |
+| `scripts/invites.mjs`                    | разбор ссылок-приглашений, список «ещё не читается»                                         |
+| `scripts/telegram-client.mjs`            | единственное место, где используется MTProto-клиент                                         |
+| `scripts/telegram-source.mjs`            | страницы закрытого канала: вступление, обход, flood wait                                    |
+| `scripts/telegram-map.mjs`               | сообщение MTProto → пост того же формата, что у превью                                      |
+| `docs/superpowers/plans/_template.md`    | шаблон плана для новой сессии                                                               |
+| `results/<дата>_<время>/*.md`            | результат списка: один Markdown на канал                                                    |
 
 Для работы достаточно `start.mjs`.
 
