@@ -317,10 +317,10 @@ Remove-Item "$env:LOCALAPPDATA\auto-job-search\invites.json" -ErrorAction Silent
 ## 4. Команды
 
 ```text
-node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
-node start.mjs <канал> --days 90 | --since 2026-09-13 [--out папка]
-node start.mjs --list <файл.json> [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
-node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
+node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh] [--job-flags | --jobs-only]
+node start.mjs <канал> --days 90 | --since 2026-09-13 [--out папка] [--job-flags | --jobs-only]
+node start.mjs --list <файл.json> [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли] [--job-flags | --jobs-only]
+node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли] [--job-flags | --jobs-only]
 node start.mjs --login
 node start.mjs --login-qr
 node start.mjs <ссылка-приглашение> [сколько|all] [--days N | --since ГГГГ-ММ-ДД] [--join]
@@ -352,6 +352,8 @@ node start.mjs <ссылка-приглашение> [сколько|all] [--day
 | войти по QR-коду, если код не приходит | `node start.mjs --login-qr`                           |
 | закрытый канал по ссылке               | `node start.mjs "https://t.me/+pK3bY69vzClkZDdi" 100` |
 | вступить в закрытый канал и скачать    | `node start.mjs "https://t.me/+…" --days 7 --join`    |
+| добавить оценку «вакансия или нет»     | `node start.mjs careerspace --job-flags`              |
+| вакансии первыми, остальные ниже       | `node start.mjs --list channels.json --jobs-only`     |
 | справка                                | `node start.mjs --help`                               |
 
 Канал можно писать как `workvc`, `@workvc`, `t.me/workvc`, `t.me/s/workvc`
@@ -537,6 +539,41 @@ node start.mjs workayte all --fresh
 - Хэштеги в заголовке (`#java #middle`) не мешают: они убираются из
   «должности», но остаются в полном тексте.
 
+### Вакансии и остальные посты в смешанном канале
+
+Канал может публиковать вакансии вместе с советами, новостями и кейсами. По умолчанию
+скрипт, как и раньше, сохраняет все посты одинаково. Две опции добавляют оценку
+**каждого поста**:
+
+```powershell
+node start.mjs careerspace --job-flags
+node start.mjs --list channels.json --jobs-only
+```
+
+- `--job-flags` добавляет в карточку три строки:
+  ```text
+  - is_job: да
+  - job_score: 8
+  - сигналы: hiring, requirements, format
+  ```
+  `is_job` — «да» или «нет», `job_score` — сумма баллов, `сигналы` — почему фильтр так
+  решил. Это объяснение, а не приговор: важное всё равно сверяй с «Текст (дословно)».
+- `--jobs-only` включает те же строки и делит файл на две секции: сначала
+  `## Вакансии (N)`, потом `## Остальные посты (M)`. Ни один пост не выбрасывается:
+  полный текст остаётся в том же файле, меняется только порядок и заголовок секции.
+- С любой из этих опций печатается сводка:
+  ```text
+  Вакансии: 27, остальные: 25 (из 52).
+  ```
+  В режиме списка она печатается по каналу:
+  ```text
+  @careerspace — вакансии: 27, остальные: 25.
+  ```
+
+Без опций файл и вывод не меняются. Правила, порог и веса описаны в
+`docs/manuals/job-filter.md`; точность проверена на ручной выборке в
+`evidence/job-filter-evaluation.md`.
+
 ---
 
 ## 7. Как спрашивать ИИ
@@ -571,7 +608,13 @@ node start.mjs workayte all --fresh
   `(нет текста — только медиа/стикер)`.
 - **Подсказки эвристические.** На нестандартном оформлении зарплата или
   локация могут не распознаться — полный текст всё равно на месте.
-- **Файл `.md` содержит все посты**, ничего не отфильтровывается.
+- **Оценка `is_job` тоже эвристическая.** Она различает вакансии, подборки
+  вакансий, рекламу карьерных сервисов, резюме кандидатов, новости и кейсы по
+  словам и ссылкам. На новой манере оформления возможны ошибки; проверяй
+  спорные посты по полному тексту. Числа precision/recall — снимок на дату в
+  `evidence/job-filter-evaluation.md`, а не гарантия на любом канале.
+- **Файл `.md` содержит все посты**, ничего не отфильтровывается — в том числе
+  при `--jobs-only`: не-вакансии уходят во вторую секцию, а не удаляются.
 - **Лимиты Telegram** обрабатываются: при `429` на превью скрипт подождёт и
   продолжит; `FLOOD_WAIT` в MTProto пережидается, до трёх повторов, потом
   печатается «Telegram просит подождать N с».
@@ -620,6 +663,7 @@ node start.mjs workayte all --fresh
 | Код для `--login` не приходит                                  | Смотреть служебный чат «Telegram» в приложении, а не SMS. Не пришёл — ввести `resend`; если Telegram отвечает, что другой способ недоступен, войти по QR: `node start.mjs --login-qr` |
 | В приглашении кода «ничего не печатается»                      | Так и задумано: код и пароль скрыты, вместо символов печатаются `*`, Enter — принять                                                                                                  |
 | «сессия недействительна — выполните node start.mjs --login»    | Сессию закрыли в Telegram. Войти заново: `node start.mjs --login`                                                                                                                     |
+| `is_job` кажется неверным                                      | Это эвристика: посмотри `job_score` и `сигналы`, сверь с «Текст (дословно)». Правила — `docs/manuals/job-filter.md`                                                                   |
 
 ---
 
@@ -647,8 +691,13 @@ node start.mjs workayte all --fresh
 | `evidence/channel-sources.json`          | старый список с разбивкой по источникам (справочник)                                        |
 | `docs/manuals/channel-classification.md` | методология, правила ролей и пересборка                                                     |
 | `docs/manuals/channel-review.md`         | как проверить канал и решить, оставить его или удалить                                      |
+| `docs/manuals/job-filter.md`             | правила «вакансия или нет», порог и пересборка оценки                                       |
 | `scripts/fetch-channel-previews.mjs`     | кэш публичных превью для классификатора                                                     |
 | `scripts/check-channels.mjs`             | live-проверка ссылок                                                                        |
+| `scripts/job-filter.mjs`                 | детерминированная оценка каждого поста: вакансия или нет                                   |
+| `scripts/evaluate-job-filter.mjs`        | precision/recall правил на ручной выборке                                                   |
+| `evidence/job-posts-labeled.json`        | ручная разметка 166 постов из четырёх смешанных каналов                                    |
+| `evidence/job-filter-evaluation.md`      | измеренная точность фильтра и её ограничения                                                |
 | `scripts/classify-channels.mjs`          | классификация каналов по ролям                                                              |
 | `scripts/audit-channels.mjs`             | аудит и live spot-check                                                                     |
 | `scripts/verify-channels.mjs`            | проверка инвариантов данных перед merge                                                     |

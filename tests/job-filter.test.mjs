@@ -9,6 +9,17 @@ const sample = JSON.parse(
   await readFile(new URL('../evidence/job-posts-labeled.json', import.meta.url), 'utf8'),
 );
 
+test('the manual documents every rule id and the threshold', async () => {
+  const manual = await readFile(new URL('../docs/manuals/job-filter.md', import.meta.url), 'utf8');
+  assert.match(manual, new RegExp(`\\*\\*${JOB_RULES.threshold}\\*\\*`));
+  for (const id of Object.keys(JOB_RULES.weights)) {
+    assert.ok(manual.includes(`\`${id}\``), `manual is missing signal ${id}`);
+  }
+  for (const id of JOB_RULES.strong) {
+    assert.ok(manual.includes(`\`${id}\``), `manual is missing strong signal ${id}`);
+  }
+});
+
 test('a single vacancy is a job with explainable signals', () => {
   const result = classifyPost({
     text: [
