@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { parsePosts } from '../start.mjs';
-import { canonicalUrl, selectVacancyLinks } from '../scripts/post-links.mjs';
+import { canonicalUrl, extractJobPage, selectVacancyLinks } from '../scripts/post-links.mjs';
 
 const preview = () => readFile(new URL('./fixtures/hcareers_jobs.html', import.meta.url), 'utf8');
 
@@ -66,4 +66,44 @@ test('a post is capped at 20 followed links', () => {
   const { links: selected, skipped } = selectVacancyLinks({ text: 'Вакансии', links });
   assert.equal(selected.length, 20);
   assert.equal(skipped, 5);
+});
+
+test('a JobPosting JSON-LD page yields title, company and description without the site chrome', async () => {
+  const html = await readFile(new URL('./fixtures/hcareers-job.html', import.meta.url), 'utf8');
+  const page = extractJobPage(html);
+  assert.equal(page.title, 'Старший менеджер продукта (WMS)');
+  assert.equal(page.company, 'Lamoda');
+  assert.equal(page.location, 'г. Москва');
+  assert.match(page.text, /Чем предстоит заниматься/);
+  assert.doesNotMatch(page.text, /Меню Войти|Подвал сайта/);
+  assert.equal(page.truncated, false);
+});
+
+test('hh.ru JSON-LD is read too', async () => {
+  const html = await readFile(new URL('./fixtures/hh-vacancy.html', import.meta.url), 'utf8');
+  const page = extractJobPage(html);
+  assert.equal(page.title, 'Стажер-разработчик бизнес-приложений');
+  assert.equal(page.company, 'Bellerage');
+  assert.match(page.text, /1С — это платформа/);
+});
+
+test('without JSON-LD the main/article text wins over nav and footer', () => {
+  const html = '<html><head><title>Dev</title></head><body><nav>Меню</nav><header>Шапка</header><main><p>Требования: Python</p></main><footer>Подвал</footer></body></html>';
+  const page = extractJobPage(html);
+  assert.equal(page.text, 'Требования: Python');
+  assert.equal(page.title, 'Dev');
+});
+
+test('malformed JSON-LD falls back to the page text', () => {
+  const html = '<html><body><script type="application/ld+json">{oops</script><main>Текст вакансии</main></body></html>';
+  assert.equal(extractJobPage(html).text, 'Текст вакансии');
+});
+
+test('a description longer than the cap is cut once with a marker', () => {
+  const description = 'а'.repeat(30000);
+  const html = `<html><body><script type="application/ld+json">${JSON.stringify({ '@type': 'JobPosting', title: 'X', description })}</script></body></html>`;
+  const page = extractJobPage(html);
+  assert.equal(page.truncated, true);
+  assert.equal(page.text.startsWith('а'.repeat(100)), true);
+  assert.match(page.text, /\[…обрезано: показаны первые 20000 символов\]$/);
 });

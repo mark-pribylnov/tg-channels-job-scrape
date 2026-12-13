@@ -195,3 +195,116 @@ export function selectVacancyLinks(post) {
 
   return { links, skipped };
 }
+
+// ---------- page text ----------
+
+export const MAX_TEXT_CHARS = 20000;
+
+function* flattenJsonLd(value) {
+  if (Array.isArray(value)) {
+    for (const item of value) yield* flattenJsonLd(item);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  yield value;
+  if (value['@graph']) yield* flattenJsonLd(value['@graph']);
+}
+
+function isJobPosting(node) {
+  const type = node?.['@type'];
+  const types = Array.isArray(type) ? type : [type];
+  return types.some((t) => typeof t === 'string' && t.toLowerCase() === 'jobposting');
+}
+
+function findJobPosting(html) {
+  for (const m of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    let parsed;
+    try {
+      parsed = JSON.parse(m[1]);
+    } catch {
+      continue;
+    }
+    for (const node of flattenJsonLd(parsed)) {
+      if (isJobPosting(node)) return node;
+    }
+  }
+  return null;
+}
+
+function locationText(jobLocation) {
+  const places = Array.isArray(jobLocation) ? jobLocation : jobLocation ? [jobLocation] : [];
+  const parts = [];
+  for (const place of places) {
+    const address = place?.address ?? place;
+    if (!address || typeof address !== 'object') continue;
+    for (const key of ['addressLocality', 'addressRegion', 'addressCountry']) {
+      const value = address[key];
+      const text = typeof value === 'string' ? value : value?.name;
+      const clean = typeof text === 'string' ? text.trim() : '';
+      if (clean && !parts.includes(clean)) parts.push(clean);
+    }
+  }
+  return parts.join(', ');
+}
+
+const NOISY_BLOCKS = /<(script|style|noscript|nav|header|footer|aside|form|svg|iframe)\b[\s\S]*?<\/\1>/gi;
+
+// First region that holds the vacancy body; `body` last, so the site chrome
+// loses to `main`/`article` when a page has both.
+const REGIONS = [
+  /<main\b[^>]*>([\s\S]*?)<\/main>/i,
+  /<article\b[^>]*>([\s\S]*?)<\/article>/i,
+  /<[a-z][^>]*\brole=["']main["'][^>]*>([\s\S]*?)<\/[a-z]+>/i,
+  /<[a-z][^>]*\bclass=["'][^"']*\bvacancy-description\b[^"']*["'][^>]*>([\s\S]*?)<\/[a-z]+>/i,
+  /<[a-z][^>]*\bdata-qa=["']vacancy-description["'][^>]*>([\s\S]*?)<\/[a-z]+>/i,
+  /<body\b[^>]*>([\s\S]*?)<\/body>/i,
+];
+
+function pageTitle(html) {
+  const og = html.match(
+    /<meta\b[^>]*(?:property|name)=["']og:title["'][^>]*content=["']([^"']*)["']/i,
+  ) ?? html.match(/<meta\b[^>]*content=["']([^"']*)["'][^>]*(?:property|name)=["']og:title["']/i);
+  if (og) return decodeEntities(og[1]).trim();
+
+  const title = html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+  if (!title) return '';
+  return toPlainText(title[1]).replace(/\s+\|\s+[^|]*$/, '').trim();
+}
+
+export function extractJobPage(html, { maxChars = MAX_TEXT_CHARS } = {}) {
+  const source = String(html ?? '');
+  const posting = findJobPosting(source);
+
+  let title = '';
+  let company = '';
+  let location = '';
+  let text = '';
+
+  if (posting) {
+    title = String(posting.title ?? '').trim();
+    const org = posting.hiringOrganization;
+    company = String((Array.isArray(org) ? org[0]?.name : org?.name) ?? '').trim();
+    location = locationText(posting.jobLocation);
+    text = toPlainText(String(posting.description ?? ''));
+  } else {
+    for (const re of REGIONS) {
+      const m = source.match(re);
+      if (!m) continue;
+      const candidate = toPlainText(m[1].replace(NOISY_BLOCKS, ' '));
+      if (candidate) {
+        text = candidate;
+        break;
+      }
+    }
+  }
+
+  if (!title) title = pageTitle(source);
+
+  let truncated = false;
+  if (text.length > maxChars) {
+    text = `${text.slice(0, maxChars)}\n\n[…обрезано: показаны первые ${maxChars} символов]`;
+    truncated = true;
+  }
+
+  return { title, company, location, text, truncated };
+}
