@@ -794,3 +794,51 @@ test('readme documents the install step and the closed-channel path', async () =
   assert.match(readme, /SetEnvironmentVariable/);
   assert.match(readme, /\$null/);
 });
+
+test('parseArgs accepts --links and --links-fresh', () => {
+  const args = parseArgs(['workvc', '--links', '--links-fresh']);
+  assert.equal(args.links, true);
+  assert.equal(args.linksFresh, true);
+});
+
+test('parseArgs rejects --links-fresh without --links', () => {
+  assert.throws(() => parseArgs(['workvc', '--links-fresh']), {
+    message: '--links-fresh работает только вместе с --links.',
+  });
+});
+
+test('usage documents --links, the cache and the limits', () => {
+  const text = usage();
+  assert.match(text, /--links\b/);
+  assert.match(text, /--links-fresh/);
+  assert.match(text, /\.cache\/post-links/);
+  assert.match(text, /до 20 000 символов/);
+  assert.match(text, /один переход/);
+});
+
+test('readme documents --links and the manual', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /--links/);
+  assert.match(readme, /--links-fresh/);
+  assert.match(readme, /Ссылки-вакансии/);
+  assert.match(readme, /docs\/manuals\/post-links\.md/);
+});
+
+test('runBatch writes fetched link text into the card', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'batch-links-'));
+  const listPath = join(dir, 'channels.json');
+  await writeFile(listPath, JSON.stringify(['hcareers_jobs']), 'utf8');
+  const result = await runBatch(batchArgs(dir, listPath, { links: true }), {
+    scrapeChannel: async ({ channel }) => sampleResult(channel),
+    expandPostLinks: async (posts) => ({
+      posts: posts.map((post) => ({ ...post, linked: [
+        { url: 'https://h.careers/job/1', ok: true, status: 'ok', title: 'Dev', text: 'Текст вакансии', truncated: false },
+      ] })),
+      stats: { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] },
+    }),
+  });
+  assert.equal(result.exitCode, 0);
+  const md = await readFile(join(result.runFolder, 'hcareers_jobs.md'), 'utf8');
+  assert.match(md, /Ссылки-вакансии/);
+  assert.match(md, /Текст вакансии/);
+});

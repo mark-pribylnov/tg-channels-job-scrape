@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parsePosts } from '../start.mjs';
+import { buildMarkdown, parsePosts } from '../start.mjs';
 import { canonicalUrl, expandPostLinks, extractJobPage, followPostLinks, selectVacancyLinks } from '../scripts/post-links.mjs';
 
 const preview = () => readFile(new URL('./fixtures/hcareers_jobs.html', import.meta.url), 'utf8');
@@ -192,4 +192,33 @@ test('expandPostLinks attaches linked pages and a channel summary', async () => 
   const { posts, stats } = await expandPostLinks([postWith(['https://hh.ru/vacancy/1'])], { cacheDir, fetchImpl });
   assert.equal(posts[0].linked.length, 1);
   assert.deepEqual(stats, { selected: 1, fetched: 1, cached: 0, failed: 0, failures: [] });
+});
+
+test('buildMarkdown adds the section only when links is on', () => {
+  const post = {
+    id: 1,
+    iso: '2026-12-13T00:00:00.000Z',
+    url: 'https://t.me/hcareers_jobs/1',
+    views: '',
+    reactions: [],
+    media: [],
+    links: ['https://h.careers/job/1'],
+    hints: { title: '', company: '', salary: '', location: '' },
+    contacts: { phones: [], emails: [], mentions: [] },
+    text: 'Подборка вакансий',
+    linked: [
+      { url: 'https://h.careers/job/1', finalUrl: 'https://h.careers/job/1', ok: true, status: 'ok', title: 'Dev', company: 'Acme', location: 'Москва', text: 'Текст вакансии', truncated: false },
+      { url: 'https://h.careers/job/2', ok: false, status: 'HTTP 403', reason: 'HTTP 403' },
+    ],
+  };
+  const payload = { channel: 'hcareers_jobs', title: '', posts: [post], mode: 'последние 1' };
+  const plain = buildMarkdown(payload);
+  assert.doesNotMatch(plain, /Ссылки-вакансии/);
+
+  const withLinks = buildMarkdown({ ...payload, links: true });
+  assert.match(withLinks, /\*\*Ссылки-вакансии:\*\*/);
+  assert.match(withLinks, /\*\*Ссылка 1: Dev\*\*/);
+  assert.match(withLinks, /- компания: Acme/);
+  assert.match(withLinks, /Текст вакансии/);
+  assert.match(withLinks, /\*\*Ссылка 2:\*\* не скачана — HTTP 403/);
 });
