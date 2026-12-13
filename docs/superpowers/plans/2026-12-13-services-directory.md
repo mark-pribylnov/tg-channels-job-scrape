@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development
 > (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps
-> use checkbox (`- [ ]`) syntax for tracking.
+> use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Собрать `SERVICES.md` — справочник сервисов для поиска работы (сайты и Telegram-боты) — из кандидатов, найденных в описаниях каналов и постах, с однократным подтверждением, автоматической проверкой живости и громким сигналом, когда человек всё-таки нужен.
 
@@ -89,7 +89,7 @@
     where `Candidate = { key, kind, url, name, category, sources: [{ channel, foundIn, snippet }] }`
   - `parseResultDump(markdown: string): { channel, posts: [{ id, links, text }] }`
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/services-signals.test.mjs`:
 
@@ -209,12 +209,12 @@ test('parseResultDump reads card ids, links and the full text', async () => {
 ~~~~
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/services-signals.test.mjs`
 Expected: FAIL with `Cannot find module .../scripts/services-signals.mjs`.
 
-- [ ] **Step 3: Implement the rule set in `scripts/services-signals.mjs`**
+- [x] **Step 3: Implement the rule set in `scripts/services-signals.mjs`**
 
 One file, no imports. `guessCategory` order: `resume`, `salary`, `interview`, `relocation`,
 `community`, `ai-search`, then `posting` (bots: «размещ|опублик» first), then `boards`,
@@ -222,12 +222,12 @@ else `other`. Bio URLs are always candidates; a post URL only when `SERVICE_PHRA
 the post text; a bot handle is always a candidate. `snippetAround` returns the line that
 contains the finding, ≤ 200 chars ending with `…`; fallback: first 160 chars of the text.
 
-- [ ] **Step 4: Run and verify it passes**
+- [x] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/services-signals.test.mjs`
 Expected: PASS (8 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/services-signals.mjs tests/services-signals.test.mjs tests/fixtures/channel-dump.md
@@ -252,7 +252,7 @@ git commit -m "feat: add service mining rules"
     description when the new one is empty.
   - `scrapeChannel(...)` result gains `description: string` (`''` for invites).
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/channel-meta.test.mjs`:
 
@@ -317,12 +317,12 @@ test('saveChannelMeta merges and keeps an earlier description', async () => {
 </body></html>
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/channel-meta.test.mjs`
 Expected: FAIL — `parseChannelMeta is not a function`.
 
-- [ ] **Step 3: Implement in `start.mjs`**
+- [x] **Step 3: Implement in `start.mjs`**
 
 `parseChannelMeta` uses `toPlainText` on `tgme_channel_info_description` and `decodeEntities`
 on `og:title`. `readPage` returns `description` in both branches (`''` for invite).
@@ -330,12 +330,12 @@ on `og:title`. `readPage` returns `description` in both branches (`''` for invit
 after a successful `writeOutputs` in `runSingle` and after `writeMarkdownFile` in `runBatch`,
 only for `ref.kind !== 'invite'`. The `.md` bytes do not change. Export both helpers.
 
-- [ ] **Step 4: Run and verify it passes**
+- [x] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/channel-meta.test.mjs`
 Expected: PASS (4 tests). Then `npm test` → still green.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add start.mjs tests/channel-meta.test.mjs tests/fixtures/preview-bio-no-pin.html
@@ -360,7 +360,7 @@ git commit -m "feat: capture the channel bio without changing the dump"
     `interview`, `community`, `relocation`, `posting`, `other`.
   - `renderServices` is added to this module in Task 6.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/services-registry.test.mjs`:
 
@@ -436,12 +436,12 @@ test('REGISTRY_PATH points at data/services.json', () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/services-registry.test.mjs`
 Expected: FAIL — missing module or registry file.
 
-- [ ] **Step 3: Write `data/services.json`**
+- [x] **Step 3: Write `data/services.json`**
 
 Nine categories in the order above; nine `verified` seed entries:
 
@@ -474,7 +474,7 @@ All: `checked: "2026-12-13"`, `autoChecked: ""` (the first automatic check fills
 `status: "verified"`, `language: "ru"`, `statusReason: null`; `snippet` is the cached bio
 phrase that named it.
 
-- [ ] **Step 4: Implement `validateRegistry`**
+- [x] **Step 4: Implement `validateRegistry`**
 
 Errors name the service id and the broken rule: `version === 1`; unique category ids; unique
 service ids matching `^[a-z0-9][a-z0-9-]*$`; unique normalized URL per kind; `kind` in
@@ -484,12 +484,12 @@ list; `what` ≤ 200 and non-empty for `verified|stale|dead`; `sources` non-empt
 five values; `statusReason` non-empty for `rejected|stale|dead`; non-empty `price` ends with
 `(YYYY-MM-DD)`.
 
-- [ ] **Step 5: Run and verify it passes**
+- [x] **Step 5: Run and verify it passes**
 
 Run: `node --test tests/services-registry.test.mjs`
 Expected: PASS (8 tests).
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add data/services.json scripts/services-registry.mjs tests/services-registry.test.mjs
@@ -518,7 +518,7 @@ git commit -m "feat: add the services registry with seed entries"
   `results/**/*.md` except `invite_*`. Merge, sort by `id`, write 2-space JSON + trailing
   newline unless `--dry-run`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/find-services.test.mjs`:
 
@@ -603,12 +603,12 @@ test('the CLI writes the registry and --dry-run does not', async () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/find-services.test.mjs`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement `scripts/find-services.mjs`**
+- [x] **Step 3: Implement `scripts/find-services.mjs`**
 
 Walk `--results` recursively, ignore `.cache`, `invite_*` and non-`.md` files. A broken dump
 is skipped with a warning, never fatal. Print one line:
@@ -618,12 +618,12 @@ for the first N `candidate` entries in `id` order. `--registry` may be missing: 
 skeleton with the nine categories. If two keys slugify to the same id, append `-2`, `-3`;
 never overwrite an existing entry.
 
-- [ ] **Step 4: Run and verify it passes**
+- [x] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/find-services.test.mjs`
 Expected: PASS (4 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/find-services.mjs tests/find-services.test.mjs
@@ -654,7 +654,7 @@ git commit -m "feat: mine service candidates from bios and post dumps"
   - CLI: `node scripts/mark-service.mjs <id> --ok | --dead --reason "…" | --stale --reason "…"`
     with `--registry FILE` for tests.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/check-services.test.mjs`:
 
@@ -783,12 +783,12 @@ test('markService --ok sets both dates; --dead requires a reason', () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/check-services.test.mjs`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement `scripts/check-services.mjs` and `scripts/mark-service.mjs`**
+- [x] **Step 3: Implement `scripts/check-services.mjs` and `scripts/mark-service.mjs`**
 
 `fetchText` default: `fetch(url, { headers: UA, redirect: 'follow', signal: AbortSignal.timeout(10000) })`
 → `{ status, finalUrl, html }`; a throw is recorded as `lastError`. Only 404/410/451 append
@@ -801,12 +801,12 @@ failures with `Date.parse(previous.at) <= now - 24h` set `dead`. Do not check
 with the URL, the reason and `node scripts/mark-service.mjs <id> --ok` /
 `--dead --reason "…"`.
 
-- [ ] **Step 4: Run and verify it passes**
+- [x] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/check-services.test.mjs`
 Expected: PASS (9 tests).
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/check-services.mjs scripts/mark-service.mjs tests/check-services.test.mjs
@@ -837,7 +837,7 @@ git commit -m "feat: check service health automatically and record a human verdi
     exits 1 on schema errors or a stale `SERVICES.md`; prints a non-fatal
     `старше 180 дней: N — ждут человека` line.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 Append to `tests/services-registry.test.mjs`:
 
@@ -888,12 +888,12 @@ test('build --check fails when SERVICES.md is stale and passes when fresh', asyn
 });
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/services-registry.test.mjs`
 Expected: FAIL — `renderServices is not a function` or missing script.
 
-- [ ] **Step 3: Implement the renderer and the two scripts**
+- [x] **Step 3: Implement the renderer and the two scripts**
 
 `renderServices` emits, with no dates other than `checked`/`autoChecked`:
 
@@ -940,7 +940,7 @@ joined with `; `. Omit empty category sections and the closed section when empty
 every error and `SERVICES.md устарел: запусти node scripts/build-services.mjs`. On success
 print the counts line.
 
-- [ ] **Step 4: Run, generate and verify**
+- [x] **Step 4: Run, generate and verify**
 
 ```powershell
 node --test tests/services-registry.test.mjs
@@ -950,7 +950,7 @@ npm run verify:services
 Expected: tests PASS; `SERVICES.md` created; `verify:services: OK (9 verified, 0 candidates, 0 rejected)`.
 Then `npm test` → all green.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/build-services.mjs scripts/verify-services.mjs scripts/services-registry.mjs SERVICES.md package.json .gitignore tests/services-registry.test.mjs
@@ -982,7 +982,7 @@ git commit -m "feat: generate SERVICES.md and verify the registry"
     `{ needsHuman: [], action: 'continue' }`.
   - `parseArgs(...).noServiceCheck: boolean`; `usage()` documents `--no-service-check`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 `tests/service-gate.test.mjs`:
 
@@ -1067,12 +1067,12 @@ test('usage documents --no-service-check', () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/service-gate.test.mjs`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement the gate and wire it into `main()`**
+- [x] **Step 3: Implement the gate and wire it into `main()`**
 
 `buildGateCard` prints `=` box lines, a title with the count, up to 5 entries (id, URL,
 `почему`, `что сделать`, both commands), the report path, and the two answers.
@@ -1083,12 +1083,12 @@ scraping; after the final summary call `buildEndBanner` when the list is non-emp
 when `args.noServiceCheck`, when `--help`/`--login`, or when `data/services.json` is missing.
 On a check error print `Проверка сервисов не удалась: <reason>` and continue.
 
-- [ ] **Step 4: Run and verify it passes**
+- [x] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/service-gate.test.mjs` and `node --test tests/batch-list.test.mjs`
 Expected: PASS; `npm test` green.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/service-gate.mjs start.mjs tests/service-gate.test.mjs tests/batch-list.test.mjs
@@ -1109,7 +1109,7 @@ git commit -m "feat: interrupt the run when services need a human"
 - Consumes: file names and commands from Tasks 1–7.
 - Produces: the user-facing contract pinned by tests.
 
-- [ ] **Step 1: Write the failing doc tests**
+- [x] **Step 1: Write the failing doc tests**
 
 `tests/services-docs.test.mjs`:
 
@@ -1150,12 +1150,12 @@ test('evidence README explains the services proofs', async () => {
 });
 ```
 
-- [ ] **Step 2: Run and verify it fails**
+- [x] **Step 2: Run and verify it fails**
 
 Run: `node --test tests/services-docs.test.mjs`
 Expected: FAIL on the README assertions.
 
-- [ ] **Step 3: Write the docs**
+- [x] **Step 3: Write the docs**
 
 README, right after the intro, a static blockquote (not a live counter):
 
@@ -1185,12 +1185,12 @@ hard failures → `dead` rule; the 180-day human recheck and the gate/banner;
 `evidence/README.md`: subsections `services-sample.json` and `services-mining.md`, plus a row
 in the «Почему эти файлы нужны вместе» table.
 
-- [ ] **Step 4: Run and verify it passes**
+- [x] **Step 4: Run and verify it passes**
 
 Run: `node --test tests/services-docs.test.mjs` then `npm test`
 Expected: PASS; `npm run verify` → `verify: OK`.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add README.md docs/manuals/services-directory.md evidence/README.md tests/services-docs.test.mjs
@@ -1206,7 +1206,7 @@ git commit -m "docs: explain the services directory and the automatic check"
 - Create: `evidence/services-mining.md`
 - Modify: `data/services.json` (verdicts for the answered sample)
 
-- [ ] **Step 1: Give the worktree the git-ignored inputs**
+- [x] **Step 1: Give the worktree the git-ignored inputs**
 
 ```powershell
 $main = 'C:\Users\marug\Documents\MY_FILES\AUTO_JOB_SEARCH'
@@ -1216,7 +1216,7 @@ Copy-Item "$main\.cache\channels-raw.json" "$wt\.cache\channels-raw.json" -Force
 Copy-Item "$main\results" "$wt\results" -Recurse -Force
 ```
 
-- [ ] **Step 2: Mine, check and rebuild**
+- [x] **Step 2: Mine, check and rebuild**
 
 ```powershell
 node scripts/find-services.mjs
@@ -1227,7 +1227,7 @@ node scripts/build-services.mjs
 Expected: candidates appear; the second mining reports `новых: 0`; failed pages are printed
 with a reason and the run exits 0.
 
-- [ ] **Step 3: Produce the review table**
+- [x] **Step 3: Produce the review table**
 
 ```powershell
 node scripts/find-services.mjs --sample 40 --out evidence/services-sample.md
@@ -1238,7 +1238,7 @@ Show the table and ask «полезно / нет» for every row.
 section until the user answers. If the user is unavailable, leave the sample file and the
 table in the handoff.
 
-- [ ] **Step 4: Record the answers**
+- [x] **Step 4: Record the answers**
 
 `evidence/services-sample.json`:
 
@@ -1257,13 +1257,13 @@ table in the handoff.
 `autoChecked` and a one-line `what`; rejected entries become `rejected` with
 `statusReason: "отклонено на разборе выборки"`. Rebuild `SERVICES.md`.
 
-- [ ] **Step 5: Write `evidence/services-mining.md`**
+- [x] **Step 5: Write `evidence/services-mining.md`**
 
 The rule set (module + manual), sample size and origin, useful/not-useful split,
 precision = useful / answered, per-source split (bio vs post) when possible, the date, and
 the in-sample limitation.
 
-- [ ] **Step 6: Verify and commit**
+- [x] **Step 6: Verify and commit**
 
 ```powershell
 npm test
@@ -1287,7 +1287,7 @@ git commit -m "test: measure service mining on a labeled sample"
 - Modify: `docs/superpowers/specs/2026-12-13-services-directory-design.md` (status → implemented)
 - Modify: `docs/superpowers/plans/2026-12-13-services-directory.md` (tick steps)
 
-- [ ] **Step 1: Move BL-7 and add BL-11**
+- [x] **Step 1: Move BL-7 and add BL-11**
 
 Cut the whole BL-7 section from `BACKLOG.md`, paste it into `docs/DONE.md` after BL-4, keep
 the id, set `**Status:** done 2026-12-13`, add `### Result` with the real current numbers:
@@ -1298,12 +1298,12 @@ over stale channels, two failed checks → `removed-channels.json` with a reason
 pre-run card/banner, and BL-8 false-positive handling. Note that destructive removal needs
 explicit user approval per AGENTS.md.
 
-- [ ] **Step 2: Update the spec and plan status**
+- [x] **Step 2: Update the spec and plan status**
 
 Spec header → `**Status:** approved; implemented 2026-12-13 (see BL-7 in docs/DONE.md).`
 Tick the completed plan steps.
 
-- [ ] **Step 3: Full verification**
+- [x] **Step 3: Full verification**
 
 ```powershell
 git merge main
@@ -1315,7 +1315,7 @@ git status --short
 Expected: all pass, `verify: OK`, `verify:services: OK`, clean status after the commit.
 Resolve doc conflicts by keeping both features.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add BACKLOG.md docs/DONE.md docs/superpowers/specs/2026-12-13-services-directory-design.md docs/superpowers/plans/2026-12-13-services-directory.md

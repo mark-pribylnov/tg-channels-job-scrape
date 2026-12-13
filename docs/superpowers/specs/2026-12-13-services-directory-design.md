@@ -1,8 +1,8 @@
 # Каталог полезных сервисов (BL-7) — design
 
 **Date:** 2026-12-13 (revised 2026-12-13: automatic health checks, pre-run gate, 180-day human recheck)
-**Status:** approved; decisions confirmed by the user on 2026-12-13. Candidate labeling is the
-only open gate (Task 9).
+**Status:** approved; implemented 2026-12-13 (see BL-7 in `docs/DONE.md`). Candidate labeling was
+the only open decision; the user labeled the 40-row sample on 2026-12-13.
 **Worktree:** `C:\Users\marug\.local\share\opencode\worktree\9ed0e2\bl7-services-directory`
 **Branch:** `feature/bl7-services-directory`
 **Plan:** `docs/superpowers/plans/2026-12-13-services-directory.md`
@@ -18,11 +18,11 @@ only open gate (Task 9).
 | **No routine manual maintenance.** Sites and bots are health-checked automatically; the date updates itself | confirmed by the user 2026-12-13 | — |
 | **The app makes the human notice.** A big pre-run card and an end-of-run banner; `SERVICES-TO-CHECK.md` lists what to open and what to compare | confirmed by the user 2026-12-13 | — |
 | **Human deep recheck every 180 days**, surfaced through the same cards — not left to memory | confirmed by the user 2026-12-13 | the human answers the card |
-| One-time approval of the seed/candidate list, then automatic | confirmed by the user 2026-12-13 | Task 9 labels the sample |
+| One-time approval of the seed/candidate list, then automatic | confirmed by the user 2026-12-13 | the user labeled the sample 2026-12-13 |
 | `channels.json` gets the same automatic treatment in a separate backlog item (BL-11), not here | confirmed by the user 2026-12-13 | BL-11 |
-| Seed entries from BL-1/BL-5 and the user's own finds start as `verified` | proposed | the user may veto any seed row with one edit |
-| `digitalcv` stays in BL-5 (`POST-CV-HERE.md`), not in this registry | proposed | the user may add it |
-| Precision measured on a hand-labeled sample | open | Task 9: the user labels the sample |
+| Seed entries from BL-1/BL-5 and the user's own finds start as `verified` | confirmed | the user reviewed every seed row |
+| `digitalcv` stays in BL-5 (`POST-CV-HERE.md`), not in this registry | confirmed | — |
+| Precision measured on a hand-labeled sample | measured 2026-12-13 | 6 of 40 useful (15%); `evidence/services-mining.md` |
 
 ## Intent
 
