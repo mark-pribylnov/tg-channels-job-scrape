@@ -200,18 +200,23 @@ worktree, branch, exact commands, expected output and open decisions.
 
 ## Handoffs between sessions
 
+There are two different messages, posted at two different moments. Do not mix them: a
+handoff asks another session to start work, a completion report says the work is already
+merged and nothing is left to pick up.
+
+### Handoff after plan approval
+
+Use this only when a plan is approved and implementation has not started yet. Post it in
+the chat — not only inside the plan — before the session ends, so another session can pick
+the work up from real state. Worktrees are the hardest thing to keep track of: several exist
+at once, the harness may show a different one, and an agent that guesses the path works in
+the wrong checkout or in `main`. The handoff is how the next session avoids that.
+
 A plan written for another session must be self-contained: the worktree path and branch,
 the issue number and PR, the exact commands, the expected counts or output, the open
 decisions and who must approve them, and the files the next agent will touch. Never assume
 the next session has this conversation, the other agent's context, or an uncommitted
 working tree.
-
-### Required: a handoff message after plan approval
-
-The moment a plan is approved, and before the session ends, write a handoff in the chat —
-not only inside the plan. Worktrees are the hardest thing to keep track of: several exist
-at once, the harness may show a different one, and an agent that guesses the path works in
-the wrong checkout or in `main`. The handoff is how the next session avoids that.
 
 Start from real output, never from memory:
 
@@ -235,5 +240,17 @@ Then post these blocks, in this order:
 - **Finish:** what "done" looks like — the acceptance line that closes the item.
 
 If the worktree is gone or the branch is already merged, say so instead of handing over a
-path that does not exist. When the feature is finished, the same message lists the cleanup:
-worktree removed, branch deleted, PR squash-merged, verification run on `main`.
+path that does not exist. Do not post a handoff for work that is already merged — use the
+completion report below.
+
+### Completion report after squash merge
+
+Use this after the PR is squash-merged, when the work is finished. There is nothing left
+for another session to start, so do not include the Worktree, Start or Finish blocks, and
+do not phrase anything as a task for someone else. Keep it short and state only facts:
+
+- the squash commit on `main` — hash and title;
+- the issue and PR numbers, and the `Closes #` link that closed the issue;
+- the checks that passed — `test`, `verify`, `verify:services` and `pr-lint`;
+- the worktree removed and the branch deleted;
+- `git status` clean on `main`.

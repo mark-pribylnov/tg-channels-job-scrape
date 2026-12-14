@@ -101,3 +101,11 @@ test('the project skill records the workflow conventions', async () => {
   assert.match(text, /Closes #N/);
   assert.match(text, /pr-lint/);
 });
+
+test('AGENTS.md separates the plan-approval handoff from the post-merge completion report', async () => {
+  const text = await read('AGENTS.md');
+  assert.match(text, /^### Handoff after plan approval$/m);
+  assert.match(text, /^### Completion report after squash merge$/m);
+  assert.match(text, /only when a plan is approved and implementation has not started/m);
+  assert.doesNotMatch(text, /the same message lists the cleanup/);
+});
