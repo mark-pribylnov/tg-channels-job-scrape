@@ -131,6 +131,26 @@ test('createClientApi binds the invite wrappers to a raw client', async () => {
   assert.deepEqual(seen[0], ['checkChatInvite', 'https://t.me/+abc']);
 });
 
+test('createClientApi binds /start to the raw client', async () => {
+  const seen = [];
+  const client = {
+    sendMessage: async (peer, options) => {
+      seen.push([peer, options.message]);
+      return { date: 100 };
+    },
+    getMessages: async () => [
+      { out: true, message: '/start', date: 100 },
+      { out: false, message: 'Пришлите резюме', date: 101 },
+    ],
+    disconnect: async () => {},
+  };
+  const api = createClientApi(client);
+  assert.equal(typeof api.sendStart, 'function');
+  const reply = await api.sendStart('jobs_bot', { timeoutMs: 100, pollMs: 1, sleep: async () => {} });
+  assert.deepEqual(seen[0], ['@jobs_bot', '/start']);
+  assert.deepEqual(reply, { reply: 'Пришлите резюме', replyAt: new Date(101 * 1000).toISOString().slice(0, 10) });
+});
+
 test('a peeked broadcast channel is a channel, not a group', async () => {
   const client = {
     checkChatInvite: async () => ({

@@ -19,6 +19,7 @@ const { FloodWaitError } = teleproto.errors;
 const NO_CREDENTIALS = 'нет TG_API_ID/TG_API_HASH — см. README, раздел про закрытые каналы';
 const NO_SESSION = 'нет сессии — node start.mjs --login';
 const CLIENT_OPTIONS = { connectionRetries: 3, autoReconnect: true };
+const defaultSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const inviteUrl = (hash) => `https://t.me/+${String(hash).replace(/^\+/, '')}`;
 
@@ -422,8 +423,37 @@ async function fetchHistory(client, { id, accessHash, offsetId = 0, limit = 100 
   return { messages, count: result.count ?? messages.length };
 }
 
+// Send /start from the user's own session and read the bot's first new reply.
+// Only messages dated at or after our own message count: an older message in
+// the history is not a reply to this check. Errors keep FLOOD_WAIT seconds so
+// the probe can wait them out like the invite reader does.
+async function sendStart(client, handle, { sleep = defaultSleep, timeoutMs = 4000, pollMs = 500 } = {}) {
+  const peer = `@${handle}`;
+  try {
+    const sent = await client.sendMessage(peer, { message: '/start' });
+    const deadline = Date.now() + timeoutMs;
+    for (;;) {
+      const messages = await client.getMessages(peer, { limit: 10 });
+      const reply = (messages ?? []).find((message) => message.out !== true
+        && typeof message.message === 'string'
+        && message.message.trim()
+        && message.date >= (sent?.date ?? 0));
+      if (reply) {
+        return {
+          reply: reply.message.trim().slice(0, 200),
+          replyAt: new Date(reply.date * 1000).toISOString().slice(0, 10),
+        };
+      }
+      if (Date.now() >= deadline) return null;
+      await sleep(pollMs);
+    }
+  } catch (err) {
+    throw toError(err);
+  }
+}
+
 // The raw client only has the low-level calls. The invite code (and its tests)
-// work against one small `api` object, so bind the four wrappers to the client
+// work against one small `api` object, so bind the wrappers to the client
 // exactly once here. Passing a bare `connect()` result where this object is
 // expected is what produced "api.inspectInvite is not a function".
 function createClientApi(client) {
@@ -432,6 +462,7 @@ function createClientApi(client) {
     joinInvite: (hash) => joinInvite(client, hash),
     resolveChannel: (options) => resolveChannel(client, options),
     fetchHistory: (options) => fetchHistory(client, options),
+    sendStart: (handle, options) => sendStart(client, handle, options),
     // start.mjs closes the client on every path; keep that working through
     // the wrapper so the MTProto socket never keeps Node alive.
     disconnect: () => client.disconnect(),
@@ -470,6 +501,7 @@ export {
   createClientApi,
   credentials,
   fetchHistory,
+  floodWaitSeconds,
   friendlyError,
   hasSession,
   inspectInvite,
@@ -481,6 +513,7 @@ export {
   readCache,
   redact,
   resolveChannel,
+  sendStart,
   sessionPath,
   toError,
   writeCache,
