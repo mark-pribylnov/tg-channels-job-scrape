@@ -170,7 +170,7 @@ commits and rebase merging; enable **Automatically delete head branches**.
 | `opencode mcp list` shows no github or disconnected | Check the binary path in `opencode.jsonc`, the `github-mcp.cmd` wrapper, and that the user env variable exists. Restart the OpenCode service if the config uses `{env:GITHUB_PERSONAL_ACCESS_TOKEN}` instead of the wrapper. |
 | Push to `main` rejected (`protected branch`, `Changes must be made through a pull request`) | You are on `main`. Create a branch/worktree and open a PR — this is the rule working. |
 | Branch is behind `main` | `git fetch origin`, `git rebase origin/main`; `git push --force-with-lease`. |
-| `test` is red | Run `npx -y node@22 --test "tests/*.test.mjs"`, `npm run verify`, `npm run verify:services` locally; fix and push. |
+| `test` is red | Run `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`, `npm run verify:services` locally; fix and push. |
 | `pr-lint` is red | Read the listed errors: title format, `#N` scope, branch name, missing `Closes #N`, or the issue is closed/missing. Edit the title/body or branch to re-run. |
 | Check names cannot be added to the ruleset | No PR has run the workflow yet. Open the first PR, let CI run, then add `test` and `pr-lint`. |
 | npm warns `Unknown cli config "--title"` | npm 11 parses the flags as its own config. Call `node scripts/check-pr.mjs --title …` directly or use the `PR_TITLE`/`PR_HEAD_REF`/`PR_BODY` env vars. |
@@ -180,7 +180,7 @@ commits and rebase merging; enable **Automatically delete head branches**.
 | Task | Command |
 |---|---|
 | Start | `git worktree add ../auto-job-search-worktrees/<slug> -b <type>/<N>-<slug> main` |
-| Tests (Node 22) | `npx -y node@22 --test "tests/*.test.mjs"` |
+| Tests (Node 22) | `npx -y node@22 scripts/run-tests.mjs` |
 | Verify data | `npm run verify` |
 | Verify services | `npm run verify:services` |
 | Check PR locally | `node scripts/check-pr.mjs --title "…" --branch "…" --body "Closes #7"` |

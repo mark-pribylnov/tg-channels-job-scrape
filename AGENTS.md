@@ -123,7 +123,7 @@ git worktree add ../auto-job-search-worktrees/<slug> -b <type>/<issue-number>-<s
 npm ci
 
 # inside the worktree
-npx -y node@22 --test "tests/*.test.mjs"
+npx -y node@22 scripts/run-tests.mjs
 npm run verify
 npm run verify:services
 git fetch origin

@@ -15,7 +15,7 @@ Closes #
 
 ## Tests
 
-- [ ] `npx -y node@22 --test "tests/*.test.mjs"`
+- [ ] `npm test`
 - [ ] `npm run verify`
 - [ ] `npm run verify:services`
 

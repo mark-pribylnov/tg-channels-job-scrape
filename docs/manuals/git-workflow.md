@@ -173,7 +173,7 @@ rebase merging выключить; **Automatically delete head branches** вкл
 | `opencode mcp list` не показывает github или пишет disconnected | Проверьте путь к бинарнику в `opencode.jsonc`, обёртку `github-mcp.cmd` и наличие пользовательской переменной. Если в конфиге `{env:GITHUB_PERSONAL_ACCESS_TOKEN}` вместо обёртки — перезапустите сервис OpenCode. |
 | Push в `main` отклонён (`protected branch`, `Changes must be made through a pull request`) | Вы на `main`. Создайте ветку/worktree и откройте PR — так правило и должно работать. |
 | Ветка отстала от `main` | `git fetch origin`, `git rebase origin/main`; `git push --force-with-lease`. |
-| `test` красный | Запустите локально `npx -y node@22 --test "tests/*.test.mjs"`, `npm run verify`, `npm run verify:services`; почините и запушьте. |
+| `test` красный | Запустите локально `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`, `npm run verify:services`; почините и запушьте. |
 | `pr-lint` красный | Прочитайте список ошибок: формат заголовка, scope `#N`, имя ветки, нет `Closes #N`, issue закрыта или не найдена. Поправьте заголовок/тело или ветку. |
 | Не получается добавить checks в ruleset | Workflow ещё ни разу не отработал на PR. Откройте первый PR, дождитесь CI, добавьте `test` и `pr-lint`. |
 | npm пишет `Unknown cli config "--title"` | npm 11 считает флаги своей настройкой. Запускайте `node scripts/check-pr.mjs --title …` напрямую или задайте переменные `PR_TITLE`/`PR_HEAD_REF`/`PR_BODY`. |
@@ -183,7 +183,7 @@ rebase merging выключить; **Automatically delete head branches** вкл
 | Что | Команда |
 |---|---|
 | Начать | `git worktree add ../auto-job-search-worktrees/<slug> -b <type>/<N>-<slug> main` |
-| Тесты (Node 22) | `npx -y node@22 --test "tests/*.test.mjs"` |
+| Тесты (Node 22) | `npx -y node@22 scripts/run-tests.mjs` |
 | Проверка данных | `npm run verify` |
 | Проверка сервисов | `npm run verify:services` |
 | Проверить PR локально | `node scripts/check-pr.mjs --title "…" --branch "…" --body "Closes #7"` |

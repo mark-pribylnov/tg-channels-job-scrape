@@ -102,7 +102,7 @@ migration). PR `#7` is the migration PR.
 
 - [ ] **Step 2: Baseline tests on Node 22**
 
-  Run: `npx -y node@22 --test "tests/*.test.mjs"`
+  Run: `npx -y node@22 scripts/run-tests.mjs`
   Expected: 307 tests, 0 failures (current baseline; the number grows after Task 2/3).
   Also run `npm run verify` and `npm run verify:services`: both OK.
 
@@ -310,7 +310,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
 
 - [ ] **Step 7: Run the full suite locally**
 
-  Run: `npx -y node@22 --test "tests/*.test.mjs"` and the two verify commands.
+  Run: `npx -y node@22 scripts/run-tests.mjs` and the two verify commands.
   Expected: all tests pass; verify OK. Commit this task on the branch, e.g.
   `test(#<N>): pin PR title and linked-issue rules`, `ci(#<N>): run tests and pr-lint on
   pull requests`, `chore(#<N>): add issue and PR templates`.
@@ -387,7 +387,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
 - [ ] **Step 7: Update `.gitignore` and run the full suite**
 
   Add `.env`, `.env.*`, `*.token`, `github.token`. Run
-  `npx -y node@22 --test "tests/*.test.mjs"`, `npm run verify`, `npm run verify:services`.
+  `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`, `npm run verify:services`.
   Expected: all pass, including `tests/secrets-ignore.test.mjs` and the new
   `tests/workflow.test.mjs`. Commit the docs and tests on the branch, e.g.
   `docs(#<N>): migrate the backlog to issues and document the PR flow`,
@@ -470,7 +470,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
 - **Branch:** `chore/<N>-github-workflow` (rename from `chore/github-workflow` in Task 1)
 - **Start with:** Task 0. The PAT step (Task 1 Step 1) is the only human prerequisite before
   the agent can create issues.
-- **Commands:** `npm ci`; `npx -y node@22 --test "tests/*.test.mjs"`; `npm run verify`;
+- **Commands:** `npm ci`; `npx -y node@22 scripts/run-tests.mjs`; `npm run verify`;
   `npm run verify:services`.
 - **Expected output:** tests pass (≥307, growing with the new tests); both verify scripts
   print `OK`; PR checks `test` and `pr-lint` are green; the squash commit on `main` is
