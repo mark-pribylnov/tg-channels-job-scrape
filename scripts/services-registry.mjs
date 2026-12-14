@@ -37,7 +37,7 @@ export const CATEGORIES = [
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
-const BOT_URL_RE = /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31}$/;
+const BOT_URL_RE = /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{1,28}[Bb][Oo][Tt]$/;
 const BOT_METHODS = new Set(['session', 'agent', 'hand']);
 const CAN_POST = new Set(['resume', 'vacancy', 'both', 'none', 'unknown']);
 const FOUND_IN_RES = [

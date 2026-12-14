@@ -174,8 +174,68 @@ test('a verified bot whose card is fine but which stays silent becomes stale wit
   assert.match(out.services[0].statusReason, /не ответил/);
   assert.equal(out.services[0].botCheck.answered, false);
   assert.equal(out.services[0].botCheck.method, 'session');
+  assert.match(out.services[0].botCheck.reason, /не ответил/);
   assert.match(needsHuman[0].reason, /не ответил/);
   assert.deepEqual(validateRegistry(out), []);
+});
+
+test('a long session reason is trimmed to the botCheck 200-char limit', async () => {
+  const probe = async () => ({ answered: false, method: 'session', reason: 'x'.repeat(300) });
+  const { registry: out } = await checkServices({
+    registry: registry(botEntry()), now: day(13), fetchText: okCard, botProbe: probe,
+  });
+  assert.equal(out.services[0].botCheck.reason.length, 200);
+  assert.deepEqual(validateRegistry(out), []);
+});
+
+test('a missing session does not stamp botCheck.at, so the next run asks again', async () => {
+  const probe = async () => ({ answered: null, method: 'session', reason: 'нет сессии — node start.mjs --login' });
+  const first = await checkServices({ registry: registry(botEntry()), now: day(13), fetchText: okCard, botProbe: probe });
+  assert.match(first.needsHuman[0].reason, /--login/);
+  assert.equal(first.registry.services[0].botCheck, undefined);
+  const second = await checkServices({ registry: first.registry, now: day(14), fetchText: okCard, botProbe: probe });
+  assert.match(second.needsHuman[0].reason, /--login/);
+  assert.equal(second.registry.services[0].botCheck, undefined);
+});
+
+test('a bot confirmed dead by the card check is not re-probed or downgraded to stale', async () => {
+  const first = await checkServices({
+    registry: registry(botEntry()), now: new Date('2026-11-01T12:00:00Z'),
+    fetchText: async () => ({ status: 404, finalUrl: 'https://t.me/jobs_bot', html: '' }),
+    botProbe: async () => ({ answered: true, method: 'session', reply: 'ok', replyAt: '2026-11-01' }),
+  });
+  let probed = 0;
+  const second = await checkServices({
+    registry: first.registry, cache: first.cache, now: day(12),
+    fetchText: async () => ({ status: 404, finalUrl: 'https://t.me/jobs_bot', html: '' }),
+    botProbe: async () => { probed++; return silent(); },
+  });
+  assert.equal(second.registry.services[0].status, 'dead');
+  assert.match(second.registry.services[0].statusReason, /404/);
+  assert.equal(probed, 0);
+});
+
+test('the bot probe is capped by --limit', async () => {
+  const data = registry(botEntry());
+  data.services.push(botEntry({ id: 'two-bot', url: 'https://t.me/two_bot' }));
+  const probed = [];
+  await checkServices({
+    registry: data, now: day(13), limit: 1,
+    fetchText: async (url) => ({ status: 200, finalUrl: url, html: '<title>X</title>' }),
+    botProbe: async (handle) => { probed.push(handle); return { answered: true, method: 'session' }; },
+  });
+  assert.equal(probed.length, 1);
+});
+
+test('a t.me handle that does not end in bot is never sent /start', async () => {
+  const data = registry(botEntry({ id: 'not-a-bot', url: 'https://t.me/real_user' }));
+  const probed = [];
+  const { needsHuman } = await checkServices({
+    registry: data, now: day(13), fetchText: okCard,
+    botProbe: async (handle) => { probed.push(handle); return { answered: true, method: 'session' }; },
+  });
+  assert.deepEqual(probed, []);
+  assert.match(needsHuman[0].reason, /бот/);
 });
 
 test('a silent candidate stays a candidate and only goes to the human list', async () => {
@@ -259,6 +319,7 @@ test('agentActionFor returns an explicit action line with a copy-paste prompt', 
   assert.match(action, /jobs-bot/);
   assert.match(action, /https:\/\/t\.me\/jobs_bot/);
   assert.match(action, /mark-service\.mjs jobs-bot --ok --method agent/);
+  assert.match(action, /--dead --reason "…" --method agent/);
   assert.match(action, /агентом/i);
   assert.equal(agentActionFor({ ...item, botCheck: null }), null);
   assert.equal(agentActionFor({ ...item, botCheck: { at: '2026-12-14', method: 'session' } }), null);

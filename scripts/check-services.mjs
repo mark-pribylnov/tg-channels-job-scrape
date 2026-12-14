@@ -143,11 +143,27 @@ export async function checkServices({
   // with no session) keeps the old card-only behavior byte for byte.
   const botOutcomes = new Map();
   if (botProbe) {
+    let probedBots = 0;
+    const maxBots = Math.max(0, limit);
     for (const service of next.services) {
+      if (probedBots >= maxBots) break;
       if (service.kind !== 'bot' || !BOT_ELIGIBLE.has(service.status)) continue;
       if (daysSince(service.botCheck?.at, now) < BOT_TTL_DAYS) continue;
+      // A bot whose card check already confirmed death is not messaged again.
+      const card = outcomes.get(service.id);
+      if (card?.hard && card.confirmed && ['verified', 'stale'].includes(service.status)) continue;
+      const handle = handleFromUrl(service.url);
+      // Telegram bot usernames always end in "bot"; anything else may be a
+      // person or a group, so /start must never be sent to it.
+      if (!/bot$/i.test(handle)) {
+        botOutcomes.set(service.id, {
+          answered: null, method: 'session', reason: 'ссылка не похожа на бота — /start не отправлялся',
+        });
+        continue;
+      }
+      probedBots++;
       try {
-        botOutcomes.set(service.id, await botProbe(handleFromUrl(service.url)));
+        botOutcomes.set(service.id, await botProbe(handle));
       } catch (error) {
         botOutcomes.set(service.id, { answered: null, method: 'session', reason: error.message });
       }
@@ -180,31 +196,50 @@ export async function checkServices({
     }
 
     const bot = botOutcomes.get(service.id);
+    let rowBotCheck = service.botCheck ?? null;
     if (bot) {
-      const check = {
-        at: today,
-        answered: bot.answered ?? null,
-        method: bot.method ?? 'session',
-        reply: String(bot.reply ?? '').slice(0, 200),
-        replyAt: bot.replyAt ?? '',
-        canPost: bot.answered && bot.reply ? postingAbility(bot.reply) : 'unknown',
-        reason: '',
-      };
-      if (check.reply && !service.what) service.what = check.reply;
-      if (bot.answered !== true && bot.reason) {
-        const needsAgent = bot.answered === false && !String(service.what ?? '').trim() && !check.reply;
-        if (needsAgent) {
-          check.method = 'agent';
-          reasons.push(`${bot.reason}; пустое описание — нужна оценка агентом`);
-        } else {
-          reasons.push(bot.reason);
-          if (wasPublic && bot.answered === false) {
-            service.status = 'stale';
-            service.statusReason = `автопроверка: ${bot.reason}`;
+      if (bot.answered !== true && bot.answered !== false) {
+        // No answer about the bot itself (missing session, bad handle): keep
+        // the entry due so the next run retries, and never overwrite its old
+        // botCheck.
+        rowBotCheck = {
+          at: '',
+          answered: null,
+          method: bot.method ?? 'session',
+          reply: '',
+          replyAt: '',
+          canPost: 'unknown',
+          reason: String(bot.reason ?? '').slice(0, 200),
+        };
+        if (bot.reason) reasons.push(String(bot.reason));
+      } else {
+        const check = {
+          at: today,
+          answered: bot.answered,
+          method: bot.method ?? 'session',
+          reply: String(bot.reply ?? '').slice(0, 200),
+          replyAt: bot.replyAt ?? '',
+          canPost: bot.answered && bot.reply ? postingAbility(bot.reply) : 'unknown',
+          reason: '',
+        };
+        if (check.reply && !service.what) service.what = check.reply;
+        if (!bot.answered && bot.reason) {
+          check.reason = String(bot.reason).slice(0, 200);
+          const needsAgent = !String(service.what ?? '').trim() && !check.reply;
+          if (needsAgent) {
+            check.method = 'agent';
+            reasons.push(`${bot.reason}; пустое описание — нужна оценка агентом`);
+          } else {
+            reasons.push(bot.reason);
+            if (wasPublic && service.status !== 'dead') {
+              service.status = 'stale';
+              service.statusReason = `автопроверка: ${bot.reason}`;
+            }
           }
         }
+        service.botCheck = check;
+        rowBotCheck = check;
       }
-      service.botCheck = check;
     }
 
     if (reasons.length) {
@@ -217,7 +252,7 @@ export async function checkServices({
         autoChecked: service.autoChecked,
         reason: reasons.join('; '),
         what: service.what,
-        botCheck: service.botCheck ?? null,
+        botCheck: rowBotCheck,
       });
     }
   }
@@ -277,7 +312,7 @@ export function agentActionFor(item) {
     + `стоит ли держать сервис ${item.id} в каталоге и какова его тематика. Если да — добавь описание `
     + `в what для ${item.id} в data/services.json и выполни: `
     + `node scripts/mark-service.mjs ${item.id} --ok --method agent. `
-    + `Если нет — node scripts/mark-service.mjs ${item.id} --dead --reason "…"».`;
+    + `Если нет — node scripts/mark-service.mjs ${item.id} --dead --reason "…" --method agent».`;
 }
 
 export function renderCheckReport(needsHuman) {

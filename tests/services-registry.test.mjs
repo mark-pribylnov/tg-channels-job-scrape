@@ -55,6 +55,12 @@ test('a bot needs a t.me handle and no website', () => {
   assert.match(validateRegistry(bad).join('\n'), /bot url/);
 });
 
+test('a bot url must end in bot so /start never goes to a person or group', () => {
+  const bad = structuredClone(seed);
+  bad.services.find((s) => s.kind === 'bot').url = 'https://t.me/real_user';
+  assert.match(validateRegistry(bad).join('\n'), /bot url/);
+});
+
 test('a price carries the date it was checked', () => {
   const bad = structuredClone(seed);
   bad.services.find((s) => s.id === 'sofi').price = 'от 245 ₽/неделю';
