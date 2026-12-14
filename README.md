@@ -17,6 +17,10 @@
 > `SERVICES-TO-CHECK.md`. Если нужен агент, скрипт печатает строку `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` с
 > готовым промптом. Запоминать даты не нужно: просроченное всплывёт само. Отключить проверку
 > (вместе с `/start`) для автоматического запуска — `--no-service-check`.
+>
+> Для каждого сервиса каталог записывает связанный канал (`linkedChannel`), его ритм —
+> дату последнего поста (`lastPostAt`) и число постов за месяц (`postsPerMonth`) — и роль.
+> Задать роль вручную: `node scripts/mark-service.mjs <id> --role <slug>`.
 
 ---
 
@@ -405,6 +409,7 @@ node start.mjs <ссылка-приглашение> [сколько|all] [--day
 | добавить оценку «вакансия или нет»     | `node start.mjs careerspace --job-flags`              |
 | вакансии первыми, остальные ниже       | `node start.mjs --list channels.json --jobs-only`     |
 | проверить сервисы вручную (ботам — `/start`) | `node scripts/check-services.mjs`                     |
+| задать роль сервису                    | `node scripts/mark-service.mjs <id> --role <slug>`    |
 | подтвердить проверку агентом            | `node scripts/mark-service.mjs <id> --ok --method agent` |
 | проверить свежесть каналов вручную     | `node scripts/check-channels-health.mjs`              |
 | оставить канал после проверки          | `node scripts/mark-channel.mjs <ссылка> --keep`       |
@@ -792,10 +797,14 @@ node start.mjs --list channels.json --jobs-only
 | В тексте ссылки видно `[…обрезано: показаны первые 20000 символов]` | Страница длиннее 20 000 символов. Открыть `итоговый url` и читать целиком                                                                                                        |
 | `is_job` кажется неверным                                      | Это эвристика: посмотри `job_score` и `сигналы`, сверь с «Текст (дословно)». Правила — `docs/manuals/job-filter.md`                                                                   |
 | «почему скрипт спрашивает про сервисы»                         | Так работает проверка сервисов: сайты и боты старше 30 дней проверяются сами (ботам отправляется `/start` через `telegram.session`), а раз в 180 дней нужно ваше подтверждение. Открыть `SERVICES-TO-CHECK.md` и ответить одной командой `node scripts/mark-service.mjs <id> --ok` (после проверки агентом — `--method agent`); отключить проверку совсем — `--no-service-check` |
+| «неизвестная роль: … (нет в registry.roles)»                   | Слага нет в `roles` из `data/services.json`. Взять точный слаг из этого списка (`gamedev`, `qa`, …) и повторить `node scripts/mark-service.mjs <id> --role <slug>` |
 | «ДЕЙСТВИЕ ТРЕБУЕТСЯ: оценить бота … с агентом»                  | У записи пустое описание, а бот не дал ответа. Открыть проект с агентом, дать ему промпт из этой строки, затем выполнить `node scripts/mark-service.mjs <id> --ok --method agent` |
 | «нет сессии — node start.mjs --login» в проверке ботов          | Бот не проверен через `/start`, статус не изменён. Войти: `node start.mjs --login` или `node start.mjs --login-qr` |
 | `SERVICES.md устарел: запусти node scripts/build-services.mjs`  | Реестр изменили, а файл не пересобрали. Запустить `node scripts/build-services.mjs`; автоматическая проверка пересобирает его сама, а после ручной правки `data/services.json` — команда выше |
 | `реестр не прошёл проверку`                                     | В `data/services.json` нарушено правило: пустой `what` или `checked` у `verified`, неизвестная категория, дубль id. Текст ошибки называет запись и поле; исправить и повторить |
+| «канал молчит N дней (@handle)»                                | Связанный канал сервиса давно не публикует посты. Открыть канал и решить: если сервис закрылся — `node scripts/mark-service.mjs <id> --dead --reason "…"`, если работает — `node scripts/mark-service.mjs <id> --ok` (подтверждение держится, пока не получено более свежее превью канала) |
+| «роль не определена»                                           | Автоматика не угадала роль по названию и описанию. Задать вручную: `node scripts/mark-service.mjs <id> --role <slug>`, слаг из `roles` в `data/services.json` |
+| «канал @handle: …»                                             | Не удалось прочитать превью связанного канала (сеть, HTTP или канал не найден). Это не смерть сервиса: ошибка записана в `.cache/services-linked-channels.json`; повторить позже или командой `node scripts/check-services.mjs --force` |
 | `для --drop нужен --reason "…"`                                | У `--drop` не указана причина. Добавить `--reason "почему канал удаляется"`: без причины канал не удаляется |
 | `нет канала <ссылка> в channels.json`                         | Такой ссылки нет в `channels.json`. Взять ссылку из `channels.json` или `CHANNELS-TO-CHECK.md` точно как там |
 | `канал уже удалён`                                             | Ссылка уже есть в `evidence/removed-channels.json`; повторно удалять нечего |
@@ -838,8 +847,9 @@ node start.mjs --list channels.json --jobs-only
 | `docs/manuals/en/channel-review.md`      | английский оригинал руководства по проверке каналов                                         |
 | `scripts/find-services.mjs`              | поиск кандидатов-сервисов в описаниях каналов и постах                                      |
 | `scripts/check-services.mjs`             | автоматическая проверка сайтов и ботов (карточка и `/start`), обновляет дату автопроверки   |
+| `scripts/services-linked-channel.mjs`    | правила связанного канала: извлечение имени, разбор превью, ритм и угадывание роли           |
 | `scripts/bot-probe.mjs`                  | проверка бота через `/start`: ожидание ответа, `FLOOD_WAIT`, отсутствие сессии              |
-| `scripts/mark-service.mjs`               | однострочный вердикт человека: `--ok`, `--dead --reason`, `--stale --reason`, `--method agent|hand` |
+| `scripts/mark-service.mjs`               | однострочный вердикт человека: `--ok`, `--dead --reason`, `--stale --reason`, `--role <slug>`, `--method agent|hand` |
 | `scripts/build-services.mjs`             | собрать `SERVICES.md` из `data/services.json`; `--check` — проверить, что файл не устарел    |
 | `docs/manuals/services-directory.md`     | правила каталога, команды, проверка живости и разбор спорных случаев                        |
 | `scripts/fetch-channel-previews.mjs`     | кэш публичных превью для классификатора                                                     |
@@ -861,6 +871,7 @@ node start.mjs --list channels.json --jobs-only
 | `docs/manuals/git-workflow.md`           | как устроена работа: задачи в Issues, ветка → PR → squash, CI и защита `main`              |
 | `docs/issues.md`                         | соответствие старых BL-id и номеров GitHub issue (BL-11…BL-17)                              |
 | `.cache/post-links/`                     | кеш скачанных страниц вакансий (вне git)                                                    |
+| `.cache/services-linked-channels.json`   | кеш превью связанных каналов сервисов (вне git)                                             |
 | `docs/superpowers/plans/_template.md`    | шаблон плана для новой сессии                                                               |
 | `results/<дата>_<время>/*.md`            | результат списка: один Markdown на канал                                                    |
 

@@ -1041,3 +1041,14 @@ test('usage documents --no-service-check', () => {
   assert.equal(parseArgs(['workvc', '--no-service-check']).noServiceCheck, true);
   assert.equal(parseArgs(['workvc']).noServiceCheck, false);
 });
+
+test('usage and README document linked channels, cadence and the role override', async () => {
+  const text = usage();
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  for (const doc of [text, readme]) {
+    assert.match(doc, /linkedChannel/);
+    assert.match(doc, /lastPostAt/);
+    assert.match(doc, /postsPerMonth/);
+    assert.match(doc, /node scripts\/mark-service\.mjs <id> --role <slug>/);
+  }
+});

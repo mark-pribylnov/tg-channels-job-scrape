@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, CATEGORIES, loadRegistry, validateRegistry } from './services-registry.mjs';
 import { createSessionBotProbe } from './bot-probe.mjs';
 import { agentActionFor, checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
+import { LINKED_CACHE_PATH } from './services-linked-channel.mjs';
 
 const BOX = '='.repeat(60);
 
@@ -193,6 +194,7 @@ export async function runGate({
   createProbe = null,
   registryPath = REGISTRY_PATH,
   cachePath = '.cache/services-health.json',
+  linkedCachePath = LINKED_CACHE_PATH,
   reportPath = 'SERVICES-TO-CHECK.md',
   checkChannels = null,
   groupsPath = 'channels.json',
@@ -217,7 +219,8 @@ export async function runGate({
         registry = { version: 1, categories: CATEGORIES, services: [] };
       }
       const cache = await readJson(cachePath);
-      result = await check({ registry, cache, now, botProbe: probeHandle?.probe });
+      const linkedCache = await readJson(linkedCachePath);
+      result = await check({ registry, cache, linkedCache, now, botProbe: probeHandle?.probe });
     } catch (error) {
       stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
     }
@@ -249,7 +252,7 @@ export async function runGate({
 
   const needsHuman = result?.needsHuman ?? [];
 
-  if (result && (needsHuman.length > 0 || result.checked)) {
+  if (result && (needsHuman.length > 0 || result.checked || result.linkedChecked)) {
     try {
       // Never write a registry that the rest of the toolchain cannot read: a
       // broken save would freeze every services command.
@@ -259,6 +262,7 @@ export async function runGate({
       await saveCheckState(result, {
         registryPath,
         cachePath,
+        linkedCachePath,
         reportPath,
         needsHuman,
         servicesPath: atDefault ? fileURLToPath(new URL('../SERVICES.md', import.meta.url)) : undefined,

@@ -5,6 +5,9 @@ import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from './services-registry.mjs';
+import {
+  LINKED_CACHE_PATH, CACHE_TTL_DAYS, extractLinkedChannel, fetchChannelPreview, defaultPreviewFetch, guessRole,
+} from './services-linked-channel.mjs';
 import { createSessionBotProbe } from './bot-probe.mjs';
 
 export const AUTO_TTL_DAYS = 30;
@@ -18,11 +21,21 @@ const SOFT_404_RE = /(^|\s)(404|not found|domain for sale|for sale|parked)(\s|$)
 const TELEGRAM_CONTACT_RE = /^Telegram:\s*Contact @/i;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
+const DAY_MS = 86400000;
 const isoDate = (date) => new Date(date).toISOString().slice(0, 10);
 const daysSince = (dateString, now) => {
   const then = Date.parse(`${dateString}T00:00:00Z`);
   if (!Number.isFinite(then)) return Infinity;
   return Math.floor((now.getTime() - then) / 86400000);
+};
+// Mirrors isFreshCache in services-linked-channel.mjs: a cached preview younger
+// than CACHE_TTL_DAYS days wins; missing/malformed entries are never fresh.
+const isFreshCachedPreview = (cached, now) => {
+  if (!cached || typeof cached !== 'object' || typeof cached.ok !== 'boolean') return false;
+  const fetchedMs = Date.parse(cached.fetchedAt);
+  const nowMs = new Date(now).getTime();
+  if (!Number.isFinite(fetchedMs) || !Number.isFinite(nowMs)) return false;
+  return nowMs - fetchedMs < CACHE_TTL_DAYS * DAY_MS;
 };
 
 export async function defaultFetchText(url) {
@@ -70,7 +83,9 @@ function postingAbility(text) {
 export async function checkServices({
   registry,
   cache = {},
+  linkedCache = {},
   fetchText = defaultFetchText,
+  previewFetch = defaultPreviewFetch,
   botProbe = null,
   now = new Date(),
   limit = 15,
@@ -79,8 +94,11 @@ export async function checkServices({
   const today = isoDate(now);
   const next = structuredClone(registry);
   const nextCache = structuredClone(cache ?? {});
+  const nextLinkedCache = structuredClone(linkedCache ?? {});
+  const linkedOutcomes = new Map();
   const needsHuman = [];
   let failed = 0;
+  let linkedChecked = 0;
 
   const isAllowed = (service) => force || (service.status !== 'dead' && service.status !== 'rejected');
   const isDue = (service) => force || !service.autoChecked || daysSince(service.autoChecked, now) >= AUTO_TTL_DAYS;
@@ -131,12 +149,56 @@ export async function checkServices({
     }
   }
 
-  await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
-    while (queue.length) {
-      const service = queue.shift();
-      outcomes.set(service.id, await inspect(service));
+  // One-hop linked channel previews: only allowed services that actually link a
+  // channel are considered. A fresh cached preview is reused with no network;
+  // services whose preview is missing or stale (or all, under --force) form the
+  // due queue, capped by the same --limit as URL checks so the cap rotates
+  // across runs instead of permanently cutting off later services. Fetches run
+  // through a bounded 3-worker pool. Every failure is recorded, never fatal and
+  // never a `dead` verdict.
+  const linkedHandles = new Map();
+  for (const service of next.services) {
+    if (!isAllowed(service)) continue;
+    const handle = extractLinkedChannel(service);
+    if (handle) linkedHandles.set(service.id, handle);
+  }
+  const allowedLinked = next.services.filter((service) => linkedHandles.has(service.id));
+  const isDueLinked = (service) => force || !isFreshCachedPreview(nextLinkedCache[linkedHandles.get(service.id)], now);
+  const linkedQueue = allowedLinked.filter(isDueLinked).slice(0, Math.max(0, limit));
+
+  // Fresh cache entries are free: process them from cache without fetching so
+  // their fields and human reasons stay current even when the due queue is busy.
+  if (!force) {
+    for (const service of allowedLinked.filter((item) => !isDueLinked(item))) {
+      const handle = linkedHandles.get(service.id);
+      const preview = { ...nextLinkedCache[handle] };
+      nextLinkedCache[handle] = preview;
+      linkedOutcomes.set(service.id, { handle, preview });
     }
-  }));
+  }
+
+  async function inspectLinked(service) {
+    const handle = linkedHandles.get(service.id);
+    linkedChecked++;
+    const preview = await fetchChannelPreview(handle, previewFetch, now, null);
+    nextLinkedCache[handle] = preview;
+    linkedOutcomes.set(service.id, { handle, preview });
+  }
+
+  await Promise.all([
+    Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
+      while (queue.length) {
+        const service = queue.shift();
+        outcomes.set(service.id, await inspect(service));
+      }
+    })),
+    Promise.all(Array.from({ length: Math.min(3, linkedQueue.length) }, async () => {
+      while (linkedQueue.length) {
+        const service = linkedQueue.shift();
+        await inspectLinked(service);
+      }
+    })),
+  ]);
 
   // Bots are messaged from the user's account, so they are probed one at a
   // time, only when eligible and only when due. A missing probe (tests, a run
@@ -172,6 +234,7 @@ export async function checkServices({
 
   for (const service of next.services) {
     const outcome = outcomes.get(service.id);
+    const linked = linkedOutcomes.get(service.id);
     const reasons = [];
     const wasPublic = ['verified', 'stale'].includes(service.status);
 
@@ -192,6 +255,42 @@ export async function checkServices({
       } else {
         failed++;
         if (wasPublic && !outcome.confirmed && outcome.reason) reasons.push(outcome.reason);
+      }
+    }
+
+    if (linked) {
+      const { handle, preview } = linked;
+      if (preview.ok) {
+        service.linkedChannel = handle;
+        service.lastPostAt = typeof preview.lastPostAt === 'string' ? preview.lastPostAt : '';
+        service.postsPerMonth = Number.isInteger(preview.postsPerMonth) ? preview.postsPerMonth : null;
+        if (!service.role) {
+          const guessed = guessRole(
+            [service.name, service.what, preview.title, preview.description].filter(Boolean).join(' '),
+          );
+          if (guessed) service.role = guessed;
+        }
+        if (!service.role) {
+          reasons.push(`роль не определена: node scripts/mark-service.mjs ${service.id} --role <slug>`);
+        }
+        if (service.lastPostAt) {
+          const days = daysSince(service.lastPostAt, now);
+          if (Number.isFinite(days) && days > 30) {
+            reasons.push(`канал молчит ${days} дней (@${handle})`);
+          }
+          // A human confirmation holds until a preview fetched after that date
+          // is observed: mark-service --ok sets checked to today, so an older
+          // or same-day cached preview must not immediately re-stale the entry.
+          const confirmedAt = typeof service.checked === 'string' ? service.checked : '';
+          const fetchedAt = typeof preview.fetchedAt === 'string' ? preview.fetchedAt : '';
+          const observedAfterConfirmation = !confirmedAt || (fetchedAt !== '' && fetchedAt > confirmedAt);
+          if (Number.isFinite(days) && days > 180 && wasPublic && service.status !== 'dead' && observedAfterConfirmation) {
+            service.status = 'stale';
+            service.statusReason = `канал сервиса молчит ${days} дней`;
+          }
+        }
+      } else {
+        reasons.push(`канал @${handle}: ${preview.reason}`);
       }
     }
 
@@ -257,7 +356,7 @@ export async function checkServices({
     }
   }
 
-  return { registry: next, cache: nextCache, needsHuman, checked: outcomes.size, failed };
+  return { registry: next, cache: nextCache, linkedCache: nextLinkedCache, needsHuman, checked: outcomes.size, linkedChecked, failed };
 }
 
 const BOT_METHOD_VALUES = new Set(['session', 'agent', 'hand']);
@@ -267,7 +366,7 @@ function recordMethod(entry, method, date) {
   entry.botCheck = { at: date, answered: null, ...(entry.botCheck ?? {}), method };
 }
 
-export function markService(registry, id, { verdict, reason = '', today = new Date(), method = 'hand' } = {}) {
+export function markService(registry, id, { verdict = '', reason = '', role = '', today = new Date(), method = 'hand' } = {}) {
   const next = structuredClone(registry);
   const entry = next.services.find((service) => service.id === id);
   if (!entry) throw new Error(`нет сервиса с id ${id}`);
@@ -275,6 +374,20 @@ export function markService(registry, id, { verdict, reason = '', today = new Da
     throw new Error(`метод проверки должен быть session, agent или hand, получено: ${method}`);
   }
   const date = isoDate(today);
+  const roleSlug = typeof role === 'string' ? role.trim() : '';
+
+  if (role && typeof role !== 'string') throw new Error(`роль должна быть строкой: ${role}`);
+  if (!verdict && !roleSlug) {
+    throw new Error('укажите --ok, --dead, --stale или --role');
+  }
+  if (roleSlug) {
+    const roles = Array.isArray(registry.roles) ? registry.roles : [];
+    const known = new Set(roles.map((item) => item?.id));
+    if (!known.has(roleSlug)) {
+      throw new Error(`неизвестная роль: ${roleSlug} (нет в registry.roles)`);
+    }
+    entry.role = roleSlug;
+  }
 
   if (verdict === 'ok') {
     if (entry.status === 'candidate') {
@@ -297,6 +410,7 @@ export function markService(registry, id, { verdict, reason = '', today = new Da
     recordMethod(entry, method, date);
     return { registry: next, entry };
   }
+  if (!verdict) return { registry: next, entry };
   throw new Error(`вердикт должен быть ok, dead или stale, получено: ${verdict}`);
 }
 
@@ -351,11 +465,15 @@ export function renderCheckReport(needsHuman) {
 
 // Persist the automatic dates and the local report. Called by the CLI and by
 // the pre-run gate; the caller decides whether the registry is written.
-export async function saveCheckState({ registry, cache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', servicesPath, needsHuman = [] } = {}) {
+export async function saveCheckState({ registry, cache, linkedCache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', servicesPath, needsHuman = [], linkedCachePath = LINKED_CACHE_PATH } = {}) {
   await mkdir(dirname(resolve(registryPath)), { recursive: true });
   await writeFile(resolve(registryPath), `${JSON.stringify(registry, null, 2)}\n`, 'utf8');
   await mkdir(dirname(resolve(cachePath)), { recursive: true });
   await writeFile(resolve(cachePath), `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
+  if (linkedCache !== undefined) {
+    await mkdir(dirname(resolve(linkedCachePath)), { recursive: true });
+    await writeFile(resolve(linkedCachePath), `${JSON.stringify(linkedCache, null, 2)}\n`, 'utf8');
+  }
   await mkdir(dirname(resolve(reportPath)), { recursive: true });
   if (needsHuman.length) {
     await writeFile(resolve(reportPath), renderCheckReport(needsHuman), 'utf8');
@@ -409,6 +527,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   const registryPath = resolve(args.registry);
   const registry = await loadRegistry(registryPath);
   const cache = await readJson(resolve(args.cache));
+  const linkedCache = await readJson(resolve(LINKED_CACHE_PATH));
 
   // Tests pass botProbe directly; the CLI creates the one session probe and
   // must always close it, even when the check throws, or Node stays open.
@@ -423,7 +542,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   let result;
   try {
     result = await checkServices({
-      registry, cache, limit: args.limit, force: args.force,
+      registry, cache, linkedCache, limit: args.limit, force: args.force,
       botProbe, now: deps.now,
     });
   } finally {

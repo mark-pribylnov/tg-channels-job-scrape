@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { usage } from '../start.mjs';
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -36,6 +37,41 @@ test('the BL-7 spec no longer forbids messaging a bot', async () => {
   const spec = await read('docs/superpowers/specs/2026-12-13-services-directory-design.md');
   assert.doesNotMatch(spec, /Never message the bot|no bot messaging|messaging a bot to discover/);
   assert.match(spec, /issue #3|BL-12/);
+});
+
+test('docs describe linked channels, cadence and the role override', async () => {
+  const readme = await read('README.md');
+  assert.match(readme, /linkedChannel|связанного канала/);
+  assert.match(readme, /node scripts\/mark-service\.mjs <id> --role <slug>/);
+  const manual = await read('docs/manuals/services-directory.md');
+  for (const needle of [
+    'linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль',
+    'канал молчит', 'роль не определена', '30', '180',
+    'node scripts/mark-service.mjs <id> --role <slug>',
+  ]) assert.ok(manual.includes(needle), needle);
+  const en = await read('docs/manuals/en/services-directory.md');
+  for (const needle of [
+    'Linked channel and role', 'linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль',
+    'node scripts/mark-service.mjs <id> --role <slug>',
+  ]) assert.ok(en.includes(needle), needle);
+});
+
+test('README and usage mention the linked channel, cadence and the role override', async () => {
+  const readme = await read('README.md');
+  const help = usage();
+  for (const text of [readme, help]) {
+    assert.match(text, /связанный канал|связанного канала/);
+    assert.match(text, /linkedChannel/);
+    assert.match(text, /lastPostAt/);
+    assert.match(text, /postsPerMonth/);
+    assert.match(text, /--role/);
+    assert.match(text, /node scripts\/mark-service\.mjs <id> --role <slug>/);
+  }
+  assert.match(
+    readme,
+    /\|\s*задать роль сервису\s*\|\s*`node scripts\/mark-service\.mjs <id> --role <slug>`\s*\|/,
+    'README §4 command table must list the role override',
+  );
 });
 
 test('evidence README explains the services proofs', async () => {

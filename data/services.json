@@ -38,6 +38,104 @@
       "label": "Другое"
     }
   ],
+  "roles": [
+    {
+      "id": "gamedev",
+      "label": "GameDev"
+    },
+    {
+      "id": "qa",
+      "label": "QA / Testing"
+    },
+    {
+      "id": "business-analysis",
+      "label": "Business / System Analysis"
+    },
+    {
+      "id": "data-ai",
+      "label": "Data Science / ML / AI"
+    },
+    {
+      "id": "frontend",
+      "label": "Frontend / Web"
+    },
+    {
+      "id": "backend",
+      "label": "Backend"
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile"
+    },
+    {
+      "id": "devops",
+      "label": "DevOps / SRE / Sysadmin"
+    },
+    {
+      "id": "security",
+      "label": "Information Security"
+    },
+    {
+      "id": "design",
+      "label": "Design / UX-UI / 3D"
+    },
+    {
+      "id": "product",
+      "label": "Product Management"
+    },
+    {
+      "id": "project",
+      "label": "Project / Delivery Management"
+    },
+    {
+      "id": "leadership",
+      "label": "Architecture / Tech Leadership"
+    },
+    {
+      "id": "hr",
+      "label": "HR / Recruiting"
+    },
+    {
+      "id": "marketing",
+      "label": "Marketing / SEO / SMM / PR / Ads"
+    },
+    {
+      "id": "content",
+      "label": "Copywriting / Editorial / Content"
+    },
+    {
+      "id": "web3",
+      "label": "Web3 / Crypto / Blockchain"
+    },
+    {
+      "id": "onec-bitrix",
+      "label": "1C / Bitrix / ERP"
+    },
+    {
+      "id": "embedded",
+      "label": "Embedded / Hardware"
+    },
+    {
+      "id": "junior",
+      "label": "Junior / Internship"
+    },
+    {
+      "id": "relocation",
+      "label": "Relocation / Jobs Abroad"
+    },
+    {
+      "id": "career-services",
+      "label": "Career Services / Job Platforms"
+    },
+    {
+      "id": "general-it",
+      "label": "General IT / Mixed"
+    },
+    {
+      "id": "other",
+      "label": "Other / Non-IT"
+    }
+  ],
   "services": [
     {
       "id": "academy-openai-com",

@@ -99,6 +99,7 @@ test('runGate writes the report and returns show when the human answers 1', asyn
     check: async () => ({ registry: { version: 1, categories: [], services: [] }, cache: {}, needsHuman: human, checked: 1, failed: 0 }),
     registryPath: join(dir, 'services.json'),
     cachePath: join(dir, 'cache.json'),
+    linkedCachePath: join(dir, 'linked.json'),
     reportPath,
     stdin: Readable.from(['1\n']),
     stdout,
@@ -108,4 +109,73 @@ test('runGate writes the report and returns show when the human answers 1', asyn
   const report = await (await import('node:fs/promises')).readFile(reportPath, 'utf8');
   assert.match(report, /h-careers/);
   assert.match(report, /mark-service\.mjs/);
+});
+
+test('runGate forwards the linked cache to check and persists its result', async () => {
+  const { mkdtemp, writeFile, readFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'gate-linked-'));
+  const linkedCachePath = join(dir, 'services-linked-channels.json');
+  const cached = {
+    old_chan: { ok: true, title: 'Old', description: '', lastPostAt: '2026-12-01', postsPerMonth: 1, fetchedAt: '2026-12-10' },
+  };
+  await writeFile(linkedCachePath, JSON.stringify(cached), 'utf8');
+  let seen;
+  const stdout = new Writable({ write: (_c, _e, cb) => cb() });
+  const result = await runGate({
+    check: async (args) => {
+      seen = args;
+      return {
+        registry: { version: 1, categories: [], services: [] },
+        cache: {},
+        linkedCache: { ...args.linkedCache, new_chan: { ok: true, fetchedAt: '2026-12-14' } },
+        needsHuman: [], checked: 0, linkedChecked: 1, failed: 0,
+      };
+    },
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    linkedCachePath,
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    stdin: Readable.from([]),
+    stdout,
+    isTTY: false,
+  });
+  assert.equal(result.action, 'continue');
+  assert.deepEqual(seen.linkedCache, cached);
+  const persisted = JSON.parse(await readFile(linkedCachePath, 'utf8'));
+  assert.deepEqual(persisted, { ...cached, new_chan: { ok: true, fetchedAt: '2026-12-14' } });
+});
+
+test('a linked-preview-only run with no human list still saves registry and caches', async () => {
+  const { mkdtemp, writeFile, readFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'gate-linked-only-'));
+  const registryPath = join(dir, 'services.json');
+  const cachePath = join(dir, 'cache.json');
+  const linkedCachePath = join(dir, 'linked.json');
+  await writeFile(cachePath, JSON.stringify({ old: true }), 'utf8');
+  await writeFile(linkedCachePath, JSON.stringify({ old_chan: { ok: true, fetchedAt: '2026-12-10' } }), 'utf8');
+  const registry = { version: 1, categories: [], services: [] };
+  const cache = { fresh: true };
+  const linkedCache = {
+    old_chan: { ok: true, fetchedAt: '2026-12-10' },
+    new_chan: { ok: true, fetchedAt: '2026-12-14' },
+  };
+  const stdout = new Writable({ write: (_c, _e, cb) => cb() });
+  const result = await runGate({
+    check: async () => ({ registry, cache, linkedCache, needsHuman: [], checked: 0, linkedChecked: 1, failed: 0 }),
+    registryPath,
+    cachePath,
+    linkedCachePath,
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    stdin: Readable.from([]),
+    stdout,
+    isTTY: false,
+  });
+  assert.equal(result.action, 'continue');
+  assert.deepEqual(JSON.parse(await readFile(registryPath, 'utf8')), registry);
+  assert.deepEqual(JSON.parse(await readFile(cachePath, 'utf8')), cache);
+  assert.deepEqual(JSON.parse(await readFile(linkedCachePath, 'utf8')), linkedCache);
 });
