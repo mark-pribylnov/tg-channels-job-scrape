@@ -368,6 +368,7 @@ node start.mjs <ссылка-приглашение> [сколько|all] [--day
 | добавить оценку «вакансия или нет»     | `node start.mjs careerspace --job-flags`              |
 | вакансии первыми, остальные ниже       | `node start.mjs --list channels.json --jobs-only`     |
 | проверить сервисы вручную              | `node scripts/check-services.mjs`                     |
+| задать роль сервису                    | `node scripts/mark-service.mjs <id> --role <slug>`    |
 | запустить без проверки сервисов        | `node start.mjs <канал> --no-service-check`           |
 | справка                                | `node start.mjs --help`                               |
 

@@ -55,6 +55,11 @@ test('README and usage mention the linked channel, cadence and the role override
     assert.match(text, /--role/);
     assert.match(text, /node scripts\/mark-service\.mjs <id> --role <slug>/);
   }
+  assert.match(
+    readme,
+    /\|\s*задать роль сервису\s*\|\s*`node scripts\/mark-service\.mjs <id> --role <slug>`\s*\|/,
+    'README §4 command table must list the role override',
+  );
 });
 
 test('evidence README explains the services proofs', async () => {
