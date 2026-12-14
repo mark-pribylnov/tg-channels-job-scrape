@@ -1,7 +1,7 @@
 # Bot `/start` health check (BL-12 / issue #3) — design
 
 **Date:** 2026-12-14
-**Status:** proposed
+**Status:** approved (2026-12-14)
 **Issue:** [#3](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/3) (BL-12)
 **Worktree:** `C:\Users\marug\Documents\MY_FILES\auto-job-search-worktrees\3-bot-start-check`
 **Branch:** `feat/3-bot-start-check`
@@ -17,6 +17,7 @@
 | FLOOD_WAIT is waited out with the invite reader's 3-retry budget and `sleep(seconds * 1000)` | confirmed | issue #3 constraints |
 | `--no-service-check` still skips the whole check (including bot probing) | confirmed | issue #3 constraints |
 | The "agent fallback" is **report-only**: no LLM, no in-code agent. An empty description is flagged in `SERVICES-TO-CHECK.md`, and the human decides when to ask an agent | confirmed by the user 2026-12-14 | method `agent` is recorded through `mark-service.mjs --method agent` when the human/agent resolves the row |
+| When agent review is required, the CLI output, the gate card/banner and the report must print an explicit `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` line with a copy-paste prompt telling the developer to open the project with an agent | confirmed by the user 2026-12-14 | the prompt says what to read, what to decide, and which `mark-service.mjs --method agent` command to run |
 | Record the check method on the entry (`session` for an automatic `/start` reply, `agent` or `hand` for a verdict) | confirmed by the user 2026-12-14 | — |
 | Store the new data in an optional nested `botCheck` object on each service entry; do **not** change `data/services.json` in this PR (no real bot is messaged during implementation) | my call | — |
 | Reuse `AUTO_TTL_DAYS` (30 days) as the bot re-check interval; keep bot probes sequential | my call | — |
@@ -113,8 +114,12 @@ not rendered into `SERVICES.md` (the status/reason already is).
   `statusReason: 'автопроверка: бот не ответил на /start'`; a silent candidate, an empty
   description or an unprobeable session adds a `needsHuman` row instead. A reply backfills an
   empty `what`. `needsHuman` rows carry `botCheck`, and `renderCheckReport()` shows the reply,
-  the method and a `--method agent` command when agent review is needed. `markService()` gains
-  `method` (`session|agent|hand`, default `hand`) and records it in `botCheck`.
+  the method and a `--method agent` command when agent review is needed. Exported
+  `agentActionFor(item)` returns a `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` line with a copy-paste prompt (open the
+  project with an agent, read the card and the reply, decide whether to keep the entry, then run
+  `mark-service.mjs … --method agent`) or `null`; the CLI output, `buildGateCard` and
+  `buildEndBanner` all print it. `markService()` gains `method` (`session|agent|hand`, default
+  `hand`) and records it in `botCheck`.
 - Call sites `check-services.mjs main()` and `service-gate.mjs runGate()` create the session
   probe via `createSessionBotProbe()` and close it in `finally`, so a pre-run gate also checks
   bots but `--no-service-check` still skips everything. Tests inject their own probe and never
@@ -135,7 +140,8 @@ it only adds a line to the report with the reason `node start.mjs --login` (or `
   candidate silent → still `candidate` + report; answered `/start` → `botCheck.reply`, `replyAt`,
   `canPost`, `what` backfilled; empty description → agent-review row in the report; missing
   session → `needsHuman` reason, no crash, status unchanged; `rejected`/`dead` never probed even
-  with `force`; `markService --method agent` records the method.
+  with `force`; `markService --method agent` records the method; `agentActionFor()` returns the
+  explicit action line with the copy-paste agent prompt, and gate card/banner and CLI output print it.
 - `tests/services-registry.test.mjs`: `botCheck` accepted when valid, rejected when `method` or
   `canPost` is unknown or `reply` is too long.
 - `tests/services-docs.test.mjs` and `tests/service-gate.test.mjs`: updated doc strings and the

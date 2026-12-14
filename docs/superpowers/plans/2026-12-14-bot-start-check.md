@@ -28,7 +28,8 @@ dependency); no new dependency, no credential, Node 22 for verification.
 | Report-only agent fallback; no LLM; record method via `mark-service.mjs --method` | confirmed | user, 2026-12-14 |
 | Nested optional `botCheck` on entries; no `data/services.json` change in this PR | confirmed | my call, 2026-12-14 |
 | 30-day bot interval, sequential probes, 2 attempts, 3 FLOOD_WAIT retries | confirmed | my call, 2026-12-14 |
-| Approval of the design document before product code | open | explicit user approval before Task 2 |
+| Approval of the design document before product code | confirmed | the user approved 2026-12-14 |
+| An agent-required row prints `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` with a copy-paste prompt in CLI output, report, gate card and banner | confirmed | the user asked for this 2026-12-14 |
 
 Status values: `confirmed`, `proposed`, `open`. An `open` decision is a stop sign: do not
 implement past it; ask the human partner and record the answer here.
@@ -166,21 +167,25 @@ Add `botProbe = null` param; `eligible = ['candidate','verified','stale'].includ
 
 ---
 
-### Task 4: Method recording and report text
+### Task 4: Method recording, report text and explicit agent action
 
 **Files:**
-- Modify: `scripts/check-services.mjs` (`markService` ~165, `renderCheckReport` ~193), `scripts/mark-service.mjs`
+- Modify: `scripts/check-services.mjs` (`markService` ~165, `renderCheckReport` ~193, `main` ~273),
+  `scripts/mark-service.mjs`, `scripts/service-gate.mjs` (`entryLine`, `buildEndBanner`)
 - Test: `tests/check-services.test.mjs`, `tests/service-gate.test.mjs`
 
 **Interfaces:**
 - Consumes: `needsHuman[].botCheck`.
-- Produces: `markService(..., { method })`; `mark-service.mjs <id> --ok|--dead|--stale [--method agent|hand]`.
+- Produces: `markService(..., { method })`; `mark-service.mjs <id> --ok|--dead|--stale [--method agent|hand]`;
+  `agentActionFor(item)` → `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` line with a copy-paste prompt or `null`.
 
 - [ ] **Step 1: Write failing tests**
 
 `--method agent` writes `botCheck.method = 'agent'` and keeps `botCheck.at`; invalid method
 throws; report shows the bot reply, the method and the `--method agent` command for agent rows;
-gate card/banner unchanged for ordinary rows.
+`agentActionFor()` returns the explicit action line with a prompt naming the id, the url, the
+reply and the `mark-service.mjs … --method agent` command, and returns `null` for non-agent rows;
+gate card, banner and CLI output print that line for agent rows and stay unchanged for others.
 
 - [ ] **Step 2: Run and verify they fail**
 
@@ -190,7 +195,10 @@ gate card/banner unchanged for ordinary rows.
 
 Default method `hand` for manual verdicts; `session` set only by the automatic probe. Add
 `--method` to `mark-service.mjs` parseArgs; unknown flag still throws. Add report lines only
-when the item has `botCheck`.
+when the item has `botCheck`. Put the action text in one exported `agentActionFor(item)` helper
+and call it from `renderCheckReport`, `main`'s per-row console output, `entryLine` and
+`buildEndBanner`, so the developer always sees «open the project with an agent and prompt …» for
+an agent-required row.
 
 - [ ] **Step 4: Run and verify passes**
 
@@ -248,7 +256,8 @@ check, `await check({ registry, cache, now, botProbe: probe })` (or `checkServic
 - [ ] **Step 1: Write failing doc tests**
 
 README/manual must mention the session requirement, `/start`, FLOOD_WAIT, `--method agent`,
-report-only agent review; the old "never message the bot" wording must be gone.
+report-only agent review and the explicit `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` message with the agent prompt;
+the old "never message the bot" wording must be gone.
 
 - [ ] **Step 2: Run and verify they fail**
 
@@ -258,8 +267,9 @@ report-only agent review; the old "never message the bot" wording must be gone.
 
 Amend the BL-7 lines to say bots are checked by card **and** `/start` through the existing
 session, with rate limits and side effects described; add the new commands and troubleshooting
-rows; keep `usage()` in `start.mjs` unchanged and confirm the README's `--no-service-check`
-text still matches it.
+rows; document the `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` line with the copy-paste prompt it prints; keep
+`usage()` in `start.mjs` unchanged and confirm the README's `--no-service-check` text still
+matches it.
 
 - [ ] **Step 4: Run and verify passes**
 
@@ -288,7 +298,8 @@ text still matches it.
 - **Start with:** Task 1; merge current `main` first if it moved.
 - **Commands:** `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`, `npm run verify:services`.
 - **Expected output:** no failing tests; registry validation clean; `SERVICES.md` in sync.
-- **Human approval:** design doc approval before Task 2; nothing else is open.
+- **Human approval:** design approved 2026-12-14; nothing is open. Agent review is report-only:
+  the script prints `ДЕЙСТВИЕ ТРЕБУЕТСЯ:` and the developer starts the agent themselves.
 - **Files touched:** `scripts/{services-registry,telegram-client,bot-probe,check-services,mark-service,service-gate}.mjs`,
   `tests/{services-registry,bot-probe,telegram-client,check-services,service-gate,services-docs}.test.mjs`,
   `docs/superpowers/{specs,plans}/*bot-start-check*`, BL-7 spec, manual, README, `docs/issues.md`.
