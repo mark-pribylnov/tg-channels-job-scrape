@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { validateHealth } from './channel-health.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TME = /^https:\/\/(?:t\.me|telegram\.me)\/[^\s]+$/;
@@ -57,6 +58,8 @@ export function verifyChannels({
       else if (!sources.length) warnings.push(`${role} ${url}: empty sources list`);
     }
   }
+
+  if (Array.isArray(groups)) errors.push(...validateHealth(groups));
 
   if (!allowUnclassified && roles.has('unclassified')) {
     errors.push('channels.json: unclassified group present; assign roles before merging');

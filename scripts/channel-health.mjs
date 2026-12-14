@@ -8,7 +8,7 @@ export const DEFAULT_LIMIT = 15;
 export const STRIKE_GAP_MS = 86_400_000;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/;
 
 export function isoDate(now = new Date()) {
   return new Date(now).toISOString().slice(0, 10);
