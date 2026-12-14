@@ -164,7 +164,7 @@ Issue закрывается автоматически по `Closes #N`; уда
 Если нужна передача работы в новую сессию, попросите сделать handoff: навык `handoff`
 (`.opencode/skills/handoff/SKILL.md`) смотрит реальный вывод `git worktree list` и
 публикует восемь блоков по порядку: Worktree, Branch, Issue / PR, Already done, Start,
-Commands, Human approval, Finish. Сам он после одобрения плана не запускается.
+Commands, Human approval, Finish. Сам он после одобрения плана самостоятельно не запускается.
 
 ## Защищённый `main`
 
