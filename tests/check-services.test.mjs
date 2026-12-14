@@ -272,6 +272,108 @@ test('180-day silence never changes a candidate status', async () => {
   assert.match(r.needsHuman[0].reason, /канал молчит/);
 });
 
+test('dead and rejected services are not linked-preview-checked and get no linked writes or reasons', async () => {
+  let calls = 0;
+  const make = (id, url, status, statusReason) => ({
+    ...SERVICE, id, url, name: '', what: 'x', role: '', status, statusReason,
+    sources: [{ channel: null, foundIn: 'chat (manual)', snippet: '@gamedevjob' }],
+  });
+  const rejected = make('rejected-s', 'https://t.me/rejected_bot', 'rejected', 'не подходит');
+  const dead = make('dead-s', 'https://t.me/dead_bot', 'dead', 'умер');
+  const r = await checkServices({
+    registry: { version: 1, services: [rejected, dead] },
+    now: day(14),
+    previewFetch: async () => {
+      calls++;
+      return { ok: true, title: 'Gamedev', description: 'games', lastPostAt: '2026-05-01', postsPerMonth: 1 };
+    },
+  });
+  assert.equal(calls, 0);
+  assert.deepEqual(r.needsHuman, []);
+  for (const out of r.registry.services) {
+    assert.equal(out.linkedChannel, undefined);
+    assert.equal(out.lastPostAt, undefined);
+    assert.equal(out.postsPerMonth, undefined);
+    assert.equal(out.role, '');
+    assert.equal(out.status, out.id === 'dead-s' ? 'dead' : 'rejected');
+  }
+  assert.deepEqual(Object.keys(r.linkedCache), []);
+});
+
+test('linked preview queue honors limit; unselected services are left unchanged', async () => {
+  let calls = 0;
+  const services = ['chanone', 'chantwo'].map((handle, i) => ({
+    ...SERVICE, id: `s${i}`, url: `https://t.me/bot${i}_bot`, name: '', what: 'x', role: '',
+    sources: [{ channel: null, foundIn: 'chat (manual)', snippet: `@${handle}` }],
+  }));
+  const r = await checkServices({
+    registry: { version: 1, services },
+    now: day(14),
+    limit: 1,
+    previewFetch: async () => {
+      calls++;
+      return { ok: true, title: 'g', description: '', lastPostAt: '2026-12-01', postsPerMonth: 1 };
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(r.registry.services[0].linkedChannel, 'chanone');
+  assert.equal(r.registry.services[0].lastPostAt, '2026-12-01');
+  assert.equal(r.registry.services[0].postsPerMonth, 1);
+  assert.equal(r.registry.services[1].linkedChannel, undefined);
+  assert.equal(r.registry.services[1].lastPostAt, undefined);
+  assert.equal(r.registry.services[1].postsPerMonth, undefined);
+  assert.equal(r.registry.services[1].role, '');
+  assert.deepEqual(r.needsHuman.map((item) => item.id), ['s0']);
+});
+
+test('linked preview fetches run at most three at a time', async () => {
+  let calls = 0;
+  let active = 0;
+  let maxActive = 0;
+  const handles = ['chanone', 'chantwo', 'chanthree', 'chanfour', 'chanfive'];
+  const services = handles.map((handle, i) => ({
+    ...SERVICE, id: `c${i}`, url: `https://t.me/bot${i}_bot`, name: 'Gamedev', role: 'design',
+    sources: [{ channel: null, foundIn: 'chat (manual)', snippet: `@${handle}` }],
+  }));
+  const r = await checkServices({
+    registry: { version: 1, services },
+    now: day(14),
+    limit: 15,
+    previewFetch: async () => {
+      calls++;
+      active++;
+      maxActive = Math.max(maxActive, active);
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      active--;
+      return { ok: true, title: 'g', description: '', lastPostAt: '2026-12-01', postsPerMonth: 1 };
+    },
+  });
+  assert.equal(calls, 5);
+  assert.ok(maxActive <= 3, `max concurrent previews was ${maxActive}`);
+  assert.equal(r.registry.services.every((service) => service.linkedChannel), true);
+  assert.deepEqual(r.needsHuman, []);
+});
+
+test('force bypasses a fresh linked preview cache', async () => {
+  let calls = 0;
+  const cached = { ok: true, title: 'Old', description: '', lastPostAt: '2026-01-01', postsPerMonth: 0, fetchedAt: '2026-12-10' };
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
+    linkedCache: { gamedevjob: cached },
+    force: true,
+    now: day(14),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://t.me/gamedevHR_bot', html: '<title>X</title>' }),
+    previewFetch: async () => {
+      calls++;
+      return { ok: true, title: 'New', description: '', lastPostAt: '2026-12-10', postsPerMonth: 2 };
+    },
+  });
+  assert.equal(calls, 1);
+  assert.equal(r.registry.services[0].lastPostAt, '2026-12-10');
+  assert.equal(r.registry.services[0].postsPerMonth, 2);
+  assert.equal(r.registry.services[0].role, 'design');
+});
+
 test('markService rejects an unknown role and requires verdict or role', () => {
   assert.throws(() => markService(REG, 's', { role: 'nope' }), /роль|role/i);
   assert.throws(() => markService(REG, 's', {}), /вердикт|роль|role/i);

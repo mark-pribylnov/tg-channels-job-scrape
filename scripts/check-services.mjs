@@ -120,20 +120,27 @@ export async function checkServices({
     }
   }
 
-  // One-hop linked channel previews: only services that actually link a channel
-  // are fetched; the preview is cached by handle and every failure is recorded,
-  // never fatal and never a `dead` verdict.
-  async function inspectLinked(service) {
+  // One-hop linked channel previews: only allowed services that actually link a
+  // channel are fetched, up to the same --limit as URL checks and through a
+  // bounded 3-worker pool. The preview is cached by handle and every failure is
+  // recorded, never fatal and never a `dead` verdict.
+  const linkedHandles = new Map();
+  for (const service of next.services) {
+    if (!isAllowed(service)) continue;
     const handle = extractLinkedChannel(service);
-    if (!handle) return null;
-    const preview = await fetchChannelPreview(handle, previewFetch, now, nextLinkedCache[handle] ?? null);
-    nextLinkedCache[handle] = preview;
-    return { handle, preview };
+    if (handle) linkedHandles.set(service.id, handle);
   }
+  const linkedQueue = next.services
+    .filter((service) => linkedHandles.has(service.id))
+    .slice(0, Math.max(0, limit));
 
-  const linkedChecks = next.services
-    .filter((service) => extractLinkedChannel(service))
-    .map(async (service) => { linkedOutcomes.set(service.id, await inspectLinked(service)); });
+  async function inspectLinked(service) {
+    const handle = linkedHandles.get(service.id);
+    const cached = force ? null : (nextLinkedCache[handle] ?? null);
+    const preview = await fetchChannelPreview(handle, previewFetch, now, cached);
+    nextLinkedCache[handle] = preview;
+    linkedOutcomes.set(service.id, { handle, preview });
+  }
 
   await Promise.all([
     Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
@@ -142,7 +149,12 @@ export async function checkServices({
         outcomes.set(service.id, await inspect(service));
       }
     })),
-    Promise.all(linkedChecks),
+    Promise.all(Array.from({ length: Math.min(3, linkedQueue.length) }, async () => {
+      while (linkedQueue.length) {
+        const service = linkedQueue.shift();
+        await inspectLinked(service);
+      }
+    })),
   ]);
 
   for (const service of next.services) {
