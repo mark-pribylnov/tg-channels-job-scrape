@@ -16,6 +16,7 @@ export function isoDate(now = new Date()) {
 
 export function isDue(health, now, { force = false } = {}) {
   if (force) return true;
+  if (health?.proposedAt) return false;
   if (!health?.checkedAt) return true;
   const checked = Date.parse(`${health.checkedAt}T00:00:00Z`);
   if (!Number.isFinite(checked)) return true;
@@ -25,7 +26,7 @@ export function isDue(health, now, { force = false } = {}) {
 export function selectDue(groups, now, { limit = DEFAULT_LIMIT, force = false } = {}) {
   const due = [];
   const seen = new Set();
-  const max = Math.max(0, limit);
+  const max = force ? 0 : Math.max(0, limit);
   for (const group of groups || []) {
     for (const url of group.channels || []) {
       const health = group.health?.[url];
@@ -70,21 +71,37 @@ export function confirmable(health, now = new Date()) {
   return second - first >= STRIKE_GAP_MS;
 }
 
+export function proposalFrom(group, url, health) {
+  return {
+    url,
+    role: group.role,
+    reason: health.failures[health.failures.length - 1].reason,
+    dates: health.failures.map((failure) => failure.at),
+    proposedAt: health.proposedAt,
+  };
+}
+
+export function pendingProposals(groups = []) {
+  const proposals = [];
+  for (const group of groups ?? []) {
+    for (const [url, health] of Object.entries(group.health ?? {})) {
+      if (!health?.proposedAt) continue;
+      const failures = health.failures ?? [];
+      if (failures.length < 2) continue;
+      proposals.push(proposalFrom(group, url, health));
+    }
+  }
+  return proposals;
+}
+
 export function propose(groups, now = new Date()) {
   const next = structuredClone(groups ?? []);
   const proposals = [];
   for (const group of next) {
     for (const [url, health] of Object.entries(group.health ?? {})) {
       if (!confirmable(health, now)) continue;
-      const proposedAt = isoDate(now);
-      health.proposedAt = proposedAt;
-      proposals.push({
-        url,
-        role: group.role,
-        reason: health.failures[health.failures.length - 1].reason,
-        dates: health.failures.map((failure) => failure.at),
-        proposedAt,
-      });
+      health.proposedAt = isoDate(now);
+      proposals.push(proposalFrom(group, url, health));
     }
   }
   return { groups: next, proposals };
@@ -213,6 +230,6 @@ export async function runChannelHealth({
     checked: results.length,
     failed,
     soft,
-    proposals: proposed.proposals,
+    proposals: pendingProposals(proposed.groups),
   };
 }

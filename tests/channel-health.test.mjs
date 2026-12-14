@@ -42,6 +42,23 @@ test('isDue: no health and stale health are due, fresh is not, force wins', () =
   assert.equal(isDue({ checkedAt: '2026-12-14' }, now, { force: true }), true);
 });
 
+test('isDue: a proposed entry is not due unless forced', () => {
+  const health = {
+    checkedAt: '2026-10-01',
+    failures: [{ at: '2026-10-02T10:00:00Z', reason: 'a' }],
+    proposedAt: '2026-10-02',
+  };
+  assert.equal(isDue(health, now), false);
+  assert.equal(isDue(health, now, { force: true }), true);
+});
+
+test('selectDue with force checks every live URL regardless of limit', () => {
+  const urls = Array.from({ length: 20 }, (_, index) => `u${index + 1}`);
+  const gs = [group(undefined, urls)];
+  assert.equal(selectDue(gs, now).length, 15);
+  assert.equal(selectDue(gs, now, { force: true }).length, 20);
+});
+
 test('selectDue dedupes URLs, respects limit and carries each group health', () => {
   const gs = [
     { role: 'a', label: 'A', channels: ['u1', 'u2'], sources: {}, health: { u1: { checkedAt: '2026-12-14' } } },
@@ -257,6 +274,39 @@ test('runChannelHealth: a BROKEN row flipped to OK by recheck clears strikes', a
   const out = await runChannelHealth({ groups: input, check, recheck, now, limit: 0 });
   assert.deepEqual(out.groups[0].health['https://t.me/flip'].failures, []);
   assert.equal(out.failed, 0);
+});
+
+test('runChannelHealth keeps an already-proposed entry in proposals on the next check', async () => {
+  const pendingUrl = 'https://t.me/pending';
+  const otherUrl = 'https://t.me/other';
+  const input = [
+    {
+      role: 'a',
+      label: 'A',
+      channels: [pendingUrl],
+      sources: { [pendingUrl]: ['s'] },
+      health: {
+        [pendingUrl]: {
+          checkedAt: '2026-10-01',
+          failures: [
+            { at: '2026-10-01T10:00:00Z', reason: 'a' },
+            { at: '2026-10-02T10:00:00Z', reason: 'b' },
+          ],
+          proposedAt: '2026-10-02',
+        },
+      },
+    },
+    { role: 'b', label: 'B', channels: [otherUrl], sources: { [otherUrl]: ['s'] } },
+  ];
+  const check = async (url) => row(url, STATUS.OK, 'public');
+  const out = await runChannelHealth({ groups: input, check, recheck: async () => {}, now, limit: 0 });
+
+  assert.equal(out.checked, 1);
+  assert.equal(out.proposals.length, 1);
+  assert.equal(out.proposals[0].url, pendingUrl);
+  assert.equal(out.proposals[0].proposedAt, '2026-10-02');
+  assert.equal(out.groups[0].health[pendingUrl].checkedAt, '2026-10-01');
+  assert.equal(out.groups[1].health[otherUrl].checkedAt, '2026-12-14');
 });
 
 test('runChannelHealth surfaces confirmed proposals from existing strikes', async () => {
