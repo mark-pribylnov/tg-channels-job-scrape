@@ -100,6 +100,8 @@ test('the project skill records the workflow conventions', async () => {
   assert.match(text, /No direct|Never commit to `main`/);
   assert.match(text, /Closes #N/);
   assert.match(text, /pr-lint/);
+  assert.match(text, /WAIT —/);
+  assert.match(text, /handoff/);
 });
 
 test('AGENTS.md defines the three agent status lines and the DONE conditions', async () => {
@@ -144,4 +146,13 @@ test('the handoff skill reads real git state and posts the eight blocks', async 
   assert.match(text, /npm run verify/);
   assert.match(text, /npm run verify:services/);
   assert.match(text, /branch is already merged/);
+});
+
+test('both workflow manuals describe the agent status lines and the handoff skill', async () => {
+  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+    const text = await read(file);
+    for (const needle of ['WAIT —', 'YOUR TURN —', 'DONE —', 'handoff']) {
+      assert.ok(text.includes(needle), `${file}: missing ${needle}`);
+    }
+  }
 });

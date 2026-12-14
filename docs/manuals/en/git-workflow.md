@@ -144,6 +144,25 @@ git branch -D <type>/<N>-<slug>
 
 The issue closes automatically through `Closes #N`; delete the remote branch after the merge.
 
+## Agent status messages and handoffs
+
+Every assistant message that ends a turn starts with one status line:
+
+- `WAIT — ...` — work is still running in the background; do not close the session, another
+  message will follow.
+- `YOUR TURN — ...` — the agent needs your answer or decision; name the question and list
+  the options with what each means.
+- `DONE — ... You can close this session.` — the feature is finished: the PR is
+  squash-merged, the linked issue is closed, the worktree is removed, the branch is
+  deleted, `git status` is clean on `main`, no background work is still running and no
+  question is open. A merge with cleanup or a review still running gets `WAIT`; `DONE`
+  comes only after everything is actually finished.
+
+When you ask for a handoff to continue in a new session, the `handoff` skill
+(`.opencode/skills/handoff/SKILL.md`) reads the real `git worktree list` state and posts
+the eight blocks in order: Worktree, Branch, Issue / PR, Already done, Start, Commands,
+Human approval, Finish. It is not run automatically after plan approval.
+
 ## Protected `main`
 
 Ruleset **No push to main** (Settings → Rules → Rulesets), target `main`:

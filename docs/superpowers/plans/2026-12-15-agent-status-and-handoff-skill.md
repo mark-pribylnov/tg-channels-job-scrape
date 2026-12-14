@@ -398,7 +398,7 @@ Run:
 ```powershell
 Select-String -Path "$env:USERPROFILE\.config\opencode\AGENTS.md" -Pattern 'WAIT —','YOUR TURN —','DONE —'
 Test-Path "$env:USERPROFILE\.config\opencode\skills\handoff\SKILL.md"
-Select-String -Path "$env:USERPROFILE\.config\opencode\skills\handoff\SKILL.md" -Pattern '^\*\*(Worktree|Branch|Issue / PR|Already done|Start|Commands|Human approval|Finish):\*\*'
+Select-String -Path "$env:USERPROFILE\.config\opencode\skills\handoff\SKILL.md" -Pattern '^\s*-\s+\*\*(Worktree|Branch|Issue / PR|Already done|Start|Commands|Human approval|Finish):\*\*'
 Select-String -Path "$env:USERPROFILE\.config\opencode\skills\handoff\SKILL.md" -Pattern 'npx -y node@22'
 ```
 
