@@ -50,11 +50,19 @@
 
 ### `services-sample.json`
 
-Ручная разметка выборки сервисов-кандидатов BL-7: `id`, `url`, `channel`, `foundIn`,
+Ручная разметка первой выборки сервисов-кандидатов BL-7: `id`, `url`, `channel`, `foundIn`,
 `snippet` и `label` (`useful` / `not-useful`). Файл создаётся один раз при разборе выборки
 `node scripts/find-services.mjs --sample 40`; `start.mjs` его не читает. Он остаётся
 доказательством того, что каждая запись в `SERVICES.md` получила осознанное «да», а не
-попала туда автоматически.
+попала туда автоматически. Подробный разбор с комментариями — `services-sample.md`.
+
+### `services-sample-2.md`, `services-sample-2.json`
+
+Вторая выборка (2026-12-15, правила после BL-12, BL-13, BL-14): 40 ботов, из них 2
+признаны полезными (`@MPdesigns_bot`, `@RunelloBot`), 38 отклонены. В Markdown-файле у каждой
+строки есть ссылка на источник (`пост: https://t.me/...` или канал для `bio`), у принятых —
+место, где бот найден или публикует резюме. JSON хранит те же `id`, `url`, `channel`,
+`foundIn`, `snippet`, `label` и комментарий пользователя `comment`; `start.mjs` его не читает.
 
 ### `services-mining.md`
 
@@ -223,7 +231,7 @@ node scripts/generate-drop-list.mjs
 |---|---|
 | Почему у канала именно эта роль? | `channels-by-role.json` |
 | Почему пост считается вакансией или нет? | `job-posts-labeled.json`, `job-filter-evaluation.md` |
-| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-mining.md` |
+| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-mining.md` |
 | Что ещё нужно доработать в оставленных каналах? | `BACKLOG.md` (BL-6, BL-7) |
 | Не ошиблись ли мы в методе и где слабые места? | `channels-audit.md` |
 | Канал реально существует? | `channels_check.json` |

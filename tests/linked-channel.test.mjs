@@ -31,6 +31,14 @@ test('extractLinkedChannel takes the first non-bot, non-own channel handle', () 
   assert.equal(extractLinkedChannel({ name: 'x', what: 't.me/some_ch?utm=1', sources: [] }), 'some_ch');
 });
 
+test('extractLinkedChannel also reads a channel link from the bot reply', () => {
+  assert.equal(extractLinkedChannel({
+    name: '@posting_bot', what: 'Помогаю разместить резюме',
+    sources: [{ snippet: 'найден в канале' }],
+    botCheck: { reply: 'Резюме публикуется в @job_channel' },
+  }), 'job_channel');
+});
+
 test('extractLinkedChannel reads bio snippets, t.me and telegram.me links, and keeps text order', () => {
   assert.equal(extractLinkedChannel({
     name: 'Board', what: '',

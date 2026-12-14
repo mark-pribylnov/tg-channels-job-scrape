@@ -58,13 +58,18 @@ function renderCell(value) {
 function renderSource(source) {
   const foundIn = String(source?.foundIn ?? '');
   const channel = source?.channel;
-  if (foundIn === 'bio') return `@${channel}, bio`;
+  const channelText = channel ? `[@${channel}](https://t.me/${channel})` : '';
+  if (foundIn === 'bio') return channel ? `${channelText}, bio` : 'вручную, bio';
   const post = foundIn.match(/^post #(\d+)$/);
-  if (post) return `@${channel}, пост #${post[1]}`;
+  if (post) {
+    if (!channel) return `пост #${post[1]}`;
+    const url = `https://t.me/${channel}/${post[1]}`;
+    return `${channelText}, [пост: ${url}](${url})`;
+  }
   if (foundIn === 'pinned (manual)') return 'вручную, закреп';
   if (foundIn === 'chat (manual)') return 'вручную, чат';
   if (foundIn === 'file (manual)') return 'вручную, файл';
-  return channel ? `@${channel}, ${foundIn}` : `вручную, ${foundIn}`;
+  return channel ? `${channelText}, ${foundIn}` : `вручную, ${foundIn}`;
 }
 
 export function renderServices(data) {

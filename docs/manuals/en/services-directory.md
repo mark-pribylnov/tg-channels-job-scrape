@@ -7,13 +7,17 @@ in `channels.json`.
 
 ## What goes on the list and what does not
 
-A service is a place that does something useful for a job search: a job board, an
-aggregator, AI search and auto-apply, resume checking, salary data, interview preparation,
-a career community, mentoring, vacancy posting.
+A service is a place that helps a job seeker look for work or apply: a job board, an
+aggregator, AI search and auto-apply, resume checking and writing, salary data, interview
+preparation, a career community. The key requirement is being able to leave your resume; a
+service that only accepts vacancies for employers does not fit (user decision 2026-12-15).
 
 Not a service:
 
 - a channel that is a source of vacancies (it lives in `channels.json`);
+- a service or bot that only posts vacancies for employers and does not accept a resume from
+  a job seeker;
+- mentoring programmes and paid consultations on their own (user decision 2026-12-15);
 - shortened links (`clck.ru`, `bit.ly`, `goo.gl`, `tinyurl.com`, `cutt.ly`, `u.habr.com`):
   they are not expanded here; expanding them is a separate task, BL-6;
 - `hh.ru` vacancy and employer links (`/vacancy/…`, `/employer/…`);
@@ -23,7 +27,8 @@ Not a service:
   service;
 - articles and news: paths `/blog/…`, `/news/…`, `/article/…` and hosts `blog.*`,
   `news.*`;
-- advertising and support bots ("post an ad", "feedback bot", "support bot");
+- advertising and support bots ("post an ad", "feedback bot", "support bot"), course and
+  career-consultant funnels, lotteries and shops;
 - services in Ukrainian: Russian and English are allowed if the service is on topic,
   Ukrainian is not (user decision 2026-12-13);
 - language learning and educational platforms: the user said not to show them even in the
@@ -34,7 +39,9 @@ Not a service:
 - `mailto:` and `tel:`.
 
 A website and a bot are equal: a bot has no website, and that is a normal entry. A bot is
-checked by its card `https://t.me/<handle>`; it is never sent a message.
+checked by its card `https://t.me/<handle>` and by `/start` through the existing MTProto
+session (login is `node start.mjs --login` or `--login-qr`). The bot receives `/start` at most
+once every 30 days; the check skips rejected and dead bots.
 
 ## Categories
 
@@ -65,12 +72,16 @@ them for a human reader.
 
 One service found in several places stays one entry and keeps all its sources:
 `@channel, bio`, `@channel, post #123`, `вручную, чат`, `вручную, файл`,
-`pinned (manual)`.
+`pinned (manual)`. In `SERVICES.md` the channel handle becomes a link to
+`https://t.me/<channel>`, and a post is rendered as a link to the post itself:
+`пост: https://t.me/<channel>/<number>`.
 
 A link from a post is not taken if the post is a vacancy: a company website or framework
 mentioned in vacancy text is not a service. This is decided by the same filter as
 `--job-flags`, `scripts/job-filter.mjs`; a bot in a vacancy ("post a vacancy: @bot") still
-stays a candidate, because that is the posting service.
+stays a candidate, because that is the posting service. Advertising and webinar posts in
+job channels are not vacancies and can contain `t.me/...?start=...` links; such a bot reaches
+the candidate queue and is filtered out during manual review.
 
 The deduplication key is `web:<host><path>` (host lowercased, without `www.`, query,
 anchor or trailing `/`) or `bot:<handle>`. The entry `id` is derived from the key.
@@ -225,13 +236,20 @@ roles mirroring the role groups in `channels.json` (for example `gamedev`, `embe
 `security`, `hr`, `marketing`, `product`, `project`, `junior`, `relocation`; the other
 slugs exist for a human override).
 
-**One hop, one channel.** The linked handle is taken from `name`, `what`, and
-`sources[].snippet`, in that order: `@handle` or a `t.me/<handle>` link (also
-`telegram.me/<handle>`). A handle ending in `bot` (the service itself), the service's own
-handle, and repeats are skipped; the first remaining handle wins. If nothing is found,
-`linkedChannel` stays empty and no preview is requested. Only the public preview
-`https://t.me/s/<handle>` is read: the channel is never crawled and a bot is never
-messaged.
+**One hop, one channel.** The linked handle is taken from `name`, `what`,
+`sources[].snippet`, and `botCheck.reply` (the bot's answer to `/start`), in that order:
+`@handle` or a `t.me/<handle>` link (also `telegram.me/<handle>`). A handle ending in `bot`
+(the service itself), the service's own handle, and repeats are skipped; the first remaining
+handle wins. If nothing is found, `linkedChannel` stays empty and no preview is requested.
+Only the public preview `https://t.me/s/<handle>` is read: the channel is never crawled.
+
+**Checking the posting place.** If the card, bot reply, or source contains a link to a
+channel or another resource where the resume or vacancy will be posted, that place must be
+opened and checked to be alive. For a Telegram channel, `check-services.mjs` reads the preview
+itself and adds `канал молчит N дней (@handle)` or `канал @handle: …` to the human list when
+the channel is silent or missing; during sample review the agent or human opens the link and
+checks that recent posts exist. A dead channel or resource is a reason to reject the
+candidate.
 
 **Preview cache and cadence.** Previews are cached by handle in the fixed file
 `.cache/services-linked-channels.json` (there is no new CLI flag). An entry younger than
@@ -300,24 +318,35 @@ the confirmation holds until a newer preview of the channel is fetched.
 `checked` is the date of the last human confirmation. `autoChecked` is the date of the last
 successful automatic check; a human does not edit it.
 
-## One-time approval
+## Sample review and one-time approval
 
 1. `node scripts/find-services.mjs` — add candidates.
 2. `node scripts/check-services.mjs` — give them names and check the pages.
 3. `node scripts/find-services.mjs --sample 40 --out evidence/services-sample.md` — a
-   sample to review.
-4. A human answers "useful / not useful" once. Approved entries become `verified` with the
-   `checked` date and one line of `what`; rejected ones — `rejected` with a reason.
-5. After that, automation: only the 180-day check, suspicious pages and a silent linked
+   sample to review (later batches use `evidence/services-sample-2.md` and so on). The sample
+   skips `language: "uk"` candidates, old Ukrainian entries recorded as `language: "ru"`
+   (language is re-checked from the name and snippets), and educational services.
+4. The agent or human opens every row: for a bot, the card and the `/start` reply; for a
+   website, the page. If the message contains a link to a channel or another resource where
+   the resume or vacancy will be posted, it is opened and checked to be alive. In the sample
+   file the source field links to the post (`пост: https://t.me/<channel>/<number>`) and to the
+   channel for `bio`; an approved bot also shows the place where it was found or posts resumes.
+5. The human answers "useful / not useful" for each row. Useful means a place where a job
+   seeker can leave a resume or search for a job; vacancy-only services for employers,
+   mentoring programmes, paid consultations, ads, support bots and funnels are rejected.
+   Approved entries become `verified` with `checked`, one line of `what` and `autoChecked`;
+   rejected ones become `rejected` with a reason and are added to `evidence/removed-services.json`.
+6. After that, automation: only the 180-day check, suspicious pages and a silent linked
    channel bring a human back, and they do it through the card.
 
 ## How accuracy is measured
 
 Accuracy is measured on a manual sample, not on the whole registry: for each candidate
 from `--sample` a human writes `useful` or `not-useful`, the result is stored in
-`evidence/services-sample.json`, and precision = useful / all labeled. The numbers and
-limits are in `evidence/services-mining.md`. An empty sample gives no precision: writing
-"100%" without labels is not allowed.
+`evidence/services-sample.json`, `evidence/services-sample-2.json` and later files, and
+precision = useful / all labeled. The numbers and limits are in
+`evidence/services-mining.md`. An empty sample gives no precision: writing "100%" without
+labels is not allowed.
 
 ## Limitations
 
@@ -327,8 +356,8 @@ limits are in `evidence/services-mining.md`. An empty sample gives no precision:
   service is read (one hop), and its failures are recorded rather than fatal.
 - The role guess is a set of deterministic keyword rules and can be wrong; the human
   override `--role` fixes it and is never overwritten.
-- A bot is checked by its page, not by a reply: only a human can confirm what it actually
-  does.
+- A bot is checked by its card and first `/start` reply; what it really does and whether it
+  helps a job seeker is confirmed by a human or an agent from the description and reply.
 - Privacy and prices are not checked automatically; `price` is filled by a human with a
   date.
 - 403 and other non-404 responses are not treated as death: this may be bot protection.
