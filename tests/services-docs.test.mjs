@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { usage } from '../start.mjs';
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -24,6 +25,36 @@ test('the services manual documents rules, commands, the gate and the pinned gap
     '--no-service-check', 'verified', 'candidate', 'rejected',
     'pinned (manual)', '30', '180', 'два', 'checked', 'autoChecked',
   ]) assert.ok(doc.includes(needle), needle);
+});
+
+test('docs describe linked channels, cadence and the role override', async () => {
+  const readme = await read('README.md');
+  assert.match(readme, /linkedChannel|связанного канала/);
+  assert.match(readme, /node scripts\/mark-service\.mjs <id> --role <slug>/);
+  const manual = await read('docs/manuals/services-directory.md');
+  for (const needle of [
+    'linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль',
+    'канал молчит', 'роль не определена', '30', '180',
+    'node scripts/mark-service.mjs <id> --role <slug>',
+  ]) assert.ok(manual.includes(needle), needle);
+  const en = await read('docs/manuals/en/services-directory.md');
+  for (const needle of [
+    'Linked channel and role', 'linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль',
+    'node scripts/mark-service.mjs <id> --role <slug>',
+  ]) assert.ok(en.includes(needle), needle);
+});
+
+test('README and usage mention the linked channel, cadence and the role override', async () => {
+  const readme = await read('README.md');
+  const help = usage();
+  for (const text of [readme, help]) {
+    assert.match(text, /связанный канал|связанного канала/);
+    assert.match(text, /linkedChannel/);
+    assert.match(text, /lastPostAt/);
+    assert.match(text, /postsPerMonth/);
+    assert.match(text, /--role/);
+    assert.match(text, /node scripts\/mark-service\.mjs <id> --role <slug>/);
+  }
 });
 
 test('evidence README explains the services proofs', async () => {

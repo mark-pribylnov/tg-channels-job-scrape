@@ -14,6 +14,10 @@
 > большую карточку до начала работы и баннер в конце, а список появится в
 > `SERVICES-TO-CHECK.md`. Запоминать даты не нужно: просроченное всплывёт само. Отключить
 > проверку для автоматического запуска — `--no-service-check`.
+>
+> Для каждого сервиса каталог записывает связанный канал (`linkedChannel`), его ритм —
+> дату последнего поста (`lastPostAt`) и число постов за месяц (`postsPerMonth`) — и роль.
+> Задать роль вручную: `node scripts/mark-service.mjs <id> --role <slug>`.
 
 ---
 
@@ -747,6 +751,7 @@ node start.mjs --list channels.json --jobs-only
 | В тексте ссылки видно `[…обрезано: показаны первые 20000 символов]` | Страница длиннее 20 000 символов. Открыть `итоговый url` и читать целиком                                                                                                        |
 | `is_job` кажется неверным                                      | Это эвристика: посмотри `job_score` и `сигналы`, сверь с «Текст (дословно)». Правила — `docs/manuals/job-filter.md`                                                                   |
 | «почему скрипт спрашивает про сервисы»                         | Так работает проверка сервисов: сайты и боты старше 30 дней проверяются сами, а раз в 180 дней нужно ваше подтверждение. Открыть `SERVICES-TO-CHECK.md` и ответить одной командой `node scripts/mark-service.mjs <id> --ok`; отключить проверку совсем — `--no-service-check` |
+| «неизвестная роль: … (нет в registry.roles)»                   | Слага нет в `roles` из `data/services.json`. Взять точный слаг из этого списка (`gamedev`, `qa`, …) и повторить `node scripts/mark-service.mjs <id> --role <slug>` |
 | `SERVICES.md устарел: запусти node scripts/build-services.mjs`  | Реестр изменили, а файл не пересобрали. Запустить `node scripts/build-services.mjs`; автоматическая проверка пересобирает его сама, а после ручной правки `data/services.json` — команда выше |
 | `реестр не прошёл проверку`                                     | В `data/services.json` нарушено правило: пустой `what` или `checked` у `verified`, неизвестная категория, дубль id. Текст ошибки называет запись и поле; исправить и повторить |
 
@@ -783,7 +788,7 @@ node start.mjs --list channels.json --jobs-only
 | `SERVICES-TO-CHECK.md`                   | локальный список сервисов, которые ждут человека; создаётся сам и в git не попадает         |
 | `scripts/find-services.mjs`              | поиск кандидатов-сервисов в описаниях каналов и постах                                      |
 | `scripts/check-services.mjs`             | автоматическая проверка сайтов и ботов, обновляет дату автопроверки                        |
-| `scripts/mark-service.mjs`               | однострочный вердикт человека: `--ok`, `--dead --reason`, `--stale --reason`                |
+| `scripts/mark-service.mjs`               | однострочный вердикт человека: `--ok`, `--dead --reason`, `--stale --reason`, `--role <slug>` |
 | `scripts/build-services.mjs`             | собрать `SERVICES.md` из `data/services.json`; `--check` — проверить, что файл не устарел    |
 | `docs/manuals/services-directory.md`     | правила каталога, команды, проверка живости и разбор спорных случаев                        |
 | `scripts/fetch-channel-previews.mjs`     | кэш публичных превью для классификатора                                                     |

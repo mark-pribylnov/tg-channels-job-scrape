@@ -1,0 +1,327 @@
+# Services directory: rules, commands and the health check
+
+`SERVICES.md` is a directory of services that help look for a job and apply for it:
+websites and Telegram bots. The source of truth is `data/services.json`; `SERVICES.md` is
+always built from it and is never edited by hand. Vacancies and channels live separately,
+in `channels.json`.
+
+## What goes on the list and what does not
+
+A service is a place that does something useful for a job search: a job board, an
+aggregator, AI search and auto-apply, resume checking, salary data, interview preparation,
+a career community, mentoring, vacancy posting.
+
+Not a service:
+
+- a channel that is a source of vacancies (it lives in `channels.json`);
+- shortened links (`clck.ru`, `bit.ly`, `goo.gl`, `tinyurl.com`, `cutt.ly`, `u.habr.com`):
+  they are not expanded here; expanding them is a separate task, BL-6;
+- `hh.ru` vacancy and employer links (`/vacancy/…`, `/employer/…`);
+- a link to a single vacancy or an application to it: deep pages `/jobs/…`,
+  `/career(s)/…`, `/vacancies/…`, `/j/<code>` and applicant-tracking domains such as
+  `apply.workable.com`, `jobs.ashbyhq.com`, `boards.greenhouse.io` are one vacancy, not a
+  service;
+- articles and news: paths `/blog/…`, `/news/…`, `/article/…` and hosts `blog.*`,
+  `news.*`;
+- advertising and support bots ("post an ad", "feedback bot", "support bot");
+- services in Ukrainian: Russian and English are allowed if the service is on topic,
+  Ukrainian is not (user decision 2026-12-13);
+- language learning and educational platforms: the user said not to show them even in the
+  sample;
+- social profiles (`vk.com`, `instagram.com`, `youtube.com`, `facebook.com`, `x.com`,
+  `twitter.com`, `linkedin.com`);
+- one's own channel (`t.me/<channel>`), Telegram folders and invites;
+- `mailto:` and `tel:`.
+
+A website and a bot are equal: a bot has no website, and that is a normal entry. A bot is
+checked by its card `https://t.me/<handle>`; it is never sent a message.
+
+## Categories
+
+Categories are fixed and go in this order:
+
+1. `boards` — job boards and aggregators;
+2. `ai-search` — AI vacancy search and auto-apply;
+3. `resume` — resume checking and writing;
+4. `salary` — salaries;
+5. `interview` — interview preparation;
+6. `community` — career communities and mentoring;
+7. `relocation` — relocation and visas;
+8. `posting` — vacancy posting;
+9. `other` — other.
+
+The category is guessed from keywords in the description or post and falls into `other`
+when nothing matches. A human can change it: this is a decision field, not automation.
+
+## Where candidates come from
+
+The search rules live in one module, `scripts/services-signals.mjs`; this section repeats
+them for a human reader.
+
+| Source | What counts as a candidate |
+|---|---|
+| Channel description (bio) from `.cache/channels-raw.json` and `results/.cache/channels.json` | any non-excluded link and any `@…bot` |
+| Downloaded dumps `results/**/*.md` (except `invite_*`) | a link only if the post has a service phrase ("разместить", "опубликовать", "бот", "сервис", "платформа", "отклик", "резюме", "подписка", "бесплатно") **and** the post is not a vacancy by the rules of `scripts/job-filter.mjs`; `@…bot` — always |
+
+One service found in several places stays one entry and keeps all its sources:
+`@channel, bio`, `@channel, post #123`, `вручную, чат`, `вручную, файл`,
+`pinned (manual)`.
+
+A link from a post is not taken if the post is a vacancy: a company website or framework
+mentioned in vacancy text is not a service. This is decided by the same filter as
+`--job-flags`, `scripts/job-filter.mjs`; a bot in a vacancy ("post a vacancy: @bot") still
+stays a candidate, because that is the posting service.
+
+The deduplication key is `web:<host><path>` (host lowercased, without `www.`, query,
+anchor or trailing `/`) or `bot:<handle>`. The entry `id` is derived from the key.
+
+The channel description is taken from the same HTML the scraper already downloads: no
+separate request, and the `.md` format does not change. Pinned messages are not marked in
+the public Telegram preview, so a service from a pin is added by hand with
+`foundIn: "pinned (manual)"` — a known gap, not a bug.
+
+## Commands
+
+```powershell
+# find candidates in descriptions and dumps
+node scripts/find-services.mjs
+
+# check websites and bots, fill in empty names and descriptions
+node scripts/check-services.mjs
+
+# view a sample of candidates to review
+node scripts/find-services.mjs --sample 40 --out evidence/services-sample.md
+
+# confirm that the service still does what it says;
+# for a candidate this is the "yes" — the entry becomes verified and enters SERVICES.md
+node scripts/mark-service.mjs <id> --ok
+
+# set or override the role, alone or together with a verdict
+node scripts/mark-service.mjs <id> --role <slug>
+
+# mark closed or stale — the reason is required
+node scripts/mark-service.mjs <id> --dead --reason "домен продан"
+node scripts/mark-service.mjs <id> --stale --reason "сменился формат"
+
+# rebuild SERVICES.md from the registry
+node scripts/build-services.mjs
+
+# check the schema and that SERVICES.md is up to date
+npm run verify:services
+
+# check that the file matches the registry without writing
+node scripts/build-services.mjs --check
+```
+
+## Unfit services: a separate list
+
+Everything a human rejected is not discarded silently. There are two levels of memory:
+
+- an entry in `data/services.json` with `status: "rejected"` and a reason — so the same
+  address is not proposed again;
+- `evidence/removed-services.json` — a list of hosts and bots that never fit (a shop, a
+  framework, an advertising bot, a company website). The miner reads it and skips such
+  candidates completely, just as `evidence/removed-channels.json` skips channels.
+
+```json
+{
+  "removed": [
+    { "kind": "host", "value": "apex.ru", "reason": "магазин автозапчастей", "removedAt": "2026-12-13" },
+    { "kind": "bot", "value": "eth_jobs_bot", "reason": "мёртвый бот, не отвечает", "removedAt": "2026-12-13" }
+  ]
+}
+```
+
+`kind` is `host` or `bot`; `value` is a domain without a scheme or a handle without `@`;
+`reason` is required. The file is filled in by hand together with rejecting an entry;
+`npm run verify:services` checks its shape. Another list is `--denylist <file>` of
+`find-services.mjs`; by default it uses `evidence/removed-services.json`.
+
+`find-services.mjs` only adds: it does not change `status`, `checked`, `autoChecked`,
+`what`, `name` or `category` of existing entries. Therefore a repeated run does not
+overwrite human decisions or dates. If the `id` hash matches but the entry already exists,
+no new entry is created: only missing sources are added. A rejected service is not
+proposed again.
+
+`mark-service.mjs <id> --ok` is a human "yes". For a candidate it sets `verified` and the
+check dates, but only if the entry already has `what`: the automatic check fills it from
+the page description, and if there is no description, add one line to `data/services.json`
+and repeat. For `dead` and `stale` the same command returns the entry to `verified`. After
+the answer, rebuild `SERVICES.md` with `node scripts/build-services.mjs`.
+
+`mark-service.mjs <id> --role <slug>` sets only the role. The slug is validated against
+the `roles` array in `data/services.json`; status, dates and the service URL are untouched.
+It can be used alone or together with `--ok` / `--dead` / `--stale`. An unknown slug is an
+error with the message `неизвестная роль: <slug> (нет в registry.roles)`; the available
+slugs are the `id` values in `data/services.json` under `roles` (the same 24 slugs as the
+role groups in `channels.json`).
+
+The automatic check updates `autoChecked`, which is rendered in `SERVICES.md`; therefore
+`check-services.mjs` and the card before a run rebuild `SERVICES.md` themselves. A manual
+edit of `data/services.json` does not — after it, run `build-services.mjs`.
+
+## Statuses
+
+- `candidate` — found, but the human has not said "yes" yet; not shown in `SERVICES.md`;
+- `verified` — confirmed by a human and shown in the directory;
+- `rejected` — the human said "no"; stays in the registry so mining does not propose it
+  again;
+- `stale` — the human has not yet confirmed that the service is the same; **or** the
+  linked channel has been silent for more than 180 days (see below). Shown separately,
+  never deleted;
+- `dead` — the automatic check got a hard 404/410/451 twice in a row for an entry that was
+  already `verified` or `stale`; shown separately, never deleted. A candidate never becomes
+  `dead` automatically: it is not published yet.
+
+`dead` is reversible: `mark-service --ok` returns the entry to `verified`. Nothing is
+deleted silently.
+
+## Automatic health check
+
+`check-services.mjs` is the routine a human should not have to do.
+
+- **When to check:** `autoChecked` is empty or older than **30** days. A fresh entry spends
+  no request. One run checks at most `--limit` entries (15 by default), in three workers,
+  with a 10-second timeout. `--force` ignores the freshness and dead/rejected skip; linked
+  channel previews share the same `--limit` and `--force`.
+- **Website success:** a 2xx response, a non-empty `<title>`, and not a soft-404 (`404`,
+  `not found`, `domain for sale`, `parked`). Then `autoChecked` becomes today's date and
+  empty `name` and `what` are filled from the page.
+- **Bot success:** page `t.me/<handle>` with a title and **not** the generic placeholder
+  `Telegram: Contact @…`. The bot is never messaged.
+- **Hard failure:** 404, 410 or 451. One such response is recorded in
+  `.cache/services-health.json` and shows the entry to a human. **Two** hard failures at
+  least 24 hours apart move the entry to `dead` with the reason
+  `автопроверка: HTTP … (2 проверки)`. One bad run does not kill a service.
+- **Offline/network:** DNS, TLS and timeouts are not proof of death. The entry goes to a
+  human, but `dead` is never set.
+- **Suspicious:** the page responded but looks like a placeholder. `autoChecked` is not
+  updated, and the entry goes to a human with a reason.
+
+An offline run breaks nothing: the check could not run, and scraping continues.
+
+## Linked channel and role
+
+For each service the registry can store the channel the service links to, how often that
+channel posts, and the job role it serves. The rules live in
+`scripts/services-linked-channel.mjs`.
+
+New optional fields on a service entry in `data/services.json` (all empty by default, so
+existing entries validate unchanged):
+
+- `linkedChannel` — the channel handle without `@`, or `''`;
+- `lastPostAt` — the newest post date, `YYYY-MM-DD`, or `''`;
+- `postsPerMonth` — the number of posts in the last 30 days visible in the preview, a
+  non-negative integer, or `null`; the preview shows at most about 20 messages, so for a
+  very busy channel this is a lower bound;
+- `role` — a role slug, or `''`.
+
+`data/services.json` also has a top-level `roles` array of `{ id, label }` objects, 24
+roles mirroring the role groups in `channels.json` (for example `gamedev`, `embedded`,
+`design`, `onec-bitrix`, `data-ai`, `frontend`, `backend`, `mobile`, `qa`, `devops`,
+`security`, `hr`, `marketing`, `product`, `project`, `junior`, `relocation`; the other
+slugs exist for a human override).
+
+**One hop, one channel.** The linked handle is taken from `name`, `what`, and
+`sources[].snippet`, in that order: `@handle` or a `t.me/<handle>` link (also
+`telegram.me/<handle>`). A handle ending in `bot` (the service itself), the service's own
+handle, and repeats are skipped; the first remaining handle wins. If nothing is found,
+`linkedChannel` stays empty and no preview is requested. Only the public preview
+`https://t.me/s/<handle>` is read: the channel is never crawled and a bot is never
+messaged.
+
+**Preview cache and cadence.** Previews are cached by handle in the fixed file
+`.cache/services-linked-channels.json` (there is no new CLI flag). An entry younger than
+**30** days is reused; a failed fetch is kept with `ok: false` and retried only after that
+TTL. `check-services.mjs` runs linked-channel checks together with the URL checks: they
+share `--limit` and `--force`, skip `dead` and `rejected` entries, and use bounded
+concurrency. A failure (network error, non-2xx, or a `notFound` preview page without a
+channel) is recorded in the cache and shown to a human with the reason
+`канал @handle: <reason>`. It is never fatal, never counts as a hard failure, and never
+marks the service `dead`.
+
+**Silent channel.** If the preview was read and `lastPostAt` is older than **30** days,
+the service goes to the human list with the reason «канал молчит N дней (@handle)». If it
+is older than **180** days, the service additionally gets `status: stale` with
+`statusReason: "канал сервиса молчит N дней"` — only for an entry that is currently public
+(`verified` or `stale`). The human can reverse it with `mark-service --ok`; it is never
+set automatically to `dead` and never applied to `candidate` or `rejected`.
+
+**Role derivation.** The role is guessed by deterministic keyword rules, in a fixed
+order, over the lowercased `name + what + linked channel title + linked channel
+description`. The first matching rule wins, so the result is reproducible; no match leaves
+`role` empty. The rules reuse the 24 role slugs from `channels.json`. A non-empty role is
+written only when the field is empty: a human-set role is never overwritten by automatic
+checks. If the role is still empty after the guess, the service goes to the human list
+with the reason «роль не определена» and the exact command:
+`node scripts/mark-service.mjs <id> --role <slug>`.
+
+**Showing the role.** In `SERVICES.md` the verified table has a «Роль» column between
+«Что делает» and «Источник»: it shows the role label from `roles`, or `—` when the role is
+empty. Rendering stays deterministic. Rebuild with `node scripts/build-services.mjs` and
+verify with `npm run verify:services`.
+
+## Card, banner and `--no-service-check`
+
+This replaces memory. A date does not remind anyone by itself, so the program puts the
+question in front of your eyes.
+
+- Before scraping, if there are entries waiting for a human, a large card is printed: what
+  the entry is, why, what to do and two exact commands. `[1]` — exit and review the list,
+  `[2]` or Enter — continue without the check.
+- After the work, a short banner is printed with the number of entries and the path to the
+  list: a long run must not bury it.
+- `SERVICES-TO-CHECK.md` is local, created automatically, and not tracked by git. It has
+  the same information as the card, with `mark-service.mjs` commands. If nothing is
+  waiting, the file is deleted.
+- `--no-service-check` disables both the card and the banner: for automatic runs where
+  nobody sits at the terminal.
+- Without a TTY (output to a file, CI, a pipe) the card is printed but does not wait for
+  input: scraping continues.
+
+## Manual review every 180 days
+
+Automation can prove that a page responds. It cannot prove that the service still does what
+it says. Therefore a `verified` entry whose `checked` is older than **180** days goes to the
+same list and the same card. The answer is one command:
+`node scripts/mark-service.mjs <id> --ok` (updates `checked` and `autoChecked`) or
+`--dead/--stale --reason "…"`. A linked channel silent for more than 180 days also sets
+`stale` for a public entry, as described above; `mark-service --ok` confirms it again.
+
+`checked` is the date of the last human confirmation. `autoChecked` is the date of the last
+successful automatic check; a human does not edit it.
+
+## One-time approval
+
+1. `node scripts/find-services.mjs` — add candidates.
+2. `node scripts/check-services.mjs` — give them names and check the pages.
+3. `node scripts/find-services.mjs --sample 40 --out evidence/services-sample.md` — a
+   sample to review.
+4. A human answers "useful / not useful" once. Approved entries become `verified` with the
+   `checked` date and one line of `what`; rejected ones — `rejected` with a reason.
+5. After that, automation: only the 180-day check, suspicious pages and a silent linked
+   channel bring a human back, and they do it through the card.
+
+## How accuracy is measured
+
+Accuracy is measured on a manual sample, not on the whole registry: for each candidate
+from `--sample` a human writes `useful` or `not-useful`, the result is stored in
+`evidence/services-sample.json`, and precision = useful / all labeled. The numbers and
+limits are in `evidence/services-mining.md`. An empty sample gives no precision: writing
+"100%" without labels is not allowed.
+
+## Limitations
+
+- The public preview does not show pinned messages: a service from a pin is added by hand.
+- The linked channel preview shows only about 20 recent messages: `postsPerMonth` is the
+  count within the preview and can undercount a very busy channel; only one channel per
+  service is read (one hop), and its failures are recorded rather than fatal.
+- The role guess is a set of deterministic keyword rules and can be wrong; the human
+  override `--role` fixes it and is never overwritten.
+- A bot is checked by its page, not by a reply: only a human can confirm what it actually
+  does.
+- Privacy and prices are not checked automatically; `price` is filled by a human with a
+  date.
+- 403 and other non-404 responses are not treated as death: this may be bot protection.
+- Mining reads git-ignored `.cache/` and `results/`; a fresh worktree does not have this
+  data until it is copied.
