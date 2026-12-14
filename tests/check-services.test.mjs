@@ -374,6 +374,89 @@ test('force bypasses a fresh linked preview cache', async () => {
   assert.equal(r.registry.services[0].role, 'design');
 });
 
+test('fresh cached preview does not starve an uncached linked service under limit', async () => {
+  const handles = ['chanone', 'chantwo'];
+  const services = handles.map((handle, i) => ({
+    ...SERVICE, id: `s${i}`, url: `https://t.me/bot${i}_bot`, name: 'Gamedev', role: 'design',
+    sources: [{ channel: null, foundIn: 'chat (manual)', snippet: `@${handle}` }],
+  }));
+  const calls = [];
+  const cached = { ok: true, title: 'old', description: '', lastPostAt: '2026-12-01', postsPerMonth: 1, fetchedAt: '2026-12-10' };
+  const r = await checkServices({
+    registry: { version: 1, services },
+    linkedCache: { chanone: cached },
+    now: day(14),
+    limit: 1,
+    previewFetch: async (handle) => {
+      calls.push(handle);
+      return { ok: true, title: 'new', description: '', lastPostAt: '2026-12-10', postsPerMonth: 2 };
+    },
+  });
+  assert.deepEqual(calls, ['chantwo']);
+  assert.equal(r.registry.services[0].linkedChannel, 'chanone');
+  assert.equal(r.registry.services[0].lastPostAt, '2026-12-01');
+  assert.equal(r.registry.services[1].linkedChannel, 'chantwo');
+  assert.equal(r.registry.services[1].lastPostAt, '2026-12-10');
+  assert.deepEqual(r.needsHuman, []);
+});
+
+test('due linked previews rotate across runs under limit', async () => {
+  const handles = ['chanone', 'chantwo'];
+  const services = handles.map((handle, i) => ({
+    ...SERVICE, id: `s${i}`, url: `https://t.me/bot${i}_bot`, name: 'Gamedev', what: 'x', role: '',
+    sources: [{ channel: null, foundIn: 'chat (manual)', snippet: `@${handle}` }],
+  }));
+  const fetcher = (seen) => async (handle) => {
+    seen.push(handle);
+    return { ok: true, title: 'Gamedev', description: 'games', lastPostAt: '2026-12-01', postsPerMonth: 1 };
+  };
+  const seen1 = [];
+  const r1 = await checkServices({
+    registry: { version: 1, services }, now: day(14), limit: 1, previewFetch: fetcher(seen1),
+  });
+  assert.deepEqual(seen1, ['chanone']);
+  assert.equal(r1.registry.services[0].linkedChannel, 'chanone');
+  assert.equal(r1.registry.services[1].linkedChannel, undefined);
+  const seen2 = [];
+  const r2 = await checkServices({
+    registry: r1.registry, linkedCache: r1.linkedCache, now: day(14), limit: 1, previewFetch: fetcher(seen2),
+  });
+  assert.deepEqual(seen2, ['chantwo']);
+  assert.equal(r2.registry.services[0].linkedChannel, 'chanone');
+  assert.equal(r2.registry.services[1].linkedChannel, 'chantwo');
+  assert.equal(r2.registry.services[1].role, 'gamedev');
+  assert.deepEqual(r2.needsHuman, []);
+});
+
+test('stale or malformed cached preview is refetched', async () => {
+  const old = { ok: true, title: 'Old', description: '', lastPostAt: '2026-10-01', postsPerMonth: 0, fetchedAt: '2026-11-01' };
+  const calls = [];
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
+    linkedCache: { gamedevjob: old },
+    now: day(14),
+    previewFetch: async (handle) => {
+      calls.push(handle);
+      return { ok: true, title: 'New', description: '', lastPostAt: '2026-12-10', postsPerMonth: 2 };
+    },
+  });
+  assert.deepEqual(calls, ['gamedevjob']);
+  assert.equal(r.registry.services[0].lastPostAt, '2026-12-10');
+  assert.equal(r.linkedCache.gamedevjob.fetchedAt, '2026-12-14');
+  const bad = { ok: true, title: 'No date', description: '', lastPostAt: '2026-12-10', postsPerMonth: 1 };
+  let badCalls = 0;
+  await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
+    linkedCache: { gamedevjob: bad },
+    now: day(14),
+    previewFetch: async () => {
+      badCalls++;
+      return { ok: true, title: 'Fresh', description: '', lastPostAt: '2026-12-10', postsPerMonth: 1 };
+    },
+  });
+  assert.equal(badCalls, 1);
+});
+
 test('markService rejects an unknown role and requires verdict or role', () => {
   assert.throws(() => markService(REG, 's', { role: 'nope' }), /роль|role/i);
   assert.throws(() => markService(REG, 's', {}), /вердикт|роль|role/i);

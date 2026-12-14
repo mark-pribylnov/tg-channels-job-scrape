@@ -6,7 +6,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from './services-registry.mjs';
 import {
-  LINKED_CACHE_PATH, extractLinkedChannel, fetchChannelPreview, defaultPreviewFetch, guessRole,
+  LINKED_CACHE_PATH, CACHE_TTL_DAYS, extractLinkedChannel, fetchChannelPreview, defaultPreviewFetch, guessRole,
 } from './services-linked-channel.mjs';
 
 export const AUTO_TTL_DAYS = 30;
@@ -16,11 +16,21 @@ const SOFT_404_RE = /(^|\s)(404|not found|domain for sale|for sale|parked)(\s|$)
 const TELEGRAM_CONTACT_RE = /^Telegram:\s*Contact @/i;
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
 
+const DAY_MS = 86400000;
 const isoDate = (date) => new Date(date).toISOString().slice(0, 10);
 const daysSince = (dateString, now) => {
   const then = Date.parse(`${dateString}T00:00:00Z`);
   if (!Number.isFinite(then)) return Infinity;
   return Math.floor((now.getTime() - then) / 86400000);
+};
+// Mirrors isFreshCache in services-linked-channel.mjs: a cached preview younger
+// than CACHE_TTL_DAYS days wins; missing/malformed entries are never fresh.
+const isFreshCachedPreview = (cached, now) => {
+  if (!cached || typeof cached !== 'object' || typeof cached.ok !== 'boolean') return false;
+  const fetchedMs = Date.parse(cached.fetchedAt);
+  const nowMs = new Date(now).getTime();
+  if (!Number.isFinite(fetchedMs) || !Number.isFinite(nowMs)) return false;
+  return nowMs - fetchedMs < CACHE_TTL_DAYS * DAY_MS;
 };
 
 export async function defaultFetchText(url) {
@@ -121,23 +131,36 @@ export async function checkServices({
   }
 
   // One-hop linked channel previews: only allowed services that actually link a
-  // channel are fetched, up to the same --limit as URL checks and through a
-  // bounded 3-worker pool. The preview is cached by handle and every failure is
-  // recorded, never fatal and never a `dead` verdict.
+  // channel are considered. A fresh cached preview is reused with no network;
+  // services whose preview is missing or stale (or all, under --force) form the
+  // due queue, capped by the same --limit as URL checks so the cap rotates
+  // across runs instead of permanently cutting off later services. Fetches run
+  // through a bounded 3-worker pool. Every failure is recorded, never fatal and
+  // never a `dead` verdict.
   const linkedHandles = new Map();
   for (const service of next.services) {
     if (!isAllowed(service)) continue;
     const handle = extractLinkedChannel(service);
     if (handle) linkedHandles.set(service.id, handle);
   }
-  const linkedQueue = next.services
-    .filter((service) => linkedHandles.has(service.id))
-    .slice(0, Math.max(0, limit));
+  const allowedLinked = next.services.filter((service) => linkedHandles.has(service.id));
+  const isDueLinked = (service) => force || !isFreshCachedPreview(nextLinkedCache[linkedHandles.get(service.id)], now);
+  const linkedQueue = allowedLinked.filter(isDueLinked).slice(0, Math.max(0, limit));
+
+  // Fresh cache entries are free: process them from cache without fetching so
+  // their fields and human reasons stay current even when the due queue is busy.
+  if (!force) {
+    for (const service of allowedLinked.filter((item) => !isDueLinked(item))) {
+      const handle = linkedHandles.get(service.id);
+      const preview = { ...nextLinkedCache[handle] };
+      nextLinkedCache[handle] = preview;
+      linkedOutcomes.set(service.id, { handle, preview });
+    }
+  }
 
   async function inspectLinked(service) {
     const handle = linkedHandles.get(service.id);
-    const cached = force ? null : (nextLinkedCache[handle] ?? null);
-    const preview = await fetchChannelPreview(handle, previewFetch, now, cached);
+    const preview = await fetchChannelPreview(handle, previewFetch, now, null);
     nextLinkedCache[handle] = preview;
     linkedOutcomes.set(service.id, { handle, preview });
   }
