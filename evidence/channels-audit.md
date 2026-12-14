@@ -1,6 +1,6 @@
 # Channel classification audit
 
-Audit date: 2026-12-13
+Audit date: 2026-12-15
 
 ## What is being verified
 
@@ -11,9 +11,9 @@ Audit date: 2026-12-13
 
 ## 1. Completeness
 
-- Links in `channels.json`: **365** unique
-- Links in `channels-by-role.json`: **365** (365 unique)
-- Active links: **365**
+- Links in `channels.json`: **370** unique
+- Links in `channels-by-role.json`: **370** (370 unique)
+- Active links: **370**
 - Missing links: **0**
 - Extra links: **0**
 
@@ -21,9 +21,9 @@ Dead links are removed from `channels.json` entirely; the list contains only lin
 
 ## 2. Evidence coverage
 
-- Active entries with a fetched title: **353/365**
-- Active entries with a fetched description: **303/365**
-- Active entries with at least one source: **365/365**
+- Active entries with a fetched title: **335/370**
+- Active entries with a fetched description: **287/370**
+- Active entries with at least one source: **370/370**
 - Active private invites / folder lists without normal channel metadata: **0**
 
 Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confidence`, `evidence` (a snippet of the fetched description or dead-check reason) and `sources`.
@@ -32,14 +32,14 @@ Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confi
 
 | Confidence | Channels | Lexically supported by their own name/title/description |
 |---|---:|---:|
-| high | 363 | 343/356 (96%) |
-| medium | 2 | 1/2 (50%) |
+| high | 369 | 349/362 (96%) |
+| medium | 1 | 1/1 (100%) |
 
 Lexical support means the assigned role has at least one explicit keyword in the channel handle/title/description. It is a sanity check, not a substitute for human judgment.
 
 ## 3b. Determinism
 
-SHA-256 of `channels-by-role.json`: `266b4c67c4e45d513b254226164fc8fa4c1143a4d9b30142ab29c01fbd7b034a`
+SHA-256 of `channels-by-role.json`: `f93f6e55aa603f7b7b1b783de522ae359e66fe6f2f4ea6e86cec1fa0aa83c390`
 
 Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.
 
@@ -49,14 +49,14 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 
 - Live page still supports the assigned role: **39/40**
 - Cached data already supported the role: **39/40**
-- Exact title match: **39/40**; exact description match: **19/40**
-- Cached title empty, live page now exposes one: **1/40** (not a contradiction)
+- Exact title match: **37/40**; exact description match: **15/40**
+- Cached title empty, live page now exposes one: **3/40** (not a contradiction)
 - Title changed but live text still supports the role: **0/40**
 - Needs human review: **1/40**
 
 | Channel | Assigned role | Cached title | Live title | Role supported live |
 |---|---|---|---|---|
-| [@django_jobs](https://t.me/django_jobs) | Backend | django_jobs | django_jobs | yes |
+| [@django_jobs](https://t.me/django_jobs) | Backend | _(empty)_ | django_jobs | yes |
 | [@golangjob](https://t.me/golangjob) | Backend | Golang Jobs | Golang Jobs | yes |
 | [@jobforphp](https://t.me/jobforphp) | Backend | Job for PHP | Job for PHP | yes |
 | [@nodejsjobsfeed](https://t.me/nodejsjobsfeed) | Backend | NodeJS Jobs канал вакансий и резюме | NodeJS Jobs канал вакансий и резюме | yes |
@@ -65,6 +65,7 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 | [@video_sound_job](https://t.me/video_sound_job) | Copywriting / Editorial / Content | Вакансии видеомонтаж и звук | Вакансии видеомонтаж и звук | **NO** |
 | [@ml_jobs_kz](https://t.me/ml_jobs_kz) | Data Science / ML / AI | AIMoLdin Jobs (DSML.KZ) | AIMoLdin Jobs (DSML.KZ) | yes |
 | [@rabota_v_ii](https://t.me/rabota_v_ii) | Data Science / ML / AI | Работа в ИИ \| Вакансии и резюме в искусственном интеллекте | Работа в ИИ \| Вакансии и резюме в искусственном интеллекте | yes |
+| [@runello_rus_webdesign](https://t.me/runello_rus_webdesign) | Design / UX-UI / 3D | UX/UI & Product Design Job Offers | UX/UI & Product Design Job Offers | yes |
 | [@DevOpsSRE_Jobs](https://t.me/DevOpsSRE_Jobs) | DevOps / SRE / Sysadmin | DevOps/SRE_Jobs | DevOps/SRE_Jobs | yes |
 | [@fordevops](https://t.me/fordevops) | DevOps / SRE / Sysadmin | Job for Sysadmin & DevOps | Job for Sysadmin & DevOps | yes |
 | [@angular_jobs_feed](https://t.me/angular_jobs_feed) | Frontend / Web | Angular Jobs — вакансии и резюме | Angular Jobs — вакансии и резюме | yes |
@@ -82,10 +83,9 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 | [@yuniorapp](https://t.me/yuniorapp) | Junior / Internship | Юниор: стажировки и вакансии для молодых специалистов | Юниор: стажировки и вакансии для молодых специалистов | yes |
 | [@teamlead_job_it](https://t.me/teamlead_job_it) | Architecture / Tech Leadership | Вакансии для Lead разработчиков, аналитиков, дизайнеров | Вакансии для Lead разработчиков, аналитиков, дизайнеров | yes |
 | [@prwork](https://t.me/prwork) | Marketing / SEO / SMM / PR / Ads | PR-работа | PR-работа | yes |
-| [@android_jobs](https://t.me/android_jobs) | Mobile | Android JOB | Android JOB | yes |
+| [@android_jobs](https://t.me/android_jobs) | Mobile | _(empty)_ | Android JOB | yes |
 | [@ios_android_swift_kotlin_jobs](https://t.me/ios_android_swift_kotlin_jobs) | Mobile | UI/ASO дизайнер для мобильных приложений | UI/ASO дизайнер для мобильных приложений | yes |
 | [@job_1C_SQL](https://t.me/job_1C_SQL) | 1C / Bitrix / ERP | _(empty)_ | Работа для SQL и 1С специалистов | yes |
-| [@productjobgo](https://t.me/productjobgo) | Product Management | Вакансии для продакт-менеджеров | Вакансии для продакт-менеджеров | yes |
 | [@products_jobs](https://t.me/products_jobs) | Product Management | Products Jobs — вакансии и аналитика | Products Jobs — вакансии и аналитика | yes |
 | [@qa_chillout_jobs](https://t.me/qa_chillout_jobs) | QA / Testing | QA Jobs | QA Jobs | yes |
 | [@qa_job_geeklink](https://t.me/qa_job_geeklink) | QA / Testing | Вакансии QA/тестировщиков | Вакансии QA/тестировщиков | yes |
@@ -129,7 +129,6 @@ These were assigned from context (e.g. source list, handle, or an explicit taxon
 | [@zarubezhom_jobs](https://t.me/zarubezhom_jobs) | Relocation / Jobs Abroad | high | Вакансии от 450+ зарубежных компаний с русскоговорящими фаундерами или командами. Наши читатели уже получили о |
 | [@allgigs](https://t.me/allgigs) | General IT / Mixed | high | По будням публикуем подборки проектов, где нужны фрилансеры Помогаем получать оплату от зарубежных клиентов: h |
 | [@BoardOutsource](https://t.me/BoardOutsource) | General IT / Mixed | high | Telegram Channel for projects, leads, and resources exchange #1 in Eastern Europe https://boardoutsource.com/  |
-| [@myjobit](https://t.me/myjobit) | General IT / Mixed | medium | No public description (preview disabled). |
 
 ## 7. How to reproduce
 

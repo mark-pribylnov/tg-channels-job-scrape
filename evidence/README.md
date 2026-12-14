@@ -6,7 +6,7 @@
 - `scripts/extract-telegram-links.mjs` читает и обновляет `channels.json`.
 - Файлы в `evidence/` нужны человеку, который хочет проверить результат, не повторяя весь анализ заново.
 
-Снимок сделан **2026-12-13**. Со временем Telegram-каналы меняются, поэтому это доказательство на дату проверки, а не вечная гарантия.
+Снимок сделан **2026-12-15**. Со временем Telegram-каналы меняются, поэтому это доказательство на дату проверки, а не вечная гарантия.
 
 ## Что лежит в папке
 
@@ -82,6 +82,16 @@ JSON повторяет формат второй выборки.
 украиноязычные, 16 — как образовательные или курсы. Они не удалены и не отклонены; если
 правила не изменятся, в выборки они не вернутся.
 
+### `services-sample-5.md`, `services-sample-5.json`
+
+Пятая пачка (2026-12-15): все 6 новых кандидатов после обновления кэша превью, добавления 5
+каналов Runello и скачивания их постов. Полезных нет: все 6 отклонены решением пользователя
+2026-12-15. Это `@vac_it_bot` (закрытое сообщество Boosty, резюме не принимает),
+`youngjunior.ru/python/internships` (дубль уже подтверждённого `youngjunior.ru`), `enbek.kz`,
+`hh.uz`, `qalampir.uz` и `subscribe.ru` (упомянуты в тексте вакансий, а `qalampir.uz` — сайт-
+работодатель). JSON повторяет формат второй выборки. После разбора снова 62 записи `candidate`,
+скрытые фильтрами языка и образования.
+
 ### `services-mining.md`
 
 Как измерена точность поиска сервисов BL-7: правила (`scripts/services-signals.mjs`), размер
@@ -135,7 +145,7 @@ node scripts/generate-drop-list.mjs
 
 ### `channels_check.json`
 
-Сырой результат live-проверки 365 ссылок на 2026-12-13. Для каждой ссылки:
+Сырой результат live-проверки 370 ссылок на 2026-12-15. Для каждой ссылки:
 
 - `url` и `checked_url`;
 - `http_status` и `final_url`;
@@ -169,10 +179,10 @@ node scripts/generate-drop-list.mjs
 а не ошибка; `classify-channels.mjs` и `audit-channels.mjs` читают только `BROKEN`, поэтому
 `UNVERIFIED` не попадает в группу `dead`.
 
-В текущем снимке: **365 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-13, после удаления
-7 инвайтов из `channels.json`). В этом прогоне общая страница `Telegram: Contact @…` не
-появилась ни разу: у всех 365 строк `reason` — `public`, полей `contact_check` и `recheck` нет,
-поэтому перепроверять было нечего. Правило остаётся нужным: в предыдущем прогоне пять каналов
+В текущем снимке: **370 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-15, после добавления
+5 каналов Runello и возврата `@WebWorkerr` по решению пользователя). В этом прогоне общая
+страница `Telegram: Contact @…` не появилась ни разу: у всех 370 строк `reason` — `public`,
+полей `contact_check` и `recheck` нет, поэтому перепроверять было нечего. Правило остаётся нужным: в предыдущем прогоне пять каналов
 (`@devjobs`, `@DevZoneGD`, `@forgamedev`, `@GameDev_and_Tech_vacancy`,
 `@gamedev_unity_unreal_engine_jobs`) получили Contact и были записаны как `BROKEN`, хотя были
 живыми. Одна такая страница — не вердикт: проверяющий скрипт открывает как второй источник
@@ -249,7 +259,7 @@ node scripts/generate-drop-list.mjs
 |---|---|
 | Почему у канала именно эта роль? | `channels-by-role.json` |
 | Почему пост считается вакансией или нет? | `job-posts-labeled.json`, `job-filter-evaluation.md` |
-| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-sample-3.json`, `services-sample-3.md`, `services-sample-4.json`, `services-sample-4.md`, `services-mining.md` |
+| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-sample-3.json`, `services-sample-3.md`, `services-sample-4.json`, `services-sample-4.md`, `services-sample-5.json`, `services-sample-5.md`, `services-mining.md` |
 | Что ещё нужно доработать в оставленных каналах? | `BACKLOG.md` (BL-6, BL-7) |
 | Не ошиблись ли мы в методе и где слабые места? | `channels-audit.md` |
 | Канал реально существует? | `channels_check.json` |
@@ -278,7 +288,7 @@ node scripts/generate-drop-list.mjs
 node -e "const c=require('./evidence/channels_check.json'); console.log(c.length, c.filter(x=>x.status==='OK').length, c.filter(x=>x.status==='BROKEN').length, c.filter(x=>x.status==='UNVERIFIED').length)"
 ```
 
-Ожидаемо для этого снимка: `365 365 0 0`.
+Ожидаемо для этого снимка: `370 370 0 0`.
 
 Проверка ролей:
 

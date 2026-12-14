@@ -1,0 +1,61 @@
+{
+  "sampledAt": "2026-12-15",
+  "source": "node scripts/find-services.mjs после обновления кэша и скачивания новых каналов Runello",
+  "reviewedBy": "user, 2026-12-15: отклонить все 6",
+  "rows": [
+    {
+      "id": "bot-vac-it-bot",
+      "url": "https://t.me/vac_it_bot",
+      "channel": "vacancy_it_ulbitv",
+      "foundIn": "bio",
+      "snippet": "жешь откликнуться на вакансию и пообщаться с HR напрямую&#33; Также ты можешь использовать систему рекомендаций (рефералок) в своей компании. Разместить вакансию - @vac_it_bot По рекламе - @ulbitv_va…",
+      "label": "not-useful",
+      "comment": "нет; отклонить все 6 (решение пользователя 2026-12-15)"
+    },
+    {
+      "id": "enbek-kz",
+      "url": "https://enbek.kz",
+      "channel": "runello_rus_hr",
+      "foundIn": "post #5205",
+      "snippet": "Кадровик Грейд: Middle Стек: Кадровое делопроизводство, Трудовой кодекс Республики Казахстан, enbek.kz, Компьютерная грамотность, Набор текста, Тайм-менеджмент …",
+      "label": "not-useful",
+      "comment": "нет; отклонить все 6 (решение пользователя 2026-12-15)"
+    },
+    {
+      "id": "hh-uz",
+      "url": "https://hh.uz",
+      "channel": "runello_rus_hr",
+      "foundIn": "post #5202",
+      "snippet": "Специалист по подбору персонала Грейд: Middle Стек: hh.uz, LinkedIn, Telegram, ATS, MS Office, Outlook, массовый подбор персонала, интервью по компетенциям СамА…",
+      "label": "not-useful",
+      "comment": "нет; отклонить все 6 (решение пользователя 2026-12-15)"
+    },
+    {
+      "id": "qalampir-uz",
+      "url": "https://qalampir.uz",
+      "channel": "runello_rus_contentmanagement",
+      "foundIn": "post #4122",
+      "snippet": "Jurnalist Стек: Jurnalistika, Tezkor xabarlarni tayyorlash, Video tahlil Qalampir.uz sayti jurnalistlarni ishga taklif etadi. Vakantlar: Xabar bo‘limi muxbiri (…",
+      "label": "not-useful",
+      "comment": "нет; отклонить все 6 (решение пользователя 2026-12-15)"
+    },
+    {
+      "id": "subscribe-ru",
+      "url": "https://subscribe.ru",
+      "channel": "runello_rus_contentmanagement",
+      "foundIn": "post #4083",
+      "snippet": "Пишущий редактор Грейд: Middle Стек: копирайтинг, редактура, информационный стиль, интервьюирование, маркетинг, работа с исследованиями, контент-планирование, S…",
+      "label": "not-useful",
+      "comment": "нет; отклонить все 6 (решение пользователя 2026-12-15)"
+    },
+    {
+      "id": "youngjunior-ru-python-internships",
+      "url": "https://youngjunior.ru/python/internships",
+      "channel": "pythonpythonjobs",
+      "foundIn": "bio",
+      "snippet": "Стажировки и вакансии Python: https://youngjunior.ru/python/internships Стажировки и вакансии для Python разработчиков с прямыми контактами HR от компаний, которые ищут разработчиков прямо сейчас. По…",
+      "label": "not-useful",
+      "comment": "нет; отклонить все 6 (решение пользователя 2026-12-15)"
+    }
+  ]
+}
