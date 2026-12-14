@@ -3014,6 +3014,39 @@
       }
     },
     {
+      "id": "bot-vac-it-bot",
+      "name": "@vac_it_bot",
+      "kind": "bot",
+      "url": "https://t.me/vac_it_bot",
+      "category": "boards",
+      "what": "👋 Добро пожаловать!\n\nЧерез этот бот ты будешь получать свежие вакансии с контактами телеграм каждый день. Мы мониторим источники и каждый день тебе будем присылать подборку под твой стек.\n\nНажми ⚙️ Н",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "vacancy_it_ulbitv",
+          "foundIn": "bio",
+          "snippet": "жешь откликнуться на вакансию и пообщаться с HR напрямую&#33; Также ты можешь использовать систему рекомендаций (рефералок) в своей компании. Разместить вакансию - @vac_it_bot По рекламе - @ulbitv_va…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот только для участников закрытого сообщества Boosty; присылает вакансии, резюме не принимает",
+      "linkedChannel": "ulbitv_va",
+      "lastPostAt": "",
+      "postsPerMonth": 0,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "👋 Добро пожаловать!\n\nЧерез этот бот ты будешь получать свежие вакансии с контактами телеграм каждый день. Мы мониторим источники и каждый день тебе будем присылать подборку под твой стек.\n\nНажми ⚙️ Н",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
+    },
+    {
       "id": "bot-vitya-tih-bot",
       "name": "@vitya_tih_bot",
       "kind": "bot",
@@ -3700,6 +3733,32 @@
       "statusReason": null
     },
     {
+      "id": "enbek-kz",
+      "name": "enbek.kz",
+      "kind": "website",
+      "url": "https://enbek.kz",
+      "category": "other",
+      "what": "Enbek.kz электрондық еңбек биржасы сізге бүкіл Қазақстан бойынша сізге қалаған жұмысыңызды табуға көмектесетін сервис",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "runello_rus_hr",
+          "foundIn": "post #5205",
+          "snippet": "Кадровик Грейд: Middle Стек: Кадровое делопроизводство, Трудовой кодекс Республики Казахстан, enbek.kz, Компьютерная грамотность, Набор текста, Тайм-менеджмент …"
+        },
+        {
+          "channel": "runello_rus_hr",
+          "foundIn": "post #5208",
+          "snippet": "Начальник отдела кадров Грейд: Senior Стек: Трудовой кодекс РК, Кадровое делопроизводство, Enbek.kz, ЕСУТД, Табель учета рабочего времени, Трудовые книжки, Штат…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "государственная биржа труда Казахстана; упомянута в тексте вакансии как навык, не сервис из описания канала"
+    },
+    {
       "id": "ermita-one-courses",
       "name": "ermita.one",
       "kind": "website",
@@ -4330,6 +4389,32 @@
       "autoChecked": "",
       "status": "rejected",
       "statusReason": "страница одного резюме, не сервис"
+    },
+    {
+      "id": "hh-uz",
+      "name": "hh.uz",
+      "kind": "website",
+      "url": "https://hh.uz",
+      "category": "interview",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "runello_rus_hr",
+          "foundIn": "post #5202",
+          "snippet": "Специалист по подбору персонала Грейд: Middle Стек: hh.uz, LinkedIn, Telegram, ATS, MS Office, Outlook, массовый подбор персонала, интервью по компетенциям СамА…"
+        },
+        {
+          "channel": "runello_rus_hr",
+          "foundIn": "post #5204",
+          "snippet": "Менеджер по подбору персонала Стек: Rekrutment, Xodimlarni tanlash, Ommaviy rekrutment, Suhbat o'tkazish, Rezyumelarni saralash, hh.uz, Ishga qabul qilish, Tele…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "простая доска вакансий HeadHunter Узбекистана; упомянута в вакансии как навык"
     },
     {
       "id": "highload-tech-uk-amazon-zapuskaye-vlasni-ofisni-programy-quick-docs-sheets-i-slides",
@@ -6184,6 +6269,27 @@
       "statusReason": null
     },
     {
+      "id": "qalampir-uz",
+      "name": "qalampir.uz",
+      "kind": "website",
+      "url": "https://qalampir.uz",
+      "category": "other",
+      "what": "Ўзбекистон ва жаҳондаги сўнгги янгиликлар, сиёсат, иқтисод, жамият ва спорт хабарлари.",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "runello_rus_contentmanagement",
+          "foundIn": "post #4122",
+          "snippet": "Jurnalist Стек: Jurnalistika, Tezkor xabarlarni tayyorlash, Video tahlil Qalampir.uz sayti jurnalistlarni ishga taklif etadi. Vakantlar: Xabar bo‘limi muxbiri (…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "новостной сайт-работодатель из текста вакансии, не сервис поиска работы"
+    },
+    {
       "id": "rabota-v-ii-ru",
       "name": "rabota-v-ii.ru",
       "kind": "website",
@@ -6902,6 +7008,27 @@
       "autoChecked": "2026-12-14",
       "status": "rejected",
       "statusReason": "Изучение языков, не поиск работы"
+    },
+    {
+      "id": "subscribe-ru",
+      "name": "subscribe.ru",
+      "kind": "website",
+      "url": "https://subscribe.ru",
+      "category": "interview",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "runello_rus_contentmanagement",
+          "foundIn": "post #4083",
+          "snippet": "Пишущий редактор Грейд: Middle Стек: копирайтинг, редактура, информационный стиль, интервьюирование, маркетинг, работа с исследованиями, контент-планирование, S…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "сервис email-рассылок; упомянут в тексте вакансии как навык"
     },
     {
       "id": "tandem-net",
@@ -8393,6 +8520,27 @@
       "autoChecked": "2026-12-14",
       "status": "rejected",
       "statusReason": "Просто страница-агрегатор вакансий — по вашему правилу отклоняется сразу: такие списки находятся через Google"
+    },
+    {
+      "id": "youngjunior-ru-python-internships",
+      "name": "youngjunior.ru",
+      "kind": "website",
+      "url": "https://youngjunior.ru/python/internships",
+      "category": "boards",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "pythonpythonjobs",
+          "foundIn": "bio",
+          "snippet": "Стажировки и вакансии Python: https://youngjunior.ru/python/internships Стажировки и вакансии для Python разработчиков с прямыми контактами HR от компаний, которые ищут разработчиков прямо сейчас. По…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "",
+      "status": "rejected",
+      "statusReason": "дубль уже подтверждённого youngjunior.ru: отдельная страница-агрегатор стажировок, а не новый сервис"
     },
     {
       "id": "zorky-work-ru",

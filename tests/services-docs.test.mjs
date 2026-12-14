@@ -132,3 +132,13 @@ test('the fourth services sample has all 119 remaining rows and one useful site'
   assert.match(doc, /Канал\/место:/);
   assert.match(doc, /500 ₽/);
 });
+
+test('the fifth services batch has six rejected new candidates', async () => {
+  const sample = JSON.parse(await read('evidence/services-sample-5.json'));
+  assert.equal(sample.rows.length, 6);
+  for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
+  assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 0);
+  const doc = await read('evidence/services-sample-5.md');
+  assert.match(doc, /пост: https:\/\/t\.me\//);
+  assert.match(doc, /bio: https:\/\/t\.me\//);
+});
