@@ -6,16 +6,21 @@ written; if it and the repository disagree, fix this manual in the same change.
 This document is the standing procedure for deciding whether a channel stays in
 `channels.json` at all. It complements `channel-classification.md`, which explains how a
 channel is assigned a role, and `docs/DONE.md` §BL-1, which records the original review that
-produced the current list.
+produced the current list. The automatic freshness check also surfaces proposals here; see
+"Automatic freshness check" below.
 
-Run this review whenever channels enter the list:
+`start.mjs` never reads this procedure; it only reads `channels.json`.
+
+## When to review
+
+Run this review whenever channels enter the list or the automatic check asks for a decision:
 
 - a new source page or batch was imported;
 - a refresh added new channels;
 - a live check or audit flags a channel as dead, empty or non-job;
-- a channel's role was assigned by a heuristic and never checked against its posts.
-
-`start.mjs` never reads this procedure; it only reads `channels.json`.
+- a channel's role was assigned by a heuristic and never checked against its posts;
+- the pre-run card or end banner lists a channel proposal or soft `UNVERIFIED` row;
+- `CHANNELS-TO-CHECK.md` exists and lists a channel waiting for a verdict.
 
 ## The rule
 
@@ -30,6 +35,82 @@ not ground truth. Filtering on `type` alone drops real job channels: `javascript
 is typed `community`, `qa_automation` `community`, `hcareers_jobs` `service`,
 `tractor_job` `redirect`. **Every candidate must be confirmed by reading recent posts.**
 
+## Automatic freshness check
+
+Per-channel health lives in the optional `health` map inside each role group of
+`channels.json`; it is not a separate evidence file. `channels` stays an array of URL
+strings. Every field in `health` is optional; a channel with no entry is due for a check.
+`npm run verify` validates that every key is a live channel, that dates are `YYYY-MM-DD`,
+that `failures[].at` is a UTC timestamp and `failures` has at most two entries, and that
+`proposedAt` only exists on an entry with two strikes. It never requires `health`.
+
+### The automatic rotation
+
+- An entry is due when it has no `checkedAt`, or `checkedAt` is at least 30 days old (the
+  30-day TTL). A channel checked today costs no request on the next routine run.
+- One run checks at most 15 due entries (`--limit N`; `--force` checks every live entry
+  and overrides both the 30-day rule and the "already proposed" suppression).
+- `start.mjs` runs the check through the pre-run gate before scraping; when nothing is
+  due the checker makes zero requests. A manual run is
+  `node scripts/check-channels-health.mjs`.
+- `CHANNELS-TO-CHECK.md` is the local, git-ignored report. It is rewritten only when a
+  check ran; a later gate run with nothing due leaves it untouched.
+- The check uses the same fetch and retry rules as `check-channels.mjs` and does not write
+  the `evidence/channels_check.json` snapshot.
+
+### What a strike is
+
+- `OK` sets `checkedAt` to today and clears `failures` and `proposedAt`.
+- `UNVERIFIED` sets `checkedAt` only: it is a soft signal in the report and never adds a
+  strike.
+- `BROKEN` after the recheck sets `checkedAt` and appends one strike `{ at, reason }`,
+  where `at` is a full UTC timestamp. A second strike is added only when the existing one
+  is already at least 24 h old, so two close-together failures can never become a
+  proposal. There are at most two strikes.
+- A channel needs two hard failures at least 24 h apart to produce a proposal.
+
+### The BL-8 guard
+
+A generic `Telegram: Contact @…` page does not prove a channel is dead. The checker
+rechecks every `BROKEN` and `UNVERIFIED` row before recording anything; a `BROKEN` row
+that the recheck flips to `OK` clears its strikes. `UNVERIFIED` means Telegram gave no
+clear answer: it is a soft signal, never a strike and never a drop candidate. A person
+still opens the link before approving any drop of a pre-existing channel (BL-8).
+
+### The proposal
+
+When an entry has two strikes at least 24 h apart and no `proposedAt`, the next check
+stamps `proposedAt = today` and lists the channel in `CHANNELS-TO-CHECK.md` with the URL,
+role, reason and both strike timestamps. A proposed entry is not checked again until a
+human decides; `--force` overrides both suppression rules. The checker never removes a
+channel and never calls the verdict command.
+
+### The human verdict
+
+- `node scripts/mark-channel.mjs <url> --keep` clears `failures` and `proposedAt` and
+  stamps `checkedAt = today`.
+- `node scripts/mark-channel.mjs <url> --drop --reason "…"` requires a non-empty reason.
+  It removes the URL from `channels`, `sources` and `health`, appends
+  `{ url, kind: "dead", reason, removedAt }` to `evidence/removed-channels.json`, updates
+  `updatedAt`, and prints the next pipeline and verify commands. Nothing is written when
+  the reason is empty or the URL is unknown; an already-removed URL is refused too.
+- This command is the only way a channel leaves `channels.json`. Any real drop still needs
+  the user's explicit yes.
+
+### Commands
+
+```powershell
+node scripts/check-channels-health.mjs
+node scripts/check-channels-health.mjs --limit 5
+node scripts/check-channels-health.mjs --force
+node scripts/mark-channel.mjs https://t.me/example --keep
+node scripts/mark-channel.mjs https://t.me/example --drop --reason "username does not exist"
+node start.mjs --list channels.json --no-service-check
+```
+
+`--no-service-check` disables both the service and the channel checks. The checker accepts
+`--groups`, `--report`, `--limit`, `--force`, `--concurrency` and `--delay`.
+
 ## Evidence to read
 
 | Source | What it gives you |
@@ -37,8 +118,9 @@ is typed `community`, `qa_automation` `community`, `hcareers_jobs` `service`,
 | `t.me/s/<handle>` | The public preview: title, description, subscriber count, last ~20 posts. |
 | `.cache/channels-raw.json` | Cached previews; `messages` holds the last 20 posts, git-ignored. |
 | `evidence/channels-by-role.json` | `role`, `type`, `confidence`, quoted `evidence`, `sources` per channel. |
-| `channels.json` | Actual membership and per-channel `sources` provenance. |
+| `channels.json` | Actual membership, per-channel `sources` provenance and `health`. |
 | `evidence/channels_check.json` | Last live link check: `OK` / `BROKEN` / `UNVERIFIED` and the reason. |
+| `CHANNELS-TO-CHECK.md` | Local decision list: proposals and soft `UNVERIFIED` rows. |
 
 Read the last several posts, not one. A job board can have a week of ads, and a media
 channel can quote a vacancy once. A channel behind an invite link is read from your
@@ -48,19 +130,23 @@ session); without a configured session only the invitation preview is available.
 
 ## Procedure
 
-1. **Refresh the facts.** Run the normal pipeline from `channel-classification.md`:
+1. **Handle automatic proposals first.** If `CHANNELS-TO-CHECK.md` lists a channel with
+   two strikes, open the link, read the posts, and record the verdict with
+   `node scripts/mark-channel.mjs <url> --keep` or `--drop --reason "…"` (see "The human
+   verdict"). A soft `UNVERIFIED` row is rechecked by hand; it is never a drop candidate.
+2. **Refresh the facts.** Run the normal pipeline from `channel-classification.md`:
    `fetch-channel-previews.mjs`, `check-channels.mjs`, `classify-channels.mjs`,
    `audit-channels.mjs`. Do not review against stale previews.
-2. **Build the candidate list.** For a whole-list pass run
+3. **Build the candidate list.** For a whole-list pass run
    `node scripts/generate-drop-list.mjs`: it treats `type` outside `{vacancies, mixed}` as
    a candidate and writes the git-ignored `evidence/channels-drop-candidates.md` and
    `.json`. For a small import, review the new channels directly.
-3. **Read and decide.** For each candidate record:
+4. **Read and decide.** For each candidate record:
    - the verdict: `keep (jobs)`, `keep (mixed)` or `drop (no jobs)`;
    - a one-sentence concrete reason;
    - the evidence: a sample post (date + short quote) for every drop and for borderline
      keeps.
-4. **Human review gate — required.** Present the full proposed drop list to the user:
+5. **Human review gate — required.** Present the full proposed drop list to the user:
    handle, `type`, `role`, reason, sample post. Wait for explicit approval. Nothing is
    removed before that. A vetoed channel stays and the veto is recorded.
    A batch `BROKEN` / `username does not exist` can be a false positive: Telegram
@@ -70,18 +156,18 @@ session); without a configured session only the invitation preview is available.
    batch, so only a confirmed `BROKEN` is proposed. A person still opens the link and asks
    the user before a pre-existing channel is dropped (BL-8). `UNVERIFIED` means Telegram
    gave no clear answer: recheck it by hand; it is never a drop candidate.
-5. **Record the verdicts.**
+6. **Record the verdicts.**
    - Kept despite a non-job `type` → `evidence/kept-channels.json`
      (`url`, `type`, `verdict: "keep"`, `reason`, `reviewedAt`).
-   - Dropped → `evidence/removed-channels.json`
-     (`url`, `kind`, `reason`, `removedAt`, optional `replacedBy`).
+   - Dropped → `node scripts/mark-channel.mjs <url> --drop --reason "…"` writes
+     `evidence/removed-channels.json` (`url`, `kind: "dead"`, `reason`, `removedAt`).
      The file is the denylist: the extractor skips those URLs and strips them from
      `channels.json`. Keep it append-only; never prune it automatically.
    - Mixed channels that need post-level filtering → mark them in `BACKLOG.md` (BL-4).
-6. **Rebuild and verify.** Re-run the pipeline in step 1, confirm the SHA-256 in
+7. **Rebuild and verify.** Re-run the pipeline in step 2, confirm the SHA-256 in
    `evidence/channels-audit.md` matches `evidence/channels-by-role.json`, then run
    `npm run verify` and `npm test`.
-7. **Report.** Give counts before and after (`links`, `removed`, `kept`), and list every
+8. **Report.** Give counts before and after (`links`, `removed`, `kept`), and list every
    decision with its reason. No silent removals.
 
 ## Verdict vocabulary
