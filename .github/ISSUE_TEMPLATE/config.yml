@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Workflow manual (Russian)
+    url: https://github.com/mark-pribylnov/tg-channels-job-scrape/blob/main/docs/manuals/git-workflow.md
+    about: How issues, branches, pull requests, CI and squash merge work in this repository.

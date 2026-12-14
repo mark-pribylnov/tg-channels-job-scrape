@@ -1,0 +1,36 @@
+name: Bug
+description: A bug in the scraper, checkers, data or workflow.
+title: ""
+labels: ["type: fix"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: The wrong behavior you see.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Commands, inputs or a sequence of actions.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Log lines, output, sample data or a fixture name.
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: Other issues, docs or files.
