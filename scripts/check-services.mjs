@@ -8,6 +8,10 @@ import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from '.
 
 export const AUTO_TTL_DAYS = 30;
 export const HUMAN_TTL_DAYS = 180;
+export const BOT_TTL_DAYS = AUTO_TTL_DAYS;
+const BOT_ELIGIBLE = new Set(['candidate', 'verified', 'stale']);
+const RESUME_RE = /резюме|resume|\bcv\b/i;
+const VACANCY_RE = /ваканс|vacanc|\bjobs?\b|работа/i;
 const HARD_STATUSES = new Set([404, 410, 451]);
 const SOFT_404_RE = /(^|\s)(404|not found|domain for sale|for sale|parked)(\s|$)/i;
 const TELEGRAM_CONTACT_RE = /^Telegram:\s*Contact @/i;
@@ -50,10 +54,23 @@ function inspectHtml(kind, html) {
   return { ok: true, title, description: what };
 }
 
+const handleFromUrl = (url) => String(url ?? '').match(/^https:\/\/t\.me\/([A-Za-z0-9_]+)/)?.[1] ?? '';
+
+function postingAbility(text) {
+  const value = String(text ?? '');
+  const resume = RESUME_RE.test(value);
+  const vacancy = VACANCY_RE.test(value);
+  if (resume && vacancy) return 'both';
+  if (resume) return 'resume';
+  if (vacancy) return 'vacancy';
+  return 'none';
+}
+
 export async function checkServices({
   registry,
   cache = {},
   fetchText = defaultFetchText,
+  botProbe = null,
   now = new Date(),
   limit = 15,
   force = false,
@@ -120,6 +137,22 @@ export async function checkServices({
     }
   }));
 
+  // Bots are messaged from the user's account, so they are probed one at a
+  // time, only when eligible and only when due. A missing probe (tests, a run
+  // with no session) keeps the old card-only behavior byte for byte.
+  const botOutcomes = new Map();
+  if (botProbe) {
+    for (const service of next.services) {
+      if (service.kind !== 'bot' || !BOT_ELIGIBLE.has(service.status)) continue;
+      if (daysSince(service.botCheck?.at, now) < BOT_TTL_DAYS) continue;
+      try {
+        botOutcomes.set(service.id, await botProbe(handleFromUrl(service.url)));
+      } catch (error) {
+        botOutcomes.set(service.id, { answered: null, method: 'session', reason: error.message });
+      }
+    }
+  }
+
   for (const service of next.services) {
     const outcome = outcomes.get(service.id);
     const reasons = [];
@@ -145,6 +178,34 @@ export async function checkServices({
       }
     }
 
+    const bot = botOutcomes.get(service.id);
+    if (bot) {
+      const check = {
+        at: today,
+        answered: bot.answered ?? null,
+        method: bot.method ?? 'session',
+        reply: String(bot.reply ?? '').slice(0, 200),
+        replyAt: bot.replyAt ?? '',
+        canPost: bot.answered && bot.reply ? postingAbility(bot.reply) : 'unknown',
+        reason: '',
+      };
+      if (check.reply && !service.what) service.what = check.reply;
+      if (bot.answered !== true && bot.reason) {
+        const needsAgent = bot.answered === false && !String(service.what ?? '').trim() && !check.reply;
+        if (needsAgent) {
+          check.method = 'agent';
+          reasons.push(`${bot.reason}; пустое описание — нужна оценка агентом`);
+        } else {
+          reasons.push(bot.reason);
+          if (wasPublic && bot.answered === false) {
+            service.status = 'stale';
+            service.statusReason = `автопроверка: ${bot.reason}`;
+          }
+        }
+      }
+      service.botCheck = check;
+    }
+
     if (reasons.length) {
       needsHuman.push({
         id: service.id,
@@ -155,6 +216,7 @@ export async function checkServices({
         autoChecked: service.autoChecked,
         reason: reasons.join('; '),
         what: service.what,
+        botCheck: service.botCheck ?? null,
       });
     }
   }

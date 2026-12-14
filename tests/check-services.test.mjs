@@ -158,6 +158,86 @@ test('markService --ok publishes a candidate that already has what', () => {
   );
 });
 
+const botEntry = (overrides = {}) => entry({
+  id: 'jobs-bot', name: 'Jobs Bot', kind: 'bot', url: 'https://t.me/jobs_bot',
+  what: 'Бот с вакансиями', checked: '2026-12-13', autoChecked: '', status: 'verified', statusReason: null,
+  ...overrides,
+});
+const okCard = async () => ({ status: 200, finalUrl: 'https://t.me/jobs_bot', html: '<title>Jobs Bot</title>' });
+const silent = async () => ({ answered: false, method: 'session', reason: 'бот не ответил на /start после 2 попыток' });
+
+test('a verified bot whose card is fine but which stays silent becomes stale with a reason', async () => {
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(botEntry()), now: day(13), fetchText: okCard, botProbe: silent,
+  });
+  assert.equal(out.services[0].status, 'stale');
+  assert.match(out.services[0].statusReason, /не ответил/);
+  assert.equal(out.services[0].botCheck.answered, false);
+  assert.equal(out.services[0].botCheck.method, 'session');
+  assert.match(needsHuman[0].reason, /не ответил/);
+  assert.deepEqual(validateRegistry(out), []);
+});
+
+test('a silent candidate stays a candidate and only goes to the human list', async () => {
+  const candidate = botEntry({ status: 'candidate', checked: '', what: 'Бот с вакансиями' });
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(candidate), now: day(13), fetchText: okCard, botProbe: silent,
+  });
+  assert.equal(out.services[0].status, 'candidate');
+  assert.match(needsHuman[0].reason, /не ответил/);
+  assert.deepEqual(validateRegistry(out), []);
+});
+
+test('an answered /start is stored with its date, capability and description', async () => {
+  const candidate = botEntry({ status: 'candidate', checked: '', what: '' });
+  const probe = async () => ({ answered: true, method: 'session', reply: 'Пришлите резюме', replyAt: '2026-12-13' });
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(candidate), now: day(13), fetchText: okCard, botProbe: probe,
+  });
+  assert.equal(out.services[0].botCheck.answered, true);
+  assert.equal(out.services[0].botCheck.reply, 'Пришлите резюме');
+  assert.equal(out.services[0].botCheck.replyAt, '2026-12-13');
+  assert.equal(out.services[0].botCheck.canPost, 'resume');
+  assert.equal(out.services[0].what, 'Пришлите резюме');
+  assert.deepEqual(needsHuman, []);
+});
+
+test('an empty description with no reply is routed to the agent in the report', async () => {
+  const candidate = botEntry({ status: 'candidate', checked: '', what: '' });
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(candidate), now: day(13),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://t.me/jobs_bot', html: '<title>Jobs Bot</title>' }),
+    botProbe: silent,
+  });
+  assert.equal(out.services[0].botCheck.method, 'agent');
+  assert.match(needsHuman[0].reason, /агент/);
+  assert.equal(needsHuman[0].botCheck.method, 'agent');
+});
+
+test('a missing session is a documented reason, not a crash or a status change', async () => {
+  const probe = async () => ({ answered: null, method: 'session', reason: 'нет сессии — node start.mjs --login' });
+  const { registry: out, needsHuman } = await checkServices({
+    registry: registry(botEntry()), now: day(13), fetchText: okCard, botProbe: probe,
+  });
+  assert.equal(out.services[0].status, 'verified');
+  assert.match(needsHuman[0].reason, /--login/);
+  assert.deepEqual(validateRegistry(out), []);
+});
+
+test('dead, rejected and website entries are never probed, even with force', async () => {
+  const data = registry(botEntry());
+  data.services.push(botEntry({ id: 'dead-bot', status: 'dead', statusReason: 'x' }));
+  data.services.push(botEntry({ id: 'rejected-bot', status: 'rejected', statusReason: 'x' }));
+  data.services.push(entry({ id: 'site' }));
+  const probed = [];
+  await checkServices({
+    registry: data, now: day(13), force: true,
+    fetchText: async (url) => ({ status: 200, finalUrl: url, html: '<title>X</title>' }),
+    botProbe: async (handle) => { probed.push(handle); return { answered: true, method: 'session' }; },
+  });
+  assert.deepEqual(probed, ['jobs_bot']);
+});
+
 test('saveCheckState rebuilds SERVICES.md when it is given a path', async () => {
   const { mkdtemp } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
