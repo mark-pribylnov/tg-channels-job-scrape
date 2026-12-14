@@ -38,6 +38,8 @@ export const CATEGORIES = [
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 const BOT_URL_RE = /^https:\/\/t\.me\/[A-Za-z][A-Za-z0-9_]{3,31}$/;
+const BOT_METHODS = new Set(['session', 'agent', 'hand']);
+const CAN_POST = new Set(['resume', 'vacancy', 'both', 'none', 'unknown']);
 const FOUND_IN_RES = [
   /^bio$/,
   /^post #\d+$/,
@@ -216,6 +218,35 @@ export function validateRegistry(data) {
 
     if (service.price && (typeof service.price !== 'string' || !/\(\d{4}-\d{2}-\d{2}\)$/.test(service.price))) {
       fail('price date is missing: a non-empty price must end with (YYYY-MM-DD)');
+    }
+
+    // A bot check is optional; older entries have no botCheck at all. Unknown
+    // keys are tolerated so a future field cannot freeze the whole registry.
+    if (service.botCheck !== undefined) {
+      const check = service.botCheck;
+      if (!check || typeof check !== 'object' || Array.isArray(check)) {
+        fail('botCheck must be an object');
+      } else {
+        for (const key of ['at', 'replyAt']) {
+          if (check[key] !== undefined && (typeof check[key] !== 'string' || (check[key] !== '' && !DATE_RE.test(check[key])))) {
+            fail(`botCheck.${key} must be empty or YYYY-MM-DD`);
+          }
+        }
+        if (check.answered !== undefined && check.answered !== null && typeof check.answered !== 'boolean') {
+          fail('botCheck.answered must be a boolean or null');
+        }
+        if (check.method !== undefined && !BOT_METHODS.has(check.method)) {
+          fail('botCheck.method must be one of session, agent, hand');
+        }
+        if (check.canPost !== undefined && !CAN_POST.has(check.canPost)) {
+          fail('botCheck.canPost must be one of resume, vacancy, both, none, unknown');
+        }
+        for (const key of ['reply', 'reason']) {
+          if (check[key] !== undefined && (typeof check[key] !== 'string' || check[key].length > 200)) {
+            fail(`botCheck.${key} must be a string of at most 200 characters`);
+          }
+        }
+      }
     }
   }
 

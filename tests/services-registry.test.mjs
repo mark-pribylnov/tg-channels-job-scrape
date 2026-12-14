@@ -116,3 +116,32 @@ test('build --check fails when SERVICES.md is stale and passes when fresh', asyn
   assert.equal(await readFile(out, 'utf8'), renderServices(seed));
   execFileSync(process.execPath, [script, '--out', out, '--check'], { stdio: 'pipe' });
 });
+
+const withBotCheck = (botCheck) => {
+  const data = structuredClone(seed);
+  data.services[0].botCheck = botCheck;
+  return data;
+};
+
+test('botCheck with an answered session reply is valid', () => {
+  assert.deepEqual(validateRegistry(withBotCheck({
+    at: '2026-12-14', answered: true, method: 'session',
+    reply: 'Пришлите резюме', replyAt: '2026-12-14', canPost: 'resume',
+  })), []);
+});
+
+test('botCheck rejects an unknown check method', () => {
+  assert.match(validateRegistry(withBotCheck({ at: '2026-12-14', method: 'bot' })).join('\n'), /botCheck\.method/);
+});
+
+test('botCheck rejects an unknown posting capability', () => {
+  assert.match(validateRegistry(withBotCheck({ at: '2026-12-14', canPost: 'maybe' })).join('\n'), /botCheck\.canPost/);
+});
+
+test('botCheck rejects a reply longer than 200 characters', () => {
+  assert.match(validateRegistry(withBotCheck({ at: '2026-12-14', reply: 'x'.repeat(201) })).join('\n'), /botCheck\.reply/);
+});
+
+test('botCheck requires a boolean or null answered', () => {
+  assert.match(validateRegistry(withBotCheck({ at: '2026-12-14', answered: 'yes' })).join('\n'), /botCheck\.answered/);
+});
