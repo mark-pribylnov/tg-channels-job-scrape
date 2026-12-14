@@ -3,7 +3,7 @@
 import { readFile, writeFile, readdir, mkdir } from 'node:fs/promises';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractCandidates, parseResultDump, serviceKey, slugifyServiceId, botHandle, normalizeServiceUrl } from './services-signals.mjs';
+import { extractCandidates, parseResultDump, serviceKey, slugifyServiceId, botHandle, normalizeServiceUrl, isProposableEntry } from './services-signals.mjs';
 import { classifyPost } from './job-filter.mjs';
 import { CATEGORIES, REGISTRY_PATH, loadRegistry, validateRegistry } from './services-registry.mjs';
 
@@ -138,7 +138,7 @@ export function mergeCandidates(registry, candidates) {
       category: candidate.category ?? 'other',
       what: '',
       price: '',
-      language: 'ru',
+      language: candidate.language ?? 'ru',
       sources: [...(candidate.sources ?? [])],
       checked: '',
       autoChecked: '',
@@ -268,7 +268,7 @@ export async function main(argv = process.argv.slice(2)) {
   console.log(`каналов: ${channelCount}, кандидатов: ${filtered.length}, новых: ${merged.added}, дополнено: ${merged.updated}`);
 
   if (args.sample > 0) {
-    const rows = result.services.filter((s) => s.status === 'candidate').slice(0, args.sample);
+    const rows = result.services.filter((s) => s.status === 'candidate' && isProposableEntry(s)).slice(0, args.sample);
     const table = [
       '| id | сервис | тип | категория | источник | фрагмент |',
       '|---|---|---|---|---|---|',

@@ -165,10 +165,10 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
   const own = String(channel ?? '').toLowerCase();
   const byKey = new Map();
 
-  function upsert({ key, kind, url, name, category, source }) {
+  function upsert({ key, kind, url, name, category, language, source }) {
     let entry = byKey.get(key);
     if (!entry) {
-      entry = { key, kind, url, name, category, sources: [] };
+      entry = { key, kind, url, name, category, language, sources: [] };
       byKey.set(key, entry);
     }
     if (!entry.sources.some((s) => s.foundIn === source.foundIn && s.channel === source.channel)) {
@@ -191,12 +191,16 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
     const parsed = new URL(normalized);
     if (parsed.hostname === 't.me' && parsed.pathname.slice(1).toLowerCase() === own) return;
     const snippet = snippetAround(text, clean);
+    const candidateText = `${parsed.hostname} ${snippet}`;
+    const language = detectServiceLanguage(candidateText);
+    if (!isProposableService({ text: candidateText, language })) return;
     upsert({
       key: serviceKey({ kind: 'website', url: normalized }),
       kind: 'website',
       url: normalized,
       name: parsed.hostname,
       category: guessCategory(snippet),
+      language,
       source: { channel: channel ?? null, foundIn, snippet },
     });
   }
@@ -204,13 +208,18 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
   function addBot(handle, foundIn, text) {
     const canonical = botHandle(handle);
     if (!canonical || canonical.toLowerCase() === own) return;
+    const snippet = snippetAround(text, `@${canonical}`);
+    const candidateText = `${canonical} ${snippet}`;
+    const language = detectServiceLanguage(candidateText);
+    if (!isProposableService({ text: candidateText, language })) return;
     upsert({
       key: `bot:${canonical.toLowerCase()}`,
       kind: 'bot',
       url: `https://t.me/${canonical}`,
       name: `@${canonical}`,
-      category: guessCategory(snippetAround(text, `@${canonical}`), 'bot'),
-      source: { channel: channel ?? null, foundIn, snippet: snippetAround(text, `@${canonical}`) },
+      category: guessCategory(snippet, 'bot'),
+      language,
+      source: { channel: channel ?? null, foundIn, snippet },
     });
   }
 

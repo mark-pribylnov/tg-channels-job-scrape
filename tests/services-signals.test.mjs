@@ -164,3 +164,29 @@ test('isProposableEntry checks an existing registry row by name, snippets and la
   }), true);
   assert.equal(isProposableEntry({ ...course, language: 'uk' }), false);
 });
+
+test('extractCandidates drops ukrainian and education candidates but keeps interview prep', () => {
+  const candidates = extractCandidates({
+    channel: 'x',
+    description: [
+      'Курсы для QA: https://courses.test',
+      'Английский: @learnenglish_bot',
+      'Пошук вакансій: https://robota.ua',
+      'Подготовка к собеседованиям: https://interview-prep.example',
+    ].join('\n'),
+    posts: [],
+  });
+  assert.deepEqual(candidates.map((c) => c.url), ['https://interview-prep.example']);
+  assert.equal(candidates[0].language, 'ru');
+});
+
+test('extractCandidates stores en for an english on-topic service', () => {
+  const candidates = extractCandidates({
+    channel: 'cryptojobslist',
+    description: 'Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume',
+    posts: [],
+  });
+  assert.equal(candidates.length, 1);
+  assert.equal(candidates[0].url, 'https://t.me/CryptoJobsListBot');
+  assert.equal(candidates[0].language, 'en');
+});
