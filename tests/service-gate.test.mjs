@@ -28,6 +28,21 @@ test('the end banner repeats the count and the report path', () => {
   assert.match(banner, /SERVICES-TO-CHECK\.md/);
 });
 
+const agentHuman = [{
+  ...human[0], id: 'agent-bot', url: 'https://t.me/agent_bot', kind: 'bot', what: '',
+  botCheck: { at: '2026-12-14', answered: false, method: 'agent', reply: '', canPost: 'unknown' },
+}];
+
+test('the card and banner show the explicit agent action only for agent rows', () => {
+  const card = buildGateCard(agentHuman, { reportPath: 'SERVICES-TO-CHECK.md' });
+  assert.match(card, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.match(card, /mark-service\.mjs agent-bot --ok --method agent/);
+  const banner = buildEndBanner(agentHuman, { reportPath: 'SERVICES-TO-CHECK.md' });
+  assert.match(banner, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.doesNotMatch(buildGateCard(human, { reportPath: 'SERVICES-TO-CHECK.md' }), /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.doesNotMatch(buildEndBanner(human, { reportPath: 'SERVICES-TO-CHECK.md' }), /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+});
+
 test('answer 1 exits to review, answer 2 continues', async () => {
   const out = [];
   const stdout = new Writable({ write: (c, _e, cb) => { out.push(String(c)); cb(); } });

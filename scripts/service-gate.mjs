@@ -5,7 +5,7 @@ import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, CATEGORIES, loadRegistry, validateRegistry } from './services-registry.mjs';
-import { checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
+import { agentActionFor, checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
 
 const BOX = '='.repeat(60);
 
@@ -18,13 +18,16 @@ function plural(n, one, few, many) {
 }
 
 function entryLine(item, index) {
-  return [
+  const lines = [
     `  ${index + 1}. ${item.id}  ${item.url}`,
     `     почему: ${item.reason}`,
     '     что сделать: открой ссылку и убедись, что сервис делает то, что написано.',
     `     Если да:  node scripts/mark-service.mjs ${item.id} --ok`,
     `     Если нет: node scripts/mark-service.mjs ${item.id} --dead --reason "..."`,
-  ].join('\n');
+  ];
+  const action = agentActionFor(item);
+  if (action) lines.push(`     ${action}`);
+  return lines.join('\n');
 }
 
 function buildServiceGateCard(needsHuman, { reportPath = 'SERVICES-TO-CHECK.md' } = {}) {
@@ -95,8 +98,12 @@ function buildServiceEndBanner(needsHuman, { reportPath = 'SERVICES-TO-CHECK.md'
     `  ${ids}${more}`,
     `  Список: ${reportPath}`,
     '  Открыть этот файл в редакторе или браузере.',
-    BOX,
   ];
+  for (const item of needsHuman) {
+    const action = agentActionFor(item);
+    if (action) lines.push(`  ${action}`);
+  }
+  lines.push(BOX);
   return `${lines.join('\n')}\n`;
 }
 

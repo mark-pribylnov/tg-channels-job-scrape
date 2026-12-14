@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkServices, markService } from '../scripts/check-services.mjs';
+import { checkServices, markService, agentActionFor, renderCheckReport, main } from '../scripts/check-services.mjs';
 
 const day = (n) => new Date(`2026-12-${String(n).padStart(2, '0')}T12:00:00Z`);
 
@@ -236,6 +236,75 @@ test('dead, rejected and website entries are never probed, even with force', asy
     botProbe: async (handle) => { probed.push(handle); return { answered: true, method: 'session' }; },
   });
   assert.deepEqual(probed, ['jobs_bot']);
+});
+
+test('markService records --method agent and keeps the bot check date', () => {
+  const data = registry(botEntry({
+    status: 'candidate', checked: '',
+    botCheck: { at: '2026-12-13', answered: false, method: 'session', reason: 'не ответил' },
+  }));
+  const ok = markService(data, 'jobs-bot', { verdict: 'ok', method: 'agent', today: day(20) });
+  assert.equal(ok.entry.botCheck.method, 'agent');
+  assert.equal(ok.entry.botCheck.at, '2026-12-13');
+  assert.throws(() => markService(registry(botEntry()), 'jobs-bot', { verdict: 'ok', method: 'bot' }), /session, agent/);
+});
+
+test('agentActionFor returns an explicit action line with a copy-paste prompt', () => {
+  const item = {
+    id: 'jobs-bot', url: 'https://t.me/jobs_bot', kind: 'bot', reason: 'пустое описание',
+    what: '', botCheck: { at: '2026-12-14', answered: false, method: 'agent', reply: '' },
+  };
+  const action = agentActionFor(item);
+  assert.match(action, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.match(action, /jobs-bot/);
+  assert.match(action, /https:\/\/t\.me\/jobs_bot/);
+  assert.match(action, /mark-service\.mjs jobs-bot --ok --method agent/);
+  assert.match(action, /агентом/i);
+  assert.equal(agentActionFor({ ...item, botCheck: null }), null);
+  assert.equal(agentActionFor({ ...item, botCheck: { at: '2026-12-14', method: 'session' } }), null);
+});
+
+test('the report shows the bot reply, its method and the agent prompt for agent rows', () => {
+  const report = renderCheckReport([
+    {
+      id: 'jobs-bot', url: 'https://t.me/jobs_bot', kind: 'bot', status: 'verified',
+      checked: '2026-12-13', autoChecked: '2026-12-14', reason: 'бот не ответил',
+      what: 'Бот вакансий',
+      botCheck: { at: '2026-12-14', answered: true, method: 'session', reply: 'Пришлите резюме', replyAt: '2026-12-14', canPost: 'resume' },
+    },
+    {
+      id: 'agent-bot', url: 'https://t.me/agent_bot', kind: 'bot', status: 'candidate',
+      checked: '', autoChecked: '2026-12-14', reason: 'пустое описание — нужна оценка агентом',
+      what: '', botCheck: { at: '2026-12-14', answered: false, method: 'agent', reply: '', canPost: 'unknown' },
+    },
+  ]);
+  assert.match(report, /Пришлите резюме/);
+  assert.match(report, /session/);
+  assert.match(report, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.match(report, /mark-service\.mjs agent-bot --ok --method agent/);
+});
+
+test('main prints the agent action line for an agent-required row', async () => {
+  const { mkdtemp, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'main-bot-'));
+  const registryPath = join(dir, 'services.json');
+  await writeFile(registryPath, JSON.stringify(registry(botEntry({ status: 'candidate', checked: '', what: '' }))));
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+  try {
+    await main(
+      ['--registry', registryPath, '--cache', join(dir, 'cache.json'), '--report', join(dir, 'report.md')],
+      { botProbe: silent, now: day(13) },
+    );
+  } finally {
+    console.log = original;
+  }
+  const output = logs.join('\n');
+  assert.match(output, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.match(output, /mark-service\.mjs jobs-bot --ok --method agent/);
 });
 
 test('saveCheckState rebuilds SERVICES.md when it is given a path', async () => {

@@ -224,10 +224,20 @@ export async function checkServices({
   return { registry: next, cache: nextCache, needsHuman, checked: outcomes.size, failed };
 }
 
-export function markService(registry, id, { verdict, reason = '', today = new Date() } = {}) {
+const BOT_METHOD_VALUES = new Set(['session', 'agent', 'hand']);
+
+function recordMethod(entry, method, date) {
+  if (!entry.botCheck && entry.kind !== 'bot' && method === 'hand') return;
+  entry.botCheck = { at: date, answered: null, ...(entry.botCheck ?? {}), method };
+}
+
+export function markService(registry, id, { verdict, reason = '', today = new Date(), method = 'hand' } = {}) {
   const next = structuredClone(registry);
   const entry = next.services.find((service) => service.id === id);
   if (!entry) throw new Error(`нет сервиса с id ${id}`);
+  if (!BOT_METHOD_VALUES.has(method)) {
+    throw new Error(`метод проверки должен быть session, agent или hand, получено: ${method}`);
+  }
   const date = isoDate(today);
 
   if (verdict === 'ok') {
@@ -241,15 +251,32 @@ export function markService(registry, id, { verdict, reason = '', today = new Da
     entry.checked = date;
     entry.autoChecked = date;
     entry.statusReason = null;
+    recordMethod(entry, method, date);
     return { registry: next, entry };
   }
   if (verdict === 'dead' || verdict === 'stale') {
     if (!String(reason).trim()) throw new Error(`для вывода ${verdict} нужен --reason`);
     entry.status = verdict;
     entry.statusReason = String(reason).trim();
+    recordMethod(entry, method, date);
     return { registry: next, entry };
   }
   throw new Error(`вердикт должен быть ok, dead или stale, получено: ${verdict}`);
+}
+
+// The developer must not have to guess that an agent is needed. This one text
+// is printed by the report, the CLI and the pre-run gate for agent rows.
+export function agentActionFor(item) {
+  if (!item || item.botCheck?.method !== 'agent') return null;
+  const reply = item.botCheck.reply
+    ? `Первый ответ бота: «${item.botCheck.reply}». `
+    : 'Бот не ответил на /start. ';
+  return `ДЕЙСТВИЕ ТРЕБУЕТСЯ: оценить бота ${item.id} с агентом. `
+    + `Открой проект с агентом и дай ему промпт: «${reply}Прочитай карточку ${item.url} и реши, `
+    + `стоит ли держать сервис ${item.id} в каталоге и какова его тематика. Если да — добавь описание `
+    + `в what для ${item.id} в data/services.json и выполни: `
+    + `node scripts/mark-service.mjs ${item.id} --ok --method agent. `
+    + `Если нет — node scripts/mark-service.mjs ${item.id} --dead --reason "…"».`;
 }
 
 export function renderCheckReport(needsHuman) {
@@ -268,10 +295,19 @@ export function renderCheckReport(needsHuman) {
     lines.push(`- Тип: ${item.kind === 'bot' ? 'бот' : 'сайт'}`);
     lines.push(`- Почему: ${item.reason}`);
     if (item.what) lines.push(`- Что делает: ${item.what}`);
+    if (item.botCheck) {
+      if (item.botCheck.reply) {
+        lines.push(`- Ответ бота${item.botCheck.replyAt ? ` (${item.botCheck.replyAt})` : ''}: ${item.botCheck.reply}`);
+      }
+      if (item.botCheck.method) lines.push(`- Способ проверки: ${item.botCheck.method}`);
+      if (item.botCheck.canPost && item.botCheck.canPost !== 'unknown') lines.push(`- Размещение: ${item.botCheck.canPost}`);
+    }
     lines.push(`- Проверено человеком: ${item.checked || 'ещё нет'}; автопроверка: ${item.autoChecked || 'ещё не было'}`);
     lines.push('');
     lines.push(`Если всё в порядке: \`node scripts/mark-service.mjs ${item.id} --ok\``);
     lines.push(`Если закрылся: \`node scripts/mark-service.mjs ${item.id} --dead --reason "…"\``);
+    const action = agentActionFor(item);
+    if (action) lines.push('', action);
     lines.push('');
   }
   return `${lines.join('\n').trimEnd()}\n`;
@@ -332,12 +368,15 @@ async function readJson(file) {
   }
 }
 
-export async function main(argv = process.argv.slice(2)) {
+export async function main(argv = process.argv.slice(2), deps = {}) {
   const args = parseArgs(argv);
   const registryPath = resolve(args.registry);
   const registry = await loadRegistry(registryPath);
   const cache = await readJson(resolve(args.cache));
-  const result = await checkServices({ registry, cache, limit: args.limit, force: args.force });
+  const result = await checkServices({
+    registry, cache, limit: args.limit, force: args.force,
+    botProbe: deps.botProbe ?? null, now: deps.now,
+  });
 
   const errors = validateRegistry(result.registry);
   if (errors.length) {
@@ -357,7 +396,11 @@ export async function main(argv = process.argv.slice(2)) {
   });
 
   console.log(`проверено: ${result.checked}, с ошибкой: ${result.failed}, ждут человека: ${result.needsHuman.length}`);
-  for (const item of result.needsHuman) console.log(`  ${item.id}: ${item.reason}`);
+  for (const item of result.needsHuman) {
+    console.log(`  ${item.id}: ${item.reason}`);
+    const action = agentActionFor(item);
+    if (action) console.log(action);
+  }
   if (result.needsHuman.length) console.log(`Список: ${args.report}`);
   return result;
 }
