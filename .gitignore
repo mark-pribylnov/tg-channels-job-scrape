@@ -2,6 +2,7 @@ results/
 node_modules/
 .cache/
 SERVICES-TO-CHECK.md
+CHANNELS-TO-CHECK.md
 .opencode/opencode.json
 evidence/channels-drop-candidates.md
 evidence/channels-drop-candidates.json
