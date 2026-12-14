@@ -72,6 +72,14 @@
 Белтелекома), и ссылка на источник; у принятых — ссылки на каналы и пост, где сервис найден.
 JSON повторяет формат второй выборки.
 
+### `services-sample-4.md`, `services-sample-4.json`
+
+Четвёртая выборка (2026-12-15): все оставшиеся 119 сайтов. Полезным признан 1 —
+`rabota-v-ii.ru` (сайт ИИ-вакансий и резюме, размещение резюме 500 ₽); 118 отклонены, в том
+числе простые доски и агрегаторы вакансий по правилу «это и так гуглится» и сайт-дубль
+уже принятого `@RunelloBot`. После этой выборки очередь проходных кандидатов пуста; 62 записи
+`candidate` остаются скрытыми фильтрами языка/образования.
+
 ### `services-mining.md`
 
 Как измерена точность поиска сервисов BL-7: правила (`scripts/services-signals.mjs`), размер
@@ -239,7 +247,7 @@ node scripts/generate-drop-list.mjs
 |---|---|
 | Почему у канала именно эта роль? | `channels-by-role.json` |
 | Почему пост считается вакансией или нет? | `job-posts-labeled.json`, `job-filter-evaluation.md` |
-| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-sample-3.json`, `services-sample-3.md`, `services-mining.md` |
+| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-sample-3.json`, `services-sample-3.md`, `services-sample-4.json`, `services-sample-4.md`, `services-mining.md` |
 | Что ещё нужно доработать в оставленных каналах? | `BACKLOG.md` (BL-6, BL-7) |
 | Не ошиблись ли мы в методе и где слабые места? | `channels-audit.md` |
 | Канал реально существует? | `channels_check.json` |

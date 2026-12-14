@@ -334,8 +334,12 @@ successful automatic check; a human does not edit it.
 5. The human answers "useful / not useful" for each row. Useful means a place where a job
    seeker can leave a resume or search for a job; vacancy-only services for employers,
    mentoring programmes, paid consultations, ads, support bots and funnels are rejected.
-   Approved entries become `verified` with `checked`, one line of `what` and `autoChecked`;
-   rejected ones become `rejected` with a reason and are added to `evidence/removed-services.json`.
+   Plain vacancy-listing sites are not added: such lists can be found through Google. If the
+   service is already in the directory (for example, its Telegram bot), a second duplicate
+   website is not added. Approved entries become `verified` with `checked`, one line of `what`
+   and `autoChecked`; a resume posting price goes to `price` with a date and into `what`.
+   Rejected ones become `rejected` with a reason and are added to
+   `evidence/removed-services.json`.
 6. After that, automation: only the 180-day check, suspicious pages and a silent linked
    channel bring a human back, and they do it through the card.
 
