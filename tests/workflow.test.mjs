@@ -102,10 +102,29 @@ test('the project skill records the workflow conventions', async () => {
   assert.match(text, /pr-lint/);
 });
 
-test('AGENTS.md separates the plan-approval handoff from the post-merge completion report', async () => {
+test('AGENTS.md defines the three agent status lines and the DONE conditions', async () => {
   const text = await read('AGENTS.md');
-  assert.match(text, /^### Handoff after plan approval$/m);
-  assert.match(text, /^### Completion report after squash merge$/m);
-  assert.match(text, /only when a plan is approved and implementation has not started/m);
-  assert.doesNotMatch(text, /the same message lists the cleanup/);
+  assert.match(text, /^## Agent status messages$/m);
+  assert.match(text, /`WAIT — <what is still running and what happens next>`/);
+  assert.match(text, /`YOUR TURN — <the question or decision, with options and consequences if any>`/);
+  assert.match(text, /`DONE — <the result>\. You can close this session\.`/);
+  assert.match(text, /Name what is still running/);
+  assert.match(text, /another message will follow/);
+  assert.match(text, /squash-merged/);
+  assert.match(text, /linked issue is closed/);
+  assert.match(text, /worktree is removed/);
+  assert.match(text, /branch is deleted/);
+  assert.match(text, /`git status` is clean on `main`/);
+  assert.match(text, /no background work is still\s+running/);
+  assert.match(text, /no question is open/);
+  assert.match(text, /if cleanup or a review is still running, send `WAIT`/);
+});
+
+test('AGENTS.md no longer carries the handoff section and points at the handoff skill', async () => {
+  const text = await read('AGENTS.md');
+  assert.doesNotMatch(text, /^## Handoffs between sessions$/m);
+  assert.doesNotMatch(text, /^### Handoff after plan approval$/m);
+  assert.doesNotMatch(text, /^### Completion report after squash merge$/m);
+  assert.match(text, /\.opencode\/skills\/handoff\/SKILL\.md/);
+  assert.match(text, /not run automatically after plan approval/);
 });
