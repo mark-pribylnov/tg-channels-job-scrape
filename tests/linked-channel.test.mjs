@@ -69,6 +69,43 @@ test('extractLinkedChannel skips bot handles, the own handle, and duplicates', (
   }), '');
 });
 
+test('extractLinkedChannel rejects telegram invite links and reserved paths', () => {
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 'Чат: https://t.me/joinchat/AbCdEf123', sources: [],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 'https://t.me/joinchat/123456?x=1', sources: [],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 'https://telegram.me/joinchat/AbCdEf', sources: [],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 't.me/joinchat/AbCd и канал @real_channel', sources: [],
+  }), 'real_channel');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 't.me/proxy?server=x', sources: [],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 't.me/chan_one/extra_path', sources: [],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 't.me/chan_one/', sources: [],
+  }), '');
+  // Valid link forms still work.
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 't.me/chan_one', sources: [],
+  }), 'chan_one');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 'https://t.me/chan_one/123', sources: [],
+  }), 'chan_one');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 't.me/chan_one?x=1', sources: [],
+  }), 'chan_one');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 'https://t.me/s/chan_one', sources: [],
+  }), 'chan_one');
+});
+
 test('one-hop limit: a handle inside the linked channel preview is never followed', async () => {
   const seen = [];
   const fetchText = async (handle) => {

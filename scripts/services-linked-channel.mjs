@@ -31,13 +31,23 @@ function un(value) {
     .trim();
 }
 
-const HANDLE_RE = /(?<![A-Za-z0-9_])@([A-Za-z][A-Za-z0-9_]{3,31})|(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})/gi;
+// A t.me/<path> is a channel handle only when the path is a bare handle, a
+// /<digits> post link, or /s/<handle>; t.me/<handle>/<non-digit> and Telegram
+// service paths (joinchat invites, proxy, share, ...) are not channels.
+const RESERVED_TG_PATHS = new Set([
+  'joinchat', 'addstickers', 'addemoji', 'addtheme', 'share', 'proxy', 'socks',
+  'setlanguage', 'confirmphone', 'login', 'auth', 'invoice', 'giftcode', 'contact',
+  'telegram', 'iv',
+]);
+const HANDLE_RE = /(?<![A-Za-z0-9_])@([A-Za-z][A-Za-z0-9_]{3,31})|(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})(?![A-Za-z0-9_])(?!\/(?!\d))/gi;
 
 function handlesIn(text) {
   const found = [];
   for (const match of String(text ?? '').matchAll(HANDLE_RE)) {
     const handle = (match[1] || match[2] || '').toLowerCase();
-    if (handle) found.push(handle);
+    if (!handle) continue;
+    if (!match[1] && RESERVED_TG_PATHS.has(handle)) continue;
+    found.push(handle);
   }
   return found;
 }
