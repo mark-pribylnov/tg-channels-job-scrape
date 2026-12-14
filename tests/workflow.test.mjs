@@ -128,3 +128,20 @@ test('AGENTS.md no longer carries the handoff section and points at the handoff 
   assert.match(text, /\.opencode\/skills\/handoff\/SKILL\.md/);
   assert.match(text, /not run automatically after plan approval/);
 });
+
+test('the handoff skill reads real git state and posts the eight blocks', async () => {
+  const text = await read('.opencode/skills/handoff/SKILL.md');
+  assert.match(text, /^name: handoff$/m);
+  assert.match(text, /when the user asks for a handoff/i);
+  assert.match(text, /not run automatically after\s+plan approval/i);
+  assert.match(text, /git worktree list/);
+  assert.match(text, /git -C <worktree> status --short/);
+  assert.match(text, /git -C <worktree> log --oneline -3/);
+  for (const block of ['Worktree', 'Branch', 'Issue / PR', 'Already done', 'Start', 'Commands', 'Human approval', 'Finish']) {
+    assert.match(text, new RegExp(`\\*\\*${block}:\\*\\*`), `missing ${block} block`);
+  }
+  assert.match(text, /npx -y node@22 scripts\/run-tests\.mjs/);
+  assert.match(text, /npm run verify/);
+  assert.match(text, /npm run verify:services/);
+  assert.match(text, /branch is already merged/);
+});
