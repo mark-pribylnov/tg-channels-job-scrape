@@ -89,6 +89,15 @@ evidence, denylist).
   closes it on merge into `main`. Multiple: `Closes #7, closes #12`. Related but not
   closed: `Refs #N`.
 
+## Session status and handoffs
+
+Every assistant message that ends a turn starts with `WAIT — ...` (work continues),
+`YOUR TURN — ...` (the user must answer or decide), or `DONE — ... You can close this
+session.` (`DONE` only after the merge, cleanup, clean `git status` on `main`, and no
+background work or open question). When the user asks for a handoff, use the `handoff`
+skill (`.opencode/skills/handoff/SKILL.md`); it is not run automatically after plan
+approval.
+
 ## Rules
 
 - Do not commit to `main`. Do not bypass the ruleset. Destructive `channels.json`

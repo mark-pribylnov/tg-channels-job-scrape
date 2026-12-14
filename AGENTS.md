@@ -187,6 +187,8 @@ worktree, branch, exact commands, expected output and open decisions.
 - Legacy BL id → issue map: `docs/issues.md`
 - Project skill with this repository's conventions:
   `.opencode/skills/github-production-workflow/SKILL.md`
+- Handoff for a new session: `.opencode/skills/handoff/SKILL.md` (run only when the
+  user asks for a handoff).
 - Channel keep/drop review: `docs/manuals/channel-review.md`
 - Local MTProto setup and its pitfalls (keys, session, masked login prompt):
   `docs/manuals/local-setup.md`
@@ -198,59 +200,29 @@ worktree, branch, exact commands, expected output and open decisions.
   `docs/superpowers/specs/2026-12-14-github-workflow-design.md`,
   `docs/superpowers/plans/2026-12-14-github-workflow.md`
 
-## Handoffs between sessions
+## Agent status messages
 
-There are two different messages, posted at two different moments. Do not mix them: a
-handoff asks another session to start work, a completion report says the work is already
-merged and nothing is left to pick up.
+Every assistant message that ends a turn starts with one status line. The user must always
+know whether to wait, answer something, or close the session:
 
-### Handoff after plan approval
+- `WAIT — <what is still running and what happens next>` — work continues in the
+  background (review, CI, cleanup, another task). The user does not need to do anything;
+  another message will follow. Name what is still running. Never send an unlabelled
+  "still running" or "almost done" message.
+- `YOUR TURN — <the question or decision, with options and consequences if any>` — the
+  agent cannot continue without the user's answer or decision. State the question or
+  decision concretely and list what each option means. Do not start work that depends on
+  the answer.
+- `DONE — <the result>. You can close this session.` — the feature is finished. Use only
+  when the PR is squash-merged, the linked issue is closed, the worktree is removed, the
+  branch is deleted, `git status` is clean on `main`, no background work is still
+  running, and no question is open. Include the short completion facts: the squash commit
+  hash and title; the issue and PR numbers with the `Closes #` link; the checks that
+  passed (`test`, `verify`, `verify:services`, `pr-lint`); the worktree removed and the
+  branch deleted; `git status` clean on `main`.
 
-Use this only when a plan is approved and implementation has not started yet. Post it in
-the chat — not only inside the plan — before the session ends, so another session can pick
-the work up from real state. Worktrees are the hardest thing to keep track of: several exist
-at once, the harness may show a different one, and an agent that guesses the path works in
-the wrong checkout or in `main`. The handoff is how the next session avoids that.
+After a merge, if cleanup or a review is still running, send `WAIT`; send `DONE` only
+when everything is actually finished.
 
-A plan written for another session must be self-contained: the worktree path and branch,
-the issue number and PR, the exact commands, the expected counts or output, the open
-decisions and who must approve them, and the files the next agent will touch. Never assume
-the next session has this conversation, the other agent's context, or an uncommitted
-working tree.
-
-Start from real output, never from memory:
-
-```powershell
-git worktree list
-git -C <worktree> status --short
-git -C <worktree> log --oneline -3
-```
-
-Then post these blocks, in this order:
-
-- **Worktree:** the absolute path, copied from `git worktree list`. Say explicitly whether
-  it exists and is clean, or must be created.
-- **Branch:** the branch checked out in that worktree and the commit it is based on.
-- **Issue / PR:** the GitHub issue number the branch belongs to and the PR number if one is
-  open.
-- **Already done:** commits already in the worktree, so the next session does not redo them.
-- **Start:** the first task number, and `git rebase origin/main` if `main` moved.
-- **Commands:** the test, verify and data-refresh commands with their expected output.
-- **Human approval:** every open decision, who must answer it, and which task it blocks.
-- **Finish:** what "done" looks like — the acceptance line that closes the item.
-
-If the worktree is gone or the branch is already merged, say so instead of handing over a
-path that does not exist. Do not post a handoff for work that is already merged — use the
-completion report below.
-
-### Completion report after squash merge
-
-Use this after the PR is squash-merged, when the work is finished. There is nothing left
-for another session to start, so do not include the Worktree, Start or Finish blocks, and
-do not phrase anything as a task for someone else. Keep it short and state only facts:
-
-- the squash commit on `main` — hash and title;
-- the issue and PR numbers, and the `Closes #` link that closed the issue;
-- the checks that passed — `test`, `verify`, `verify:services` and `pr-lint`;
-- the worktree removed and the branch deleted;
-- `git status` clean on `main`.
+When the user asks for a handoff for a new session, use the `handoff` skill
+(`.opencode/skills/handoff/SKILL.md`). It is not run automatically after plan approval.
