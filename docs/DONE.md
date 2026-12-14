@@ -9,6 +9,10 @@ criteria stay readable, so a later change can check what was actually promised.
 
 Moved from `BACKLOG.md`: 2026-12-13.
 
+**Frozen 2026-12-14.** New closed work is recorded in GitHub Issues and pull requests; this
+file is the pre-migration archive. The five pre-migration items BL-11…BL-15 are open and are
+mapped to their issue numbers in [docs/issues.md](issues.md).
+
 ---
 
 ## BL-1 — SORT THE CHANNELS: keep only channels that actually post jobs

@@ -1,0 +1,17 @@
+# Legacy BL ids → GitHub Issues
+
+The five open items from the old `BACKLOG.md` were migrated to GitHub Issues on 2026-12-14.
+The BL id stays in the issue title and in `docs/DONE.md` as a historical alias; the GitHub
+issue number is the only id used in branches, commits and pull requests. New issues have no
+BL id and no row here.
+
+| BL id | Issue | PR |
+|---|---|---|
+| BL-11 | [#2](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/2) | — |
+| BL-12 | [#3](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/3) | — |
+| BL-13 | [#4](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/4) | — |
+| BL-14 | [#5](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/5) | — |
+| BL-15 | [#6](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/6) | — |
+
+The PR column is filled by a commit pushed to the same PR that closes the item, once the PR
+number exists. `—` means no PR yet.

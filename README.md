@@ -802,9 +802,16 @@ node start.mjs --list channels.json --jobs-only
 | `scripts/telegram-map.mjs`               | сообщение MTProto → пост того же формата, что у превью                                      |
 | `scripts/post-links.mjs`                 | выбор ссылок-вакансий, разбор страницы, кеш и скачивание                                    |
 | `docs/manuals/post-links.md`             | правила выбора ссылок, кеш и причины отказа                                                 |
+| `docs/manuals/git-workflow.md`           | как устроена работа: задачи в Issues, ветка → PR → squash, CI и защита `main`              |
+| `docs/issues.md`                         | соответствие старых BL-id и номеров GitHub issue (BL-11…BL-15)                              |
 | `.cache/post-links/`                     | кеш скачанных страниц вакансий (вне git)                                                    |
 | `docs/superpowers/plans/_template.md`    | шаблон плана для новой сессии                                                               |
 | `results/<дата>_<время>/*.md`            | результат списка: один Markdown на канал                                                    |
+
+Работа над изменениями идёт через GitHub Issues и pull requests: задача → ветка с номером
+issue → PR с `Closes #N` → squash merge в защищённый `main`. Правила, команды и настройка
+доступа — `docs/manuals/git-workflow.md`; старые номера BL-11…BL-15 сопоставлены с issue в
+`docs/issues.md`.
 
 `POST-CV-HERE.md` — отдельный список: где опубликовать резюме, с ценой, модерацией и датой
 проверки. В `channels.json` эти места не добавляются: там источники вакансий, а не площадки
