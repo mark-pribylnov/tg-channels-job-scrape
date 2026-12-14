@@ -1,5 +1,6 @@
 // One-line human verdict on a service: node scripts/mark-service.mjs <id> --ok
-// | --dead --reason "…" | --stale --reason "…" | --role <slug>. No JSON editing required.
+// | --dead --reason "…" | --stale --reason "…" | --role <slug>.
+// Optional: [--method agent|hand]. No JSON editing required.
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,7 +8,7 @@ import { REGISTRY_PATH, loadRegistry } from './services-registry.mjs';
 import { markService } from './check-services.mjs';
 
 function parseArgs(argv) {
-  const out = { id: '', verdict: '', reason: '', role: '', registry: REGISTRY_PATH };
+  const out = { id: '', verdict: '', reason: '', role: '', method: 'hand', registry: REGISTRY_PATH };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -20,6 +21,7 @@ function parseArgs(argv) {
     else if (arg === '--stale') out.verdict = 'stale';
     else if (arg === '--reason') out.reason = value();
     else if (arg === '--role') out.role = value();
+    else if (arg === '--method') out.method = value();
     else if (arg === '--registry') out.registry = value();
     else if (arg.startsWith('-')) throw new Error(`Неизвестная опция: ${arg}`);
     else if (!out.id) out.id = arg;
@@ -34,7 +36,7 @@ export async function main(argv = process.argv.slice(2)) {
   const args = parseArgs(argv);
   const registry = await loadRegistry(resolve(args.registry));
   const { registry: next, entry } = markService(registry, args.id, {
-    verdict: args.verdict, reason: args.reason, role: args.role,
+    verdict: args.verdict, reason: args.reason, role: args.role, method: args.method,
   });
   await writeFile(resolve(args.registry), `${JSON.stringify(next, null, 2)}\n`, 'utf8');
 

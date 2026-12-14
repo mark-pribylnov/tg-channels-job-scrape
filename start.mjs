@@ -31,6 +31,7 @@ import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/te
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
 import { createInviteSource } from './scripts/telegram-source.mjs';
 import { buildEndBanner, runGate, servicesRegistryExists } from './scripts/service-gate.mjs';
+import { checkChannelHealth } from './scripts/check-channels-health.mjs';
 import { decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
 
 const DEFAULT_DELAY = 800;
@@ -143,10 +144,19 @@ other.
   --out DIR     папка для файлов (по умолчанию results). Для списка это родитель новой папки.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       начать заново, не продолжая с сохранённого места
-  --no-service-check  не проверять сервисы перед запуском и не печатать баннер
+  --no-service-check  не проверять сервисы и каналы перед запуском и не печатать баннер
   --links       скачать текст вакансий по внешним ссылкам из постов
   --links-fresh перекачать ссылки заново, не брать из кеша (только с --links)
   --help        эта справка
+
+Автоматическая свежесть каналов (channels.json):
+  node scripts/check-channels-health.mjs [--limit N] [--force]
+  node scripts/mark-channel.mjs <ссылка> --keep
+  node scripts/mark-channel.mjs <ссылка> --drop --reason "почему"
+  Проверяет каналы старше 30 дней (до 15 за запуск), после двух ошибок
+  с разницей не меньше 24 часов пишет предложение в CHANNELS-TO-CHECK.md.
+  UNVERIFIED (например, общая страница Contact) ошибкой не считается.
+  Канал не удаляется автоматически: удаляет только человек командой --drop.
 
 --job-flags и --jobs-only не выбрасывают посты: полный текст остаётся в файле.
 --jobs-only ставит вакансии первыми, остальные посты — во вторую секцию.
@@ -1597,19 +1607,22 @@ async function main() {
   process.on('SIGINT', handleSignal);
   process.on('SIGTERM', handleSignal);
 
-  // The services gate: check what the scrape does not need, interrupt before
-  // the work starts if a human decision is overdue, repeat a short banner at
-  // the end. --no-service-check is for unattended runs.
-  let gate = { needsHuman: [], action: 'continue' };
+  // The services and channels gate: check what the scrape does not need,
+  // interrupt before the work starts if a human decision is overdue, repeat a
+  // short banner at the end. --no-service-check is for unattended runs.
+  let gate = { needsHuman: [], channelNeeds: [], action: 'continue' };
   if (!args.noServiceCheck && (await servicesRegistryExists())) {
-    gate = await runGate({});
+    gate = await runGate({ checkChannels: checkChannelHealth });
     if (gate.action === 'show') {
       console.log(`Список: SERVICES-TO-CHECK.md`);
+      console.log(`Список каналов: CHANNELS-TO-CHECK.md`);
       return;
     }
   }
   const endBanner = () => {
-    if (gate.needsHuman.length) console.log(`\n${buildEndBanner(gate.needsHuman)}`);
+    if (gate.needsHuman.length || gate.channelNeeds?.length) {
+      console.log(`\n${buildEndBanner(gate.needsHuman, { channelNeeds: gate.channelNeeds })}`);
+    }
   };
 
   if (args.listPath) {

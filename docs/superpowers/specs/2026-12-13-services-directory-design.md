@@ -76,7 +76,8 @@ Out of scope here:
 - automatic maintenance of `channels.json` — BL-11, same mechanism, separate destructive policy;
 - following outbound links to vacancy text (BL-6);
 - reading pinned messages from Telegram (BL-2);
-- messaging a bot to discover what it does;
+- bot messaging (superseded by BL-12 / issue #3 for eligible bots — see
+  `docs/superpowers/specs/2026-12-14-bot-start-check-design.md`);
 - crawling service websites beyond one page;
 - adding service channels back to `channels.json`.
 
@@ -210,8 +211,13 @@ entry, so human decisions and automatic dates survive every re-run.
 - **Website:** `GET` with redirects. Success = final page 2xx and a non-empty title and not
   a soft-404 (`404|not found|domain for sale|parked`). On success set `autoChecked` to today,
   clear failures, and backfill an empty `name`/`what` from the page.
-- **Bot:** `GET https://t.me/<handle>`. Success = a channel/bot card with a title and not the
-  generic `Telegram: Contact @…` page (the BL-8 lesson). Never message the bot.
+- **Bot:** `GET https://t.me/<handle>` proves the card exists: success = a channel/bot card
+  with a title and not the generic `Telegram: Contact @…` page (the BL-8 lesson). BL-12 /
+  issue #3 supersedes the old "never message the bot" rule: bots in the review queue or already
+  approved are also sent `/start` through the existing MTProto session, with FLOOD_WAIT retries,
+  and the reply/date/capability are stored in `botCheck`; a silent public bot becomes `stale` and
+  every unresolved row goes to `SERVICES-TO-CHECK.md`. See
+  `docs/superpowers/specs/2026-12-14-bot-start-check-design.md`.
 - **Hard failure:** 404/410/451 counts toward `dead`; DNS/TLS/timeout is recorded, goes to
   the human list, and never counts toward `dead`. Recorded in
   `.cache/services-health.json` with a date and reason. A second 404/410/451 at least 24 h
@@ -312,7 +318,9 @@ contract tests change in the same commit.
 
 - No README service table; README gets a files-table row, a pointer and the static check note.
 - No paid or affiliate placement; no ordering by anything except id.
-- No automatic approval of mined candidates, no bot messaging, no multi-page crawl.
+- No automatic approval of mined candidates, no multi-page crawl. Bot messaging was originally out
+  of scope too; BL-12 / issue #3 added `/start` for eligible bots (review queue or already
+  approved) — see `docs/superpowers/specs/2026-12-14-bot-start-check-design.md`.
 - No guessing of prices; `price` stays empty unless a human sees it.
 - No automatic deletion of services: `dead` stays in the registry and in the closed table.
 

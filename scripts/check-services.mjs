@@ -8,9 +8,14 @@ import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from '.
 import {
   LINKED_CACHE_PATH, CACHE_TTL_DAYS, extractLinkedChannel, fetchChannelPreview, defaultPreviewFetch, guessRole,
 } from './services-linked-channel.mjs';
+import { createSessionBotProbe } from './bot-probe.mjs';
 
 export const AUTO_TTL_DAYS = 30;
 export const HUMAN_TTL_DAYS = 180;
+export const BOT_TTL_DAYS = AUTO_TTL_DAYS;
+const BOT_ELIGIBLE = new Set(['candidate', 'verified', 'stale']);
+const RESUME_RE = /резюме|resume|\bcv\b/i;
+const VACANCY_RE = /ваканс|vacanc|\bjobs?\b|работа/i;
 const HARD_STATUSES = new Set([404, 410, 451]);
 const SOFT_404_RE = /(^|\s)(404|not found|domain for sale|for sale|parked)(\s|$)/i;
 const TELEGRAM_CONTACT_RE = /^Telegram:\s*Contact @/i;
@@ -63,12 +68,25 @@ function inspectHtml(kind, html) {
   return { ok: true, title, description: what };
 }
 
+const handleFromUrl = (url) => String(url ?? '').match(/^https:\/\/t\.me\/([A-Za-z0-9_]+)/)?.[1] ?? '';
+
+function postingAbility(text) {
+  const value = String(text ?? '');
+  const resume = RESUME_RE.test(value);
+  const vacancy = VACANCY_RE.test(value);
+  if (resume && vacancy) return 'both';
+  if (resume) return 'resume';
+  if (vacancy) return 'vacancy';
+  return 'none';
+}
+
 export async function checkServices({
   registry,
   cache = {},
   linkedCache = {},
   fetchText = defaultFetchText,
   previewFetch = defaultPreviewFetch,
+  botProbe = null,
   now = new Date(),
   limit = 15,
   force = false,
@@ -182,6 +200,38 @@ export async function checkServices({
     })),
   ]);
 
+  // Bots are messaged from the user's account, so they are probed one at a
+  // time, only when eligible and only when due. A missing probe (tests, a run
+  // with no session) keeps the old card-only behavior byte for byte.
+  const botOutcomes = new Map();
+  if (botProbe) {
+    let probedBots = 0;
+    const maxBots = Math.max(0, limit);
+    for (const service of next.services) {
+      if (probedBots >= maxBots) break;
+      if (service.kind !== 'bot' || !BOT_ELIGIBLE.has(service.status)) continue;
+      if (daysSince(service.botCheck?.at, now) < BOT_TTL_DAYS) continue;
+      // A bot whose card check already confirmed death is not messaged again.
+      const card = outcomes.get(service.id);
+      if (card?.hard && card.confirmed && ['verified', 'stale'].includes(service.status)) continue;
+      const handle = handleFromUrl(service.url);
+      // Telegram bot usernames always end in "bot"; anything else may be a
+      // person or a group, so /start must never be sent to it.
+      if (!/bot$/i.test(handle)) {
+        botOutcomes.set(service.id, {
+          answered: null, method: 'session', reason: 'ссылка не похожа на бота — /start не отправлялся',
+        });
+        continue;
+      }
+      probedBots++;
+      try {
+        botOutcomes.set(service.id, await botProbe(handle));
+      } catch (error) {
+        botOutcomes.set(service.id, { answered: null, method: 'session', reason: error.message });
+      }
+    }
+  }
+
   for (const service of next.services) {
     const outcome = outcomes.get(service.id);
     const linked = linkedOutcomes.get(service.id);
@@ -244,6 +294,53 @@ export async function checkServices({
       }
     }
 
+    const bot = botOutcomes.get(service.id);
+    let rowBotCheck = service.botCheck ?? null;
+    if (bot) {
+      if (bot.answered !== true && bot.answered !== false) {
+        // No answer about the bot itself (missing session, bad handle): keep
+        // the entry due so the next run retries, and never overwrite its old
+        // botCheck.
+        rowBotCheck = {
+          at: '',
+          answered: null,
+          method: bot.method ?? 'session',
+          reply: '',
+          replyAt: '',
+          canPost: 'unknown',
+          reason: String(bot.reason ?? '').slice(0, 200),
+        };
+        if (bot.reason) reasons.push(String(bot.reason));
+      } else {
+        const check = {
+          at: today,
+          answered: bot.answered,
+          method: bot.method ?? 'session',
+          reply: String(bot.reply ?? '').slice(0, 200),
+          replyAt: bot.replyAt ?? '',
+          canPost: bot.answered && bot.reply ? postingAbility(bot.reply) : 'unknown',
+          reason: '',
+        };
+        if (check.reply && !service.what) service.what = check.reply;
+        if (!bot.answered && bot.reason) {
+          check.reason = String(bot.reason).slice(0, 200);
+          const needsAgent = !String(service.what ?? '').trim() && !check.reply;
+          if (needsAgent) {
+            check.method = 'agent';
+            reasons.push(`${bot.reason}; пустое описание — нужна оценка агентом`);
+          } else {
+            reasons.push(bot.reason);
+            if (wasPublic && service.status !== 'dead') {
+              service.status = 'stale';
+              service.statusReason = `автопроверка: ${bot.reason}`;
+            }
+          }
+        }
+        service.botCheck = check;
+        rowBotCheck = check;
+      }
+    }
+
     if (reasons.length) {
       needsHuman.push({
         id: service.id,
@@ -254,6 +351,7 @@ export async function checkServices({
         autoChecked: service.autoChecked,
         reason: reasons.join('; '),
         what: service.what,
+        botCheck: rowBotCheck,
       });
     }
   }
@@ -261,10 +359,20 @@ export async function checkServices({
   return { registry: next, cache: nextCache, linkedCache: nextLinkedCache, needsHuman, checked: outcomes.size, linkedChecked, failed };
 }
 
-export function markService(registry, id, { verdict = '', reason = '', role = '', today = new Date() } = {}) {
+const BOT_METHOD_VALUES = new Set(['session', 'agent', 'hand']);
+
+function recordMethod(entry, method, date) {
+  if (!entry.botCheck && entry.kind !== 'bot' && method === 'hand') return;
+  entry.botCheck = { at: date, answered: null, ...(entry.botCheck ?? {}), method };
+}
+
+export function markService(registry, id, { verdict = '', reason = '', role = '', today = new Date(), method = 'hand' } = {}) {
   const next = structuredClone(registry);
   const entry = next.services.find((service) => service.id === id);
   if (!entry) throw new Error(`нет сервиса с id ${id}`);
+  if (!BOT_METHOD_VALUES.has(method)) {
+    throw new Error(`метод проверки должен быть session, agent или hand, получено: ${method}`);
+  }
   const date = isoDate(today);
   const roleSlug = typeof role === 'string' ? role.trim() : '';
 
@@ -292,16 +400,33 @@ export function markService(registry, id, { verdict = '', reason = '', role = ''
     entry.checked = date;
     entry.autoChecked = date;
     entry.statusReason = null;
+    recordMethod(entry, method, date);
     return { registry: next, entry };
   }
   if (verdict === 'dead' || verdict === 'stale') {
     if (!String(reason).trim()) throw new Error(`для вывода ${verdict} нужен --reason`);
     entry.status = verdict;
     entry.statusReason = String(reason).trim();
+    recordMethod(entry, method, date);
     return { registry: next, entry };
   }
   if (!verdict) return { registry: next, entry };
   throw new Error(`вердикт должен быть ok, dead или stale, получено: ${verdict}`);
+}
+
+// The developer must not have to guess that an agent is needed. This one text
+// is printed by the report, the CLI and the pre-run gate for agent rows.
+export function agentActionFor(item) {
+  if (!item || item.botCheck?.method !== 'agent') return null;
+  const reply = item.botCheck.reply
+    ? `Первый ответ бота: «${item.botCheck.reply}». `
+    : 'Бот не ответил на /start. ';
+  return `ДЕЙСТВИЕ ТРЕБУЕТСЯ: оценить бота ${item.id} с агентом. `
+    + `Открой проект с агентом и дай ему промпт: «${reply}Прочитай карточку ${item.url} и реши, `
+    + `стоит ли держать сервис ${item.id} в каталоге и какова его тематика. Если да — добавь описание `
+    + `в what для ${item.id} в data/services.json и выполни: `
+    + `node scripts/mark-service.mjs ${item.id} --ok --method agent. `
+    + `Если нет — node scripts/mark-service.mjs ${item.id} --dead --reason "…" --method agent».`;
 }
 
 export function renderCheckReport(needsHuman) {
@@ -320,10 +445,19 @@ export function renderCheckReport(needsHuman) {
     lines.push(`- Тип: ${item.kind === 'bot' ? 'бот' : 'сайт'}`);
     lines.push(`- Почему: ${item.reason}`);
     if (item.what) lines.push(`- Что делает: ${item.what}`);
+    if (item.botCheck) {
+      if (item.botCheck.reply) {
+        lines.push(`- Ответ бота${item.botCheck.replyAt ? ` (${item.botCheck.replyAt})` : ''}: ${item.botCheck.reply}`);
+      }
+      if (item.botCheck.method) lines.push(`- Способ проверки: ${item.botCheck.method}`);
+      if (item.botCheck.canPost && item.botCheck.canPost !== 'unknown') lines.push(`- Размещение: ${item.botCheck.canPost}`);
+    }
     lines.push(`- Проверено человеком: ${item.checked || 'ещё нет'}; автопроверка: ${item.autoChecked || 'ещё не было'}`);
     lines.push('');
     lines.push(`Если всё в порядке: \`node scripts/mark-service.mjs ${item.id} --ok\``);
     lines.push(`Если закрылся: \`node scripts/mark-service.mjs ${item.id} --dead --reason "…"\``);
+    const action = agentActionFor(item);
+    if (action) lines.push('', action);
     lines.push('');
   }
   return `${lines.join('\n').trimEnd()}\n`;
@@ -388,13 +522,32 @@ async function readJson(file) {
   }
 }
 
-export async function main(argv = process.argv.slice(2)) {
+export async function main(argv = process.argv.slice(2), deps = {}) {
   const args = parseArgs(argv);
   const registryPath = resolve(args.registry);
   const registry = await loadRegistry(registryPath);
   const cache = await readJson(resolve(args.cache));
   const linkedCache = await readJson(resolve(LINKED_CACHE_PATH));
-  const result = await checkServices({ registry, cache, linkedCache, limit: args.limit, force: args.force });
+
+  // Tests pass botProbe directly; the CLI creates the one session probe and
+  // must always close it, even when the check throws, or Node stays open.
+  let botProbe = deps.botProbe ?? null;
+  let close = async () => {};
+  if (deps.botProbe === undefined) {
+    const factory = deps.createProbe ?? createSessionBotProbe;
+    const handle = await factory();
+    botProbe = handle.probe;
+    close = handle.close;
+  }
+  let result;
+  try {
+    result = await checkServices({
+      registry, cache, linkedCache, limit: args.limit, force: args.force,
+      botProbe, now: deps.now,
+    });
+  } finally {
+    await close();
+  }
 
   const errors = validateRegistry(result.registry);
   if (errors.length) {
@@ -414,7 +567,11 @@ export async function main(argv = process.argv.slice(2)) {
   });
 
   console.log(`проверено: ${result.checked}, с ошибкой: ${result.failed}, ждут человека: ${result.needsHuman.length}`);
-  for (const item of result.needsHuman) console.log(`  ${item.id}: ${item.reason}`);
+  for (const item of result.needsHuman) {
+    console.log(`  ${item.id}: ${item.reason}`);
+    const action = agentActionFor(item);
+    if (action) console.log(action);
+  }
   if (result.needsHuman.length) console.log(`Список: ${args.report}`);
   return result;
 }

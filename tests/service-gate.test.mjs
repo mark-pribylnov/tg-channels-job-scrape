@@ -28,6 +28,21 @@ test('the end banner repeats the count and the report path', () => {
   assert.match(banner, /SERVICES-TO-CHECK\.md/);
 });
 
+const agentHuman = [{
+  ...human[0], id: 'agent-bot', url: 'https://t.me/agent_bot', kind: 'bot', what: '',
+  botCheck: { at: '2026-12-14', answered: false, method: 'agent', reply: '', canPost: 'unknown' },
+}];
+
+test('the card and banner show the explicit agent action only for agent rows', () => {
+  const card = buildGateCard(agentHuman, { reportPath: 'SERVICES-TO-CHECK.md' });
+  assert.match(card, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.match(card, /mark-service\.mjs agent-bot --ok --method agent/);
+  const banner = buildEndBanner(agentHuman, { reportPath: 'SERVICES-TO-CHECK.md' });
+  assert.match(banner, /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.doesNotMatch(buildGateCard(human, { reportPath: 'SERVICES-TO-CHECK.md' }), /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+  assert.doesNotMatch(buildEndBanner(human, { reportPath: 'SERVICES-TO-CHECK.md' }), /ДЕЙСТВИЕ ТРЕБУЕТСЯ/);
+});
+
 test('answer 1 exits to review, answer 2 continues', async () => {
   const out = [];
   const stdout = new Writable({ write: (c, _e, cb) => { out.push(String(c)); cb(); } });
@@ -43,6 +58,34 @@ test('without a TTY it never reads and never waits', async () => {
   const stdout = new Writable({ write: (_c, _e, cb) => cb() });
   const stdin = new Readable({ read() { throw new Error('must not read'); } });
   assert.equal(await askGate({ stdin, stdout, isTTY: false, reportPath: 'r.md' }), 'continue');
+});
+
+test('runGate passes the session probe to the check and closes it afterwards', async () => {
+  const { mkdtemp } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'gate-probe-'));
+  let seenProbe = null;
+  let closed = 0;
+  const stdout = new Writable({ write: (_c, _e, cb) => cb() });
+  await runGate({
+    check: async ({ botProbe }) => {
+      seenProbe = botProbe;
+      return { registry: { version: 1, categories: [], services: [] }, cache: {}, needsHuman: [], checked: 1, failed: 0 };
+    },
+    createProbe: async () => ({
+      probe: async () => ({ answered: true, method: 'session' }),
+      close: async () => { closed++; },
+    }),
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    stdin: Readable.from(['1\n']),
+    stdout,
+    isTTY: false,
+  });
+  assert.equal(typeof seenProbe, 'function');
+  assert.equal(closed, 1);
 });
 
 test('runGate writes the report and returns show when the human answers 1', async () => {

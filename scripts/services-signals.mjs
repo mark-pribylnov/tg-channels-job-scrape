@@ -106,6 +106,49 @@ export function guessCategory(text, kind = 'website') {
   return 'other';
 }
 
+const UKRAINIAN_RE = /[іїєґІЇЄҐ]/;
+const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|академ\p{L}*|academ\p{L}*|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
+const LANGUAGE_LEARNING_RE = /(?<![\p{L}])(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
+const KEEP_EDUCATION_RE = /собеседован\p{L}*|интервью|(?<![\p{L}])interview(?:s|ing)?(?![\p{L}])|(?:карьерн\p{L}*|career)\s+(?:обучени\p{L}*|образован\p{L}*|развити\p{L}*|рост\p{L}*|education|development|growth|coaching|mentoring)/iu;
+const MACHINE_LEARNING_RE = /машинн\p{L}*\s+обучени\p{L}*|machine\s+learning/giu;
+
+export function detectServiceLanguage(text) {
+  const source = String(text ?? '');
+  if (UKRAINIAN_RE.test(source)) return 'uk';
+  const withoutUrls = source
+    .replace(/https?:\/\/\S+/giu, ' ')
+    .replace(/(?:t\.me|telegram\.me)\/\S+/giu, ' ')
+    .replace(/@[A-Za-z][A-Za-z0-9_]{3,31}/g, ' ');
+  const cyrillic = withoutUrls.match(/[\u0400-\u04FF]/g)?.length ?? 0;
+  const latin = withoutUrls.match(/[A-Za-z]/g)?.length ?? 0;
+  if (cyrillic === 0 && latin >= 4) return 'en';
+  return 'ru';
+}
+
+export function isEducationalExcluded(text) {
+  const source = String(text ?? '');
+  if (KEEP_EDUCATION_RE.test(source)) return false;
+  const withoutMl = source.replace(MACHINE_LEARNING_RE, ' ');
+  return EDUCATION_RE.test(withoutMl) || LANGUAGE_LEARNING_RE.test(withoutMl);
+}
+
+export function isProposableService({ text = '', language = '' } = {}) {
+  if (language === 'uk') return false;
+  return !isEducationalExcluded(text);
+}
+
+export function isProposableEntry(service) {
+  const text = [
+    service?.name ?? '',
+    ...(service?.sources ?? []).map((source) => source?.snippet ?? ''),
+  ].join(' ');
+  // Old rows were stored with language: "ru" even when their text is Ukrainian,
+  // and data/services.json is not rewritten. Trust only an explicit "uk";
+  // otherwise re-check the language from the name and snippets.
+  const language = service?.language === 'uk' ? 'uk' : detectServiceLanguage(text);
+  return isProposableService({ text, language });
+}
+
 export function snippetAround(text, needle, max = 200) {
   const source = String(text ?? '');
   const wanted = String(needle ?? '');
@@ -126,10 +169,10 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
   const own = String(channel ?? '').toLowerCase();
   const byKey = new Map();
 
-  function upsert({ key, kind, url, name, category, source }) {
+  function upsert({ key, kind, url, name, category, language, source }) {
     let entry = byKey.get(key);
     if (!entry) {
-      entry = { key, kind, url, name, category, sources: [] };
+      entry = { key, kind, url, name, category, language, sources: [] };
       byKey.set(key, entry);
     }
     if (!entry.sources.some((s) => s.foundIn === source.foundIn && s.channel === source.channel)) {
@@ -152,12 +195,16 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
     const parsed = new URL(normalized);
     if (parsed.hostname === 't.me' && parsed.pathname.slice(1).toLowerCase() === own) return;
     const snippet = snippetAround(text, clean);
+    const candidateText = `${parsed.hostname} ${snippet}`;
+    const language = detectServiceLanguage(candidateText);
+    if (!isProposableService({ text: candidateText, language })) return;
     upsert({
       key: serviceKey({ kind: 'website', url: normalized }),
       kind: 'website',
       url: normalized,
       name: parsed.hostname,
       category: guessCategory(snippet),
+      language,
       source: { channel: channel ?? null, foundIn, snippet },
     });
   }
@@ -165,13 +212,18 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
   function addBot(handle, foundIn, text) {
     const canonical = botHandle(handle);
     if (!canonical || canonical.toLowerCase() === own) return;
+    const snippet = snippetAround(text, `@${canonical}`);
+    const candidateText = `${canonical} ${snippet}`;
+    const language = detectServiceLanguage(candidateText);
+    if (!isProposableService({ text: candidateText, language })) return;
     upsert({
       key: `bot:${canonical.toLowerCase()}`,
       kind: 'bot',
       url: `https://t.me/${canonical}`,
       name: `@${canonical}`,
-      category: guessCategory(snippetAround(text, `@${canonical}`), 'bot'),
-      source: { channel: channel ?? null, foundIn, snippet: snippetAround(text, `@${canonical}`) },
+      category: guessCategory(snippet, 'bot'),
+      language,
+      source: { channel: channel ?? null, foundIn, snippet },
     });
   }
 

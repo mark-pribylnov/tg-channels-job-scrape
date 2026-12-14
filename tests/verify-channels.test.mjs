@@ -133,6 +133,67 @@ test('an unread group must not be in channels.json, an unread invite not in remo
   );
 });
 
+test('validates the optional health map and rejects bad shapes', () => {
+  const withHealth = (health) => {
+    const groups = [{ ...fixture().groups[0], health }];
+    return verifyChannels(fixture({ groups })).errors.join('\n');
+  };
+
+  assert.deepEqual(verifyChannels(fixture()).errors, []);
+  assert.deepEqual(verifyChannels(fixture({ groups: [{ ...fixture().groups[0], health: {} }] })).errors, []);
+
+  assert.match(
+    withHealth({ 'https://t.me/other': { checkedAt: '2026-12-14', failures: [], proposedAt: null } }),
+    /health/,
+  );
+  assert.match(withHealth({ [LIVE]: { checkedAt: '14.12.2026', failures: [], proposedAt: null } }), /checkedAt/);
+  assert.match(
+    withHealth({ [LIVE]: { checkedAt: '2026-12-14', failures: [{ at: '2026-12-13', reason: 'x' }], proposedAt: null } }),
+    /at/,
+  );
+  assert.match(
+    withHealth({
+      [LIVE]: {
+        checkedAt: '2026-12-14',
+        failures: [
+          { at: '2026-12-11T10:00:00Z', reason: 'a' },
+          { at: '2026-12-12T10:00:00Z', reason: 'b' },
+          { at: '2026-12-13T10:00:00Z', reason: 'c' },
+        ],
+        proposedAt: null,
+      },
+    }),
+    /failures/,
+  );
+  assert.match(
+    withHealth({
+      [LIVE]: {
+        checkedAt: '2026-12-14',
+        failures: [{ at: '2026-12-13T10:00:00Z', reason: 'a' }],
+        proposedAt: '2026-12-14',
+      },
+    }),
+    /proposedAt/,
+  );
+
+  const valid = verifyChannels(fixture({
+    groups: [{
+      ...fixture().groups[0],
+      health: {
+        [LIVE]: {
+          checkedAt: '2026-12-14',
+          failures: [
+            { at: '2026-12-12T10:00:00Z', reason: 'a' },
+            { at: '2026-12-14T10:00:00Z', reason: 'b' },
+          ],
+          proposedAt: '2026-12-14',
+        },
+      },
+    }],
+  }));
+  assert.deepEqual(valid.errors, []);
+});
+
 test('warns on an UNVERIFIED live check and rejects an unknown status', () => {
   const unverified = verifyChannels(
     fixture({ check: [{ url: LIVE, status: 'UNVERIFIED', reason: 'unverified-contact' }] }),
