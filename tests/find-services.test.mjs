@@ -131,3 +131,84 @@ test('validateDenylist rejects a bad kind, an empty value and a missing reason',
     { kind: 'host', value: 'APEX.RU', reason: 'b' },
   ] }).join('\n'), /duplicate/);
 });
+
+test('mergeCandidates stores the detected candidate language', () => {
+  const { registry } = mergeCandidates(base(), [
+    candidate({ key: 'web:boards.test', url: 'https://boards.test', language: 'en' }),
+    candidate({ key: 'web:local.test', url: 'https://local.test' }),
+  ]);
+  assert.equal(registry.services.find((s) => s.id === 'boards-test').language, 'en');
+  assert.equal(registry.services.find((s) => s.id === 'local-test').language, 'ru');
+});
+
+test('--sample hides education and ukrainian rows already in the registry', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'find-services-sample-'));
+  const channels = join(dir, 'raw.json');
+  await writeFile(channels, '{}');
+  const registry = join(dir, 'services.json');
+  const data = base();
+  data.services.push(
+    {
+      id: 'course-fast-ai', name: 'course.fast.ai', kind: 'website', url: 'https://course.fast.ai',
+      category: 'other', what: '', price: '', language: 'ru',
+      sources: [{ channel: 'x', foundIn: 'bio', snippet: 'бесплатные курсы' }],
+      checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+    },
+    {
+      id: 'uk-bot', name: '@uk_bot', kind: 'bot', url: 'https://t.me/uk_bot',
+      category: 'other', what: '', price: '', language: 'uk',
+      sources: [{ channel: 'x', foundIn: 'bio', snippet: 'пошук роботи' }],
+      checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+    },
+    {
+      id: 'stale-uk', name: 'robota.example', kind: 'website', url: 'https://robota.example',
+      category: 'boards', what: '', price: '', language: 'ru',
+      sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Пошук вакансій та роботи в Україні' }],
+      checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+    },
+    {
+      id: 'boards-ok', name: 'boards.test', kind: 'website', url: 'https://boards.test',
+      category: 'boards', what: '', price: '', language: 'ru',
+      sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Доска вакансий' }],
+      checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+    },
+  );
+  await writeFile(registry, JSON.stringify(data, null, 2));
+  await mkdir(join(dir, 'results'), { recursive: true });
+  const out = join(dir, 'sample.md');
+  const script = new URL('../scripts/find-services.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  execFileSync(process.execPath, [script, '--channels', channels, '--results', join(dir, 'results'), '--registry', registry, '--sample', '10', '--out', out], { stdio: 'pipe' });
+  const table = await readFile(out, 'utf8');
+  assert.match(table, /\| boards-ok \|/);
+  assert.doesNotMatch(table, /course-fast-ai/);
+  assert.doesNotMatch(table, /uk-bot/);
+  assert.doesNotMatch(table, /stale-uk/);
+});
+
+test('mining drops courses and ukrainian services but keeps interview prep', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'find-services-filter-'));
+  const channels = join(dir, 'raw.json');
+  await writeFile(channels, JSON.stringify({
+    'https://t.me/bigtechjobs': {
+      ok: true,
+      title: 'Jobs',
+      description: [
+        'Курсы для QA: https://courses.test',
+        'Пошук вакансій: https://robota.ua',
+        'Подготовка к собеседованиям: https://interview-prep.example',
+      ].join('\n'),
+    },
+  }));
+  const registry = join(dir, 'services.json');
+  const data = base();
+  data.categories.push({ id: 'interview', label: 'Подготовка к собеседованиям' });
+  await writeFile(registry, JSON.stringify(data, null, 2));
+  await mkdir(join(dir, 'results'), { recursive: true });
+  const script = new URL('../scripts/find-services.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
+  execFileSync(process.execPath, [script, '--channels', channels, '--results', join(dir, 'results'), '--registry', registry], { stdio: 'pipe' });
+  const written = JSON.parse(await readFile(registry, 'utf8'));
+  const urls = written.services.map((s) => s.url);
+  assert.ok(urls.includes('https://interview-prep.example'));
+  assert.ok(!urls.includes('https://courses.test'));
+  assert.ok(!urls.includes('https://robota.ua'));
+});

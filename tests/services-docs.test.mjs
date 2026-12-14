@@ -45,6 +45,20 @@ test('evidence README explains the services proofs', async () => {
   assert.match(doc, /SERVICES\.md/);
 });
 
+test('the services manual documents the language and education filters', async () => {
+  const doc = await read('docs/manuals/services-directory.md');
+  for (const needle of [
+    'detectServiceLanguage', 'isEducationalExcluded', 'isProposableService',
+    'isProposableEntry', 'language', '`uk`', 'перепроверяется', 'собеседован',
+  ]) assert.ok(doc.includes(needle), needle);
+});
+
+test('README states the language and education filters', async () => {
+  const readme = await read('README.md');
+  assert.match(readme, /Украинские сервисы, курсы/);
+  assert.match(readme, /подготовка к собеседованиям/);
+});
+
 test('the labeled services sample exists with 40 useful/not-useful rows', async () => {
   const sample = JSON.parse(await read('evidence/services-sample.json'));
   assert.equal(sample.rows.length, 40);
