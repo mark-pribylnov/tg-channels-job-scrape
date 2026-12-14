@@ -5,7 +5,8 @@ import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, CATEGORIES, loadRegistry, validateRegistry } from './services-registry.mjs';
-import { checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
+import { createSessionBotProbe } from './bot-probe.mjs';
+import { agentActionFor, checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
 
 const BOX = '='.repeat(60);
 
@@ -18,13 +19,16 @@ function plural(n, one, few, many) {
 }
 
 function entryLine(item, index) {
-  return [
+  const lines = [
     `  ${index + 1}. ${item.id}  ${item.url}`,
     `     почему: ${item.reason}`,
     '     что сделать: открой ссылку и убедись, что сервис делает то, что написано.',
     `     Если да:  node scripts/mark-service.mjs ${item.id} --ok`,
     `     Если нет: node scripts/mark-service.mjs ${item.id} --dead --reason "..."`,
-  ].join('\n');
+  ];
+  const action = agentActionFor(item);
+  if (action) lines.push(`     ${action}`);
+  return lines.join('\n');
 }
 
 function buildServiceGateCard(needsHuman, { reportPath = 'SERVICES-TO-CHECK.md' } = {}) {
@@ -95,8 +99,12 @@ function buildServiceEndBanner(needsHuman, { reportPath = 'SERVICES-TO-CHECK.md'
     `  ${ids}${more}`,
     `  Список: ${reportPath}`,
     '  Открыть этот файл в редакторе или браузере.',
-    BOX,
   ];
+  for (const item of needsHuman) {
+    const action = agentActionFor(item);
+    if (action) lines.push(`  ${action}`);
+  }
+  lines.push(BOX);
   return `${lines.join('\n')}\n`;
 }
 
@@ -182,6 +190,7 @@ async function readJson(file) {
 
 export async function runGate({
   check = checkServices,
+  createProbe = null,
   registryPath = REGISTRY_PATH,
   cachePath = '.cache/services-health.json',
   reportPath = 'SERVICES-TO-CHECK.md',
@@ -193,19 +202,27 @@ export async function runGate({
   isTTY = Boolean(process.stdin.isTTY && process.stdout.isTTY),
   now = new Date(),
 } = {}) {
+  // A test that injects its own check gets no session by default; the real
+  // gate uses the one session probe and always closes it in finally.
+  const makeProbe = createProbe ?? (check === checkServices ? createSessionBotProbe : null);
+  const probeHandle = makeProbe ? await makeProbe() : null;
   let result = null;
   try {
-    let registry;
     try {
-      registry = await loadRegistry(registryPath);
-    } catch {
-      // no registry yet: nothing to check, but the injected check still runs
-      registry = { version: 1, categories: CATEGORIES, services: [] };
+      let registry;
+      try {
+        registry = await loadRegistry(registryPath);
+      } catch {
+        // no registry yet: nothing to check, but the injected check still runs
+        registry = { version: 1, categories: CATEGORIES, services: [] };
+      }
+      const cache = await readJson(cachePath);
+      result = await check({ registry, cache, now, botProbe: probeHandle?.probe });
+    } catch (error) {
+      stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
     }
-    const cache = await readJson(cachePath);
-    result = await check({ registry, cache, now });
-  } catch (error) {
-    stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
+  } finally {
+    await probeHandle?.close?.();
   }
 
   let channelNeeds = [];
