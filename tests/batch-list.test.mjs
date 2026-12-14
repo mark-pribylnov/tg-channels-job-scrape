@@ -667,6 +667,34 @@ test('channel review manual documents the keep/drop rule and the human gate', as
   assert.match(doc, /UNVERIFIED/);
 });
 
+test('channel freshness docs and usage pin the new commands and limits', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const help = usage();
+  const ru = await readFile(new URL('../docs/manuals/channel-review.md', import.meta.url), 'utf8');
+  const en = await readFile(new URL('../docs/manuals/en/channel-review.md', import.meta.url), 'utf8');
+
+  assert.match(readme, /30 (дней|суток)/i);
+  assert.match(readme, /CHANNELS-TO-CHECK\.md/);
+  assert.match(readme, /check-channels-health\.mjs/);
+  assert.match(readme, /mark-channel\.mjs[^\n]*--drop --reason/);
+  assert.match(readme, /UNVERIFIED[^\n]*не считается ошибкой/i);
+
+  assert.match(help, /check-channels-health\.mjs/);
+  assert.match(help, /mark-channel\.mjs[^\n]*--keep/);
+  assert.match(help, /mark-channel\.mjs[^\n]*--drop --reason/);
+  assert.match(help, /--no-service-check[^\n]*каналы/);
+
+  for (const [name, doc] of [['ru', ru], ['en', en]]) {
+    assert.match(doc, /CHANNELS-TO-CHECK\.md/, `${name}: report path`);
+    assert.match(doc, /check-channels-health\.mjs/, `${name}: checker`);
+    assert.match(doc, /mark-channel\.mjs/, `${name}: verdict command`);
+    assert.match(doc, /--keep/, `${name}: keep flag`);
+    assert.match(doc, /--drop --reason/, `${name}: drop flag`);
+    assert.match(doc, /24\s*(ч|h)/i, `${name}: 24h gap`);
+    assert.match(doc, /(две|два|двух|two)[^\n]*(strike|ошибк|проверк|failure)/i, `${name}: two strikes`);
+  }
+});
+
 test('resume-posting doc lists verified publishing places', async () => {
   const doc = await readFile(new URL('../POST-CV-HERE.md', import.meta.url), 'utf8');
   assert.match(doc, /digitalcv/);
