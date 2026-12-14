@@ -68,6 +68,17 @@ function renderSource(source) {
 export function renderServices(data) {
   const services = Array.isArray(data?.services) ? data.services : [];
   const categories = Array.isArray(data?.categories) ? data.categories : [];
+  const roles = Array.isArray(data?.roles) ? data.roles : [];
+  const roleLabels = new Map();
+  for (const role of roles) {
+    if (role && typeof role.id === 'string' && typeof role.label === 'string' && !roleLabels.has(role.id)) {
+      roleLabels.set(role.id, role.label);
+    }
+  }
+  const renderRole = (service) => {
+    const label = typeof service.role === 'string' ? roleLabels.get(service.role) : '';
+    return renderCell(label && label.trim() ? label : '—');
+  };
   const verified = services.filter((service) => service.status === 'verified');
   const closed = services.filter((service) => service.status === 'stale' || service.status === 'dead');
   const byId = (a, b) => a.id.localeCompare(b.id);
@@ -99,12 +110,12 @@ export function renderServices(data) {
     const rows = verified.filter((service) => service.category === category.id).sort(byId);
     if (rows.length === 0) continue;
     lines.push('', `## ${category.label}`, '');
-    lines.push('| Сервис | Что делает | Источник | Проверено человеком | Автопроверка |');
-    lines.push('|---|---|---|---|---|');
+    lines.push('| Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |');
+    lines.push('|---|---|---|---|---|---|');
     for (const service of rows) {
       const kind = service.kind === 'bot' ? 'бот' : 'сайт';
       const sources = (service.sources ?? []).map(renderSource).join('; ');
-      lines.push(`| [${renderCell(service.name)}](${service.url}) · ${kind} | ${renderCell(service.what)} | ${renderCell(sources)} | ${service.checked || ''} | ${service.autoChecked || ''} |`);
+      lines.push(`| [${renderCell(service.name)}](${service.url}) · ${kind} | ${renderCell(service.what)} | ${renderRole(service)} | ${renderCell(sources)} | ${service.checked || ''} | ${service.autoChecked || ''} |`);
     }
   }
 
@@ -143,6 +154,25 @@ export function validateRegistry(data) {
     categoryIds.add(category.id);
   }
 
+  const roleIds = new Set();
+  if (data.roles !== undefined) {
+    if (!Array.isArray(data.roles)) {
+      errors.push('registry: roles must be an array');
+    } else {
+      for (const role of data.roles) {
+        if (!role || typeof role !== 'object' || Array.isArray(role) || typeof role.id !== 'string' || !role.id.trim()) {
+          errors.push('registry: role must be an object with a non-empty string id and label');
+          continue;
+        }
+        if (roleIds.has(role.id)) errors.push(`duplicate role id: ${role.id}`);
+        else roleIds.add(role.id);
+        if (typeof role.label !== 'string' || !role.label.trim()) {
+          errors.push(`role ${role.id}: label must be a non-empty string`);
+        }
+      }
+    }
+  }
+
   const services = Array.isArray(data.services) ? data.services : [];
   const ids = new Set();
   const urls = new Set();
@@ -174,6 +204,20 @@ export function validateRegistry(data) {
 
     if (service.category !== undefined && !categoryIds.has(service.category)) {
       fail(`unknown category ${service.category}`);
+    }
+
+    if (service.linkedChannel !== undefined && typeof service.linkedChannel !== 'string') {
+      fail('linkedChannel must be a string');
+    }
+    if (service.lastPostAt !== undefined && (typeof service.lastPostAt !== 'string' || (service.lastPostAt !== '' && !DATE_RE.test(service.lastPostAt)))) {
+      fail('lastPostAt must be empty or YYYY-MM-DD');
+    }
+    if (service.postsPerMonth !== undefined && service.postsPerMonth !== null && (!Number.isInteger(service.postsPerMonth) || service.postsPerMonth < 0)) {
+      fail('postsPerMonth must be null or a non-negative integer');
+    }
+    if (service.role !== undefined) {
+      if (typeof service.role !== 'string') fail('role must be a string');
+      else if (service.role !== '' && !roleIds.has(service.role)) fail(`unknown role ${service.role}`);
     }
 
     const needsWhat = ['verified', 'stale', 'dead'].includes(service.status);

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadRegistry, validateRegistry, REGISTRY_PATH } from '../scripts/services-registry.mjs';
+import { ROLE_SLUGS } from '../scripts/services-linked-channel.mjs';
 
 const seed = await loadRegistry();
 
@@ -11,6 +12,53 @@ test('the seed registry is valid with 9 categories and the known services', () =
   for (const id of ['sofi', 'youngjunior', 'h-careers', 'bot-h4companies-bot', 'bot-it-jobs-resumes-bot', 'solvery']) {
     assert.ok(seed.services.some((s) => s.id === id), id);
   }
+});
+
+test('the seed registry roles mirror the channels.json groups in file order', () => {
+  assert.ok(Array.isArray(seed.roles));
+  assert.equal(seed.roles.length, 24);
+  assert.deepEqual(seed.roles.map((role) => role.id), ROLE_SLUGS);
+  for (const role of seed.roles) {
+    assert.equal(typeof role.label, 'string');
+    assert.ok(role.label.trim(), role.id);
+  }
+});
+
+test('validateRegistry accepts the new optional fields and rejects bad ones', () => {
+  const base = { version: 1, categories: [{ id: 'other', label: 'Другое' }], roles: [{ id: 'gamedev', label: 'GameDev' }], services: [] };
+  const entry = { id: 'svc', kind: 'bot', url: 'https://t.me/gamedevHR_bot', category: 'other',
+    what: 'x', sources: [{ channel: null, foundIn: 'chat (manual)', snippet: 'x' }],
+    checked: '2026-12-13', autoChecked: '', status: 'verified', linkedChannel: 'gamedevjob',
+    lastPostAt: '2026-12-10', postsPerMonth: 2, role: 'gamedev' };
+  assert.deepEqual(validateRegistry({ ...base, services: [entry] }), []);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, role: 'unknown' }] }).length);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, postsPerMonth: -1 }] }).length);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, lastPostAt: '12-10-2026' }] }).length);
+
+  // Empty and null forms are valid; absent fields are valid.
+  assert.deepEqual(validateRegistry({ ...base, services: [{ ...entry, linkedChannel: '', lastPostAt: '', postsPerMonth: null, role: '' }] }), []);
+  assert.deepEqual(validateRegistry({ ...base, services: [{ ...entry, linkedChannel: undefined, lastPostAt: undefined, postsPerMonth: undefined, role: undefined }] }), []);
+
+  // Missing roles array is tolerated, but then no role id is known.
+  const { roles: _roles, ...noRoles } = base;
+  assert.deepEqual(validateRegistry({ ...noRoles, services: [{ ...entry, role: '' }] }), []);
+  assert.match(validateRegistry({ ...noRoles, services: [entry] }).join('\n'), /role/);
+
+  // Type checks on each new field.
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, linkedChannel: 123 }] }).length);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, lastPostAt: 20261210 }] }).length);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, postsPerMonth: 1.5 }] }).length);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, postsPerMonth: '2' }] }).length);
+  assert.ok(validateRegistry({ ...base, services: [{ ...entry, role: 5 }] }).length);
+});
+
+test('validateRegistry checks the roles array shape and duplicate ids', () => {
+  const base = { version: 1, categories: [], services: [] };
+  assert.deepEqual(validateRegistry({ ...base, roles: [{ id: 'gamedev', label: 'GameDev' }] }), []);
+  assert.match(validateRegistry({ ...base, roles: 'gamedev' }).join('\n'), /roles/);
+  assert.match(validateRegistry({ ...base, roles: [{ id: '', label: 'GameDev' }] }).join('\n'), /role/);
+  assert.match(validateRegistry({ ...base, roles: [{ id: 'gamedev', label: '' }] }).join('\n'), /role/);
+  assert.match(validateRegistry({ ...base, roles: [{ id: 'gamedev', label: 'GameDev' }, { id: 'gamedev', label: 'Again' }] }).join('\n'), /duplicate role id/);
 });
 
 test('validateRegistry rejects duplicate ids and unknown categories', () => {
@@ -94,6 +142,22 @@ test('renderServices is deterministic and shows verified entries only', () => {
   assert.match(text, /Доски и агрегаторы вакансий/);
   assert.match(text, /Автопроверка/);
   assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}T/);
+});
+
+test('renderServices shows a Роль column with the role label or an em dash', () => {
+  const data = structuredClone(seed);
+  const gamedev = data.services.find((s) => s.id === 'bot-gamedevhr-bot');
+  gamedev.role = 'gamedev';
+  const text = renderServices(data);
+  assert.match(text, /\| Сервис \| Что делает \| Роль \| Источник \| Проверено человеком \| Автопроверка \|/);
+  assert.match(text, /\|---\|---\|---\|---\|---\|---\|/);
+  assert.match(text, /\| \[@gamedevHR_bot\]\(https:\/\/t\.me\/gamedevHR_bot\) · бот \| .* \| GameDev \| @gamedevjob, bio \|/);
+  assert.match(text, /\[@h4companies_bot\]\(https:\/\/t\.me\/h4companies_bot\) · бот \| .* \| — \|/);
+
+  // An id with no matching label falls back to the em dash, deterministically.
+  const orphan = structuredClone(seed);
+  orphan.services.find((s) => s.id === 'bot-gamedevhr-bot').role = 'no-such-role';
+  assert.match(renderServices(orphan), /\[@gamedevHR_bot\]\(https:\/\/t\.me\/gamedevHR_bot\) · бот \| .* \| — \|/);
 });
 
 test('stale and dead services are listed with a reason, never removed', () => {
