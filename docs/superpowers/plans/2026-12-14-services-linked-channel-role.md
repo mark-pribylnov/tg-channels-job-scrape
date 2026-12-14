@@ -18,7 +18,7 @@ dependency, no live network in tests (fetch is injected).
 
 **Spec:** `docs/superpowers/specs/2026-12-14-services-linked-channel-role-design.md`
 
-**Worktree:** `C:\Users\marug\Documents\MY_FILES\AUTO_JOB_SEARCH-worktrees\4-linked-channel-role`
+**Worktree:** `C:\Users\marug\.local\share\opencode\worktree\9ed0e2\4-linked-channel-role`
 **Branch:** `feat/4-linked-channel-role`
 
 ## Status and Decisions
@@ -373,7 +373,7 @@ Expected: PASS.
 
 ## Handoff
 
-- **Worktree:** `C:\Users\marug\Documents\MY_FILES\AUTO_JOB_SEARCH-worktrees\4-linked-channel-role`
+- **Worktree:** `C:\Users\marug\.local\share\opencode\worktree\9ed0e2\4-linked-channel-role`
 - **Branch:** `feat/4-linked-channel-role`
 - **Start with:** Task 1; run `git rebase origin/main` first if `main` moved.
 - **Commands:** `npx -y node@22 --test "tests/*.test.mjs"`, `npm run verify`, `npm run verify:services`.
