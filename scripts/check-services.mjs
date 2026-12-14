@@ -80,6 +80,7 @@ export async function checkServices({
   const linkedOutcomes = new Map();
   const needsHuman = [];
   let failed = 0;
+  let linkedChecked = 0;
 
   const isAllowed = (service) => force || (service.status !== 'dead' && service.status !== 'rejected');
   const isDue = (service) => force || !service.autoChecked || daysSince(service.autoChecked, now) >= AUTO_TTL_DAYS;
@@ -160,6 +161,7 @@ export async function checkServices({
 
   async function inspectLinked(service) {
     const handle = linkedHandles.get(service.id);
+    linkedChecked++;
     const preview = await fetchChannelPreview(handle, previewFetch, now, null);
     nextLinkedCache[handle] = preview;
     linkedOutcomes.set(service.id, { handle, preview });
@@ -226,7 +228,13 @@ export async function checkServices({
           if (Number.isFinite(days) && days > 30) {
             reasons.push(`канал молчит ${days} дней (@${handle})`);
           }
-          if (Number.isFinite(days) && days > 180 && wasPublic && service.status !== 'dead') {
+          // A human confirmation holds until a preview fetched after that date
+          // is observed: mark-service --ok sets checked to today, so an older
+          // or same-day cached preview must not immediately re-stale the entry.
+          const confirmedAt = typeof service.checked === 'string' ? service.checked : '';
+          const fetchedAt = typeof preview.fetchedAt === 'string' ? preview.fetchedAt : '';
+          const observedAfterConfirmation = !confirmedAt || (fetchedAt !== '' && fetchedAt > confirmedAt);
+          if (Number.isFinite(days) && days > 180 && wasPublic && service.status !== 'dead' && observedAfterConfirmation) {
             service.status = 'stale';
             service.statusReason = `канал сервиса молчит ${days} дней`;
           }
@@ -250,7 +258,7 @@ export async function checkServices({
     }
   }
 
-  return { registry: next, cache: nextCache, linkedCache: nextLinkedCache, needsHuman, checked: outcomes.size, failed };
+  return { registry: next, cache: nextCache, linkedCache: nextLinkedCache, needsHuman, checked: outcomes.size, linkedChecked, failed };
 }
 
 export function markService(registry, id, { verdict = '', reason = '', role = '', today = new Date() } = {}) {

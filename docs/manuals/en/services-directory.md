@@ -181,9 +181,12 @@ deleted silently.
 `check-services.mjs` is the routine a human should not have to do.
 
 - **When to check:** `autoChecked` is empty or older than **30** days. A fresh entry spends
-  no request. One run checks at most `--limit` entries (15 by default), in three workers,
-  with a 10-second timeout. `--force` ignores the freshness and dead/rejected skip; linked
-  channel previews share the same `--limit` and `--force`.
+  no request. Website and bot checks form one queue capped at `--limit` entries (15 by
+  default); linked channel previews form a separate queue, also capped at `--limit`. Each
+  queue runs in three workers, so up to six requests run at once, each with a 10-second
+  timeout. A fresh cached preview is reused without a request. `--force` bypasses that
+  reuse, ignores both freshness checks (30 days for `autoChecked` and for the preview
+  cache) and includes `dead` and `rejected` entries in both queues instead of skipping them.
 - **Website success:** a 2xx response, a non-empty `<title>`, and not a soft-404 (`404`,
   `not found`, `domain for sale`, `parked`). Then `autoChecked` becomes today's date and
   empty `name` and `what` are filled from the page.
@@ -233,9 +236,11 @@ messaged.
 **Preview cache and cadence.** Previews are cached by handle in the fixed file
 `.cache/services-linked-channels.json` (there is no new CLI flag). An entry younger than
 **30** days is reused; a failed fetch is kept with `ok: false` and retried only after that
-TTL. `check-services.mjs` runs linked-channel checks together with the URL checks: they
-share `--limit` and `--force`, skip `dead` and `rejected` entries, and use bounded
-concurrency. A failure (network error, non-2xx, or a `notFound` preview page without a
+TTL. `check-services.mjs` runs linked-channel checks together with the URL checks: the two
+form separate queues, each capped at `--limit` and each running in its own three workers;
+both honor `--force`, and both skip `dead` and `rejected` entries unless `--force` is
+given (a fresh cached preview is likewise reused unless `--force` is given). A failure
+(network error, non-2xx, or a `notFound` preview page without a
 channel) is recorded in the cache and shown to a human with the reason
 `канал @handle: <reason>`. It is never fatal, never counts as a hard failure, and never
 marks the service `dead`.
@@ -244,8 +249,11 @@ marks the service `dead`.
 the service goes to the human list with the reason «канал молчит N дней (@handle)». If it
 is older than **180** days, the service additionally gets `status: stale` with
 `statusReason: "канал сервиса молчит N дней"` — only for an entry that is currently public
-(`verified` or `stale`). The human can reverse it with `mark-service --ok`; it is never
-set automatically to `dead` and never applied to `candidate` or `rejected`.
+(`verified` or `stale`), and only when the evaluated preview was fetched after the last
+human confirmation (`checked`; an empty `checked` counts as eligible). The human can
+reverse it with `mark-service --ok`, which sets `checked` to today: the confirmation holds
+until a preview fetched after that date is observed. It is never set automatically to
+`dead` and never applied to `candidate` or `rejected`.
 
 **Role derivation.** The role is guessed by deterministic keyword rules, in a fixed
 order, over the lowercased `name + what + linked channel title + linked channel
@@ -286,7 +294,8 @@ it says. Therefore a `verified` entry whose `checked` is older than **180** days
 same list and the same card. The answer is one command:
 `node scripts/mark-service.mjs <id> --ok` (updates `checked` and `autoChecked`) or
 `--dead/--stale --reason "…"`. A linked channel silent for more than 180 days also sets
-`stale` for a public entry, as described above; `mark-service --ok` confirms it again.
+`stale` for a public entry, as described above; `mark-service --ok` confirms it again and
+the confirmation holds until a newer preview of the channel is fetched.
 
 `checked` is the date of the last human confirmation. `autoChecked` is the date of the last
 successful automatic check; a human does not edit it.

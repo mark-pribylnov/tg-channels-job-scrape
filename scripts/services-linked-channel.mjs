@@ -39,7 +39,7 @@ const RESERVED_TG_PATHS = new Set([
   'setlanguage', 'confirmphone', 'login', 'auth', 'invoice', 'giftcode', 'contact',
   'telegram', 'iv',
 ]);
-const HANDLE_RE = /(?<![A-Za-z0-9_])@([A-Za-z][A-Za-z0-9_]{3,31})|(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})(?![A-Za-z0-9_])(?!\/(?!\d))/gi;
+const HANDLE_RE = /(?<![A-Za-z0-9_])@([A-Za-z][A-Za-z0-9_]{3,31})|(?<![A-Za-z0-9_.-])(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})(?![A-Za-z0-9_])(?!\/(?!\d))/gi;
 
 function handlesIn(text) {
   const found = [];

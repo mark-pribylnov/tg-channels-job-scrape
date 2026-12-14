@@ -6,6 +6,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, CATEGORIES, loadRegistry, validateRegistry } from './services-registry.mjs';
 import { checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
+import { LINKED_CACHE_PATH } from './services-linked-channel.mjs';
 
 const BOX = '='.repeat(60);
 
@@ -110,6 +111,7 @@ export async function runGate({
   check = checkServices,
   registryPath = REGISTRY_PATH,
   cachePath = '.cache/services-health.json',
+  linkedCachePath = LINKED_CACHE_PATH,
   reportPath = 'SERVICES-TO-CHECK.md',
   stdin = process.stdin,
   stdout = process.stdout,
@@ -126,14 +128,17 @@ export async function runGate({
       registry = { version: 1, categories: CATEGORIES, services: [] };
     }
     const cache = await readJson(cachePath);
-    result = await check({ registry, cache, now });
+    const linkedCache = await readJson(linkedCachePath);
+    result = await check({ registry, cache, linkedCache, now });
   } catch (error) {
     stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
     return { needsHuman: [], action: 'continue' };
   }
 
   const needsHuman = result.needsHuman ?? [];
-  if (needsHuman.length === 0 && !result.checked) return { needsHuman, action: 'continue' };
+  if (needsHuman.length === 0 && !result.checked && !result.linkedChecked) {
+    return { needsHuman, action: 'continue' };
+  }
 
   try {
     // Never write a registry that the rest of the toolchain cannot read: a
@@ -144,6 +149,7 @@ export async function runGate({
     await saveCheckState(result, {
       registryPath,
       cachePath,
+      linkedCachePath,
       reportPath,
       needsHuman,
       servicesPath: atDefault ? fileURLToPath(new URL('../SERVICES.md', import.meta.url)) : undefined,

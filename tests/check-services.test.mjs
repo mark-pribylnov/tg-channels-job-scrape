@@ -189,6 +189,42 @@ test('silent linked channel goes to the human list; 180 days marks stale', async
   assert.match(old.registry.services[0].statusReason, /канал сервиса молчит/);
 });
 
+test('mark-service --ok reverses silence stale until a newer preview is fetched', async () => {
+  const now = new Date('2026-12-14T00:00:00Z');
+  const service = { ...SERVICE, role: 'design' };
+  const silent = { ok: true, title: 'g', description: '', lastPostAt: '2026-05-01', postsPerMonth: 0 };
+  const first = await checkServices({
+    registry: { version: 1, services: [service] }, now,
+    previewFetch: async () => silent,
+  });
+  assert.equal(first.registry.services[0].status, 'stale');
+  assert.equal(first.linkedCache.gamedevjob.fetchedAt, '2026-12-14');
+  assert.equal(first.linkedChecked, 1);
+
+  const confirmed = markService(first.registry, 's', { verdict: 'ok', today: new Date('2026-12-14T12:00:00Z') });
+  assert.equal(confirmed.entry.status, 'verified');
+  assert.equal(confirmed.entry.checked, '2026-12-14');
+
+  let previewCalls = 0;
+  const samePreview = await checkServices({
+    registry: confirmed.registry, linkedCache: first.linkedCache, now: day(15),
+    previewFetch: async () => { previewCalls++; throw new Error('fresh cache must be reused'); },
+  });
+  assert.equal(previewCalls, 0);
+  assert.equal(samePreview.linkedChecked, 0);
+  assert.equal(samePreview.registry.services[0].status, 'verified');
+  assert.equal(samePreview.registry.services[0].statusReason, null);
+
+  const newer = await checkServices({
+    registry: confirmed.registry, linkedCache: first.linkedCache, now: new Date('2027-01-20T00:00:00Z'),
+    fetchText: async () => ({ status: 200, finalUrl: 'https://t.me/gamedevHR_bot', html: '<title>X</title>' }),
+    previewFetch: async () => silent,
+  });
+  assert.equal(newer.linkedChecked, 1);
+  assert.equal(newer.registry.services[0].status, 'stale');
+  assert.match(newer.registry.services[0].statusReason, /канал сервиса молчит/);
+});
+
 test('failed preview is non-fatal and a human role is preserved', async () => {
   const r = await checkServices({ registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
     now: day(14), previewFetch: async () => ({ ok: false, reason: 'offline' }) });

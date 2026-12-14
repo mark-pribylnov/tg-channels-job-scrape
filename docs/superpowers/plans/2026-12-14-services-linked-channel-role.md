@@ -81,7 +81,7 @@ dependency, no live network in tests (fetch is injected).
   - `guessRole(text): string` — role slug or `''`
   - `ROLE_SLUGS: string[]` — the 24 slugs mirrored from `channels.json`
 
-- [ ] **Step 1: Write the failing test for handle extraction**
+- [x] **Step 1: Write the failing test for handle extraction**
 
 ```js
 import { extractLinkedChannel } from '../scripts/services-linked-channel.mjs';
@@ -95,12 +95,12 @@ test('extractLinkedChannel takes the first non-bot, non-own channel handle', () 
 });
 ```
 
-- [ ] **Step 2: Run it and verify it fails**
+- [x] **Step 2: Run it and verify it fails**
 
 Run: `npx -y node@22 --test tests/linked-channel.test.mjs`
 Expected: FAIL — module not found.
 
-- [ ] **Step 3: Implement `extractLinkedChannel` in `scripts/services-linked-channel.mjs`**
+- [x] **Step 3: Implement `extractLinkedChannel` in `scripts/services-linked-channel.mjs`**
 
 Collect `@handle` and `t.me/<handle>` / `telegram.me/<handle>` matches in the text order
 `name`, `what`, `sources[].snippet`. Strip `/<digits>`, query, trailing punctuation. Skip handles
@@ -108,7 +108,7 @@ ending in `bot` (case-insensitive) and a handle equal to the service's own handl
 `@…bot` name or `t.me` URL). Return the first remaining handle or `''`. Export `ROLE_SLUGS` with
 the 24 slugs from `channels.json` in file order.
 
-- [ ] **Step 4: Implement `parseChannelPreview(html)` and verify it passes its test**
+- [x] **Step 4: Implement `parseChannelPreview(html)` and verify it passes its test**
 
 ```js
 test('parseChannelPreview reads title, description, last date and 30-day cadence', () => {
@@ -129,7 +129,7 @@ HTML has `tgme_page_title` but no `tgme_channel_info`. Strip tags/entities with 
 helper. Compute `postsPerMonth` from message dates within 30 days of `now` (inject `now` via an
 optional third parameter defaulting to `new Date()`).
 
-- [ ] **Step 5: Implement `guessRole(text)` and verify it passes its test**
+- [x] **Step 5: Implement `guessRole(text)` and verify it passes its test**
 
 ```js
 test('guessRole covers the four named examples and stays empty when ambiguous', () => {
@@ -144,7 +144,7 @@ test('guessRole covers the four named examples and stays empty when ambiguous', 
 Fixed ordered rules over the lowercased text; first match wins; every returned slug is in
 `ROLE_SLUGS`. Add one rule per slug, with the four named examples first.
 
-- [ ] **Step 6: Implement `fetchChannelPreview` and verify it passes its test**
+- [x] **Step 6: Implement `fetchChannelPreview` and verify it passes its test**
 
 ```js
 test('fetchChannelPreview uses injected fetch, caches, and records failures', async () => {
@@ -164,7 +164,7 @@ test('fetchChannelPreview uses injected fetch, caches, and records failures', as
 Fetch `https://t.me/s/<handle>` through `fetchText`; a cached `Preview` younger than 30 days wins;
 a throw returns `{ ok: false, reason: error.message, fetchedAt: today }` and never throws.
 
-- [ ] **Step 7: Run the full test file and commit**
+- [x] **Step 7: Run the full test file and commit**
 
 Run: `npx -y node@22 --test tests/linked-channel.test.mjs`
 Expected: PASS (all Task 1 tests).
@@ -189,7 +189,7 @@ Commit: `git add scripts/services-linked-channel.mjs tests/linked-channel.test.m
   - `renderServices(data)` verified rows gain a «Роль» column using the label from `data.roles`,
     or `—` for an empty role
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```js
 test('validateRegistry accepts the new optional fields and rejects bad ones', () => {
@@ -210,12 +210,12 @@ test('renderServices shows a Роль column', async () => {
 });
 ```
 
-- [ ] **Step 2: Run them and verify they fail**
+- [x] **Step 2: Run them and verify they fail**
 
 Run: `npx -y node@22 --test tests/services-registry.test.mjs`
 Expected: FAIL — new fields/roles not validated, no «Роль» column.
 
-- [ ] **Step 3: Implement validation and rendering in `scripts/services-registry.mjs`**
+- [x] **Step 3: Implement validation and rendering in `scripts/services-registry.mjs`**
 
 Require `roles` to be an array of `{ id, label }` when present; collect ids for role validation.
 Validate new service fields with the exact rules in Interfaces. Insert the «Роль» column between
@@ -223,12 +223,12 @@ Validate new service fields with the exact rules in Interfaces. Insert the «Р�
 `data/services.json` using the 24 `channels.json` groups (copy ids and labels verbatim from
 `channels.json`).
 
-- [ ] **Step 4: Run tests and verify they pass**
+- [x] **Step 4: Run tests and verify they pass**
 
 Run: `npx -y node@22 --test tests/services-registry.test.mjs && npm run verify:services`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 `git add data/services.json scripts/services-registry.mjs tests/services-registry.test.mjs && git commit -m "feat(#4): validate and render service roles"`
 
@@ -252,7 +252,7 @@ Expected: PASS.
   - `markService(registry, id, { verdict = '', reason = '', role = '', today })` sets `role` when
     given and applies a verdict when given; requires at least one
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
 
 ```js
 test('silent linked channel goes to the human list; 180 days marks stale', async () => {
@@ -281,12 +281,12 @@ test('markService --role sets the role only', () => {
 });
 ```
 
-- [ ] **Step 2: Run them and verify they fail**
+- [x] **Step 2: Run them and verify they fail**
 
 Run: `npx -y node@22 --test tests/check-services.test.mjs`
 Expected: FAIL — linked-channel logic not wired.
 
-- [ ] **Step 3: Implement the wiring in `scripts/check-services.mjs`**
+- [x] **Step 3: Implement the wiring in `scripts/check-services.mjs`**
 
 For each service, extract the linked channel; if present, get a cached or fresh preview through
 `previewFetch`/`fetchChannelPreview`. On success write `linkedChannel`, `lastPostAt`,
@@ -297,19 +297,19 @@ description). Add a human reason when `lastPostAt` is older than 30 days (or 180
 existing `needsHuman` entries (one entry per service, reasons joined with `; `). Do not change the
 existing service-URL check. Keep `checked`/`failed` counts for service URLs only.
 
-- [ ] **Step 4: Implement `markService` role support and `--role` in `scripts/mark-service.mjs`**
+- [x] **Step 4: Implement `markService` role support and `--role` in `scripts/mark-service.mjs`**
 
 In `check-services.mjs`, extend `markService` with `role = ''`; if non-empty, require a valid slug
 against the registry `roles` and set `entry.role`. Allow a call with a role and no verdict. In
 `mark-service.mjs`, accept `--role <slug>`, don't require a verdict when `--role` is present, and
 print the new role.
 
-- [ ] **Step 5: Run tests and verify they pass**
+- [x] **Step 5: Run tests and verify they pass**
 
 Run: `npx -y node@22 --test tests/check-services.test.mjs && npx -y node@22 --test "tests/*.test.mjs"`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 `git add scripts/check-services.mjs scripts/mark-service.mjs tests/check-services.test.mjs && git commit -m "feat(#4): check linked channels and allow a role override"`
 
@@ -329,7 +329,7 @@ Expected: PASS.
 **Interfaces:**
 - Consumes: the field names and commands from Tasks 1–3
 
-- [ ] **Step 1: Write the failing docs contract test**
+- [x] **Step 1: Write the failing docs contract test**
 
 ```js
 test('docs describe linked channels, cadence and the role override', async () => {
@@ -341,31 +341,31 @@ test('docs describe linked channels, cadence and the role override', async () =>
 });
 ```
 
-- [ ] **Step 2: Run it and verify it fails**
+- [x] **Step 2: Run it and verify it fails**
 
 Run: `npx -y node@22 --test tests/services-docs.test.mjs`
 Expected: FAIL.
 
-- [ ] **Step 3: Update the English manual first, then write the Russian one from its main points**
+- [x] **Step 3: Update the English manual first, then write the Russian one from its main points**
 
 Add a «Linked channel and role» section: one hop, the four new fields, 30/180 days, non-fatal
 failures, keyword rules, reusing `channels.json` roles, and `node scripts/mark-service.mjs <id>
 --role <slug>`. Rewrite the Russian manual from those points in Russian, keeping the same sections
 and commands, preserving its existing voice.
 
-- [ ] **Step 4: Update README, `usage()`, and the contract test**
+- [x] **Step 4: Update README, `usage()`, and the contract test**
 
 Add one short README line near the services note and one matching line in `usage()` about recording
 the linked channel, cadence and role, and the `--role` command. Update
 `tests/batch-list.test.mjs` usage/README contract assertions to match the new strings. Add the
 new test from Step 1 to `tests/services-docs.test.mjs`.
 
-- [ ] **Step 5: Run tests and verify they pass**
+- [x] **Step 5: Run tests and verify they pass**
 
 Run: `npx -y node@22 --test "tests/*.test.mjs" && npm run verify && npm run verify:services`
 Expected: PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 `git add docs/manuals README.md start.mjs tests/batch-list.test.mjs tests/services-docs.test.mjs docs/superpowers/specs/2026-12-14-services-linked-channel-role-design.md && git commit -m "docs(#4): document linked channels and roles"`
 

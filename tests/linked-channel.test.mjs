@@ -104,6 +104,15 @@ test('extractLinkedChannel rejects telegram invite links and reserved paths', ()
   assert.equal(extractLinkedChannel({
     name: 'x', what: 'https://t.me/s/chan_one', sources: [],
   }), 'chan_one');
+  assert.equal(extractLinkedChannel({
+    name: 'x', what: 'https://www.t.me/chan_one', sources: [],
+  }), 'chan_one');
+});
+
+test('extractLinkedChannel requires a boundary before the t.me host', () => {
+  assert.equal(extractLinkedChannel({ name: 'x', what: 'https://start.me/board123', sources: [] }), '');
+  assert.equal(extractLinkedChannel({ name: 'x', what: 'https://contact.me/board123', sources: [] }), '');
+  assert.equal(extractLinkedChannel({ name: 'x', what: 'https://www.t.me/chan', sources: [] }), 'chan');
 });
 
 test('one-hop limit: a handle inside the linked channel preview is never followed', async () => {
@@ -140,7 +149,7 @@ test('parseChannelPreview accepts the reference date as an optional third argume
   assert.equal(p.postsPerMonth, 2);
 });
 
-test('parseChannelPreview computes cadence at the 30-day boundary and ignores old or future dates', () => {
+test('parseChannelPreview counts cadence at the 30-day boundary; old and future dates are excluded from cadence but a future date still sets lastPostAt', () => {
   const html = `
     <meta property="og:title" content="Boundary">
     <div class="tgme_channel_info"></div>
