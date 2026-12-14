@@ -55,7 +55,12 @@ function handlesIn(text) {
 export function extractLinkedChannel(service) {
   const src = service && typeof service === 'object' ? service : {};
   const own = new Set(handlesIn(src.url));
-  const parts = [src.name, src.what ?? src.description, ...(Array.isArray(src.sources) ? src.sources.map((s) => s?.snippet) : [])];
+  const parts = [
+    src.name,
+    src.what ?? src.description,
+    ...(Array.isArray(src.sources) ? src.sources.map((s) => s?.snippet) : []),
+    src.botCheck?.reply,
+  ];
   const seen = new Set();
   for (const part of parts) {
     for (const handle of handlesIn(part)) {

@@ -1,0 +1,1078 @@
+{
+  "sampledAt": "2026-12-15",
+  "source": "node scripts/find-services.mjs --sample 119 --out evidence/services-sample-4.md",
+  "reviewedBy": "user, comments in evidence/services-sample-4.md",
+  "rows": [
+    {
+      "id": "kaggle-com-learn",
+      "url": "https://kaggle.com/learn",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://kaggle.com/learn",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "knd-gov-ru-license",
+      "url": "https://knd.gov.ru/license",
+      "channel": "self_ma",
+      "foundIn": "bio",
+      "snippet": "теров, редакторов Разместить вакансию — бесплатно. Читайте закреп. Мы в Maкс 👉 https://max.ru/self_ma Рег в РКН: https://knd.gov.ru/license?id=678e35cdacea5b74c40d9835&registryType=bloggersPermissio…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "linktr-ee-serbianqahub",
+      "url": "https://linktr.ee/serbianQAHub",
+      "channel": "Serbian_QA_Hub",
+      "foundIn": "bio",
+      "snippet": "Community of QA specialists in Serbia — meetups, networking, knowledge sharing 💻🤝💡For any questions: @serbian_qa | https://linktr.ee/serbianQAHub",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dfdynmbj",
+      "url": "https://lnkd.in/dFDYNMbj",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dFDYNMbj",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dh6qws-f",
+      "url": "https://lnkd.in/dh6QWS_f",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dh6QWS_f",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dmys2wzr",
+      "url": "https://lnkd.in/dmyS2WZr",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dmyS2WZr",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dnuiw9bm",
+      "url": "https://lnkd.in/dNuiW9BM",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dNuiW9BM",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dvbuvufv",
+      "url": "https://lnkd.in/dVbuvuFV",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/dVbuvuFV",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dvykbgni",
+      "url": "https://lnkd.in/dvyKbgni",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dvyKbgni",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dwdzha6b",
+      "url": "https://lnkd.in/dWdzHA6B",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dWdzHA6B",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dz6uvz-n",
+      "url": "https://lnkd.in/dz6uVz-N",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dz6uVz-N",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-dzrdjhwb",
+      "url": "https://lnkd.in/dZRdJhWb",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/dZRdJhWb",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-ertuxgrz",
+      "url": "https://lnkd.in/eRtUXGrZ",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/eRtUXGrZ",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-ertvrruw",
+      "url": "https://lnkd.in/erTVrRUW",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10876",
+      "snippet": "🔗 https://lnkd.in/erTVrRUW",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-evmfdptf",
+      "url": "https://lnkd.in/evmFDPTf",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/evmFDPTf",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-ew8emghv",
+      "url": "https://lnkd.in/ew8eMGHv",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/ew8eMGHv",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gjekcxkk",
+      "url": "https://lnkd.in/gjekcXkk",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gjekcXkk",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gmibjjca",
+      "url": "https://lnkd.in/gMibJJcA",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gMibJJcA",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gmq8gr7g",
+      "url": "https://lnkd.in/gMq8Gr7g",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gMq8Gr7g",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gp8izjwz",
+      "url": "https://lnkd.in/gp8izJWz",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gp8izJWz",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gr2me84a",
+      "url": "https://lnkd.in/gR2Me84A",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gR2Me84A",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gusavk3",
+      "url": "https://lnkd.in/gusAVk3",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gusAVk3",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-gwurrynu",
+      "url": "https://lnkd.in/gwuRrYnu",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://lnkd.in/gwuRrYnu",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-p-dege-amj",
+      "url": "https://lnkd.in/p/degE_AmJ",
+      "channel": "remotegeekjob",
+      "foundIn": "post #42781",
+      "snippet": "HR в Career Pilot — сервис карьерного сопровождения для IT-специалистов, помогающий получать офферы от международных компаний. Удалённая работа. Ищет Анастасия …",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-p-dktmrn7g",
+      "url": "https://lnkd.in/p/dKTMrN7G",
+      "channel": "remotegeekjob",
+      "foundIn": "post #42777",
+      "snippet": "Fullstack Lead Developer в TopHouse — полносервисный издатель и разработчик игр для взрослых, поддерживающий студии на всех этапах — от финансирования и разрабо…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "lnkd-in-p-dvbzshkk",
+      "url": "https://lnkd.in/p/dvBZshKk",
+      "channel": "remotegeekjob",
+      "foundIn": "post #42769",
+      "snippet": "Head of Product в Finlead.team — IT-компания, разрабатывающая цифровые B2C-сервисы по подписочной модели для финансового сектора. Удалённая работа. Подробности …",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-cisoclub",
+      "url": "https://max.ru/cisoclub",
+      "channel": "cisoclub",
+      "foundIn": "bio",
+      "snippet": "Медиа для специалистов по кибербезопасности и информационным технологиям. Для связи: info@cisoclub.ru Мы в MAX: https://max.ru/cisoclub Подробнее о нас: https://cisoclub.ru/about/ 18+",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-devs-it",
+      "url": "https://max.ru/devs_it",
+      "channel": "devs_it",
+      "foundIn": "post #6039",
+      "snippet": "#senior #300k #удаленка Top Selection Бизнес - аналитик 1С от 245 000 до 264 000 ₽ Полная занятость Формат работы: можно удалённо ☑️ Чем предстоит заниматься -️…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-esres-1c",
+      "url": "https://max.ru/esres_1c",
+      "channel": "esres_1c",
+      "foundIn": "bio",
+      "snippet": "росам размещения вакансий и рекламы обращайтесь сюда @Kate_13AM Вакансии на работу в офисе или гибрид размещаем бесплатно. Контакт для прочих вопросов @GSKBusiness Канал в MAX: https://max.ru/esres_1…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-front-end-dev",
+      "url": "https://max.ru/front_end_dev",
+      "channel": "front_end_dev",
+      "foundIn": "bio",
+      "snippet": "d разработке. http://jem-space.ru Admin: @jem_jem Пишу в @five_a_m AI и вайбкод @vibe_and_ai Читать на парковке: https://max.ru/front_end_dev Реклама: http://bit.ly/2NxmVDu РКН: https://clck.ru/3GLw7…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-job-react",
+      "url": "https://max.ru/job_react",
+      "channel": "job_react",
+      "foundIn": "post #5971",
+      "snippet": "#senior #удаленка AGIMA Team Lead Fullstack-разработчик Полная занятость Формат работы: можно удалённо ☑️ Чем предстоит заниматься -Проектировать архитектуру пл…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-jscript-jobs",
+      "url": "https://max.ru/JScript_jobs",
+      "channel": "JScript_jobs",
+      "foundIn": "post #6218",
+      "snippet": "#middle #гибрид #офис ОТП Банк. IT Fullstack-разработчик (Python + JS/TS) в команду Data Ocean Опыт работы: 3–6 лет Полная занятость График: 5/2 Формат работы: …",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "max-ru-self-ma",
+      "url": "https://max.ru/self_ma",
+      "channel": "self_ma",
+      "foundIn": "bio",
+      "snippet": "теров, редакторов Разместить вакансию — бесплатно. Читайте закреп. Мы в Maкс 👉 https://max.ru/self_ma Рег в РКН: https://knd.gov.ru/license?id=678e35cdacea5b74c40d9835&registryType=bloggersPermissio…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "mellow-io-for-contracts-get-paid-new",
+      "url": "https://mellow.io/for-contracts/get-paid-new",
+      "channel": "allgigs",
+      "foundIn": "bio",
+      "snippet": "По будням публикуем подборки проектов, где нужны фрилансеры Помогаем получать оплату от зарубежных клиентов: https://www.mellow.io/for-contracts/get-paid-new Связь — @sasha_mellow",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "myresume-ru",
+      "url": "https://myresume.ru",
+      "channel": "myresume_ru",
+      "foundIn": "bio",
+      "snippet": "РКН №5045137746 Условия размещения вакансий — https://t.me/myresume_ru/6998 Разместить вакансию — @TamaraSiberia По вопросам сотрудничества — @TamaraSiberia или @MyResumeSBS Сайт: https://myresume.ru…",
+      "label": "not-useful",
+      "comment": "нет: не открылся; тем более это сайт"
+    },
+    {
+      "id": "new-hr-7be5",
+      "url": "https://new.hr/7be5",
+      "channel": "forproducer",
+      "foundIn": "bio",
+      "snippet": "мдев, Образование, Креатив, Медиа, Продакшн. Собираем для вас вакансии, которых нет на работных сайтах. Бесплатно разместить свою вакансию: https://geekjob.ru/s3K5 Условия рекламы: https://new.hr/7be…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "offerclaw-app",
+      "url": "https://offerclaw.app",
+      "channel": "gdjobs",
+      "foundIn": "bio",
+      "snippet": "Вакансии из первоисточников https://offerclaw.app 👉 Купить рекламу: https://telega.in/c/gdjobs Админ @taepov",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "partnerkin-com-vacancy",
+      "url": "https://partnerkin.com/vacancy",
+      "channel": "partnerkin_job",
+      "foundIn": "bio",
+      "snippet": "и SEO Каждый день — свежие IT-позиции от junior до C-level: Media Buyer, Sales, BizDev, HR, CMM и др. ➡️ Больше вакансий в разделе: https://partnerkin.com/vacancy ✅ Реклама на Partnerkin: @vpartnerki…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "podcast-ru-e-8bdutqey5-y",
+      "url": "https://podcast.ru/e/8BDuTQey5.Y",
+      "channel": "forallsales",
+      "foundIn": "post #7166",
+      "snippet": "Как ИИ меняет профессии и чему теперь учиться В эфире свежий и заключительный эпизод пятого сезона «Собес», в котором мы подытоживаем всё, о чём говорили в прош…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "polden-gg",
+      "url": "https://polden.gg",
+      "channel": "DevZoneJunior",
+      "foundIn": "post #1124",
+      "snippet": "GAMEDEV-ПОДБОРКА | Всё о создании игр в одном месте! 🎮 Продвигаю игры. Ярослав Шалашов Канал основателя издательства игр \"Полдень\".Polden.gg Делал маркетинг в …",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "proglib-io-w-88ecd544",
+      "url": "https://proglib.io/w/88ecd544",
+      "channel": "devopssjob",
+      "foundIn": "bio",
+      "snippet": "Лучшие вакансии по DevOps & SRE. По рекламе: @tproger_sales_bot Учиться у нас: https://proglib.io/w/88ecd544 Для обратной связи: @proglibrary_feeedback_bot Наши каналы: https://t.me/proglibrary/9197",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "proglib-io-w-ccf7a2bd",
+      "url": "https://proglib.io/w/ccf7a2bd",
+      "channel": "datajob",
+      "foundIn": "bio",
+      "snippet": "нтистов и аналитиков. По рекламе: @tproger_sales_bot Учиться у нас: https://proglib.io/w/ccf7a2bd Для обратной связи: @proglibrary_feeedback_bot РКН: https://gosuslugi.ru/snet/679b98b44fb9d46696be4ca…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "rabota-v-ii-ru",
+      "url": "https://rabota-v-ii.ru",
+      "channel": "rabota_v_ii",
+      "foundIn": "bio",
+      "snippet": "е вакансии и резюме: AI-тренеры, ИИ-креаторы, ML-инженеры,рекрутеры, разработчики, дизайнеры и другие&#33; 📩 По вопросам размещения вакансий и резюме: @Work_in_ai 🌍 Наш сайт: https://rabota-v-ii.ru…",
+      "label": "useful",
+      "comment": "да; пометить, что добавление резюме стоит 500 ₽"
+    },
+    {
+      "id": "radar-mellow-io-share-project-01a22eea-d2b8-716a-b55b-f4e01e4bf6a9",
+      "url": "https://radar.mellow.io/share/project/01a22eea-d2b8-716a-b55b-f4e01e4bf6a9",
+      "channel": "allgigs",
+      "foundIn": "post #1074",
+      "snippet": "Вторник ❄️ 1 декабря 📌 Разработка 🔗 Фулстек-разработчик (React, Node.js, TypeScript) для создания и масштабирования продуктов стартапов DevOps-инженер и два ф…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "radar-mellow-io-share-project-01a22eeb-3b98-7bfc-a43f-e69ff5e273e0",
+      "url": "https://radar.mellow.io/share/project/01a22eeb-3b98-7bfc-a43f-e69ff5e273e0",
+      "channel": "allgigs",
+      "foundIn": "post #1074",
+      "snippet": "Вторник ❄️ 1 декабря 📌 Разработка 🔗 Фулстек-разработчик (React, Node.js, TypeScript) для создания и масштабирования продуктов стартапов DevOps-инженер и два ф…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "radar-mellow-io-share-project-01a248a9-6b48-74a4-b393-0bde2e289cbf",
+      "url": "https://radar.mellow.io/share/project/01a248a9-6b48-74a4-b393-0bde2e289cbf",
+      "channel": "allgigs",
+      "foundIn": "post #1080",
+      "snippet": "😐 Среда🔴9 декабря 📌 Разработка Веб-разработчик для создания сайтов 🔗 Фулстек-разработчик (Angular/Java) для разработки веб-приложений 🔗 Фулстек-разработчик…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "radar-mellow-io-share-project-01a25d42-cb6b-7b49-b803-e4ca1b3ecfbe",
+      "url": "https://radar.mellow.io/share/project/01a25d42-cb6b-7b49-b803-e4ca1b3ecfbe",
+      "channel": "allgigs",
+      "foundIn": "post #1081",
+      "snippet": "Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "radar-mellow-io-share-project-01a25d45-2a05-7bdc-aeea-93a360a5a748",
+      "url": "https://radar.mellow.io/share/project/01a25d45-2a05-7bdc-aeea-93a360a5a748",
+      "channel": "allgigs",
+      "foundIn": "post #1081",
+      "snippet": "Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "radar-mellow-io-share-project-01a25d45-5b16-7dd3-9a21-1f77affffb91",
+      "url": "https://radar.mellow.io/share/project/01a25d45-5b16-7dd3-9a21-1f77affffb91",
+      "channel": "allgigs",
+      "foundIn": "post #1081",
+      "snippet": "Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "ready-2hr-tech-hrt",
+      "url": "https://ready.2hr.tech/hrt",
+      "channel": "HRTech_Jobs",
+      "foundIn": "bio",
+      "snippet": "т лучших компаний. Подпишитесь и найдите работу своей мечты&#33; 🔥 Карьерный чат HR-Tech - @hrtech_chat Для связи @Sander2k https://ready.2hr.tech/hrt Сотрудничество - https://telega.in/c/HRTech_Job…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "reklama-expert-book-pro-telegram",
+      "url": "https://reklama.expert-book.pro/telegram",
+      "channel": "Dorogoj_redaktor_Teksty",
+      "foundIn": "bio",
+      "snippet": "👉 Купить рекламу https://reklama.expert-book.pro/telegram Менеджер @JaMasha 📨 Разместить вакансию @netvorking_bot 📖 Реклама внутри книги https://expert-book.pro/pp 🥇 Напишем книгу под ключ и прев…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "relocateeasy-org",
+      "url": "https://relocateeasy.org",
+      "channel": "relocate_easy",
+      "foundIn": "bio",
+      "snippet": "я переезда 🔹️ Подкасты с живыми кейсами 🔹️ Всё о ВНЖ и ПМЖ 🔹️ о Digital Nomad и Startup 🔹️ Гражданство По вопросу сотрудничества relocateeasyorg@gmail.com Оставить заявку: https://relocateeasy.or…",
+      "label": "not-useful",
+      "comment": "нет: сайт + платные консультации и не размещение резюме"
+    },
+    {
+      "id": "remocate-pro",
+      "url": "https://remocate.pro",
+      "channel": "evacuatejobs",
+      "foundIn": "bio",
+      "snippet": "Разместить вакансию: https://www.remocate.pro/postajob Сайт: https://www.remocate.pro По всем вопросам: @yuniorad № 5116026576",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "remocate-pro-guides",
+      "url": "https://remocate.pro/guides",
+      "channel": "evacuatejobs",
+      "foundIn": "post #6923",
+      "snippet": "Скидка 40% действует и на гайды. Сегодня последний день Все эти дни я писал только про remocate.pro. Но промокод BLACKFRIDAY работает и на гайды. Три гайда, каж…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "remocate-pro-postajob",
+      "url": "https://remocate.pro/postajob",
+      "channel": "evacuatejobs",
+      "foundIn": "bio",
+      "snippet": "Разместить вакансию: https://www.remocate.pro/postajob Сайт: https://www.remocate.pro По всем вопросам: @yuniorad № 5116026576",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "remocate-ru-postajob",
+      "url": "https://remocate.ru/postajob",
+      "channel": "remocatedevs",
+      "foundIn": "bio",
+      "snippet": "Разместить вакансию: https://remocate.ru/postajob Вакансии для разработчиков, инженеров и всех, кто связан с кодом и инфраструктурой. По всем вопросам: @yuniorad",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "rkn-link-5gy",
+      "url": "https://rkn.link/5gY",
+      "channel": "stage_first",
+      "foundIn": "bio",
+      "snippet": "ейты, гранты в SMM, маркетинге и бизнесе от Сингапура до Мадагаскара. Сотрудничество: @zubar89 Размещение вакансий (1500р) и другие вопросы: @zubar89 Канал включён в перечень РКН: https://rkn.link/5g…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "rkn-link-ica",
+      "url": "https://rkn.link/ICa",
+      "channel": "newdirections",
+      "foundIn": "bio",
+      "snippet": "Все вакансии и стажировки: https://youngjunior.ru/ Лучшие вакансии и стажировки в IT&DIGITAL по всему миру. По вопросам рекламы/размещения вакансий @ads_young https://rkn.link/ICa",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "rkn-link-ifs",
+      "url": "https://rkn.link/iFs",
+      "channel": "textodromo",
+      "foundIn": "bio",
+      "snippet": "е с текстом/маркетингом Входим в сеть @rabotodrom Разместить вакансию @RD_vacbot рекламу: @RD_adsbot Реклама через биржу: https://telega.in/c/textodromo Мы в реестре блогеров РКН: https://rkn.link/iF…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "rkn-link-pst",
+      "url": "https://rkn.link/pst",
+      "channel": "yuniorapp",
+      "foundIn": "bio",
+      "snippet": "Все вакансии и стажировки: https://youngjunior.ru/ Стажировки и вакансии для молодых специалистов в России и по всему миру. По вопросам рекламы/размещения вакансий @ads_young https://rkn.link/pst",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "rknn-link-su",
+      "url": "https://rknn.link/su",
+      "channel": "frontendInterview",
+      "foundIn": "bio",
+      "snippet": "вки к собеседованиям по фронтенду Админ, сотрудничество, реклама: @seniorFrontPromo , @maria_seniorfront Купить рекламу: https://telega.in/c/frontendinterview Канал в реестре РКН: https://rknn.link/s…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "ronipizza-uz",
+      "url": "https://ronipizza.uz",
+      "channel": "javascript_jobs_feed",
+      "foundIn": "post #45936",
+      "snippet": "🏆 Лучшие резюме и вакансии за 11 декабря (2/6) 🔥 Резюме Frontend Developer (Vue 3 / TS) от @v_ladislav_http, от $2 000, СПб / удалённо ⭐ Конкретные метрики оп…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "runello-ru",
+      "url": "https://runello.ru",
+      "channel": "runello_rus_goland",
+      "foundIn": "bio",
+      "snippet": "е резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присылает новые релевантные вакансии — даже без подписки. 🌐 https://runello.r…",
+      "label": "not-useful",
+      "comment": "нет: телеграм-бот @RunelloBot уже есть в списке сервисов"
+    },
+    {
+      "id": "shortcut-education",
+      "url": "https://shortcut.education",
+      "channel": "Remoteit",
+      "foundIn": "post #14252",
+      "snippet": "🎤 ОТКРЫТОЕ СОБЕСЕДОВАНИЕ ПО JAVA | 02.12 В 19:00 (МСК) На связи команда ШОРТКАТ Education Приглашаем посмотреть на техсобес глазами интервьюера Один из разрабо…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "sijuz-com",
+      "url": "https://sijuz.com",
+      "channel": "javascript_jobs_feed",
+      "foundIn": "post #45937",
+      "snippet": "🏆 Лучшие резюме и вакансии за 11 декабря (3/6) 🔥 Резюме Senior Full Stack Engineer (Node.js / NestJS / React / Web3 / LLM) от @sijuz, от $2 000, Сербия, удале…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "socket-io",
+      "url": "https://socket.io",
+      "channel": "angular_jobs_feed",
+      "foundIn": "post #2183",
+      "snippet": "#резюме #frontend #angular #typescript #senior #fulltime #удалёнка 👩‍💻 Senior Frontend Developer (Angular) 🌍 Формат: удалённо 💼 Занятость: полная, проектная…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "speakandimprove-com",
+      "url": "https://speakandimprove.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "🔗 https://speakandimprove.com/",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "speechling-com",
+      "url": "https://speechling.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "🔗 https://speechling.com/",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "tandem-net",
+      "url": "https://tandem.net",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "🔗 https://tandem.net/",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "tbm-ru",
+      "url": "https://tbm.ru",
+      "channel": "javascript_jobs_feed",
+      "foundIn": "post #45936",
+      "snippet": "🏆 Лучшие резюме и вакансии за 11 декабря (2/6) 🔥 Резюме Frontend Developer (Vue 3 / TS) от @v_ladislav_http, от $2 000, СПб / удалённо ⭐ Конкретные метрики оп…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-digitaltender",
+      "url": "https://telega.in/c/digitaltender",
+      "channel": "digitaltender",
+      "foundIn": "bio",
+      "snippet": "абота для фрилансеров РАЗМЕЩЕНИЕ БЕСПЛАТНО&#33; Разместить объявление: @digitaltenderbot Реклама https://telega.in/c/digitaltender Чат: @digitaltalks Блэклист: @digitalblacklist Вакансии в штат @seoh…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-frontendinterview",
+      "url": "https://telega.in/c/frontendinterview",
+      "channel": "frontendInterview",
+      "foundIn": "bio",
+      "snippet": "вки к собеседованиям по фронтенду Админ, сотрудничество, реклама: @seniorFrontPromo , @maria_seniorfront Купить рекламу: https://telega.in/c/frontendinterview Канал в реестре РКН: https://rknn.link/s…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-gdjobs",
+      "url": "https://telega.in/c/gdjobs",
+      "channel": "gdjobs",
+      "foundIn": "bio",
+      "snippet": "Вакансии из первоисточников https://offerclaw.app 👉 Купить рекламу: https://telega.in/c/gdjobs Админ @taepov",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-hrtech-jobs",
+      "url": "https://telega.in/c/HRTech_Jobs",
+      "channel": "HRTech_Jobs",
+      "foundIn": "bio",
+      "snippet": "т лучших компаний. Подпишитесь и найдите работу своей мечты&#33; 🔥 Карьерный чат HR-Tech - @hrtech_chat Для связи @Sander2k https://ready.2hr.tech/hrt Сотрудничество - https://telega.in/c/HRTech_Job…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-hrtechru",
+      "url": "https://telega.in/c/HRTechRU",
+      "channel": "HRTechRU",
+      "foundIn": "bio",
+      "snippet": "кта HRTech Собираем и публикуем новости, обзоры, исследования HRTech рынка и HRTech решений РКН: https://vk.cc/cHknuF По вопросам и консультациям: @victoria_pi https://telega.in/c/HRTechRU/?r=hC2dMj5…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-infosec-work",
+      "url": "https://telega.in/c/infosec_work",
+      "channel": "infosec_work",
+      "foundIn": "bio",
+      "snippet": "Вакансии в ИБ. Приобрести рекламное размещение: https://telega.in/c/infosec_work Сообщество в Max: https://vk.cc/cTikq8 РКН: https://vk.cc/cN3VHa",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-javalib",
+      "url": "https://telega.in/c/javalib",
+      "channel": "javalib",
+      "foundIn": "bio",
+      "snippet": "Java коротко и по делу ☕️ Разборы кода, книги, статьи и задачи с собеседований. Реклама: @NadikaKir РКН: https://vk.cc/cJrT4A Биржа: https://telega.in/c/javalib/ ВК: https://vk.com/javatutorial",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-m1ptf1zse90ymjyy",
+      "url": "https://telega.in/c/+M1ptF1Zse90yMjYy",
+      "channel": "vakansii_it",
+      "foundIn": "bio",
+      "snippet": "Заявки принимаются быстро ✅ Только СВЕЖИЕ вакансии в IT сфере Рекламный прайс: @Workprice_bot Админ: @katwork (по рекламе) Купить рекламу на бирже: https://telega.in/c/+M1ptF1Zse90yMjYy",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-nuancesprog",
+      "url": "https://telega.in/c/nuancesprog",
+      "channel": "nuancesprog",
+      "foundIn": "bio",
+      "snippet": "Любые вопросы по сотрудничеству: @ramilkr Если нужен токен: https://telega.in/c/nuancesprog NOP::Humor - https://t.me/nophumor NOP::Recruiter Удаленка- https://t.me/nopremote РКН: 4977653520",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-progjob",
+      "url": "https://telega.in/c/progjob",
+      "channel": "progjob",
+      "foundIn": "bio",
+      "snippet": "бота для программистов, IT специалистов. 👉 Купить рекламу: https://telega.in/c/progjob JavaScript, C#, Java, Python, PHP, TypeScript, Kotlin, Swif, C++, Go, Ruby, 1C, Rust, BackEnd, FullStack, Front…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-rusukrjobs",
+      "url": "https://telega.in/c/rusukrjobs",
+      "channel": "rusukrjobs",
+      "foundIn": "bio",
+      "snippet": " за рубежом 🌏 Отзывы и предложения: @noborders_project Купить рекламу через Telega in: https://telega.in/c/rusukrjobs Канал в реестре Роскомнадзора: https://gosuslugi.ru/snet/67b5af099a7d4b3de190da6…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-textodromo",
+      "url": "https://telega.in/c/textodromo",
+      "channel": "textodromo",
+      "foundIn": "bio",
+      "snippet": "е с текстом/маркетингом Входим в сеть @rabotodrom Разместить вакансию @RD_vacbot рекламу: @RD_adsbot Реклама через биржу: https://telega.in/c/textodromo Мы в реестре блогеров РКН: https://rkn.link/iF…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-c-workayte",
+      "url": "https://telega.in/c/workayte",
+      "channel": "workayte",
+      "foundIn": "bio",
+      "snippet": "the work, head hunter, hh, remote job, part time job, фриланс, аутсорс, лучшие вакансии. Ваши вакансии, готовые к публикации, отправляйте @la_milich #jobit Купить рекламу: https://telega.in/c/workayt…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telega-in-channels-job-python-card",
+      "url": "https://telega.in/channels/job_python/card",
+      "channel": "job_python",
+      "foundIn": "bio",
+      "snippet": "каналы и цены - @best_ITjob / neironka.ru Разместить вакансию или рекламу - @hr_rus http://telega.in/channels/job_python/card https://knd.gov.ru/license?id=675827470acf9c1f42e2cb43 #5MHNM @Spiral_Yur…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "telegra-ph-pravila-oformleniya-vakansij-i-rezyume-12-10",
+      "url": "https://telegra.ph/Pravila-oformleniya-vakansij-i-rezyume-12-10",
+      "channel": "mobile_jobs",
+      "foundIn": "bio",
+      "snippet": "иск работы по направлению iOS, Android, Xamarin и т.д. Размещение бесплатное. 📌 ВАЖНО: Правила публикации и правила канала: 📌 Ссылка – https://telegra.ph/Pravila-oformleniya-vakansij-i-rezyume-12-1…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "teletype-in-a-nikushin-faq-analysts-hunter",
+      "url": "https://teletype.in/@a_nikushin/faq_analysts_hunter",
+      "channel": "analysts_hunter",
+      "foundIn": "bio",
+      "snippet": "Правила размещения вакансий: https://teletype.in/@a_nikushin/faq_analysts_hunter Мы делаем крупнейшие конфренции в России для аналитиков и ML/DS-специалистов - ahaconf.ru / matemarketing.ru Администр…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "teletype-in-talented-serbians-try-and-travel-project",
+      "url": "https://teletype.in/@talented_serbians/try_and_travel_project",
+      "channel": "myresume_ru",
+      "foundIn": "post #15496",
+      "snippet": "Junior-продюсер / координатор в международный YouTube-проект Try & Travel 📌Задачи: – Подбор и координация команды из 6 стажёров. – Контроль сроков и качества в…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "thepolisproject-com-call-for-pitches",
+      "url": "https://thepolisproject.com/call-for-pitches",
+      "channel": "allgigs",
+      "foundIn": "post #1081",
+      "snippet": "Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "timeweb-com-ru-services-hosting",
+      "url": "https://timeweb.com/ru/services/hosting",
+      "channel": "twhosting",
+      "foundIn": "bio",
+      "snippet": "imeweb Hosting. Timeweb Hosting - надежная платформа для размещения сайтов любой сложности и загруженности. Наш сайт: https://timeweb.com/ru/services/hosting/ Наше комьюнити: https://t.me/timeweb_cha…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "tprg-ru-mjwo",
+      "url": "https://tprg.ru/mJwo",
+      "channel": "tproger_official",
+      "foundIn": "bio",
+      "snippet": "естить рекламу: @tproger_sales_bot Правила общения: https://tprg.ru/rules Другие каналы: @tproger_channels Сайт: https://tprg.ru/site VK: vk.com/tproger Регистрация в перечне РКН: https://tprg.ru/mJw…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "tprg-ru-rules",
+      "url": "https://tprg.ru/rules",
+      "channel": "tproger_official",
+      "foundIn": "bio",
+      "snippet": "нию Разместить рекламу: @tproger_sales_bot Правила общения: https://tprg.ru/rules Другие каналы: @tproger_channels Сайт: https://tprg.ru/site VK: vk.com/tproger Регистрация в перечне РКН: https://tpr…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "tprg-ru-site",
+      "url": "https://tprg.ru/site",
+      "channel": "tproger_official",
+      "foundIn": "bio",
+      "snippet": "естить рекламу: @tproger_sales_bot Правила общения: https://tprg.ru/rules Другие каналы: @tproger_channels Сайт: https://tprg.ru/site VK: vk.com/tproger Регистрация в перечне РКН: https://tprg.ru/mJw…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "u-to-wr-jig",
+      "url": "https://u.to/wR-jIg",
+      "channel": "jobs_juniors_remote",
+      "foundIn": "post #2092",
+      "snippet": "Присоединяйтесь к зачетной лиге X5 Tech, решайте задания и помогайте своему вузу выйти в лидеры: https://u.to/wR-jIg",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "u-to-zb-jig",
+      "url": "https://u.to/zB-jIg",
+      "channel": "juniors_rabota_jobs",
+      "foundIn": "post #3427",
+      "snippet": "Присоединяйтесь к зачетной лиге X5 Tech, решайте задания и помогайте своему вузу выйти в лидеры: https://u.to/zB-jIg",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vacinartmsk-com-2026-12-02-muzej-ishhet-volontjorov-v-moskve",
+      "url": "https://vacinartmsk.com/2026/12/02/muzej-ishhet-volontjorov-v-moskve",
+      "channel": "vacinartmsk",
+      "foundIn": "post #2424",
+      "snippet": "https://vacinartmsk.com/2026/12/02/muzej-ishhet-volontjorov-v-moskve/",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vetka-dnative-ru-market",
+      "url": "https://vetka.dnative.ru/market",
+      "channel": "dnative_job",
+      "foundIn": "bio",
+      "snippet": "ь вакансию https://vetka.dnative.ru/post-job Аналитика зарплат в маркетинге https://vetka.dnative.ru/market Основной канал - @dnative Вакансии от 150k рублей @dnative_job100 Отзывы @dnative_job_revie…",
+      "label": "not-useful",
+      "comment": "нет: это и загуглить можно"
+    },
+    {
+      "id": "vetka-dnative-ru-post-job",
+      "url": "https://vetka.dnative.ru/post-job",
+      "channel": "dnative_job",
+      "foundIn": "bio",
+      "snippet": "Опубликовать вакансию https://vetka.dnative.ru/post-job Аналитика зарплат в маркетинге https://vetka.dnative.ru/market Основной канал - @dnative Вакансии от 150k рублей @dnative_job100 Отзывы @dnativ…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-cez5ff",
+      "url": "https://vk.cc/cEZ5Ff",
+      "channel": "datasciencejobs",
+      "foundIn": "bio",
+      "snippet": " машинного обучения, нейросетей, искусственного интеллекта, компьютерного зрения, сбора, обработки и анализа данных. 🗄 Мы в реестре РКН: https://vk.cc/cEZ5Ff По всем вопросам: @musit Чат: @bigdata_r…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-cg5rsh",
+      "url": "https://vk.cc/cG5Rsh",
+      "channel": "progamedev",
+      "foundIn": "bio",
+      "snippet": "artkoblov Материалы о разработке, экспертные статьи и рассуждения автора о том и о сём. По рекламе: @unreal_alesia (всё официально, ставим маркировку) Только ВП: @pau1_monroe ППС: https://vk.cc/cG5Rs…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-cgdaqj",
+      "url": "https://vk.cc/cGDaqj",
+      "channel": "jc_it",
+      "foundIn": "bio",
+      "snippet": "зработка, аналитика, тестирование, дизайн и другие направления. Разместить вакансию: https://finder.work/employer Купить рекламу: @theyseekuADS_bot Основной канал: @theyseeku РКН: https://vk.cc/cGDaq…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-chknuf",
+      "url": "https://vk.cc/cHknuF",
+      "channel": "HRTechRU",
+      "foundIn": "bio",
+      "snippet": "кта HRTech Собираем и публикуем новости, обзоры, исследования HRTech рынка и HRTech решений РКН: https://vk.cc/cHknuF По вопросам и консультациям: @victoria_pi https://telega.in/c/HRTechRU/?r=hC2dMj5…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-cii9vo",
+      "url": "https://vk.cc/cIi9vo",
+      "channel": "sqlhub",
+      "foundIn": "bio",
+      "snippet": "channels_telegram - 🔥 лучшие ит-каналы @ai_machinelearning_big_data - Machine learning @pythonl - Python @pythonlbooks - python книги 📚 @datascienceiot - ml книги 📚 РКН: https://vk.cc/cIi9vo #VRHS…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-cjrt4a",
+      "url": "https://vk.cc/cJrT4A",
+      "channel": "javalib",
+      "foundIn": "bio",
+      "snippet": "Java коротко и по делу ☕️ Разборы кода, книги, статьи и задачи с собеседований. Реклама: @NadikaKir РКН: https://vk.cc/cJrT4A Биржа: https://telega.in/c/javalib/ ВК: https://vk.com/javatutorial",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-cn3vha",
+      "url": "https://vk.cc/cN3VHa",
+      "channel": "infosec_work",
+      "foundIn": "bio",
+      "snippet": "Вакансии в ИБ. Приобрести рекламное размещение: https://telega.in/c/infosec_work Сообщество в Max: https://vk.cc/cTikq8 РКН: https://vk.cc/cN3VHa",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vk-cc-ctikq8",
+      "url": "https://vk.cc/cTikq8",
+      "channel": "infosec_work",
+      "foundIn": "bio",
+      "snippet": "Вакансии в ИБ. Приобрести рекламное размещение: https://telega.in/c/infosec_work Сообщество в Max: https://vk.cc/cTikq8 РКН: https://vk.cc/cN3VHa",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "vseti-app",
+      "url": "https://vseti.app",
+      "channel": "design_jobs_uxui",
+      "foundIn": "bio",
+      "snippet": "кансии для UX/UI/Graphic дизайнеров 💗 Разместить вакансию: https://www.vseti.app/b2b Вакансии https://www.vseti.app/ Менторы https://www.vseti.app/mentors Поддержка @vsetisupport_bot b2b @irademidov…",
+      "label": "not-useful",
+      "comment": "нет: это сайт, в гугле можно найти"
+    },
+    {
+      "id": "vseti-app-mentors",
+      "url": "https://vseti.app/mentors",
+      "channel": "design_jobs_uxui",
+      "foundIn": "bio",
+      "snippet": "вакансию: https://www.vseti.app/b2b Вакансии https://www.vseti.app/ Менторы https://www.vseti.app/mentors Поддержка @vsetisupport_bot b2b @irademidovna Регистрация в перечне РКН https://clck.ru/3G9V8…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "wantapply-com-pricing",
+      "url": "https://wantapply.com/pricing",
+      "channel": "young_gamedev",
+      "foundIn": "bio",
+      "snippet": "а в геймдеве. Разместить вакансию: @opento_pro или на сайте https://wantapply.com/pricing По рекламе: @Ruzvels Сеньорам, мидлам, джунам&#33; Аниматорам, гейм дизам, level, vfx, motion дизайнерам, 2d,…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "web3-jobs",
+      "url": "https://web3.jobs",
+      "channel": "yourweb3jobs",
+      "foundIn": "bio",
+      "snippet": "Start a career in Crypto. Daily new Jobs → http://web3.jobs",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "wp-digest-com-add-vacancy",
+      "url": "https://wp-digest.com/add-vacancy",
+      "channel": "wordpress_jobs",
+      "foundIn": "bio",
+      "snippet": "нсии и резюме по направлению WordPress. - Правила https://wp-digest.com/help/rules/ - Добавить вакансию https://wp-digest.com/add-vacancy/ - Помочь проекту https://wp-digest.com/donate/ Админ: @mihda…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "wp-digest-com-donate",
+      "url": "https://wp-digest.com/donate",
+      "channel": "wordpress_jobs",
+      "foundIn": "bio",
+      "snippet": "нсии и резюме по направлению WordPress. - Правила https://wp-digest.com/help/rules/ - Добавить вакансию https://wp-digest.com/add-vacancy/ - Помочь проекту https://wp-digest.com/donate/ Админ: @mihda…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "wp-digest-com-help-rules",
+      "url": "https://wp-digest.com/help/rules",
+      "channel": "wordpress_jobs",
+      "foundIn": "bio",
+      "snippet": "икуем вакансии и резюме по направлению WordPress. - Правила https://wp-digest.com/help/rules/ - Добавить вакансию https://wp-digest.com/add-vacancy/ - Помочь проекту https://wp-digest.com/donate/ Адм…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "ya-cc-t-t9tlu-e74dqkmq",
+      "url": "https://ya.cc/t/t9Tlu_e74DqkMQ",
+      "channel": "ya_jobs",
+      "foundIn": "bio",
+      "snippet": "азработчиков в Яндекс Папка с каналами Яндекса для разработчиков: https://t.me/addlist/Hrq31w2p1vUyOGZi Все вакансии для разработчиков: https://ya.cc/t/t9Tlu_e74DqkMQ Номер заявления в РКН: 496264400…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "yandex-cloud-ru-docs-datalens-concepts-ai-agents",
+      "url": "https://yandex.cloud/ru/docs/datalens/concepts/ai-agents",
+      "channel": "ya_jobs",
+      "foundIn": "post #6226",
+      "snippet": "📕 Строим экономически эффективный инференс LLM, разбираем научные статьи вместе с Yandex Research и следим за судьбой C++26. Об этом и не только — в новом дайд…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "yo-budu-jobs",
+      "url": "https://yo.budu.jobs",
+      "channel": "budujobs",
+      "foundIn": "bio",
+      "snippet": "ения с работой Все вакансии: https://budu.jobs Сотрудничество и реклама: @chudin_andrey Вопросы и помощь: @leruusha Размещение вакансий: https://yo.budu.jobs/ Регистрация в РКН: https://bit.ly/4jGCdC…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "youglish-com",
+      "url": "https://youglish.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "🔗 https://youglish.com/",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "youngjunior-ru-design-internships",
+      "url": "https://youngjunior.ru/design/internships",
+      "channel": "junior_designers",
+      "foundIn": "bio",
+      "snippet": "Стажировки и вакансии дизайнеров: https://youngjunior.ru/design/internships Вакансии для джуниор продуктовых, и графических дизайнеров и UX-исследователей, Motion от команды Young. Без hh. По вопроса…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "youngjunior-ru-location-remote",
+      "url": "https://youngjunior.ru/location/remote",
+      "channel": "juno_jobs",
+      "foundIn": "bio",
+      "snippet": "Удалёнка для джунов: https://youngjunior.ru/location/remote Вакансии и стажировки для junior и intern it-специалистов на удаленке. По вопросам рекламы/размещения вакансий @ads_young № 4988520102 РКН:…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    },
+    {
+      "id": "zorky-work-ru",
+      "url": "https://zorky.work/ru",
+      "channel": "tzprofi_job",
+      "foundIn": "bio",
+      "snippet": "итекторов и Data специалистов. Резюме, фриланс и удаленная работа в IT. Для HR: поиск исполнителей, рекрутинг аналитиков и архитекторов. По всем вопросам: @orlyvit Найти вакансию https://zorky.work/r…",
+      "label": "not-useful",
+      "comment": "нет; по описанию и рекомендации"
+    }
+  ]
+}

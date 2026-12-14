@@ -101,3 +101,34 @@ test('the labeled services sample exists with 40 useful/not-useful rows', async 
   for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
   assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 6);
 });
+
+test('the second services sample has 40 labeled rows and links to the source posts', async () => {
+  const sample = JSON.parse(await read('evidence/services-sample-2.json'));
+  assert.equal(sample.rows.length, 40);
+  for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
+  assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 2);
+  const doc = await read('evidence/services-sample-2.md');
+  assert.match(doc, /пост: https:\/\/t\.me\//);
+  assert.match(doc, /Канал\/место:/);
+});
+
+test('the third services sample has 40 labeled rows and links to the source posts', async () => {
+  const sample = JSON.parse(await read('evidence/services-sample-3.json'));
+  assert.equal(sample.rows.length, 40);
+  for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
+  assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 3);
+  const doc = await read('evidence/services-sample-3.md');
+  assert.match(doc, /пост: https:\/\/t\.me\//);
+  assert.match(doc, /Канал\/место:/);
+});
+
+test('the fourth services sample has all 119 remaining rows and one useful site', async () => {
+  const sample = JSON.parse(await read('evidence/services-sample-4.json'));
+  assert.equal(sample.rows.length, 119);
+  for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
+  assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 1);
+  const doc = await read('evidence/services-sample-4.md');
+  assert.match(doc, /пост: https:\/\/t\.me\//);
+  assert.match(doc, /Канал\/место:/);
+  assert.match(doc, /500 ₽/);
+});

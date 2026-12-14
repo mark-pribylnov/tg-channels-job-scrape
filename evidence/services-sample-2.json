@@ -1,0 +1,367 @@
+{
+  "sampledAt": "2026-12-15",
+  "source": "node scripts/find-services.mjs --sample 40 --out evidence/services-sample-2.md",
+  "reviewedBy": "user, comments in evidence/services-sample-2.md",
+  "rows": [
+    {
+      "id": "bot-bonusforallbot",
+      "url": "https://t.me/bonusforallbot",
+      "channel": "it_vac",
+      "foundIn": "post #6083",
+      "snippet": "Wildberries платит 6500₽ за короткий опрос 💜 💸Запусти бот 💸Пройди один опрос и открой доступ к другим опросам 💸Забери заработок у менеджера Проходи до 5 опр…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-bonusforsponsorsw-bot",
+      "url": "https://t.me/bonusforsponsorsw_bot",
+      "channel": "it_vac",
+      "foundIn": "post #6124",
+      "snippet": "Именно такую зарплату имеют удаленные работники у Wildberries💜 🤍Запусти бот 🤍Напиши менеджеру 🤍Забери аванс Самая стабильная работа, с лучшими условиями на …",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-fogel-freelance-bot",
+      "url": "https://t.me/fogel_freelance_bot",
+      "channel": "jc_it",
+      "foundIn": "post #7520",
+      "snippet": "Сентябрь: +193.000 рублей Октябрь: +210.000 рублей Ноябрь: +240.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-gotochannelbot",
+      "url": "https://t.me/gotoChannelBot",
+      "channel": "evacuatejobs",
+      "foundIn": "post #6976",
+      "snippet": "За 3 года 68 070 предпринимателей и удалёнщиков переехали в Испанию. Россияне и белорусы в их числе! Это стало возможным благодаря ВНЖ Digital Nomad, который вы…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-inneravito-bot",
+      "url": "https://t.me/inneravito_bot",
+      "channel": "jc_it",
+      "foundIn": "post #7548",
+      "snippet": "Проснулся. Зашел на Авито. На карте +14.000 рублей И нет, это не товарка, где ты торгуешь в убыток. Все гораздо проще и интереснее — размещать объявления на Ави…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-invoice2026bot",
+      "url": "https://t.me/invoice2026bot",
+      "channel": "digitalbroccoli",
+      "foundIn": "bio",
+      "snippet": "Канал про зарубежный рынок: фриланс, бизнес, творчество. Автор Миля Котлярова — @mkotery Гайды про выход на зарубежный фриланс и оплаты: https://t.me/invoice202…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-kanbyy-bot",
+      "url": "https://t.me/kanbyy_bot",
+      "channel": "devs_it",
+      "foundIn": "post #6082",
+      "snippet": "Лол, HRы уже проводят бесплатные созвоны, лишь бы вы нашли работу. Поиски в 2027 — это отдельный фулл-тайм без зарплаты и гарантий. Морально вывозить непросто. …",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-marieinhrlandbot",
+      "url": "https://t.me/marieinhrlandbot",
+      "channel": "evacuatejobs",
+      "foundIn": "post #6962",
+      "snippet": "Есть прямой контакт для откликов: @marieinhrlandbot",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-mpdesigns-bot",
+      "url": "https://t.me/MPdesigns_bot",
+      "channel": "Designs_job",
+      "foundIn": "bio",
+      "snippet": " по дизайну, а так же резюме от опытных специалистов. • Купить рекламу: https://t.me/+iVfQ8Iyk8Kg0ZTE6 • Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…",
+      "label": "useful",
+      "comment": "да"
+    },
+    {
+      "id": "bot-nastya-careerspace-bot",
+      "url": "https://t.me/nastya_careerspace_bot",
+      "channel": "careerspace",
+      "foundIn": "bio",
+      "snippet": "Помогли 5740+ людям найти любимую работу в формате онлайн-чата Напишите нам и подберите тариф карьерной поддержки https://t.me/nastya_careerspace_bot По рекламе…",
+      "label": "not-useful",
+      "comment": "нет: это не размещение вакансии, а сбор данных карьерному консультанту — часть воронки"
+    },
+    {
+      "id": "bot-negotiator-connector-bot",
+      "url": "https://t.me/negotiator_connector_bot",
+      "channel": "jobs_in_it_remoute",
+      "foundIn": "bio",
+      "snippet": "//find.dreamoffer.app/?utm_source=channel Вопросы и реклама @negotiator_connector_bot Наш бот ищет вакансии за вас @find_dream_offer_bot Вакансии в IT. Все в одном месте. Мы мониторим сотни источнико…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-netvorking-bot",
+      "url": "https://t.me/netvorking_bot",
+      "channel": "Dorogoj_redaktor_Teksty",
+      "foundIn": "bio",
+      "snippet": "-book.pro/telegram Менеджер @JaMasha 📨 Разместить вакансию @netvorking_bot 📖 Реклама внутри книги https://expert-book.pro/pp 🥇 Напишем книгу под ключ и превратим ваш опыт в бренд: https://expert-b…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-nicejobs-bot",
+      "url": "https://t.me/NiceJobs_bot",
+      "channel": "job_pythonz",
+      "foundIn": "bio",
+      "snippet": "Разместить вакансию или рекламу на нашем канале - @call_sauls 🔥 Получай больше вакансий, фриланс заказов и подработок в нашем боте 👉 @NiceJobs_bot",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-nomadjobsbot",
+      "url": "https://t.me/nomadjobsbot",
+      "channel": "nomadjobs",
+      "foundIn": "bio",
+      "snippet": "Nomad Jobs. IT вакансии для начинающих специалистов. Для связи: @nomadjobsbot",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-om-assistant-robot",
+      "url": "https://t.me/om_assistant_robot",
+      "channel": "refer_me_it",
+      "foundIn": "bio",
+      "snippet": "Канал сообщества Осознанная Меркантильность: @om_assistant_robot Задать вопрос: @m0rtymerr_support Предложка — @refer_me_it_bot Буст канала — https://t.me/boost/refer_me_it",
+      "label": "not-useful",
+      "comment": "нет: там нельзя оставить резюме"
+    },
+    {
+      "id": "bot-other-digital-bot",
+      "url": "https://t.me/other_digital_bot",
+      "channel": "jc_it",
+      "foundIn": "post #7535",
+      "snippet": "❌ Пахать 5/2 за 80 000 рублей в месяц ✅ Зарабатывать 200 тыс на удаленке Пока кто-то едет на «любимую работу» к 8ч, ученики Влада собирают чат-ботов для бизнеса…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-perezvonyubot",
+      "url": "https://t.me/perezvonyubot",
+      "channel": "perezvonyu",
+      "foundIn": "bio",
+      "snippet": "edia с прямыми контактами работодателей Ссылка на канал: @perezvonyu Мы входим в сеть promopoisk.com Размещение вакансии: @perezvonyubot Реклама: @adtgassetsbot Ресурс включен в перечень Роскомнадзор…",
+      "label": "not-useful",
+      "comment": "нет: там размещают вакансии для работодателей, а нам нужно размещать резюме"
+    },
+    {
+      "id": "bot-pr-job-bot",
+      "url": "https://t.me/pr_job_bot",
+      "channel": "prwork",
+      "foundIn": "bio",
+      "snippet": "По поводу размещения вакансий для пиарщиков пишите @pr_job_bot . Стоимость размещения для коммерческих компании — 9 000 рублей, вакансии под крипту — 15 000 рублей. Для остальных — бесплатно.",
+      "label": "not-useful",
+      "comment": "нет: там размещают вакансии для работодателей, а нам нужно размещать резюме"
+    },
+    {
+      "id": "bot-premiumbot",
+      "url": "https://t.me/PremiumBot",
+      "channel": "job_java",
+      "foundIn": "bio",
+      "snippet": "акансии Java, также можете скидывать свои резюме! Разместить вакансию или резюме вы теперь можете всего за 10 звёзд без очереди или просто написав @rinaka в порядке очереди. Купить звёзды: @PremiumBo…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-qa-jobs-bot",
+      "url": "https://t.me/qa_jobs_bot",
+      "channel": "qa_chillout_jobs",
+      "foundIn": "bio",
+      "snippet": "Канал с вакансиями для джунов QA и не только. Чтобы разместить вакансию, пишите боту: @qa_jobs_bot Основной проект: @qa_chillout",
+      "label": "not-useful",
+      "comment": "нет"
+    },
+    {
+      "id": "bot-rd-adsbot",
+      "url": "https://t.me/RD_adsbot",
+      "channel": "textodromo",
+      "foundIn": "bio",
+      "snippet": "е с текстом/маркетингом Входим в сеть @rabotodrom Разместить вакансию @RD_vacbot рекламу: @RD_adsbot Реклама через биржу: https://telega.in/c/textodromo Мы в реестре блогеров РКН: https://rkn.link/iF…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-rd-vacbot",
+      "url": "https://t.me/RD_vacbot",
+      "channel": "textodromo",
+      "foundIn": "bio",
+      "snippet": "е с текстом/маркетингом Входим в сеть @rabotodrom Разместить вакансию @RD_vacbot рекламу: @RD_adsbot Реклама через биржу: https://telega.in/c/textodromo Мы в реестре блогеров РКН: https://rkn.link/iF…",
+      "label": "not-useful",
+      "comment": "нет: ссылка ведёт в канал с вакансиями, а последняя запись там 2 года назад"
+    },
+    {
+      "id": "bot-rumaleksandr-bot",
+      "url": "https://t.me/rumaleksandr_bot",
+      "channel": "backend_frontend_jobs",
+      "foundIn": "post #1045",
+      "snippet": "+70 000 ₽ за первый месяц на AI-контенте. Не за разработку нейросети, а за контент для бизнеса. Надя из Перми в тепле и уюте… создаёт для стоматологии и пиццери…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-runellobot",
+      "url": "https://t.me/RunelloBot",
+      "channel": "runello_rus_goland",
+      "foundIn": "bio",
+      "snippet": "оиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присылает новые релевантные в…",
+      "label": "useful",
+      "comment": "да: хороший вариант; добавить его канал, где будет размещаться резюме"
+    },
+    {
+      "id": "bot-rust-cg-feedback-bot",
+      "url": "https://t.me/RUST_CG_Feedback_bot",
+      "channel": "cgfreelance",
+      "foundIn": "bio",
+      "snippet": "Публикуем вакансии, задачи и резюме. Прислать объявление|Реклама: @RUST_CG_Feedback_bot Автор: @RUST_CG Инструкции: t.me/cgfreelance/8 AI вакансии - @cgAIFreelance MAX.ru/cgfreelance РКН: vk.cc/cHHQ7…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-ryazalexey-bot",
+      "url": "https://t.me/ryazalexey_bot",
+      "channel": "juniors_rabota_jobs",
+      "foundIn": "post #3428",
+      "snippet": "+70 000 ₽ за первый месяц на AI-контенте. Не за разработку нейросети, а за контент для бизнеса. Рекламные видео, тексты, изображения — всё это можно создавать с…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-shortcut-sh-bot",
+      "url": "https://t.me/shortcut_sh_bot",
+      "channel": "Remoteit",
+      "foundIn": "post #14252",
+      "snippet": "Зарегистрироваться и забрать файл можно в боте: @shortcut_sh_bot",
+      "label": "not-useful",
+      "comment": "нет: это менторы, платная помощь; таких легко найти, это не interview и не community"
+    },
+    {
+      "id": "bot-slashdbot",
+      "url": "https://t.me/slashdbot",
+      "channel": "figmachat",
+      "foundIn": "bio",
+      "snippet": "тор. Без дизайна и рекламы. Правила и удаление постов t.me/figmachat/135583 Попал в мьют? Разблокируйся @slashdbot Другие чаты: @designchat2, @whatthefontt @systemschat Каналы: @slashdesigner и @figm…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-studyqa-questions-bot",
+      "url": "https://t.me/studyqa_questions_bot",
+      "channel": "studyqa",
+      "foundIn": "bio",
+      "snippet": "ание и карьеру за рубежом #7994987244 РКН: https://clck.ru/3FYZrq ➡️ Сотрудничество и реклама: @studyqa_questions_bot ➡️ Помощь в поступлении: @studyqasupportbot ➡️ Чат: t.me/joinchat/TcUh0ZPnO95pro-…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-studyqasupportbot",
+      "url": "https://t.me/studyqasupportbot",
+      "channel": "studyqa",
+      "foundIn": "bio",
+      "snippet": "ание и карьеру за рубежом #7994987244 РКН: https://clck.ru/3FYZrq ➡️ Сотрудничество и реклама: @studyqa_questions_bot ➡️ Помощь в поступлении: @studyqasupportbot ➡️ Чат: t.me/joinchat/TcUh0ZPnO95pro-…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-sysadminjobsbot",
+      "url": "https://t.me/SysadminJobsBot",
+      "channel": "sysadmin_jobs",
+      "foundIn": "bio",
+      "snippet": "Канал о вакансиях в сфере системного администрирования (и не только); Бот для публикации: @SysadminJobsBot Остальные вопросы: @houstonheat @aftertime @strafe @ru_sysadmin",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-teambuilding-helper-bot",
+      "url": "https://t.me/teambuilding_helper_bot",
+      "channel": "myresume_ru",
+      "foundIn": "post #15496",
+      "snippet": "Junior-продюсер / координатор в международный YouTube-проект Try & Travel 📌Задачи: – Подбор и координация команды из 6 стажёров. – Контроль сроков и качества в…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-theyseekuads-bot",
+      "url": "https://t.me/theyseekuADS_bot",
+      "channel": "jc_it",
+      "foundIn": "bio",
+      "snippet": "зработка, аналитика, тестирование, дизайн и другие направления. Разместить вакансию: https://finder.work/employer Купить рекламу: @theyseekuADS_bot Основной канал: @theyseeku РКН: https://vk.cc/cGDaq…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-tvoimarketbonus-bot",
+      "url": "https://t.me/tvoimarketbonus_bot",
+      "channel": "it_vac",
+      "foundIn": "post #6074",
+      "snippet": "Вам доступен сертификат ✅ Запусти бота и получи свой сертификат у менеджера",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-unilecsbot",
+      "url": "https://t.me/unilecsBot",
+      "channel": "unilecs",
+      "foundIn": "bio",
+      "snippet": "омки, книги и другие радости программиста. Оглавление канала: telegra.ph/UniLecs-FAQ-09-30 Чат: @unilecs_chat Бот: @unilecsBot VK: vk.com/unilecs Админ, сотрудничество: @dashalvv Редактор: @amdavleto…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-unity-jobs-bot",
+      "url": "https://t.me/unity_jobs_bot",
+      "channel": "unity_jobs",
+      "foundIn": "bio",
+      "snippet": "Здесь публикуются предложения о работе для Unity разработчиков. Опубликовать предложение можно с помощь @unity_jobs_bot . Это бесплатно. ❤️ JetBrains",
+      "label": "not-useful",
+      "comment": "нет: там размещают вакансии для работодателей, а нам нужно размещать резюме"
+    },
+    {
+      "id": "bot-vitya-tih-bot",
+      "url": "https://t.me/vitya_tih_bot",
+      "channel": "jc_it",
+      "foundIn": "post #7535",
+      "snippet": "❌ Пахать 5/2 за 80 000 рублей в месяц ✅ Зарабатывать 200 тыс на удаленке Пока кто-то едет на «любимую работу» к 8ч, ученики Влада собирают чат-ботов для бизнеса…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-vladimirbozhko-bot",
+      "url": "https://t.me/VladimirBozhko_bot",
+      "channel": "jc_it",
+      "foundIn": "post #7520",
+      "snippet": "Сентябрь: +193.000 рублей Октябрь: +210.000 рублей Ноябрь: +240.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-vsetisupport-bot",
+      "url": "https://t.me/vsetisupport_bot",
+      "channel": "design_jobs_uxui",
+      "foundIn": "bio",
+      "snippet": "вакансию: https://www.vseti.app/b2b Вакансии https://www.vseti.app/ Менторы https://www.vseti.app/mentors Поддержка @vsetisupport_bot b2b @irademidovna Регистрация в перечне РКН https://clck.ru/3G9V8…",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    },
+    {
+      "id": "bot-workprice-bot",
+      "url": "https://t.me/Workprice_bot",
+      "channel": "vakansii_it",
+      "foundIn": "bio",
+      "snippet": "Заявки принимаются быстро ✅ Только СВЕЖИЕ вакансии в IT сфере Рекламный прайс: @Workprice_bot Админ: @katwork (по рекламе) Купить рекламу на бирже: https://telega.in/c/+M1ptF1Zse90yMjYy",
+      "label": "not-useful",
+      "comment": "нет; рекомендация подтверждена"
+    }
+  ]
+}

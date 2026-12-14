@@ -157,13 +157,24 @@ test('renderServices shows a Роль column with the role label or an em dash',
   const text = renderServices(data);
   assert.match(text, /\| Сервис \| Что делает \| Роль \| Источник \| Проверено человеком \| Автопроверка \|/);
   assert.match(text, /\|---\|---\|---\|---\|---\|---\|/);
-  assert.match(text, /\| \[@gamedevHR_bot\]\(https:\/\/t\.me\/gamedevHR_bot\) · бот \| .* \| GameDev \| @gamedevjob, bio \|/);
+  assert.match(text, /\| \[@gamedevHR_bot\]\(https:\/\/t\.me\/gamedevHR_bot\) · бот \| .* \| GameDev \| \[@gamedevjob\]\(https:\/\/t\.me\/gamedevjob\), bio \|/);
   assert.match(text, /\[@h4companies_bot\]\(https:\/\/t\.me\/h4companies_bot\) · бот \| .* \| — \|/);
 
   // An id with no matching label falls back to the em dash, deterministically.
   const orphan = structuredClone(seed);
   orphan.services.find((s) => s.id === 'bot-gamedevhr-bot').role = 'no-such-role';
   assert.match(renderServices(orphan), /\[@gamedevHR_bot\]\(https:\/\/t\.me\/gamedevHR_bot\) · бот \| .* \| — \|/);
+});
+
+test('renderServices links the source channel and post instead of a bare post number', () => {
+  const data = structuredClone(seed);
+  const entry = data.services.find((s) => s.id === 'h-careers');
+  entry.sources = [{ channel: 'hcareers_jobs', foundIn: 'post #123', snippet: 'h.careers' }];
+  const text = renderServices(data);
+  assert.match(
+    text,
+    /\[@hcareers_jobs\]\(https:\/\/t\.me\/hcareers_jobs\), \[пост: https:\/\/t\.me\/hcareers_jobs\/123\]\(https:\/\/t\.me\/hcareers_jobs\/123\)/,
+  );
 });
 
 test('stale and dead services are listed with a reason, never removed', () => {

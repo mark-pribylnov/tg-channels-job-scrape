@@ -731,6 +731,71 @@
       "statusReason": "бот для зарубежного рынка на английском"
     },
     {
+      "id": "bot-bonusforallbot",
+      "name": "@bonusforallbot",
+      "kind": "bot",
+      "url": "https://t.me/bonusforallbot",
+      "category": "other",
+      "what": "🚀Рaды привeтствoвaть нa крупнeйшeй лoтeрeи в истoрии oт плaтфoрм-гигaнтoв🏢\n\nСeйчaс вaм прeдoстaвляeтся уникaльнaя вoзмoжнoсть принять учaстиe в лoтeрeи, спoнсируeмoй нaшими oтeчeствeнными мaркeтплeй",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "it_vac",
+          "foundIn": "post #6083",
+          "snippet": "Wildberries платит 6500₽ за короткий опрос 💜 💸Запусти бот 💸Пройди один опрос и открой доступ к другим опросам 💸Забери заработок у менеджера Проходи до 5 опр…"
+        },
+        {
+          "channel": "it_vac",
+          "foundIn": "post #6132",
+          "snippet": "Вам доступен сертификат💜 ✅ Запусти бота и получи свой сертификат у менеджера ✅ Либо конвертируй сертификат в реальные деньги и получи на карту 😊"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "лотерея и опросы за деньги, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "🚀Рaды привeтствoвaть нa крупнeйшeй лoтeрeи в истoрии oт плaтфoрм-гигaнтoв🏢\n\nСeйчaс вaм прeдoстaвляeтся уникaльнaя вoзмoжнoсть принять учaстиe в лoтeрeи, спoнсируeмoй нaшими oтeчeствeнными мaркeтплeй",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-bonusforsponsorsw-bot",
+      "name": "@bonusforsponsorsw_bot",
+      "kind": "bot",
+      "url": "https://t.me/bonusforsponsorsw_bot",
+      "category": "salary",
+      "what": "🚀Рaды привeтствoвaть нa крупнeйшeй лoтeрeи в истoрии oт плaтфoрм-гигaнтoв🏢\n\nСeйчaс вaм прeдoстaвляeтся уникaльнaя вoзмoжнoсть принять учaстиe в лoтeрeи, спoнсируeмoй нaшими oтeчeствeнными мaркeтплeй",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "it_vac",
+          "foundIn": "post #6124",
+          "snippet": "Именно такую зарплату имеют удаленные работники у Wildberries💜 🤍Запусти бот 🤍Напиши менеджеру 🤍Забери аванс Самая стабильная работа, с лучшими условиями на …"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "лотерея и опросы за деньги, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "🚀Рaды привeтствoвaть нa крупнeйшeй лoтeрeи в истoрии oт плaтфoрм-гигaнтoв🏢\n\nСeйчaс вaм прeдoстaвляeтся уникaльнaя вoзмoжнoсть принять учaстиe в лoтeрeи, спoнсируeмoй нaшими oтeчeствeнными мaркeтплeй",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
       "id": "bot-brain-drain-feedback-bot",
       "name": "@brain_drain_feedback_bot",
       "kind": "bot",
@@ -770,7 +835,16 @@
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Welcome to CryptoJobsList AI Job Search Agent! 🚀\n\nI can help you find crypto & web3 jobs, review your resume, and give career advice — all powered by AI.\n\nTry saying:\n- \"Find me Solidity jobs in Sing",
+        "replyAt": "2026-12-14",
+        "canPost": "both",
+        "reason": ""
+      }
     },
     {
       "id": "bot-design-rabota-vacansy-bot",
@@ -790,8 +864,17 @@
       ],
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
-      "status": "verified",
-      "statusReason": null
+      "status": "stale",
+      "statusReason": "автопроверка: бот не ответил на /start после 2 попыток",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": false,
+        "method": "session",
+        "reply": "",
+        "replyAt": "",
+        "canPost": "unknown",
+        "reason": "бот не ответил на /start после 2 попыток"
+      }
     },
     {
       "id": "bot-design-reklama-bot",
@@ -832,8 +915,21 @@
       ],
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
-      "status": "verified",
-      "statusReason": null
+      "status": "stale",
+      "statusReason": "автопроверка: бот не ответил на /start после 2 попыток",
+      "linkedChannel": "digitaltender",
+      "lastPostAt": "2026-12-13",
+      "postsPerMonth": 20,
+      "role": "marketing",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": false,
+        "method": "session",
+        "reply": "",
+        "replyAt": "",
+        "canPost": "unknown",
+        "reason": "бот не ответил на /start после 2 попыток"
+      }
     },
     {
       "id": "bot-embeddedworkbot",
@@ -854,7 +950,20 @@
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "rabotaembedded",
+      "lastPostAt": "2026-12-11",
+      "postsPerMonth": 16,
+      "role": "embedded",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Я бот для сбора вакансий для электронщиков и разработчиков встраиваемых систем, другие вакансии не публикуются. \n\nОбратите внимание, что фиксируется и публикуется ID отправителя. \n\nДавайте нач",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-eth-jobs-bot",
@@ -962,6 +1071,41 @@
       "statusReason": "нельзя разместить резюме, только смотреть вакансии; связанный канал не постит год"
     },
     {
+      "id": "bot-fogel-freelance-bot",
+      "name": "@fogel_freelance_bot",
+      "kind": "bot",
+      "url": "https://t.me/fogel_freelance_bot",
+      "category": "salary",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7520",
+          "snippet": "Сентябрь: +193.000 рублей Октябрь: +210.000 рублей Ноябрь: +240.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6022",
+          "snippet": "Сентябрь: +193.000 рублей Октябрь: +210.000 рублей Ноябрь: +240.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "воронка про заработок на фрилансе; бот не ответил на /start",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": false,
+        "method": "agent",
+        "reply": "",
+        "replyAt": "",
+        "canPost": "unknown",
+        "reason": "бот не ответил на /start после 2 попыток"
+      }
+    },
+    {
       "id": "bot-gamedevhr-bot",
       "name": "@gamedevHR_bot",
       "kind": "bot",
@@ -980,7 +1124,20 @@
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "gamedevjob",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "gamedev",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Ищете работу или сотрудника?",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-gamedevjobbot",
@@ -1022,7 +1179,19 @@
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "art_66699",
+      "lastPostAt": "",
+      "postsPerMonth": 0,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Добро пожаловать в GetClient 😎\n\nМы ежесекундно сканируем тысячи сообщений в поисках клиентов для Вас.\n\n📌Выберите категорию, по которой вы хотите получать заказы\n\n📌Нажмите \"О сервисе\" что бы узнать ",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-gezellignederlandsleren-bot",
@@ -1051,6 +1220,36 @@
       "statusReason": "обучение языкам, не сервис поиска работы"
     },
     {
+      "id": "bot-gotochannelbot",
+      "name": "@gotoChannelBot",
+      "kind": "bot",
+      "url": "https://t.me/gotoChannelBot",
+      "category": "other",
+      "what": "",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "evacuatejobs",
+          "foundIn": "post #6976",
+          "snippet": "За 3 года 68 070 предпринимателей и удалёнщиков переехали в Испанию. Россияне и белорусы в их числе! Это стало возможным благодаря ВНЖ Digital Nomad, который вы…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "технический бот перехода по ссылке; не ответил на /start",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": false,
+        "method": "agent",
+        "reply": "",
+        "replyAt": "",
+        "canPost": "unknown",
+        "reason": "бот не ответил на /start после 2 попыток"
+      }
+    },
+    {
       "id": "bot-h4companies-bot",
       "name": "@h4companies_bot",
       "kind": "bot",
@@ -1067,9 +1266,18 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет, Mark! 👋\n\nЯ — бот Эйч для работодателей.\n\nЗдесь вы можете задать вопрос по размещению вакансий, продвижению и работе с платформой.\n\nНапишите ваш вопрос — мы ответим в ближайшее время.",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-habrcareer-bot",
@@ -1088,9 +1296,18 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Это бот Хабр Карьеры. Здесь вы можете настроить оповещения и получать вакансии по интересным вам специализациям.",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-happymonday-chatbot",
@@ -1135,12 +1352,47 @@
       "statusReason": "бот поддержки, не поиск работы"
     },
     {
+      "id": "bot-inneravito-bot",
+      "name": "@inneravito_bot",
+      "kind": "bot",
+      "url": "https://t.me/inneravito_bot",
+      "category": "posting",
+      "what": "Привет, меня зовут Вова\n\nВ двух словах: я 10 лет работаю в рекламе и зарабатываю на этом деньги, сидя дома.\n\nОбо мне пока всё. Не хочу лишний раз тратить твоё время.\n\nВзамен предлагаю узнать про нишу,",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7548",
+          "snippet": "Проснулся. Зашел на Авито. На карте +14.000 рублей И нет, это не товарка, где ты торгуешь в убыток. Все гораздо проще и интереснее — размещать объявления на Ави…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6033",
+          "snippet": "Проснулся. Зашел на Авито. На карте +14.000 рублей И нет, это не товарка, где ты торгуешь в убыток. Все гораздо проще и интереснее — размещать объявления на Ави…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "продающий бот про заработок на Авито, не вакансии",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет, меня зовут Вова\n\nВ двух словах: я 10 лет работаю в рекламе и зарабатываю на этом деньги, сидя дома.\n\nОбо мне пока всё. Не хочу лишний раз тратить твоё время.\n\nВзамен предлагаю узнать про нишу,",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
+    },
+    {
       "id": "bot-internsgo-admin-bot",
       "name": "@internsgo_admin_bot",
       "kind": "bot",
       "url": "https://t.me/internsgo_admin_bot",
       "category": "other",
-      "what": "",
+      "what": "Hello!\n\nYou can contact us using this bot.\n\nThis bot was made using @LivegramBot",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1151,9 +1403,52 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "internsgo",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 16,
+      "role": "junior",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Hello!\n\nYou can contact us using this bot.\n\nThis bot was made using @LivegramBot",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-invoice2026bot",
+      "name": "@invoice2026bot",
+      "kind": "bot",
+      "url": "https://t.me/invoice2026bot",
+      "category": "other",
+      "what": "Automation powered by Manychat 🐙",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "digitalbroccoli",
+          "foundIn": "bio",
+          "snippet": "Канал про зарубежный рынок: фриланс, бизнес, творчество. Автор Миля Котлярова — @mkotery Гайды про выход на зарубежный фриланс и оплаты: https://t.me/invoice202…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "воронка про выход на зарубежный фриланс, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Automation powered by Manychat 🐙",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-it-jobs-resumes-bot",
@@ -1382,9 +1677,18 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
-      "status": "verified",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "stale",
+      "statusReason": "автопроверка: бот не ответил на /start после 2 попыток",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": false,
+        "method": "session",
+        "reply": "",
+        "replyAt": "",
+        "canPost": "unknown",
+        "reason": "бот не ответил на /start после 2 попыток"
+      }
     },
     {
       "id": "bot-jobforukrainiansvacancy-bot",
@@ -1392,7 +1696,7 @@
       "kind": "bot",
       "url": "https://t.me/jobforukrainiansvacancy_bot",
       "category": "other",
-      "what": "",
+      "what": "Вітаю у боті Job for Ukrainians!\nДля надсилання вакансії напишіть, будь ласка, своє ім`я:",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1403,9 +1707,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Вітаю у боті Job for Ukrainians!\nДля надсилання вакансії напишіть, будь ласка, своє ім`я:",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-jobzila-bot",
@@ -1413,7 +1726,7 @@
       "kind": "bot",
       "url": "https://t.me/jobzila_bot",
       "category": "other",
-      "what": "",
+      "what": "​Вітаю!)\n\nДякую, що зацікавились рекламою на каналі №1 в Україні з кар'єрою та можливостями:\n\nJobzilla UA |Робота дистанційно 👩‍💻\n\nАби наша з Вами співпраця була зручною, напишіть будь ласка, що сам",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1424,9 +1737,63 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "​Вітаю!)\n\nДякую, що зацікавились рекламою на каналі №1 в Україні з кар'єрою та можливостями:\n\nJobzilla UA |Робота дистанційно 👩‍💻\n\nАби наша з Вами співпраця була зручною, напишіть будь ласка, що сам",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-kanbyy-bot",
+      "name": "@kanbyy_bot",
+      "kind": "bot",
+      "url": "https://t.me/kanbyy_bot",
+      "category": "salary",
+      "what": "Хэллоу!",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "devs_it",
+          "foundIn": "post #6082",
+          "snippet": "Лол, HRы уже проводят бесплатные созвоны, лишь бы вы нашли работу. Поиски в 2027 — это отдельный фулл-тайм без зарплаты и гарантий. Морально вывозить непросто. …"
+        },
+        {
+          "channel": "itjobs_nocode",
+          "foundIn": "post #3999",
+          "snippet": "Лол, HRы уже проводят бесплатные созвоны, лишь бы вы нашли работу. Поиски в 2027 — это отдельный фулл-тайм без зарплаты и гарантий. Морально вывозить непросто. …"
+        },
+        {
+          "channel": "job_react",
+          "foundIn": "post #6000",
+          "snippet": "Лол, HRы уже проводят бесплатные созвоны, лишь бы вы нашли работу. Поиски в 2027 — это отдельный фулл-тайм без зарплаты и гарантий. Морально вывозить непросто. …"
+        },
+        {
+          "channel": "JScript_jobs",
+          "foundIn": "post #6265",
+          "snippet": "Лол, HRы уже проводят бесплатные созвоны, лишь бы вы нашли работу. Поиски в 2027 — это отдельный фулл-тайм без зарплаты и гарантий. Морально вывозить непросто. …"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "непонятный бот без признаков сервиса поиска работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Хэллоу!",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-marieinhrlandbot",
@@ -1434,7 +1801,7 @@
       "kind": "bot",
       "url": "https://t.me/marieinhrlandbot",
       "category": "other",
-      "what": "",
+      "what": "Добрый день! Меня зовут Маша, спасибо за интерес к вакансии!\n\nЧтобы откликнуться, пожалуйста, заполните короткую форму — это займёт 3–5 минут. Мы рассмотрим ваш отклик и свяжемся с вами в ближайшее вр",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1445,9 +1812,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот отклика на одну вакансию, не сервис для соискателя",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Добрый день! Меня зовут Маша, спасибо за интерес к вакансии!\n\nЧтобы откликнуться, пожалуйста, заполните короткую форму — это займёт 3–5 минут. Мы рассмотрим ваш отклик и свяжемся с вами в ближайшее вр",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-mpdesigns-bot",
@@ -1455,7 +1831,7 @@
       "kind": "bot",
       "url": "https://t.me/MPdesigns_bot",
       "category": "resume",
-      "what": "",
+      "what": "Размещает резюме и вакансии в @Designs_job и других каналах по дизайну и фрилансу.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1465,10 +1841,53 @@
           "snippet": " по дизайну, а так же резюме от опытных специалистов. • Купить рекламу: https://t.me/+iVfQ8Iyk8Kg0ZTE6 • Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…"
         }
       ],
+      "checked": "2026-12-15",
+      "autoChecked": "2026-12-15",
+      "status": "verified",
+      "statusReason": null,
+      "linkedChannel": "designs_job",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "hand",
+        "reply": "Здравствуйте 👋\nЗдесь вы можете разместить свое резюме или вакансию в следующих каналах:\n\nP.S. Если вам нужна помощь в составлении резюме - воспользуйтесь нашим бесплатным ботом @Resume_help_bot",
+        "replyAt": "2026-12-14",
+        "canPost": "both",
+        "reason": ""
+      },
+      "role": "design"
+    },
+    {
+      "id": "bot-nastya-careerspace-bot",
+      "name": "@nastya_careerspace_bot",
+      "kind": "bot",
+      "url": "https://t.me/nastya_careerspace_bot",
+      "category": "community",
+      "what": "Добрый день! Спасибо за интерес к карьерной поддержке) С радостью подскажу как мы можем помочь найти работу вам или вашим близким",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "careerspace",
+          "foundIn": "bio",
+          "snippet": "Помогли 5740+ людям найти любимую работу в формате онлайн-чата Напишите нам и подберите тариф карьерной поддержки https://t.me/nastya_careerspace_bot По рекламе…"
+        }
+      ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "сбор данных для карьерного консультанта — часть воронки, не размещение резюме",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Добрый день! Спасибо за интерес к карьерной поддержке) С радостью подскажу как мы можем помочь найти работу вам или вашим близким",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-negotiator-connector-bot",
@@ -1476,7 +1895,7 @@
       "kind": "bot",
       "url": "https://t.me/negotiator_connector_bot",
       "category": "boards",
-      "what": "",
+      "what": "Привет!\nЯ бот для связи с Администрацией.\nНапишите Ваш вопрос здесь и он попадет к Aдминистрации.\n\nКраткая информация о том как разместить вакансию или опубликовать рекламу доступна при нажатии соотве",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1487,9 +1906,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот связи с администрацией и рекламы, не сервис поиска работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет!\nЯ бот для связи с Администрацией.\nНапишите Ваш вопрос здесь и он попадет к Aдминистрации.\n\nКраткая информация о том как разместить вакансию или опубликовать рекламу доступна при нажатии соотве",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-netvorking-bot",
@@ -1497,7 +1925,7 @@
       "kind": "bot",
       "url": "https://t.me/netvorking_bot",
       "category": "boards",
-      "what": "",
+      "what": "⏸️ Этот бот сейчас на паузе\n\nБот сделан в PuzzleBot 🤖\n\nКонструктор Чат-ботов и Мини-приложений для Telegram и Max",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1508,9 +1936,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот на паузе, пользоваться нельзя",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "⏸️ Этот бот сейчас на паузе\n\nБот сделан в PuzzleBot 🤖\n\nКонструктор Чат-ботов и Мини-приложений для Telegram и Max",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-nicejobs-bot",
@@ -1518,7 +1955,7 @@
       "kind": "bot",
       "url": "https://t.me/NiceJobs_bot",
       "category": "boards",
-      "what": "",
+      "what": "🖥 Подпишитесь на наши каналы, чтобы активировать бесплатную подписку, а затем нажмите на кнопку «✅ Готово» \n\nПосле активации, бот начнёт присылать до 50 удалённых вакансии и фриланс заказов (каждые с",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1529,9 +1966,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "лента вакансий по подписке, разместить резюме нельзя",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "🖥 Подпишитесь на наши каналы, чтобы активировать бесплатную подписку, а затем нажмите на кнопку «✅ Готово» \n\nПосле активации, бот начнёт присылать до 50 удалённых вакансии и фриланс заказов (каждые с",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-nomadjobsbot",
@@ -1539,7 +1985,7 @@
       "kind": "bot",
       "url": "https://t.me/nomadjobsbot",
       "category": "boards",
-      "what": "",
+      "what": "Здравствуйте!\n\nНапишите Ваш вопрос, и мы ответим Вам в ближайшее время.\n\nЭтот бот был создан с помощью @LivegramBot",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1550,9 +1996,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот обратной связи канала, не сервис поиска работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Здравствуйте!\n\nНапишите Ваш вопрос, и мы ответим Вам в ближайшее время.\n\nЭтот бот был создан с помощью @LivegramBot",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-om-assistant-robot",
@@ -1560,7 +2015,7 @@
       "kind": "bot",
       "url": "https://t.me/om_assistant_robot",
       "category": "community",
-      "what": "",
+      "what": "Привет, я Помощник сообщества Осознанная Меркантильность.\n\nНаше сообщество — самый эффективный инструмент для трудоустройства и зарплатного роста в IT.\n\nВ сообществе ты найдёшь:\n✅ Базу материалов для ",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1571,9 +2026,63 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "нельзя разместить резюме",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет, я Помощник сообщества Осознанная Меркантильность.\n\nНаше сообщество — самый эффективный инструмент для трудоустройства и зарплатного роста в IT.\n\nВ сообществе ты найдёшь:\n✅ Базу материалов для ",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-other-digital-bot",
+      "name": "@other_digital_bot",
+      "kind": "bot",
+      "url": "https://t.me/other_digital_bot",
+      "category": "other",
+      "what": "Привет! Я Влад 🙌\n\nЯ уже пять лет работаю на фрилансе: настраиваю чат-ботов и другие сервисы для бизнеса.\n\nВ рекламе ты видел простую схему:\n\nПолучил задачу → собрал бота по шаблону → сдал клиенту → п",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7535",
+          "snippet": "❌ Пахать 5/2 за 80 000 рублей в месяц ✅ Зарабатывать 200 тыс на удаленке Пока кто-то едет на «любимую работу» к 8ч, ученики Влада собирают чат-ботов для бизнеса…"
+        },
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7544",
+          "snippet": "Сентябрь: +193.000 рублей Октябрь: +261.000 рублей Ноябрь: +326.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6027",
+          "snippet": "❌ Пахать 5/2 за 80 000 рублей в месяц ✅ Зарабатывать 200 тыс на удаленке Пока кто-то едет на «любимую работу» к 8ч, ученики Влада собирают чат-ботов для бизнеса…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6031",
+          "snippet": "Сентябрь: +193.000 рублей Октябрь: +261.000 рублей Ноябрь: +326.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "продающий бот про заработок на ботах, не сервис поиска работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Я Влад 🙌\n\nЯ уже пять лет работаю на фрилансе: настраиваю чат-ботов и другие сервисы для бизнеса.\n\nВ рекламе ты видел простую схему:\n\nПолучил задачу → собрал бота по шаблону → сдал клиенту → п",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-perezvonyubot",
@@ -1581,7 +2090,7 @@
       "kind": "bot",
       "url": "https://t.me/perezvonyubot",
       "category": "posting",
-      "what": "",
+      "what": "​​​Упаковываю вакансии для каналов:\n\n@horseatwork\n@perezvonyu \n@the_workys \n@remote_ru \n\nи еще 15 каналов\n\n\nЦена размещения от 500 рублей.\n\nПривет, дорогой друг!\nДля публикации вакансии укажите следую",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1592,9 +2101,22 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "размещает только вакансии для работодателей, резюме нельзя",
+      "linkedChannel": "horseatwork",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "​​​Упаковываю вакансии для каналов:\n\n@horseatwork\n@perezvonyu \n@the_workys \n@remote_ru \n\nи еще 15 каналов\n\n\nЦена размещения от 500 рублей.\n\nПривет, дорогой друг!\nДля публикации вакансии укажите следую",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-pr-job-bot",
@@ -1602,7 +2124,7 @@
       "kind": "bot",
       "url": "https://t.me/pr_job_bot",
       "category": "posting",
-      "what": "",
+      "what": "На связи редакция канала «PR-работа». \n\nЧтобы узнать об условиях размещения вакансии — отправьте сообщение с описанием вакансии и мы с вами свяжемся.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1613,9 +2135,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "размещает только вакансии для работодателей, резюме нельзя",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "На связи редакция канала «PR-работа». \n\nЧтобы узнать об условиях размещения вакансии — отправьте сообщение с описанием вакансии и мы с вами свяжемся.",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-premiumbot",
@@ -1623,7 +2154,7 @@
       "kind": "bot",
       "url": "https://t.me/PremiumBot",
       "category": "resume",
-      "what": "",
+      "what": "Please pay the invoice above to subscribe to Telegram Premium Features.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1634,9 +2165,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "магазин Telegram Premium, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Please pay the invoice above to subscribe to Telegram Premium Features.",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-proglibrary-feeedback-bot",
@@ -1644,7 +2184,7 @@
       "kind": "bot",
       "url": "https://t.me/proglibrary_feeedback_bot",
       "category": "other",
-      "what": "",
+      "what": "Привет! \n\nЭто — бот обратной связи телеграм-каналов «Библиотека программиста».\n\nВы можете писать сюда любые пожелания и вопросы, а мы на них обязательно ответим.\n\nДанный бот обратной связи сделан с по",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1680,9 +2220,22 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "proglibrary",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! \n\nЭто — бот обратной связи телеграм-каналов «Библиотека программиста».\n\nВы можете писать сюда любые пожелания и вопросы, а мы на них обязательно ответим.\n\nДанный бот обратной связи сделан с по",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-qa-jobs-bot",
@@ -1702,8 +2255,21 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "бот не ответил на /start после 2 попыток",
+      "linkedChannel": "qa_chillout",
+      "lastPostAt": "2026-11-19",
+      "postsPerMonth": 1,
+      "role": "qa",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": false,
+        "method": "agent",
+        "reply": "",
+        "replyAt": "",
+        "canPost": "unknown",
+        "reason": "бот не ответил на /start после 2 попыток"
+      }
     },
     {
       "id": "bot-rd-adsbot",
@@ -1711,7 +2277,7 @@
       "kind": "bot",
       "url": "https://t.me/RD_adsbot",
       "category": "boards",
-      "what": "",
+      "what": "Вас приветствует рекрутинговая платформа «Работодром»!\n\nМы предоставляем возможность размещение рекламы на telegram-каналах:\n\n✏️ @textodromo (копирайтеры, редакторы, переводчики, SMM, PR, SEO, журнали",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1722,9 +2288,22 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "рекламный бот, не поиск работы",
+      "linkedChannel": "textodromo",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "design",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Вас приветствует рекрутинговая платформа «Работодром»!\n\nМы предоставляем возможность размещение рекламы на telegram-каналах:\n\n✏️ @textodromo (копирайтеры, редакторы, переводчики, SMM, PR, SEO, журнали",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-rd-vacbot",
@@ -1732,7 +2311,7 @@
       "kind": "bot",
       "url": "https://t.me/RD_vacbot",
       "category": "boards",
-      "what": "",
+      "what": "Привет!\n\nВы запустили бота для размещения вакансий в каналах проекта «Работодром».\n\nНачиная с 2020 года с нашей помощью закрыты десятки тысяч вакансий digital-специалистов: от начинающих до топ-менедж",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1743,9 +2322,22 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "канал @rabotodrom не публикует с 2024-07-22 (2 года); размещение вакансий, не резюме",
+      "linkedChannel": "rabotodrom",
+      "lastPostAt": "2024-07-22",
+      "postsPerMonth": 0,
+      "role": "design",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет!\n\nВы запустили бота для размещения вакансий в каналах проекта «Работодром».\n\nНачиная с 2020 года с нашей помощью закрыты десятки тысяч вакансий digital-специалистов: от начинающих до топ-менедж",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-refer-me-it-bot",
@@ -1764,9 +2356,18 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Выберите действие:",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-resume-help-bot",
@@ -1787,7 +2388,51 @@
       "checked": "2026-12-13",
       "autoChecked": "2026-12-13",
       "status": "verified",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет!\n\nЯ помогу тебе составить короткое резюме для рекламы в чатах Telegram ✍️\n\nНажми на кнопку ниже, что бы начать 👇",
+        "replyAt": "2026-12-14",
+        "canPost": "resume",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-rumaleksandr-bot",
+      "name": "@rumaleksandr_bot",
+      "kind": "bot",
+      "url": "https://t.me/rumaleksandr_bot",
+      "category": "ai-search",
+      "what": "Привет! Меня зовут Александр, и я уже более 8 лет работаю в онлайне.\n\nБез лишних слов и самопиара — сразу к делу.\n\nСейчас есть одна ниша, где происходит кое-что интересное: спрос на специалистов в раз",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "backend_frontend_jobs",
+          "foundIn": "post #1045",
+          "snippet": "+70 000 ₽ за первый месяц на AI-контенте. Не за разработку нейросети, а за контент для бизнеса. Надя из Перми в тепле и уюте… создаёт для стоматологии и пиццери…"
+        },
+        {
+          "channel": "juniors_intern_developers",
+          "foundIn": "post #1762",
+          "snippet": "+70 000 ₽ за первый месяц на AI-контенте. Не за разработку нейросети, а за контент для бизнеса. Рекламные видео, тексты, изображения — всё это можно создавать с…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "продающий бот про заработок на AI-контенте",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Меня зовут Александр, и я уже более 8 лет работаю в онлайне.\n\nБез лишних слов и самопиара — сразу к делу.\n\nСейчас есть одна ниша, где происходит кое-что интересное: спрос на специалистов в раз",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-runellobot",
@@ -1795,7 +2440,7 @@
       "kind": "bot",
       "url": "https://t.me/RunelloBot",
       "category": "resume",
-      "what": "",
+      "what": "Сервис поиска работы: загрузите резюме в @RunelloBot — Runello подбирает подходящие вакансии; сайт https://runello.ru.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1830,10 +2475,22 @@
           "snippet": "оиск работы — в одном понятном сценарии. Загрузите резюме в @RunelloBot : Runello ежедневно анализирует тысячи вакансий, отбирает наиболее подходящие по вашему профилю и присылает новые релевантные в…"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "checked": "2026-12-15",
+      "autoChecked": "2026-12-15",
+      "status": "verified",
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "hand",
+        "reply": "Для использования бота необходимо установить username в настройках Telegram.",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      },
+      "linkedChannel": "runello_rus_goland",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 16
     },
     {
       "id": "bot-rust-cg-feedback-bot",
@@ -1841,7 +2498,7 @@
       "kind": "bot",
       "url": "https://t.me/RUST_CG_Feedback_bot",
       "category": "resume",
-      "what": "",
+      "what": "​Приветствую Рустам, это 🤖 бот-помошник Рустама Аразова @RUST_CG - 3d artist и админ нескольких каналов.\n\nТут вы найдете всю необходимую информацию, выберите интересующий вас раздел:\n/app - открыть п",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1852,9 +2509,48 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот объявлений и рекламы канала, не самостоятельный сервис",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "​Приветствую Рустам, это 🤖 бот-помошник Рустама Аразова @RUST_CG - 3d artist и админ нескольких каналов.\n\nТут вы найдете всю необходимую информацию, выберите интересующий вас раздел:\n/app - открыть п",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-ryazalexey-bot",
+      "name": "@ryazalexey_bot",
+      "kind": "bot",
+      "url": "https://t.me/ryazalexey_bot",
+      "category": "ai-search",
+      "what": "Привет! Меня зовут Алексей, и я уже более 8 лет работаю в онлайне.\n\nБез лишних слов и самопиара — сразу к делу.\n\nСейчас есть одна ниша, где происходит кое-что интересное: спрос на специалистов в разы ",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "juniors_rabota_jobs",
+          "foundIn": "post #3428",
+          "snippet": "+70 000 ₽ за первый месяц на AI-контенте. Не за разработку нейросети, а за контент для бизнеса. Рекламные видео, тексты, изображения — всё это можно создавать с…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "продающий бот про заработок на AI-контенте",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Меня зовут Алексей, и я уже более 8 лет работаю в онлайне.\n\nБез лишних слов и самопиара — сразу к делу.\n\nСейчас есть одна ниша, где происходит кое-что интересное: спрос на специалистов в разы ",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-shortcut-sh-bot",
@@ -1862,7 +2558,7 @@
       "kind": "bot",
       "url": "https://t.me/shortcut_sh_bot",
       "category": "other",
-      "what": "",
+      "what": "Привет, Mark! На связи бот менторской программы ШОРТКАТ 👾\n\nЗдесь можно:\n🔘 Узнать больше про менторство в ШОРТКАТ\n🔘 Оставить заявку на мок-интервью\n🔘 Получать анонсы прямых эфиров и их записи, поле",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1873,9 +2569,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "менторская программа за деньги, не сервис поиска работы/размещения резюме",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет, Mark! На связи бот менторской программы ШОРТКАТ 👾\n\nЗдесь можно:\n🔘 Узнать больше про менторство в ШОРТКАТ\n🔘 Оставить заявку на мок-интервью\n🔘 Получать анонсы прямых эфиров и их записи, поле",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-slashdbot",
@@ -1883,7 +2588,7 @@
       "kind": "bot",
       "url": "https://t.me/slashdbot",
       "category": "other",
-      "what": "",
+      "what": "Пользователь: @None\nuser id: 8767500013,\nСтатус: без ограничений\nОсталось разблоков: 3\nПользователь ранее не блокировался",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1894,9 +2599,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот модерации чатов, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Пользователь: @None\nuser id: 8767500013,\nСтатус: без ограничений\nОсталось разблоков: 3\nПользователь ранее не блокировался",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-studyqa-questions-bot",
@@ -1904,7 +2618,7 @@
       "kind": "bot",
       "url": "https://t.me/studyqa_questions_bot",
       "category": "other",
-      "what": "",
+      "what": "Добрый день! На связи команда StudyQA.\n\nОтправьте свой вопрос сообщением ниже, и мы сразу ответим вам, как только его увидим. Мы стараемся отвечать на запросы  с 9 до 18 часов по московскому времени. ",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1915,9 +2629,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "рекламно-справочный бот канала, не сервис поиска работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Добрый день! На связи команда StudyQA.\n\nОтправьте свой вопрос сообщением ниже, и мы сразу ответим вам, как только его увидим. Мы стараемся отвечать на запросы  с 9 до 18 часов по московскому времени. ",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-studyqasupportbot",
@@ -1925,7 +2648,7 @@
       "kind": "bot",
       "url": "https://t.me/studyqasupportbot",
       "category": "other",
-      "what": "",
+      "what": "Здравствуйте! Напишите ваш вопрос, и мы ответим как можно скорее.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1936,9 +2659,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот поддержки образовательного сервиса, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Здравствуйте! Напишите ваш вопрос, и мы ответим как можно скорее.",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-sysadminjobsbot",
@@ -1946,7 +2678,7 @@
       "kind": "bot",
       "url": "https://t.me/SysadminJobsBot",
       "category": "boards",
-      "what": "",
+      "what": "Хотите создать своего бота?\nВам сюда: @Manybot",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1957,9 +2689,48 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот отвечает заглушкой Manybot, не работает",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Хотите создать своего бота?\nВам сюда: @Manybot",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-teambuilding-helper-bot",
+      "name": "@teambuilding_helper_bot",
+      "kind": "bot",
+      "url": "https://t.me/teambuilding_helper_bot",
+      "category": "other",
+      "what": "Выберите вакансию:",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "myresume_ru",
+          "foundIn": "post #15496",
+          "snippet": "Junior-продюсер / координатор в международный YouTube-проект Try & Travel 📌Задачи: – Подбор и координация команды из 6 стажёров. – Контроль сроков и качества в…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот отбора на одну вакансию работодателя, не сервис для соискателя",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Выберите вакансию:",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-tech-spec-pro-bot",
@@ -1967,7 +2738,7 @@
       "kind": "bot",
       "url": "https://t.me/tech_spec_pro_bot",
       "category": "other",
-      "what": "",
+      "what": "Привет! Меня зовут Алексей 👋\n\nЯ уже 5 лет работаю на фрилансе: собираю чат-ботов и настраиваю сервисы для бизнеса.\n\nВ рекламе ты уже увидел, как это работает:\n\nПолучил задачу → собрал бота → сдал кли",
       "price": "",
       "language": "ru",
       "sources": [
@@ -1980,12 +2751,31 @@
           "channel": "theyseeku_it",
           "foundIn": "post #6025",
           "snippet": "Пошаговый план и бесплатное обучение в этом боте: @tech_spec_pro_bot"
+        },
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7555",
+          "snippet": "Выспался. Создал чат-бота. Заработал +17.000 рублей. Пока ты едешь на «любимую работу» к 8ч утра, другие запускают этого бота, следуют пошаговой инструкции и по…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6037",
+          "snippet": "Выспался. Создал чат-бота. Заработал +17.000 рублей. Пока ты едешь на «любимую работу» к 8ч утра, другие запускают этого бота, следуют пошаговой инструкции и по…"
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Меня зовут Алексей 👋\n\nЯ уже 5 лет работаю на фрилансе: собираю чат-ботов и настраиваю сервисы для бизнеса.\n\nВ рекламе ты уже увидел, как это работает:\n\nПолучил задачу → собрал бота → сдал кли",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "bot-theyseekuads-bot",
@@ -1993,7 +2783,7 @@
       "kind": "bot",
       "url": "https://t.me/theyseekuADS_bot",
       "category": "boards",
-      "what": "",
+      "what": "​Здравствуйте! Выберите канал, в котором хотите узнать условия размещения, с помощью кнопок внизу.\n\nИли напишите свой вопрос и вам ответят в ближайшее время.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2014,9 +2804,22 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "рекламный бот, не поиск работы",
+      "linkedChannel": "theyseeku",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "​Здравствуйте! Выберите канал, в котором хотите узнать условия размещения, с помощью кнопок внизу.\n\nИли напишите свой вопрос и вам ответят в ближайшее время.",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-tproger-sales-bot",
@@ -2024,7 +2827,7 @@
       "kind": "bot",
       "url": "https://t.me/tproger_sales_bot",
       "category": "boards",
-      "what": "",
+      "what": "Привет! Благодарю, что обратились. Чтобы мы могли оперативнее вам помочь, укажите, пожалуйста, сферу вашего проекта (например, мобильное приложение, SaaS‑сервис, IT‑услуги, ИИ и т. д.), а также компан",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2065,9 +2868,57 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "progl",
+      "lastPostAt": "",
+      "postsPerMonth": 0,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Благодарю, что обратились. Чтобы мы могли оперативнее вам помочь, укажите, пожалуйста, сферу вашего проекта (например, мобильное приложение, SaaS‑сервис, IT‑услуги, ИИ и т. д.), а также компан",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      },
+      "role": "mobile"
+    },
+    {
+      "id": "bot-tvoimarketbonus-bot",
+      "name": "@tvoimarketbonus_bot",
+      "kind": "bot",
+      "url": "https://t.me/tvoimarketbonus_bot",
+      "category": "other",
+      "what": "🚀Рaды привeтствoвaть в крупнeйшeй площадке в истoрии oт плaтфoрм-гигaнтoв🏢 \n\n📲 Здесь вы сможете получать доход каждый день проходя различные опросы! Максимальный заработок за день не ограничен, тол",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "it_vac",
+          "foundIn": "post #6074",
+          "snippet": "Вам доступен сертификат ✅ Запусти бота и получи свой сертификат у менеджера"
+        },
+        {
+          "channel": "it_vac",
+          "foundIn": "post #6089",
+          "snippet": "Именно такую зарплату имеют удаленные работники у Wildberries💜 🤍Запусти бот 🤍Напиши менеджеру 🤍Забери аванс Самая стабильная работа, с лучшими условиями на …"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "заработок на опросах и заданиях, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "🚀Рaды привeтствoвaть в крупнeйшeй площадке в истoрии oт плaтфoрм-гигaнтoв🏢 \n\n📲 Здесь вы сможете получать доход каждый день проходя различные опросы! Максимальный заработок за день не ограничен, тол",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-uni-work-suggest-bot",
@@ -2075,7 +2926,7 @@
       "kind": "bot",
       "url": "https://t.me/uni_work_suggest_bot",
       "category": "other",
-      "what": "",
+      "what": "Привіт! Напиши своє питання, і ми будемо раді відповісти на нього.\n\nЗазвичай ми відповідаємо протягом години, але будемо дуже старатись зробити це швидше 🏃🏻\n\nЭтот бот был создан с помощью @LivegramB",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2086,9 +2937,21 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "uni_work_suggest_bo",
+      "lastPostAt": "",
+      "postsPerMonth": 0,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привіт! Напиши своє питання, і ми будемо раді відповісти на нього.\n\nЗазвичай ми відповідаємо протягом години, але будемо дуже старатись зробити це швидше 🏃🏻\n\nЭтот бот был создан с помощью @LivegramB",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-unilecsbot",
@@ -2096,7 +2959,7 @@
       "kind": "bot",
       "url": "https://t.me/unilecsBot",
       "category": "other",
-      "what": "",
+      "what": "Вас приветсвует бот канала @Unilecs! 🖥 Чем я могу вам помочь?🔖",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2107,9 +2970,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "справочный бот канала, не сервис поиска работы",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Вас приветсвует бот канала @Unilecs! 🖥 Чем я могу вам помочь?🔖",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-unity-jobs-bot",
@@ -2117,7 +2989,7 @@
       "kind": "bot",
       "url": "https://t.me/unity_jobs_bot",
       "category": "posting",
-      "what": "",
+      "what": "А теперь мне можно отправить описание вакансии одним сообщением и я перешлю его модератору на проверку.\n\nЕсли ваше сообщение пройдет проверку, оно будет опубликовано как есть без каких-либо изменений.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2128,9 +3000,88 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "размещает только вакансии для работодателей, резюме нельзя",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "А теперь мне можно отправить описание вакансии одним сообщением и я перешлю его модератору на проверку.\n\nЕсли ваше сообщение пройдет проверку, оно будет опубликовано как есть без каких-либо изменений.",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-vitya-tih-bot",
+      "name": "@vitya_tih_bot",
+      "kind": "bot",
+      "url": "https://t.me/vitya_tih_bot",
+      "category": "other",
+      "what": "Привет! Я Витя 🤝\n\nЗарабатываю с помощью нейросетей: делаю для бизнеса сайты, ботов и связки сервисов, которые убирают ручную работу. В среднем выходит 200–250 тысяч в месяц.\n\nПять лет назад я работал",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7535",
+          "snippet": "❌ Пахать 5/2 за 80 000 рублей в месяц ✅ Зарабатывать 200 тыс на удаленке Пока кто-то едет на «любимую работу» к 8ч, ученики Влада собирают чат-ботов для бизнеса…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6027",
+          "snippet": "❌ Пахать 5/2 за 80 000 рублей в месяц ✅ Зарабатывать 200 тыс на удаленке Пока кто-то едет на «любимую работу» к 8ч, ученики Влада собирают чат-ботов для бизнеса…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "продающий бот про заработок на нейросетях",
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! Я Витя 🤝\n\nЗарабатываю с помощью нейросетей: делаю для бизнеса сайты, ботов и связки сервисов, которые убирают ручную работу. В среднем выходит 200–250 тысяч в месяц.\n\nПять лет назад я работал",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
+    },
+    {
+      "id": "bot-vladimirbozhko-bot",
+      "name": "@VladimirBozhko_bot",
+      "kind": "bot",
+      "url": "https://t.me/VladimirBozhko_bot",
+      "category": "salary",
+      "what": "Привет! На связи Владимир 👋\n\nЯ с 2018 года собираю чат-ботов и настраиваю сервисы для бизнеса на фрилансе.\n\n🖥 В рекламе ты уже видел, как это выглядит:\nВзял задачу → собрал бота по шаблону → отдал з",
+      "price": "",
+      "language": "ru",
+      "sources": [
+        {
+          "channel": "jc_it",
+          "foundIn": "post #7520",
+          "snippet": "Сентябрь: +193.000 рублей Октябрь: +210.000 рублей Ноябрь: +240.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…"
+        },
+        {
+          "channel": "theyseeku_it",
+          "foundIn": "post #6022",
+          "snippet": "Сентябрь: +193.000 рублей Октябрь: +210.000 рублей Ноябрь: +240.000 рублей Звучит как-то нереально. Но примерно так выглядит средняя зарплата технического специ…"
+        }
+      ],
+      "checked": "",
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "продающий бот про фриланс, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-15",
+        "answered": true,
+        "method": "session",
+        "reply": "Привет! На связи Владимир 👋\n\nЯ с 2018 года собираю чат-ботов и настраиваю сервисы для бизнеса на фрилансе.\n\n🖥 В рекламе ты уже видел, как это выглядит:\nВзял задачу → собрал бота по шаблону → отдал з",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-vsetisupport-bot",
@@ -2138,7 +3089,7 @@
       "kind": "bot",
       "url": "https://t.me/vsetisupport_bot",
       "category": "community",
-      "what": "",
+      "what": "Здравствуйте, Mark!\n\nНапишите свой вопрос и вам ответят в ближайшее время.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2164,9 +3115,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "бот поддержки сервиса vseti.app, не самостоятельный сервис",
+      "botCheck": {
+        "at": "2026-12-15",
+        "answered": true,
+        "method": "session",
+        "reply": "Здравствуйте, Mark!\n\nНапишите свой вопрос и вам ответят в ближайшее время.",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-workado-ads-bot",
@@ -2174,7 +3134,7 @@
       "kind": "bot",
       "url": "https://t.me/workado_ads_bot",
       "category": "other",
-      "what": "",
+      "what": "​Вітаю!)\n\nДякую за Ваш інтерес щодо співпраці з кар'єрним ресурсом №1 в Україні:\n\nWorkado | Віддалена робота 🇺🇦\n\nАби наша з Вами співпраця була зручною та швидкою, напишіть будь ласка, що саме Ви ба",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2185,9 +3145,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "botCheck": {
+        "at": "2026-12-14",
+        "answered": true,
+        "method": "session",
+        "reply": "​Вітаю!)\n\nДякую за Ваш інтерес щодо співпраці з кар'єрним ресурсом №1 в Україні:\n\nWorkado | Віддалена робота 🇺🇦\n\nАби наша з Вами співпраця була зручною та швидкою, напишіть будь ласка, що саме Ви ба",
+        "replyAt": "2026-12-14",
+        "canPost": "none",
+        "reason": ""
+      }
     },
     {
       "id": "bot-workprice-bot",
@@ -2195,7 +3164,7 @@
       "kind": "bot",
       "url": "https://t.me/Workprice_bot",
       "category": "boards",
-      "what": "",
+      "what": "​#продам #фриланс #работа #вакансии #бизнес #IT #реклама \nРеклама в канале:\n▪️ФРИЛАНС \n13.000 руб 1/24\n13.500 руб 2/48\n\n▪️Вакансии Live\n5.000 руб 1/24\n5.500 руб 2/48\n\n▪️IT VACANCIES \n5.000руб. 1/24\n5.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2206,9 +3175,18 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "рекламный прайс-бот, не поиск работы",
+      "botCheck": {
+        "at": "2026-12-15",
+        "answered": true,
+        "method": "session",
+        "reply": "​#продам #фриланс #работа #вакансии #бизнес #IT #реклама \nРеклама в канале:\n▪️ФРИЛАНС \n13.000 руб 1/24\n13.500 руб 2/48\n\n▪️Вакансии Live\n5.000 руб 1/24\n5.500 руб 2/48\n\n▪️IT VACANCIES \n5.000руб. 1/24\n5.",
+        "replyAt": "2026-12-14",
+        "canPost": "vacancy",
+        "reason": ""
+      }
     },
     {
       "id": "budu-jobs",
@@ -2227,7 +3205,7 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
       "statusReason": null
     },
@@ -2249,8 +3227,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "страница донатов IT-комьюнити, не поиск работы"
     },
     {
       "id": "bvvc-portal-ru",
@@ -2270,8 +3248,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "личное резюме/портфолио, не сервис"
     },
     {
       "id": "chatgpt-com",
@@ -2291,8 +3269,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "AI-чат, не поиск работы"
     },
     {
       "id": "choicy-work",
@@ -2300,7 +3278,7 @@
       "kind": "website",
       "url": "https://choicy.work",
       "category": "boards",
-      "what": "",
+      "what": "Unlock the power of choice: Discover senior IT and digital jobs worldwide. Apply via Choicy.Work.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2311,9 +3289,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "зарубежные вакансии (международный рынок), не подходит"
     },
     {
       "id": "cisoclub-ru-about",
@@ -2333,8 +3311,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "медиа о кибербезопасности, не поиск работы"
     },
     {
       "id": "cjl-ist-post-jobs",
@@ -2354,8 +3332,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "ссылка для размещения вакансий работодателями"
     },
     {
       "id": "claude-ai",
@@ -2363,7 +3341,7 @@
       "kind": "website",
       "url": "https://claude.ai",
       "category": "ai-search",
-      "what": "",
+      "what": "Unfortunately, Claude isn&#x27;t available here.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2374,9 +3352,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "AI-ассистент, не поиск работы"
     },
     {
       "id": "clc-to-jil6fg",
@@ -2395,7 +3373,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2416,9 +3394,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "proglibrary",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing"
     },
     {
       "id": "connectablejobs-com",
@@ -2437,9 +3419,12 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "площадка найма для работодателей, резюме соискателя не размещается",
+      "linkedChannel": "connectable_jobs_tea",
+      "lastPostAt": "",
+      "postsPerMonth": 0
     },
     {
       "id": "course-fast-ai",
@@ -2447,7 +3432,7 @@
       "kind": "website",
       "url": "https://course.fast.ai",
       "category": "other",
-      "what": "",
+      "what": "A free course designed for people with some coding experience, who want to learn how to apply deep learning and machine learning to practical problems.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2458,7 +3443,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2467,8 +3452,8 @@
       "name": "cryptojobslist.com",
       "kind": "website",
       "url": "https://cryptojobslist.com",
-      "category": "community",
-      "what": "",
+      "category": "boards",
+      "what": "Доска вакансий в крипте и web3: поиск вакансий, отклики и профиль соискателя.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2478,9 +3463,9 @@
           "snippet": "Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume ✅ https://cjl.ist/post-jobs ← post jobs 📝 https://CryptoJobsList.com ← all jobs"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-15",
+      "autoChecked": "2026-12-15",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -2489,7 +3474,7 @@
       "kind": "website",
       "url": "https://deeplearning.ai",
       "category": "other",
-      "what": "",
+      "what": "DeepLearning.AI | Andrew Ng | Join over 7 million people learning how to use and build AI through our online courses. Earn certifications, level up your skills, and stay ahead of the industry.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2500,7 +3485,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2510,7 +3495,7 @@
       "kind": "website",
       "url": "https://designed-to-scale.vercel.app",
       "category": "other",
-      "what": "",
+      "what": "An interactive system design course: each idea is an animated diagram you step through — load balancing, caching, sharding, consensus, queues and whole-system designs, from one server to millions of …",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2521,9 +3506,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "обучающий курс по system design, не поиск работы"
     },
     {
       "id": "dictionary-cambridge-org-dictionary-english-ukrainian",
@@ -2531,7 +3516,7 @@
       "kind": "website",
       "url": "https://dictionary.cambridge.org/dictionary/english-ukrainian",
       "category": "resume",
-      "what": "",
+      "what": "Using one of our 22 bilingual dictionaries, translate your word from English to Ukrainian",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2542,7 +3527,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2552,7 +3537,7 @@
       "kind": "website",
       "url": "https://dictionary.cambridge.org/uk/translate/english-ukrainian",
       "category": "resume",
-      "what": "",
+      "what": "&#1041;&#1077;&#1079;&#1082;&#1086;&#1096;&#1090;&#1086;&#1074;&#1085;&#1080;&#1081; &#1087;&#1077;&#1088;&#1077;&#1082;&#1083;&#1072;&#1076;&#1072;&#1095; &#1079; &#1040;&#1085;&#1075;&#1083;&#1110;…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2563,7 +3548,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2573,7 +3558,7 @@
       "kind": "website",
       "url": "https://digitalhr.ru",
       "category": "boards",
-      "what": "",
+      "what": "Подбираем IT и digital специалистов, которых нет на открытом рынке: разработчики, дизайнеры, продакты, маркетологи. С 2011 года — 4000 закрытых вакансий.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2584,9 +3569,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "рекрутинговое агентство для работодателей, не сервис для соискателя"
     },
     {
       "id": "discord-com-invite-mx5tjevvqd",
@@ -2594,7 +3579,7 @@
       "kind": "website",
       "url": "https://discord.com/invite/mx5tjevvQd",
       "category": "other",
-      "what": "",
+      "what": "Ознакомьтесь с сообществом «Aditya Thakur&#x27;s Server» в Discord. Весело проводите время с участниками сообщества, которых уже 2033 чел., и пользуйтесь беспла",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2605,9 +3590,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Discord-сообщество для обмена вакансиями, не сервис поиска работы"
     },
     {
       "id": "docs-google-com-forms-d-e-1faipqlsesv2veone6tm0liyl-injbkoa7plg22za0jbijtcfvd4na1q-viewform",
@@ -2626,7 +3611,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2677,8 +3662,8 @@
       "name": "elixirjobs.net",
       "kind": "website",
       "url": "https://elixirjobs.net",
-      "category": "other",
-      "what": "",
+      "category": "boards",
+      "what": "Доска вакансий для Elixir-разработчиков: поиск вакансий и публикация предложений работодателями.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2688,9 +3673,9 @@
           "snippet": "Telegram channel to publish latest Elixir job offers from https://elixirjobs.net"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-15",
+      "autoChecked": "2026-12-15",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -2710,7 +3695,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2731,7 +3716,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2741,7 +3726,7 @@
       "kind": "website",
       "url": "https://expert-book.pro",
       "category": "boards",
-      "what": "",
+      "what": "Написание книги на заказ для экспертов, предпринимателей и компаний: интервью, концепция, рукопись, редактура, дизайн, публикация и запуск. Первый этап — от 120 000 ₽.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2752,9 +3737,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "написание книг на заказ, не поиск работы"
     },
     {
       "id": "expert-book-pro-pp",
@@ -2762,7 +3747,7 @@
       "kind": "website",
       "url": "https://expert-book.pro/pp",
       "category": "boards",
-      "what": "",
+      "what": "Форзац гарантированного тиража или органичная интеграция бренда в сюжет новой книги Алексея Корнелюка. Форматы от 180 000 ₽.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2773,9 +3758,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "реклама в книгах, не поиск работы"
     },
     {
       "id": "exploit-media",
@@ -2783,7 +3768,7 @@
       "kind": "website",
       "url": "https://exploit.media",
       "category": "other",
-      "what": "",
+      "what": "Медиа об интернет-культуре и технологиях.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2794,9 +3779,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "медиа, не поиск работы"
     },
     {
       "id": "fast-ai",
@@ -2815,7 +3800,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -2825,7 +3810,7 @@
       "kind": "website",
       "url": "https://find.dreamoffer.app",
       "category": "boards",
-      "what": "",
+      "what": "Джоб-борд и мета-агрегатор вакансий в IT и Digital.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2840,9 +3825,9 @@
           "snippet": "Новая вакансия 👇👇👇👇👇 📈Набираем сотрудников на позицию «Оператор онлайн-заказов» Заработная плата: 62 000–70 000 ₽ Функционал: -Сопровождение онлайн-заказо…"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-15",
+      "autoChecked": "2026-12-15",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -2851,7 +3836,7 @@
       "kind": "website",
       "url": "https://finder.work/employer",
       "category": "boards",
-      "what": "",
+      "what": "Разместите вакансию на Finder: публикуем на сайте и в Telegram-каналах, отклики приходят в личный кабинет. Сейчас в России 1 864 796 вакансий и 77 135 резюме.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2872,9 +3857,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "страница размещения вакансий для работодателей, резюме нельзя",
+      "linkedChannel": "theyseeku",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing"
     },
     {
       "id": "finlead-team",
@@ -2893,9 +3882,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "лидогенерация для финансового сектора, не поиск работы"
     },
     {
       "id": "forms-gle-emngr5jqz1ovx8fz7",
@@ -2914,9 +3903,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "форма сбора резюме для агентства, не сервис поиска работы"
     },
     {
       "id": "free4talk-com",
@@ -2924,7 +3913,7 @@
       "kind": "website",
       "url": "https://free4talk.com",
       "category": "other",
-      "what": "",
+      "what": "The best website of practicing English speaking, easy to find a conversation partner, improve your English speaking skills, make friends, language exchange ...",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2935,9 +3924,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "изучение английского, не поиск работы"
     },
     {
       "id": "gamejobs-co-render-engineer-at-mundfish",
@@ -2945,7 +3934,7 @@
       "kind": "website",
       "url": "https://gamejobs.co/Render-Engineer-at-Mundfish",
       "category": "other",
-      "what": "",
+      "what": "Render Engineer at Mundfish - We are looking for a Rendering Engineer who enjoys exploring complex graphics systems, tackling challenging technical problems, and finding effective solutions.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2956,9 +3945,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "страница одной вакансии, не сервис"
     },
     {
       "id": "gamejobs-co-senior-principal-concept-artist-at-rebel-wolves",
@@ -2966,7 +3955,7 @@
       "kind": "website",
       "url": "https://gamejobs.co/Senior-Principal-Concept-Artist-at-Rebel-Wolves",
       "category": "other",
-      "what": "",
+      "what": "Senior / Principal Concept Artist at Rebel Wolves - We founded this studio as a group of huge RPG lovers, set on creating and managing games on our own terms with one guiding principle: the team come…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2977,9 +3966,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "страница одной вакансии, не сервис"
     },
     {
       "id": "geekjob-ru-s3k5",
@@ -2987,7 +3976,7 @@
       "kind": "website",
       "url": "https://geekjob.ru/s3K5",
       "category": "boards",
-      "what": "",
+      "what": "Made in Notion, the connected workspace where AI agents and teams organize docs, projects and knowledge together.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -2998,9 +3987,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "инструкция для работодателей по размещению вакансии"
     },
     {
       "id": "gemini-google-com",
@@ -3020,8 +4009,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "AI-ассистент, не поиск работы"
     },
     {
       "id": "gemma-ai",
@@ -3029,7 +4018,7 @@
       "kind": "website",
       "url": "https://gemma.ai",
       "category": "ai-search",
-      "what": "",
+      "what": "Official documentation for Google DeepMind&#x27;s Gemma open-weight AI models, including Gemma 4, Gemma 3, multimodal capabilities, deployment, and fine-tuning.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3040,9 +4029,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "документация AI-моделей, не поиск работы"
     },
     {
       "id": "git-io-jtnwb",
@@ -3050,7 +4039,7 @@
       "kind": "website",
       "url": "https://git.io/JtnWb",
       "category": "boards",
-      "what": "",
+      "what": "Repository of DevOps (RUS) chats in Telegram. Contribute to telegram-ru/devops_chats development by creating an account on GitHub.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3061,9 +4050,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "список DevOps-чатов, не сервис поиска работы",
+      "linkedChannel": "devops_jobs_feed",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "frontend"
     },
     {
       "id": "github-com-florianbruniaux-claude-code-ultimate-guide",
@@ -3071,7 +4064,7 @@
       "kind": "website",
       "url": "https://github.com/FlorianBruniaux/claude-code-ultimate-guide",
       "category": "other",
-      "what": "",
+      "what": "The most comprehensive Claude Code guide: agentic workflows, hooks, skills, MCP servers, quizzes, and production-ready templates. 430K+ lines. - FlorianBruniaux/claude-code-ultimate-guide",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3082,7 +4075,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3092,7 +4085,7 @@
       "kind": "website",
       "url": "https://github.com/GoogleChrome/modern-web-guidance",
       "category": "other",
-      "what": "",
+      "what": "Keep your coding agent up to date with the latest web best practices - GoogleChrome/modern-web-guidance",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3103,7 +4096,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3113,7 +4106,7 @@
       "kind": "website",
       "url": "https://github.com/intel/intel-one-mono",
       "category": "other",
-      "what": "",
+      "what": "Intel One Mono font repository. Contribute to intel/intel-one-mono development by creating an account on GitHub.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3124,7 +4117,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3146,8 +4139,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "запись реестра РКН, не сервис"
     },
     {
       "id": "gosuslugi-ru-snet-67b5af099a7d4b3de190da62",
@@ -3167,8 +4160,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "запись реестра РКН, не сервис"
     },
     {
       "id": "gosuslugi-ru-snet-67bc47ccefb8e83e33cebed3",
@@ -3188,8 +4181,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "запись реестра РКН, не сервис"
     },
     {
       "id": "grow-google-ai",
@@ -3209,8 +4202,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "обучающие курсы, не поиск работы"
     },
     {
       "id": "h-careers",
@@ -3229,7 +4222,7 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
       "statusReason": null
     },
@@ -3251,8 +4244,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "страница для работодателей; основной сайт h.careers уже в справочнике"
     },
     {
       "id": "heapy-io-kotlin-jobs",
@@ -3272,8 +4265,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "конструктор/инструкция для публикации вакансии работодателем"
     },
     {
       "id": "hellotalk-com",
@@ -3293,8 +4286,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "изучение языков, не поиск работы"
     },
     {
       "id": "hh-ru-resume-a0787773ff063acd5a0039ed1f4e6c31325331",
@@ -3314,8 +4307,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "страница одного резюме, не сервис"
     },
     {
       "id": "hh-ru-resume-c2faba84ff09d2e3f40039ed1f3975574b394d",
@@ -3335,8 +4328,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "страница одного резюме, не сервис"
     },
     {
       "id": "highload-tech-uk-amazon-zapuskaye-vlasni-ofisni-programy-quick-docs-sheets-i-slides",
@@ -3344,7 +4337,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/amazon-zapuskaye-vlasni-ofisni-programy-quick-docs-sheets-i-slides",
       "category": "other",
-      "what": "",
+      "what": "Amazon розширює AWS Quick застосунками Quick Docs, Sheets і Slides. ШІ-агенти правитимуть файли напряму. Прев&#039;ю стартує в грудні, ціни від $20.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3355,7 +4348,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3365,7 +4358,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/anthropic-vypustyla-claude-dlya-apple-watch",
       "category": "other",
-      "what": "",
+      "what": "Anthropic випустила Claude для Apple Watch: голосові розмови, чати й підтвердження дій. Працює на всіх тарифах, потрібні watchOS 26 та iPhone.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3376,7 +4369,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3386,7 +4379,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/chatgpt-obyednuye-chat-i-work-ale-limity-teper-rahuvatymut-u-tokenah",
       "category": "other",
-      "what": "",
+      "what": "З грудня Plus, Pro і Business отримають спільний ліміт для ChatGPT і Codex у токенах. Instant лишиться без ліміту. Що змінюється для користувачів.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3397,7 +4390,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3407,7 +4400,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/claude-duet-proty-chatgpt-dots-porivnyannya-personalnyh-shi-ahentiv",
       "category": "other",
-      "what": "",
+      "what": "Engadget порівняв персональних ШІ-агентів Claude Duet і ChatGPT Dots: ціна, швидкість, ліміти та доступність. Розповідаємо про висновки й застарілі дані.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3418,7 +4411,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3428,7 +4421,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/tin-gta-6-chomu-fable-vid-xbox-mozhe-postrazhdaty-navit-u-lyutomu",
       "category": "other",
-      "what": "",
+      "what": "GTA 6 заробила $3,79 млрд за перший день. Windows Central пояснює, чому через брак часу й грошей у гравців під ударом може опинитися навіть Fable.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3439,7 +4432,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3449,7 +4442,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/word-excel-i-powerpoint-pochnut-odrazu-zberigaty-novi-fajly-v-hmari",
       "category": "other",
-      "what": "",
+      "what": "Office для Windows створюватиме нові документи одразу в OneDrive: назва з датою, автозбереження з першої секунди. Як повернути звичний спосіб створення файлів.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3460,7 +4453,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3470,7 +4463,7 @@
       "kind": "website",
       "url": "https://highload.tech/uk/yak-otrymuvaty-krashhi-vidpovidi-vid-chatgpt-nalashtuvannya-j-porady",
       "category": "other",
-      "what": "",
+      "what": "Налаштування стилю й тону, роль у власних інструкціях і кілька правил для запитів допоможуть отримувати від ChatGPT кращі відповіді. Покрокова інструкція.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3481,7 +4474,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3491,7 +4484,7 @@
       "kind": "website",
       "url": "https://hr-kafedra.com/architect",
       "category": "boards",
-      "what": "",
+      "what": "Единственная программа по цифровизации и автоматизации всех HR-процессов",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3502,7 +4495,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3545,8 +4538,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "комьюнити с митапами, не сервис поиска работы"
     },
     {
       "id": "jem-space-ru",
@@ -3566,8 +4559,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "личный блог, не поиск работы"
     },
     {
       "id": "jobs-devby-io",
@@ -3587,8 +4580,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "сайт недоступен: заглушка Белтелекома об ограничении доступа"
     },
     {
       "id": "jooby-dev-vacancy-form",
@@ -3608,8 +4601,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "форма размещения вакансий для работодателей, резюме нельзя"
     },
     {
       "id": "kaggle-com-learn",
@@ -3628,9 +4621,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Обучающая платформа Kaggle, не поиск работы"
     },
     {
       "id": "knd-gov-ru-license",
@@ -3675,8 +4668,12 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Запись реестра РКН, не сервис",
+      "linkedChannel": "best_itjob",
+      "lastPostAt": "2026-02-12",
+      "postsPerMonth": 0,
+      "role": "hr"
     },
     {
       "id": "learn-mongodb-com",
@@ -3695,7 +4692,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3747,7 +4744,7 @@
       "kind": "website",
       "url": "https://learningenglish.voanews.com",
       "category": "resume",
-      "what": "",
+      "what": "Learn American English with English language lessons from Voice of America. VOA Learning English helps you learn English with vocabulary, listening and comprehension lessons through daily news and in…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3758,7 +4755,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3768,7 +4765,7 @@
       "kind": "website",
       "url": "https://linktr.ee/juniverse_ua",
       "category": "other",
-      "what": "",
+      "what": "Територія джунів",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3954,7 +4951,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -3964,7 +4961,7 @@
       "kind": "website",
       "url": "https://linktr.ee/serbianQAHub",
       "category": "community",
-      "what": "",
+      "what": "Meetups and other offline activities for local and relocated QA specialists.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3975,9 +4972,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Комьюнити с митапами; размещения резюме и поиска работы как сервиса нет"
     },
     {
       "id": "lnkd-in-dfdynmbj",
@@ -3985,7 +4982,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dFDYNMbj",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -3996,9 +4993,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dh6qws-f",
@@ -4006,7 +5003,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dh6QWS_f",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4017,9 +5014,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dmys2wzr",
@@ -4027,7 +5024,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dmyS2WZr",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4038,9 +5035,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dnuiw9bm",
@@ -4048,7 +5045,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dNuiW9BM",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4059,9 +5056,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dvbuvufv",
@@ -4069,7 +5066,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dVbuvuFV",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4080,9 +5077,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dvykbgni",
@@ -4090,7 +5087,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dvyKbgni",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4101,9 +5098,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dwdzha6b",
@@ -4111,7 +5108,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dWdzHA6B",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4122,9 +5119,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dz6uvz-n",
@@ -4132,7 +5129,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dz6uVz-N",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4143,9 +5140,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-dzrdjhwb",
@@ -4153,7 +5150,7 @@
       "kind": "website",
       "url": "https://lnkd.in/dZRdJhWb",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4164,9 +5161,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-ertuxgrz",
@@ -4174,7 +5171,7 @@
       "kind": "website",
       "url": "https://lnkd.in/eRtUXGrZ",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4185,9 +5182,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-ertvrruw",
@@ -4195,7 +5192,7 @@
       "kind": "website",
       "url": "https://lnkd.in/erTVrRUW",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4206,9 +5203,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-evmfdptf",
@@ -4216,7 +5213,7 @@
       "kind": "website",
       "url": "https://lnkd.in/evmFDPTf",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4227,9 +5224,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-ew8emghv",
@@ -4237,7 +5234,7 @@
       "kind": "website",
       "url": "https://lnkd.in/ew8eMGHv",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4248,9 +5245,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gjekcxkk",
@@ -4258,7 +5255,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gjekcXkk",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4269,9 +5266,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gmibjjca",
@@ -4279,7 +5276,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gMibJJcA",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4290,9 +5287,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gmq8gr7g",
@@ -4300,7 +5297,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gMq8Gr7g",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4311,9 +5308,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gp8izjwz",
@@ -4321,7 +5318,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gp8izJWz",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4332,9 +5329,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gr2me84a",
@@ -4342,7 +5339,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gR2Me84A",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4353,9 +5350,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gusavk3",
@@ -4363,7 +5360,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gusAVk3",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4374,9 +5371,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-gwurrynu",
@@ -4384,7 +5381,7 @@
       "kind": "website",
       "url": "https://lnkd.in/gwuRrYnu",
       "category": "other",
-      "what": "",
+      "what": "This link will take you to a page that’s not on LinkedIn",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4395,9 +5392,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка-редирект LinkedIn, не сервис поиска работы"
     },
     {
       "id": "lnkd-in-p-dege-amj",
@@ -4405,7 +5402,7 @@
       "kind": "website",
       "url": "https://lnkd.in/p/degE_AmJ",
       "category": "community",
-      "what": "",
+      "what": "В поиске HR 🔍\nМы рекрутинговое агентство для IT-специалистов.\nПомогаем разработчикам, тестировщикам, DevOps-инженерам и продактам найти работу мечты - удаленно или с релокацией, в России или за рубе…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4416,9 +5413,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Пост в LinkedIn о вакансии в агентстве, не сервис"
     },
     {
       "id": "lnkd-in-p-dktmrn7g",
@@ -4426,7 +5423,7 @@
       "kind": "website",
       "url": "https://lnkd.in/p/dKTMrN7G",
       "category": "other",
-      "what": "",
+      "what": "Вакансия: Фуллстак-лид разработчик (Fullstack Lead Developer)\nЛокация работы: #Удаленка\nЗанятость: Full-time\n \nО нас:\nМы, TOPHOUSE, разрабатываем и издаём adult-игры более 5 лет. \n \nСейчас мы ищем фу…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4437,9 +5434,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Одна вакансия в посте LinkedIn, не сервис"
     },
     {
       "id": "lnkd-in-p-dvbzshkk",
@@ -4447,7 +5444,7 @@
       "kind": "website",
       "url": "https://lnkd.in/p/dvBZshKk",
       "category": "other",
-      "what": "",
+      "what": "Войдите или присоединитесь, чтобы просматривать подобные публикации и многое другое.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4458,9 +5455,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на пост LinkedIn, не сервис"
     },
     {
       "id": "max-ru-cisoclub",
@@ -4468,7 +5465,7 @@
       "kind": "website",
       "url": "https://max.ru/cisoclub",
       "category": "other",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4479,9 +5476,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "max-ru-devs-it",
@@ -4489,7 +5486,7 @@
       "kind": "website",
       "url": "https://max.ru/devs_it",
       "category": "other",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4570,9 +5567,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "max-ru-esres-1c",
@@ -4580,7 +5577,7 @@
       "kind": "website",
       "url": "https://max.ru/esres_1c",
       "category": "posting",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4591,9 +5588,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "max-ru-front-end-dev",
@@ -4601,7 +5598,7 @@
       "kind": "website",
       "url": "https://max.ru/front_end_dev",
       "category": "ai-search",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4612,9 +5609,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "max-ru-job-react",
@@ -4622,7 +5619,7 @@
       "kind": "website",
       "url": "https://max.ru/job_react",
       "category": "other",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4688,9 +5685,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "max-ru-jscript-jobs",
@@ -4698,7 +5695,7 @@
       "kind": "website",
       "url": "https://max.ru/JScript_jobs",
       "category": "other",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4774,9 +5771,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "max-ru-self-ma",
@@ -4784,7 +5781,7 @@
       "kind": "website",
       "url": "https://max.ru/self_ma",
       "category": "boards",
-      "what": "",
+      "what": "MAX позволяет отправлять любые виды сообщений и звонить даже на слабых устройствах и при низкой скорости интернета.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4795,9 +5792,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Ссылка на канал в MAX, не отдельный сервис"
     },
     {
       "id": "mellow-io-for-contracts-get-paid-new",
@@ -4805,7 +5802,7 @@
       "kind": "website",
       "url": "https://mellow.io/for-contracts/get-paid-new",
       "category": "boards",
-      "what": "",
+      "what": "Get paid by clients worldwide without setting up a company. For freelancers, remote workers, and digital nomads. Two ways to get paid — Invoice or Offer.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4816,9 +5813,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Финансовый сервис для получения оплаты, не поиск работы и не размещение резюме"
     },
     {
       "id": "myresume-ru",
@@ -4838,8 +5835,11 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "сайт не открылся; размещение резюме не подтверждено",
+      "linkedChannel": "myresume_ru",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20
     },
     {
       "id": "new-hr-7be5",
@@ -4859,8 +5859,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Страница не существует"
     },
     {
       "id": "ocw-mit-edu",
@@ -4868,7 +5868,7 @@
       "kind": "website",
       "url": "https://ocw.mit.edu",
       "category": "other",
-      "what": "",
+      "what": "MIT OpenCourseWare is a web based publication of virtually all MIT course content. OCW is open and available to the world and is a permanent MIT activity",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4879,7 +5879,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -4889,7 +5889,7 @@
       "kind": "website",
       "url": "https://offerclaw.app",
       "category": "boards",
-      "what": "",
+      "what": "Актуальные вакансии с карьерных сайтов компаний. Обновляем каждый день.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4900,9 +5900,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Просто агрегатор вакансий из карьерных сайтов — по вашему правилу отклоняется сразу: такие списки находятся через Google"
     },
     {
       "id": "openai-com-uk-ua-index-bringing-dots-to-more-people-in-chatgpt",
@@ -4910,7 +5910,7 @@
       "kind": "website",
       "url": "https://openai.com/uk-UA/index/bringing-dots-to-more-people-in-chatgpt",
       "category": "ai-search",
-      "what": "",
+      "what": "Агенти dots тепер доступні з підпискою ChatGPT Plus у всьому світі. Ініціативний помічник виконує щоденні завдання, працює у ваших застосунках і допомагає вдома та на роботі.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4921,7 +5921,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -4942,9 +5942,12 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Просто доска вакансий по арбитражу трафика — отклоняется сразу по вашему правилу",
+      "linkedChannel": "vpartnerki",
+      "lastPostAt": "",
+      "postsPerMonth": 0
     },
     {
       "id": "perfect-english-grammar-com",
@@ -4952,7 +5955,7 @@
       "kind": "website",
       "url": "https://perfect-english-grammar.com",
       "category": "resume",
-      "what": "",
+      "what": "Lots of free explanations and exercises to help you perfect your English grammar.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4963,7 +5966,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -4973,7 +5976,7 @@
       "kind": "website",
       "url": "https://podcast.ru/e/8BDuTQey5.Y",
       "category": "ai-search",
-      "what": "",
+      "what": "Тимур Нурутдинов (https://www.linkedin.com/in/timur-nurutdinov/) — бывший CTO, а теперь сооснователь технологического стартапа. Тимур уже включает в рабочие процессы ИИ-агентов вместо людей. Обсуждае…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5004,9 +6007,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Подкаст/медиа, не сервис поиска работы"
     },
     {
       "id": "polden-gg",
@@ -5014,7 +6017,7 @@
       "kind": "website",
       "url": "https://polden.gg",
       "category": "boards",
-      "what": "",
+      "what": "Polden publishes co-op games, simulators and friendslop for PC and consoles. Every game runs a marketing test before signing, its numbers open to the developer.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5025,9 +6028,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сайт издателя игр, не сервис поиска работы"
     },
     {
       "id": "proglib-io-w-88ecd544",
@@ -5035,7 +6038,7 @@
       "kind": "website",
       "url": "https://proglib.io/w/88ecd544",
       "category": "boards",
-      "what": "",
+      "what": "Курсы IT программирования с нуля в режиме онлайн. Сообщество it-специалистов, востребованные программы обучения по айти дисциплинам, сертификаты. Преподаватели с опытом работы в международных компани…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5046,9 +6049,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Онлайн-курсы, не поиск работы",
+      "linkedChannel": "proglibrary",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing"
     },
     {
       "id": "proglib-io-w-ccf7a2bd",
@@ -5056,7 +6063,7 @@
       "kind": "website",
       "url": "https://proglib.io/w/ccf7a2bd",
       "category": "other",
-      "what": "",
+      "what": "Курсы IT программирования с нуля в режиме онлайн. Сообщество it-специалистов, востребованные программы обучения по айти дисциплинам, сертификаты. Преподаватели с опытом работы в международных компани…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5067,9 +6074,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Онлайн-курсы, не поиск работы"
     },
     {
       "id": "prometheus-org-ua-prometheus-free-business-english",
@@ -5088,7 +6095,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5109,7 +6116,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5119,7 +6126,7 @@
       "kind": "website",
       "url": "https://promova.com",
       "category": "resume",
-      "what": "",
+      "what": "Learn languages with Promova — bite-sized lessons, interactive online courses, personalized tutoring, and AI-powered speaking practice with AI Tutor.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5130,7 +6137,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5140,7 +6147,7 @@
       "kind": "website",
       "url": "https://pwc.to/4kMpeSK",
       "category": "other",
-      "what": "",
+      "what": "Apply for Data Engineer(Middle/Senior) job with PwC in Львів, Україна. Technology at PwC",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5151,7 +6158,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5161,7 +6168,7 @@
       "kind": "website",
       "url": "https://qahacking.ru",
       "category": "other",
-      "what": "",
+      "what": "Сайт психологической поддержки тестировщиков, находящихся в профессиональном пубертате",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5172,7 +6179,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5182,8 +6189,8 @@
       "kind": "website",
       "url": "https://rabota-v-ii.ru",
       "category": "resume",
-      "what": "",
-      "price": "",
+      "what": "Сайт вакансий и резюме в сфере ИИ: можно разместить своё резюме (500 ₽) и искать вакансии.",
+      "price": "Разместить резюме — 500 ₽ (2026-12-15)",
       "language": "ru",
       "sources": [
         {
@@ -5192,9 +6199,9 @@
           "snippet": "е вакансии и резюме: AI-тренеры, ИИ-креаторы, ML-инженеры,рекрутеры, разработчики, дизайнеры и другие&#33; 📩 По вопросам размещения вакансий и резюме: @Work_in_ai 🌍 Наш сайт: https://rabota-v-ii.ru…"
         }
       ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
+      "checked": "2026-12-15",
+      "autoChecked": "2026-12-15",
+      "status": "verified",
       "statusReason": null
     },
     {
@@ -5214,9 +6221,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница одного проекта/заказа, не сервис"
     },
     {
       "id": "radar-mellow-io-share-project-01a22eeb-3b98-7bfc-a43f-e69ff5e273e0",
@@ -5235,9 +6242,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница одного проекта/заказа, не сервис"
     },
     {
       "id": "radar-mellow-io-share-project-01a248a9-6b48-74a4-b393-0bde2e289cbf",
@@ -5256,9 +6263,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница одного проекта/заказа, не сервис"
     },
     {
       "id": "radar-mellow-io-share-project-01a25d42-cb6b-7b49-b803-e4ca1b3ecfbe",
@@ -5277,9 +6284,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница одного проекта/заказа, не сервис"
     },
     {
       "id": "radar-mellow-io-share-project-01a25d45-2a05-7bdc-aeea-93a360a5a748",
@@ -5298,9 +6305,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница одного проекта/заказа, не сервис"
     },
     {
       "id": "radar-mellow-io-share-project-01a25d45-5b16-7dd3-9a21-1f77affffb91",
@@ -5319,9 +6326,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница одного проекта/заказа, не сервис"
     },
     {
       "id": "ready-2hr-tech-hrt",
@@ -5329,7 +6336,7 @@
       "kind": "website",
       "url": "https://ready.2hr.tech/hrt",
       "category": "community",
-      "what": "",
+      "what": "Авторские переводы статей. Стартапы, инсайты и тренды.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5340,9 +6347,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Медиа/блог, не сервис поиска работы"
     },
     {
       "id": "reklama-expert-book-pro-telegram",
@@ -5350,7 +6357,7 @@
       "kind": "website",
       "url": "https://reklama.expert-book.pro/telegram",
       "category": "boards",
-      "what": "",
+      "what": "Каталог Telegram-каналов и сообществ ВКонтакте: реальные цены, свободные даты, скидки до 30%, договоры, оплата и маркировка рекламы.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5361,9 +6368,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сервис покупки рекламы, не поиск работы"
     },
     {
       "id": "relocateeasy-org",
@@ -5371,7 +6378,7 @@
       "kind": "website",
       "url": "https://relocateeasy.org",
       "category": "relocation",
-      "what": "",
+      "what": "Проект по перемещению в разные страны мира.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5382,9 +6389,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "сайт и платные консультации по релокации, не размещение резюме"
     },
     {
       "id": "remocate-pro",
@@ -5392,7 +6399,7 @@
       "kind": "website",
       "url": "https://remocate.pro",
       "category": "boards",
-      "what": "",
+      "what": "Агрегатор вакансий с релокацией и удалённой работой. 1 300+ компаний, умные фильтры, ежедневное обновление.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5428,9 +6435,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Просто агрегатор вакансий с релокацией — по вашему правилу отклоняется сразу: список вакансий находится через Google"
     },
     {
       "id": "remocate-pro-guides",
@@ -5438,7 +6445,7 @@
       "kind": "website",
       "url": "https://remocate.pro/guides",
       "category": "other",
-      "what": "",
+      "what": "Три практических гайда Remocate: LinkedIn, резюме и пошаговый поиск работы за границей. Шаблоны, чек-листы и закрытый чат.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5454,9 +6461,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Платные информационные гайды, не сервис поиска работы"
     },
     {
       "id": "remocate-pro-postajob",
@@ -5464,7 +6471,7 @@
       "kind": "website",
       "url": "https://remocate.pro/postajob",
       "category": "boards",
-      "what": "",
+      "what": "Remocate — крупнейшая русскоязычная площадка для найма в глобальные компании. 150 000+ специалистов из СНГ и Восточной Европы, которые ищут работу в международных командах.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5475,9 +6482,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница размещения вакансий для работодателей; резюме соискателя не размещается"
     },
     {
       "id": "remocate-ru-postajob",
@@ -5485,7 +6492,7 @@
       "kind": "website",
       "url": "https://remocate.ru/postajob",
       "category": "boards",
-      "what": "",
+      "what": "Remocate — это больше 100 000 специалистов из России, СНГ и Восточной Европы. И вы можете нанять лучших из них.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5496,9 +6503,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница размещения вакансий для работодателей; резюме соискателя не размещается"
     },
     {
       "id": "rkn-link-5gy",
@@ -5517,9 +6524,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Запись реестра РКН, не сервис"
     },
     {
       "id": "rkn-link-ica",
@@ -5538,9 +6545,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Запись реестра РКН, не сервис"
     },
     {
       "id": "rkn-link-ifs",
@@ -5559,9 +6566,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Запись реестра РКН, не сервис",
+      "linkedChannel": "rabotodrom",
+      "lastPostAt": "2024-07-22",
+      "postsPerMonth": 0,
+      "role": "design"
     },
     {
       "id": "rkn-link-pst",
@@ -5580,9 +6591,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Запись реестра РКН, не сервис"
     },
     {
       "id": "rknn-link-su",
@@ -5601,9 +6612,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Запись реестра РКН, не сервис"
     },
     {
       "id": "ronipizza-uz",
@@ -5622,9 +6633,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Сайт пиццерии, не сервис поиска работы"
     },
     {
       "id": "runello-ru",
@@ -5632,7 +6643,7 @@
       "kind": "website",
       "url": "https://runello.ru",
       "category": "resume",
-      "what": "",
+      "what": "AI-подбор IT-специалистов для удаленной работы из онлайн-аудитории",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5668,9 +6679,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "дубль уже принятого @RunelloBot; сайт не нужен отдельной записью"
     },
     {
       "id": "shortcut-education",
@@ -5678,7 +6689,7 @@
       "kind": "website",
       "url": "https://shortcut.education",
       "category": "interview",
-      "what": "",
+      "what": "Менторская программа для разработчиков. Поможем тебе быстрее получить следующий грейд, найти работу или перейти в другой стек.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5689,9 +6700,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Платная менторская программа; менторов вы уже отклонили в выборке №2 как платную помощь"
     },
     {
       "id": "shorturl-at-kgaft",
@@ -5720,7 +6731,7 @@
       "kind": "website",
       "url": "https://sijuz.com",
       "category": "resume",
-      "what": "",
+      "what": "Kirill Glushakov, Senior Full Stack Engineer: Node.js / NestJS, TypeScript, React / Next.js, PostgreSQL, Web3, LLM. Serbia, remote or on-site.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5731,9 +6742,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Личное резюме/портфолио, не сервис"
     },
     {
       "id": "skillsbuild-org",
@@ -5741,7 +6752,7 @@
       "kind": "website",
       "url": "https://skillsbuild.org",
       "category": "other",
-      "what": "",
+      "what": "Build in-demand skills in AI, cybersecurity, data, and more. Whether you’re starting your career or pivoting to something new, IBM SkillsBuild offers 100% free learning from a global leader in techno…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5752,7 +6763,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5762,7 +6773,7 @@
       "kind": "website",
       "url": "https://slurm.io",
       "category": "posting",
-      "what": "",
+      "what": "Образование в сфере ИТ на Слёрм: онлайн-курсы и обучение для программистов Kubernetes, DevOps, Docker, Ansible. Более 50 учебных программ с нуля до senior – оставить заявку и купить онлайн–курс, а та…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5773,7 +6784,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5805,8 +6816,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Техническая библиотека/фреймворк, не сервис поиска работы"
     },
     {
       "id": "sofi",
@@ -5825,7 +6836,7 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
       "statusReason": null
     },
@@ -5846,7 +6857,7 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
       "statusReason": null
     },
@@ -5867,9 +6878,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Изучение английского, не поиск работы"
     },
     {
       "id": "speechling-com",
@@ -5877,7 +6888,7 @@
       "kind": "website",
       "url": "https://speechling.com",
       "category": "other",
-      "what": "",
+      "what": "Учитесь говорить на иностранных языках. Слушайте профессиональные записи, записывайте себя и получайте ежедневные отзывы от преподавателей.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5888,9 +6899,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Изучение языков, не поиск работы"
     },
     {
       "id": "tandem-net",
@@ -5898,7 +6909,7 @@
       "kind": "website",
       "url": "https://tandem.net",
       "category": "other",
-      "what": "",
+      "what": "Найди собеседника для языкового обмена онлайн ✓ Общайся с другими пользователями, изучающими иностранный язык ✓ Учись вместе с носителями языка. Бесплатно! ✓ Присоединяйся к лучшему языковому сообщес…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5909,9 +6920,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Изучение языков, не поиск работы"
     },
     {
       "id": "tbm-ru",
@@ -5919,7 +6930,7 @@
       "kind": "website",
       "url": "https://tbm.ru",
       "category": "resume",
-      "what": "",
+      "what": "Оптовая продажа фурнитуры для окон и дверей, комплектующих для стеклопакетов, мебельных комплектующих, подоконников, ручек для окон и дверей, уплотнителя для окон и дверей, красок, лаков и клея с дос…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -5930,9 +6941,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Магазин стройматериалов, не поиск работы"
     },
     {
       "id": "teleads-com-ua",
@@ -5951,7 +6962,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -5973,8 +6984,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-frontendinterview",
@@ -5994,8 +7005,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-gdjobs",
@@ -6015,8 +7026,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-hrtech-jobs",
@@ -6036,8 +7047,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-hrtechru",
@@ -6057,8 +7068,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-infosec-work",
@@ -6078,8 +7089,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-javalib",
@@ -6099,8 +7110,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-m1ptf1zse90ymjyy",
@@ -6120,8 +7131,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-nuancesprog",
@@ -6141,8 +7152,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-progjob",
@@ -6162,8 +7173,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-rusukrjobs",
@@ -6183,8 +7194,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-c-textodromo",
@@ -6204,8 +7215,12 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы",
+      "linkedChannel": "rabotodrom",
+      "lastPostAt": "2024-07-22",
+      "postsPerMonth": 0,
+      "role": "design"
     },
     {
       "id": "telega-in-c-workayte",
@@ -6225,8 +7240,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы"
     },
     {
       "id": "telega-in-channels-job-python-card",
@@ -6234,7 +7249,7 @@
       "kind": "website",
       "url": "https://telega.in/channels/job_python/card",
       "category": "boards",
-      "what": "",
+      "what": "Закажите рекламу в Телеграм канале Python Job | Вакансии | Стажировки с гарантией размещения прямо сейчас! Telegram-канал «@job_python». Категория: Интернет технологии. Подписчиков: 23645. Стоимость …",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6245,9 +7260,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Рекламная площадка, не сервис поиска работы",
+      "linkedChannel": "best_itjob",
+      "lastPostAt": "2026-02-12",
+      "postsPerMonth": 0,
+      "role": "hr"
     },
     {
       "id": "telegra-ph-backend-developer-zp-dogov-d0-86rna-12-01",
@@ -6351,8 +7370,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Правила публикации в канале, не сервис"
     },
     {
       "id": "telegra-ph-redaktor-na-novinnij-telegram-kanal-zp-dogov-d0-86rna-12-01",
@@ -6444,7 +7463,7 @@
       "kind": "website",
       "url": "https://teletype.in/@a_nikushin/faq_analysts_hunter",
       "category": "posting",
-      "what": "",
+      "what": "✅ Продуктовые и технологические компании",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6455,9 +7474,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Правила размещения вакансий для работодателей, не сервис для соискателя"
     },
     {
       "id": "teletype-in-talented-serbians-try-and-travel-project",
@@ -6465,7 +7484,7 @@
       "kind": "website",
       "url": "https://teletype.in/@talented_serbians/try_and_travel_project",
       "category": "other",
-      "what": "",
+      "what": "Привет. Меня зовут Андрей.\\nЯ создатель документальных проектов «Армянский след» и «Talented Serbians».",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6476,9 +7495,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Одна вакансия, не сервис"
     },
     {
       "id": "thepolisproject-com-call-for-pitches",
@@ -6486,7 +7505,7 @@
       "kind": "website",
       "url": "https://thepolisproject.com/call-for-pitches",
       "category": "other",
-      "what": "",
+      "what": "Attention writers, journalists, researchers and photographers! The Polis Project is accepting pitches. Full guidelines here.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6497,9 +7516,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Приём заявок на статьи/питчи, не сервис поиска работы"
     },
     {
       "id": "timeweb-com-ru-services-hosting",
@@ -6507,7 +7526,7 @@
       "kind": "website",
       "url": "https://timeweb.com/ru/services/hosting",
       "category": "posting",
-      "what": "",
+      "what": "Аренда виртуального хостинга для сайта: тарифы при оплате за 1 год, 10 дней бесплатно, домен .RU в подарок, бесплатный SSL и перенос сайта. Дата-центры Tier III. Поддержка 24/7.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6518,9 +7537,12 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Хостинг-провайдер, не поиск работы",
+      "linkedChannel": "timeweb_cha",
+      "lastPostAt": "",
+      "postsPerMonth": 0
     },
     {
       "id": "tprg-ru-mjwo",
@@ -6540,8 +7562,11 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Ссылка медиа Tproger, не сервис поиска работы",
+      "linkedChannel": "tproger_channels",
+      "lastPostAt": "2026-05-21",
+      "postsPerMonth": 0
     },
     {
       "id": "tprg-ru-rules",
@@ -6561,8 +7586,11 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Правила канала/медиа, не сервис поиска работы",
+      "linkedChannel": "tproger_channels",
+      "lastPostAt": "2026-05-21",
+      "postsPerMonth": 0
     },
     {
       "id": "tprg-ru-site",
@@ -6570,7 +7598,7 @@
       "kind": "website",
       "url": "https://tprg.ru/site",
       "category": "other",
-      "what": "",
+      "what": "Программирование с нуля, разработка приложений на разных языках, гайды, видеоуроки, книги по программированию, вакансии для программистов и ответы экспертов.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6581,9 +7609,12 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Медиа/блог о программировании, не сервис поиска работы",
+      "linkedChannel": "tproger_channels",
+      "lastPostAt": "2026-05-21",
+      "postsPerMonth": 0
     },
     {
       "id": "u-to-wr-jig",
@@ -6602,9 +7633,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Событие/игра для студентов, не сервис поиска работы"
     },
     {
       "id": "u-to-zb-jig",
@@ -6623,9 +7654,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Событие/игра для студентов, не сервис поиска работы"
     },
     {
       "id": "vacinartmsk-com-2026-12-02-muzej-ishhet-volontjorov-v-moskve",
@@ -6633,7 +7664,7 @@
       "kind": "website",
       "url": "https://vacinartmsk.com/2026/12/02/muzej-ishhet-volontjorov-v-moskve",
       "category": "other",
-      "what": "",
+      "what": "Есть смены в будни, по выходным. Волонтёров ищет музей-мастерская Зураба Церетели (является участником культурно-образовательного проекта для дошкольников и школьников, который проходит до конца март…",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6644,9 +7675,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Одна вакансия/статья, не сервис"
     },
     {
       "id": "vetka-dnative-ru-market",
@@ -6654,7 +7685,7 @@
       "kind": "website",
       "url": "https://vetka.dnative.ru/market",
       "category": "salary",
-      "what": "",
+      "what": "Реальные зарплаты маркетологов: медианы, средние, разбивки по профессиям, городам, уровням. Свежие данные опросов и вакансий.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6665,9 +7696,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "аналитика зарплат — можно загуглить",
+      "linkedChannel": "dnative",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 16,
+      "role": "marketing"
     },
     {
       "id": "vetka-dnative-ru-post-job",
@@ -6675,7 +7710,7 @@
       "kind": "website",
       "url": "https://vetka.dnative.ru/post-job",
       "category": "salary",
-      "what": "",
+      "what": "Реальные зарплаты и вакансии в маркетинге: SMM, таргет, контент, performance. Сравните зарплату по городам и профессиям, найдите работу. Анонимно и бесплатно.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6686,9 +7721,13 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Страница размещения вакансий для работодателей; резюме соискателя не размещается",
+      "linkedChannel": "dnative",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 16,
+      "role": "marketing"
     },
     {
       "id": "vk-cc-cez5ff",
@@ -6708,8 +7747,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы"
     },
     {
       "id": "vk-cc-cg5rsh",
@@ -6729,8 +7768,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы"
     },
     {
       "id": "vk-cc-cgdaqj",
@@ -6750,8 +7789,12 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы",
+      "linkedChannel": "theyseeku",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 20,
+      "role": "marketing"
     },
     {
       "id": "vk-cc-chknuf",
@@ -6771,8 +7814,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы"
     },
     {
       "id": "vk-cc-cii9vo",
@@ -6792,8 +7835,11 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы",
+      "linkedChannel": "ai_machinelearning_big_data",
+      "lastPostAt": "2026-12-14",
+      "postsPerMonth": 13
     },
     {
       "id": "vk-cc-cjrt4a",
@@ -6813,8 +7859,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы"
     },
     {
       "id": "vk-cc-ckfvn9",
@@ -6855,8 +7901,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы"
     },
     {
       "id": "vk-cc-ctikq8",
@@ -6876,8 +7922,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Сокращённая ссылка, не сервис поиска работы"
     },
     {
       "id": "vseti-app",
@@ -6885,7 +7931,7 @@
       "kind": "website",
       "url": "https://vseti.app",
       "category": "community",
-      "what": "",
+      "what": "Вакансии, резюме и публикации сообщества ВСЕТИ в IT и digital — одна лента с поиском и тегами.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6911,9 +7957,12 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "сайт, можно найти в Google",
+      "linkedChannel": "irademidov",
+      "lastPostAt": "",
+      "postsPerMonth": 0
     },
     {
       "id": "vseti-app-b2b",
@@ -6921,7 +7970,7 @@
       "kind": "website",
       "url": "https://vseti.app/b2b",
       "category": "community",
-      "what": "",
+      "what": "Размещение вакансий, Telegram-каналы СЕТИ и открытие контактов кандидатов.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6952,9 +8001,12 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
-      "statusReason": null
+      "statusReason": null,
+      "linkedChannel": "irademidov",
+      "lastPostAt": "",
+      "postsPerMonth": 0
     },
     {
       "id": "vseti-app-mentors",
@@ -6979,8 +8031,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Страница не существует"
     },
     {
       "id": "vseti-app-profile",
@@ -6988,7 +8040,7 @@
       "kind": "website",
       "url": "https://vseti.app/profile",
       "category": "other",
-      "what": "",
+      "what": "ВСЕТИ — вакансии и резюме в IT и digital, нетворкинг и найм.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -6999,7 +8051,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -7052,8 +8104,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Тарифы/размещение вакансий для работодателей, плюс страница недоступна"
     },
     {
       "id": "web3-jobs",
@@ -7073,8 +8125,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Простая доска вакансий web3 — по вашему правилу отклоняется сразу: список вакансий находится через Google"
     },
     {
       "id": "wp-digest-com-add-vacancy",
@@ -7094,8 +8146,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Форма/правила/донаты для канала, не сервис для соискателя"
     },
     {
       "id": "wp-digest-com-donate",
@@ -7115,8 +8167,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Форма/правила/донаты для канала, не сервис для соискателя"
     },
     {
       "id": "wp-digest-com-help-rules",
@@ -7136,8 +8188,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Форма/правила/донаты для канала, не сервис для соискателя"
     },
     {
       "id": "ya-cc-t-t9tlu-e74dqkmq",
@@ -7145,7 +8197,7 @@
       "kind": "website",
       "url": "https://ya.cc/t/t9Tlu_e74DqkMQ",
       "category": "boards",
-      "what": "",
+      "what": "Мы всегда в поиске опытных профессионалов. Приходите создавать вместе с нами сервисы для миллионов пользователей!",
       "price": "",
       "language": "ru",
       "sources": [
@@ -7156,9 +8208,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Список вакансий одной компании — просто страница вакансий, отклоняется сразу"
     },
     {
       "id": "ya-ru",
@@ -7166,7 +8218,7 @@
       "kind": "website",
       "url": "https://ya.ru",
       "category": "boards",
-      "what": "",
+      "what": "Яндекс, найдётся всё: сайты, изображения, музыка, товары. Решайте любые задачи — от повседневных вопросов до научной работы. Можно искать текстом, голосом или по картинке.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -7187,7 +8239,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -7208,9 +8260,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Техническая документация, не сервис поиска работы"
     },
     {
       "id": "yo-budu-jobs",
@@ -7230,8 +8282,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "Страница размещения вакансий для работодателей; резюме не размещается"
     },
     {
       "id": "youglish-com",
@@ -7239,7 +8291,7 @@
       "kind": "website",
       "url": "https://youglish.com",
       "category": "other",
-      "what": "",
+      "what": "Master English Pronunciation Like a Native! YouGlish (100M+ clips)",
       "price": "",
       "language": "ru",
       "sources": [
@@ -7250,9 +8302,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Изучение английского, не поиск работы"
     },
     {
       "id": "youngjunior",
@@ -7296,7 +8348,7 @@
         }
       ],
       "checked": "2026-12-13",
-      "autoChecked": "",
+      "autoChecked": "2026-12-14",
       "status": "verified",
       "statusReason": null
     },
@@ -7306,7 +8358,7 @@
       "kind": "website",
       "url": "https://youngjunior.ru/design/internships",
       "category": "boards",
-      "what": "",
+      "what": "Дизайн стажировки без опыта — актуальные позиции для стажёров и джунов с hh.ru, Habr Career, LinkedIn и других платформ. Обновляется ежедневно.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -7317,9 +8369,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Просто страница-агрегатор вакансий — по вашему правилу отклоняется сразу: такие списки находятся через Google"
     },
     {
       "id": "youngjunior-ru-location-remote",
@@ -7327,7 +8379,7 @@
       "kind": "website",
       "url": "https://youngjunior.ru/location/remote",
       "category": "posting",
-      "what": "",
+      "what": "3145 удалённых вакансий для junior-специалистов и стажёров, 170 из них — стажировки. Работа из любого города России и мира, список обновляется ежедневно.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -7338,9 +8390,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Просто страница-агрегатор вакансий — по вашему правилу отклоняется сразу: такие списки находятся через Google"
     },
     {
       "id": "zorky-work-ru",
@@ -7348,7 +8400,7 @@
       "kind": "website",
       "url": "https://zorky.work/ru",
       "category": "resume",
-      "what": "",
+      "what": "IT-вакансии компаний со всего мира — с их карьерных сайтов, досок и Telegram-каналов. Поиск по роли и стеку, удалёнка, отклик напрямую.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -7359,9 +8411,9 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "autoChecked": "2026-12-14",
+      "status": "rejected",
+      "statusReason": "Просто агрегатор вакансий — по вашему правилу отклоняется сразу: такие списки находятся через Google"
     }
   ]
 }

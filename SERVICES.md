@@ -23,46 +23,57 @@
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [@CryptoJobsListBot](https://t.me/CryptoJobsListBot) · бот | Бот проекта CryptoJobsList: свежие вакансии в крипте и web3 | — | @cryptojobslist, bio | 2026-12-13 | 2026-12-13 |
-| [budu.jobs](https://budu.jobs/) · сайт | Доска вакансий budu.jobs | — | @budujobs, bio | 2026-12-13 |  |
-| [h.careers](https://h.careers/) · сайт | Доска вакансий для продактов и проджект-менеджеров; размещение — h.careers/for-business | — | @hcareers_jobs, bio | 2026-12-13 |  |
-| [Young Junior](https://youngjunior.ru/) · сайт | Платформа вакансий и стажировок для начинающих в IT | — | @bigtechjobs, bio; @young_intern, bio; @yuniorapp, bio; @newdirections, bio; @young_june, bio; @it_interns, bio | 2026-12-13 |  |
+| [@CryptoJobsListBot](https://t.me/CryptoJobsListBot) · бот | Бот проекта CryptoJobsList: свежие вакансии в крипте и web3 | — | [@cryptojobslist](https://t.me/cryptojobslist), bio | 2026-12-13 | 2026-12-13 |
+| [budu.jobs](https://budu.jobs/) · сайт | Доска вакансий budu.jobs | — | [@budujobs](https://t.me/budujobs), bio | 2026-12-13 | 2026-12-14 |
+| [cryptojobslist.com](https://cryptojobslist.com) · сайт | Доска вакансий в крипте и web3: поиск вакансий, отклики и профиль соискателя. | — | [@cryptojobslist](https://t.me/cryptojobslist), bio | 2026-12-15 | 2026-12-15 |
+| [elixirjobs.net](https://elixirjobs.net) · сайт | Доска вакансий для Elixir-разработчиков: поиск вакансий и публикация предложений работодателями. | — | [@elixir_jobs](https://t.me/elixir_jobs), bio | 2026-12-15 | 2026-12-15 |
+| [find.dreamoffer.app](https://find.dreamoffer.app) · сайт | Джоб-борд и мета-агрегатор вакансий в IT и Digital. | — | [@jobs_in_it_remoute](https://t.me/jobs_in_it_remoute), bio; [@jobs_in_it_remoute](https://t.me/jobs_in_it_remoute), [пост: https://t.me/jobs_in_it_remoute/39568](https://t.me/jobs_in_it_remoute/39568) | 2026-12-15 | 2026-12-15 |
+| [h.careers](https://h.careers/) · сайт | Доска вакансий для продактов и проджект-менеджеров; размещение — h.careers/for-business | — | [@hcareers_jobs](https://t.me/hcareers_jobs), bio | 2026-12-13 | 2026-12-14 |
+| [Young Junior](https://youngjunior.ru/) · сайт | Платформа вакансий и стажировок для начинающих в IT | — | [@bigtechjobs](https://t.me/bigtechjobs), bio; [@young_intern](https://t.me/young_intern), bio; [@yuniorapp](https://t.me/yuniorapp), bio; [@newdirections](https://t.me/newdirections), bio; [@young_june](https://t.me/young_june), bio; [@it_interns](https://t.me/it_interns), bio | 2026-12-13 | 2026-12-14 |
 
 ## Поиск вакансий с ИИ и автоотклик
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [Софи](https://sofi-assistant.com/landing/) · сайт | Ищет вакансии, пишет письмо под каждую, откликается, оценивает резюме | — | вручную, чат | 2026-12-13 |  |
+| [Софи](https://sofi-assistant.com/landing/) · сайт | Ищет вакансии, пишет письмо под каждую, откликается, оценивает резюме | — | вручную, чат | 2026-12-13 | 2026-12-14 |
 
 ## Резюме: проверка и составление
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [@it_jobs_resumes_bot](https://t.me/it_jobs_resumes_bot) · бот | GeekLink: размещение резюме кандидата | — | вручную, файл; @gamedev_unity_unreal_engine_jobs, bio; @teamlead_job_it, bio; @backend_job_geeklink, bio; @frontend_job_geeklink, bio; @analyst_job_geeklink, bio; @analyst_consultant_1c_job, bio; @qa_job_geeklink, bio; @js_node_typescript_vue_job, bio; @c_plus_plus_job_geeklink, bio; @net_c_sharp_job, bio; @java_spring_job_geeklink, bio; @python_django_job, bio; @php_symfony_laravel_job, bio; @golang_job_geeklink, bio; @ios_swift_job, bio; @ruby_on_rails_job_geeklink, bio; @android_kotlin_job_geeklink, bio; @flutter_react_native_job, bio; @devops_job_geeklink, bio; @pentest_appsec_devsecops_job, bio; @animator_modeller_2d_3d_job, bio; @database_administrator_job, bio; @ux_ui_graph_designers_job, bio; @product_project_job, bio; @manager_job_geeklink, bio; @hr_recruiter_job_geeklink, bio; @targeting_job, bio; @editor_job, bio; @marketing_job_geeklink, bio; @blockchain_solidity_job, bio; @smm_seo_serm_crm_job, bio; @relocate_job_geeklink, bio; @video_sound_job, bio; @bitrix_1c_job, bio; @junior_intern_job, bio; @developers_job_geeklink, bio; @fullstack_job_geeklink, bio; @remote_job_it_geeklink, bio; @senior_job_it, bio; @sales_manager_job, bio; @middle_job_it, bio; @otp_job_geeklink, bio | 2026-12-13 |  |
+| [@MPdesigns_bot](https://t.me/MPdesigns_bot) · бот | Размещает резюме и вакансии в @Designs_job и других каналах по дизайну и фрилансу. | Design / UX-UI / 3D | [@Designs_job](https://t.me/Designs_job), bio | 2026-12-15 | 2026-12-15 |
 | [@Resume_help_bot](https://t.me/Resume_help_bot) · бот | Помогает фрилансерам составить резюме для предложения своих услуг | — | вручную, чат | 2026-12-13 | 2026-12-13 |
+| [@RunelloBot](https://t.me/RunelloBot) · бот | Сервис поиска работы: загрузите резюме в @RunelloBot — Runello подбирает подходящие вакансии; сайт https://runello.ru. | — | [@runello_rus_goland](https://t.me/runello_rus_goland), bio; [@runello_rus_javascript](https://t.me/runello_rus_javascript), bio; [@runello_rus_html](https://t.me/runello_rus_html), bio; [@runello_rus_typescript](https://t.me/runello_rus_typescript), bio; [@runello_rus_mobileappdevelopment](https://t.me/runello_rus_mobileappdevelopment), bio; [@runello_rus_c](https://t.me/runello_rus_c), bio | 2026-12-15 | 2026-12-15 |
+| [rabota-v-ii.ru](https://rabota-v-ii.ru) · сайт | Сайт вакансий и резюме в сфере ИИ: можно разместить своё резюме (500 ₽) и искать вакансии. | — | [@rabota_v_ii](https://t.me/rabota_v_ii), bio | 2026-12-15 | 2026-12-15 |
 
 ## Карьерные сообщества и менторинг
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [@refer_me_it_bot](https://t.me/refer_me_it_bot) · бот | Реферальные рекомендации: сотрудники рекомендуют кандидатов | — | @refer_me_it, bio | 2026-12-13 |  |
-| [Solvery](https://solvery.io/) · сайт | Менторинг и карьерные консультации для IT-специалистов | — | @Solvery, bio | 2026-12-13 |  |
+| [@refer_me_it_bot](https://t.me/refer_me_it_bot) · бот | Реферальные рекомендации: сотрудники рекомендуют кандидатов | — | [@refer_me_it](https://t.me/refer_me_it), bio | 2026-12-13 | 2026-12-14 |
+| [Solvery](https://solvery.io/) · сайт | Менторинг и карьерные консультации для IT-специалистов | — | [@Solvery](https://t.me/Solvery), bio | 2026-12-13 | 2026-12-14 |
 
 ## Размещение вакансий
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [@Design_rabota_vacansy_bot](https://t.me/Design_rabota_vacansy_bot) · бот | Размещение резюме и вакансий для дизайнеров | — | @designwork_vacansii, bio | 2026-12-13 | 2026-12-13 |
-| [@digitaltenderbot](https://t.me/digitaltenderbot) · бот | Бесплатное размещение вакансий в канале @digitaltender: разовая, проектная и постоянная удалённая работа | — | @digitaltender, bio | 2026-12-13 | 2026-12-13 |
-| [@EmbeddedWorkBot](https://t.me/EmbeddedWorkBot) · бот | Публикация вакансий для электронщиков и разработчиков встраиваемых систем | — | @rabotaembedded, bio | 2026-12-13 | 2026-12-13 |
-| [@gamedevHR_bot](https://t.me/gamedevHR_bot) · бот | Публикация вакансий и резюме для gamedev в канале @gamedevjob | — | @gamedevjob, bio | 2026-12-13 | 2026-12-13 |
-| [@h4companies_bot](https://t.me/h4companies_bot) · бот | Бот для размещения вакансий на h.careers | — | @hcareers_jobs, bio | 2026-12-13 |  |
-| [@habrcareer_bot](https://t.me/habrcareer_bot) · бот | Бот «Хабр Карьеры» для размещения вакансий | — | @habr_career, bio | 2026-12-13 |  |
+| [@EmbeddedWorkBot](https://t.me/EmbeddedWorkBot) · бот | Публикация вакансий для электронщиков и разработчиков встраиваемых систем | Embedded / Hardware | [@rabotaembedded](https://t.me/rabotaembedded), bio | 2026-12-13 | 2026-12-13 |
+| [@gamedevHR_bot](https://t.me/gamedevHR_bot) · бот | Публикация вакансий и резюме для gamedev в канале @gamedevjob | GameDev | [@gamedevjob](https://t.me/gamedevjob), bio | 2026-12-13 | 2026-12-13 |
+| [@h4companies_bot](https://t.me/h4companies_bot) · бот | Бот для размещения вакансий на h.careers | — | [@hcareers_jobs](https://t.me/hcareers_jobs), bio | 2026-12-13 | 2026-12-14 |
+| [@habrcareer_bot](https://t.me/habrcareer_bot) · бот | Бот «Хабр Карьеры» для размещения вакансий | — | [@habr_career](https://t.me/habr_career), bio | 2026-12-13 | 2026-12-14 |
 
 ## Другое
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [@GetClient_TG_bot](https://t.me/GetClient_TG_bot) · бот | Поиск клиентов фрилансерами | — | @Designs_job, bio | 2026-12-13 | 2026-12-13 |
+| [@GetClient_TG_bot](https://t.me/GetClient_TG_bot) · бот | Поиск клиентов фрилансерами | — | [@Designs_job](https://t.me/Designs_job), bio | 2026-12-13 | 2026-12-13 |
+
+## Устаревшие и закрытые
+
+| Сервис | Статус | Причина | Проверено человеком |
+|---|---|---|---|
+| [@Design_rabota_vacansy_bot](https://t.me/Design_rabota_vacansy_bot) · бот | устарел | автопроверка: бот не ответил на /start после 2 попыток | 2026-12-13 |
+| [@digitaltenderbot](https://t.me/digitaltenderbot) · бот | устарел | автопроверка: бот не ответил на /start после 2 попыток | 2026-12-13 |
+| [@it_jobs_resumes_bot](https://t.me/it_jobs_resumes_bot) · бот | устарел | автопроверка: бот не ответил на /start после 2 попыток | 2026-12-13 |
 
 Машинный список: [data/services.json](data/services.json).

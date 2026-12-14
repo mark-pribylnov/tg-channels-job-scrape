@@ -281,10 +281,11 @@ sets `stale`. No JSON editing is required, though editing `data/services.json` s
 ## SERVICES.md
 
 Generated, grouped by the stable category order. A row is
-`| [Сервис](url) · сайт/бот | Что делает | Источник | Проверено человеком | Автопроверка |`;
-the source cell is `@channel, bio`, `@channel, пост #123`, `вручную, чат` or `вручную, файл`,
-joined with `; `. A bot's link text is its handle. Sections with no verified entries are
-omitted.
+`| [Сервис](url) · сайт/бот | Что делает | Роль | Источник | Проверено человеком | Автопроверка |`;
+the source cell links the channel to `https://t.me/<channel>` and a post as
+`[пост: https://t.me/<channel>/<id>](...)`, while manual sources stay `вручную, чат` or
+`вручную, файл`; sources are joined with `; `. A bot's link text is its handle. Sections with
+no verified entries are omitted.
 
 The file also contains: a short intro (what gets listed, what does not), a «Как добавить»
 paragraph pointing at `data/services.json` and the commands, a «Устаревшие и закрытые» table
