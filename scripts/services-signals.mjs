@@ -106,6 +106,45 @@ export function guessCategory(text, kind = 'website') {
   return 'other';
 }
 
+const UKRAINIAN_RE = /[іїєґІЇЄҐ]/;
+const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|academy|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
+const LANGUAGE_LEARNING_RE = /(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*\s|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
+const KEEP_EDUCATION_RE = /собеседован\p{L}*|интервью|(?<![\p{L}])interview(?:s|ing)?(?![\p{L}])|(?:карьерн\p{L}*|career)\s+(?:обучени\p{L}*|образован\p{L}*|развити\p{L}*|рост\p{L}*|education|development|growth|coaching|mentoring)/iu;
+const MACHINE_LEARNING_RE = /машинн\p{L}*\s+обучени\p{L}*|machine\s+learning/giu;
+
+export function detectServiceLanguage(text) {
+  const source = String(text ?? '');
+  if (UKRAINIAN_RE.test(source)) return 'uk';
+  const withoutUrls = source
+    .replace(/https?:\/\/\S+/giu, ' ')
+    .replace(/(?:t\.me|telegram\.me)\/\S+/giu, ' ')
+    .replace(/@[A-Za-z][A-Za-z0-9_]{3,31}/g, ' ');
+  const cyrillic = withoutUrls.match(/[\u0400-\u04FF]/g)?.length ?? 0;
+  const latin = withoutUrls.match(/[A-Za-z]/g)?.length ?? 0;
+  if (cyrillic === 0 && latin >= 4) return 'en';
+  return 'ru';
+}
+
+export function isEducationalExcluded(text) {
+  const source = String(text ?? '');
+  if (KEEP_EDUCATION_RE.test(source)) return false;
+  const withoutMl = source.replace(MACHINE_LEARNING_RE, ' ');
+  return EDUCATION_RE.test(withoutMl) || LANGUAGE_LEARNING_RE.test(withoutMl);
+}
+
+export function isProposableService({ text = '', language = '' } = {}) {
+  if (language === 'uk') return false;
+  return !isEducationalExcluded(text);
+}
+
+export function isProposableEntry(service) {
+  const text = [
+    service?.name ?? '',
+    ...(service?.sources ?? []).map((source) => source?.snippet ?? ''),
+  ].join(' ');
+  return isProposableService({ text, language: service?.language ?? '' });
+}
+
 export function snippetAround(text, needle, max = 200) {
   const source = String(text ?? '');
   const wanted = String(needle ?? '');

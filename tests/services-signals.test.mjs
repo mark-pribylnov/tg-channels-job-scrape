@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import {
   normalizeServiceUrl, isExcludedServiceUrl, serviceKey, slugifyServiceId,
   guessCategory, extractCandidates, parseResultDump,
+  detectServiceLanguage, isEducationalExcluded, isProposableService, isProposableEntry,
 } from '../scripts/services-signals.mjs';
 
 test('normalizeServiceUrl strips www, query, hash and a trailing slash', () => {
@@ -126,4 +127,40 @@ test('a post that links a bot by URL is mined, even with a start payload', () =>
     channel: 'x', description: '', posts: [{ id: 10, text: 'Бот: https://t.me/jobs_bot?start=ref', links: [] }],
   });
   assert.deepEqual(withPayload.map((c) => c.url), ['https://t.me/jobs_bot']);
+});
+
+test('detectServiceLanguage finds uk, en and defaults to ru', () => {
+  assert.equal(detectServiceLanguage('Бот для пошуку вакансій українською'), 'uk');
+  assert.equal(detectServiceLanguage('Largest Web3 Job & Talent Community'), 'en');
+  assert.equal(detectServiceLanguage('Вакансии: https://jobboard.test'), 'ru');
+  assert.equal(detectServiceLanguage(''), 'ru');
+});
+
+test('education and language-learning rules filter courses, apps and ukrainian, keep interview prep', () => {
+  assert.equal(isEducationalExcluded('Наша платформа: Stanford AI courses'), true);
+  assert.equal(isEducationalExcluded('Бот для изучения английского: @learn_english_bot'), true);
+  assert.equal(isEducationalExcluded('Прокачуємо англійську: добірка корисних ресурсів'), true);
+  assert.equal(isEducationalExcluded('Gezellig Nederlands leren'), true);
+  assert.equal(isEducationalExcluded('Подготовка к собеседованиям: https://interview-prep.example'), false);
+  assert.equal(isEducationalExcluded('Карьерное обучение и менторинг: https://career-edu.example'), false);
+  assert.equal(isEducationalExcluded('Вакансии в машинном обучении: https://mljobs.example'), false);
+  assert.equal(isProposableService({ text: 'Бот для пошуку вакансій', language: 'uk' }), false);
+  assert.equal(isProposableService({ text: 'Job board and resume help', language: 'en' }), true);
+  assert.equal(isProposableService({ text: 'Подготовка к собеседованиям', language: 'ru' }), true);
+  assert.equal(isProposableService({ text: 'Курсы для QA', language: 'ru' }), false);
+});
+
+test('isProposableEntry checks an existing registry row by name, snippets and language', () => {
+  const course = {
+    name: 'course.fast.ai',
+    language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'бесплатные курсы' }],
+  };
+  assert.equal(isProposableEntry(course), false);
+  assert.equal(isProposableEntry({
+    name: 'jobs.example',
+    language: 'en',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Job board and resume help' }],
+  }), true);
+  assert.equal(isProposableEntry({ ...course, language: 'uk' }), false);
 });
