@@ -5,5 +5,10 @@ SERVICES-TO-CHECK.md
 .opencode/opencode.json
 evidence/channels-drop-candidates.md
 evidence/channels-drop-candidates.json
+# secrets never belong in the repo
+.env
+.env.*
+*.token
+github.token
 # jsdoc output
 doc/
