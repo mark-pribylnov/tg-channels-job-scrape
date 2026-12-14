@@ -105,6 +105,82 @@ test('checkChannelHealth with force and limit 0 checks every live URL', async (t
   assert.equal(out.wroteReport, true);
 });
 
+test('checkChannelHealth keeps a pending proposal in the report after a later check run', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'channels-health-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const groupsPath = path.join(dir, 'channels.json');
+  const reportPath = path.join(dir, 'CHANNELS-TO-CHECK.md');
+  const pendingUrl = 'https://t.me/pending';
+  const otherUrl = 'https://t.me/other';
+  fs.writeFileSync(groupsPath, JSON.stringify([
+    {
+      role: 'a',
+      label: 'A',
+      channels: [pendingUrl],
+      sources: { [pendingUrl]: ['s'] },
+      health: {
+        [pendingUrl]: {
+          checkedAt: '2026-11-01',
+          failures: [{ at: '2026-12-12T10:00:00Z', reason: 'username does not exist' }],
+          proposedAt: null,
+        },
+      },
+    },
+    { role: 'b', label: 'B', channels: [otherUrl], sources: { [otherUrl]: ['s'] } },
+  ], null, 2) + '\n', 'utf8');
+  const fakeCheck = async (url) => (url === pendingUrl
+    ? { url, status: STATUS.BROKEN, reason: 'username does not exist' }
+    : { url, status: STATUS.OK, reason: 'public' });
+
+  const first = await checkChannelHealth({
+    groupsPath, reportPath, check: fakeCheck, recheck: async () => {}, now, limit: 1,
+  });
+  assert.equal(first.proposals.length, 1);
+  assert.equal(first.proposals[0].url, pendingUrl);
+
+  const second = await checkChannelHealth({
+    groupsPath, reportPath, check: fakeCheck, recheck: async () => {}, now, limit: 0,
+  });
+  assert.equal(second.checked, 1);
+  assert.equal(second.wroteReport, true);
+  assert.equal(second.proposals.length, 1);
+  assert.equal(second.proposals[0].url, pendingUrl);
+  const report = fs.readFileSync(reportPath, 'utf8');
+  assert.match(report, /https:\/\/t\.me\/pending/);
+  assert.match(report, /mark-channel\.mjs/);
+});
+
+test('checkChannelHealth with force checks every live URL beyond the default limit', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'channels-health-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const groupsPath = path.join(dir, 'channels.json');
+  const reportPath = path.join(dir, 'CHANNELS-TO-CHECK.md');
+  const urls = Array.from({ length: 17 }, (_, index) => `https://t.me/c${index}`);
+  const health = Object.fromEntries(urls.map((url) => [url, {
+    checkedAt: '2026-12-14',
+    failures: [],
+    proposedAt: null,
+  }]));
+  fs.writeFileSync(groupsPath, JSON.stringify([{
+    role: 'a',
+    label: 'A',
+    channels: urls,
+    sources: Object.fromEntries(urls.map((url) => [url, ['s']])),
+    health,
+  }], null, 2) + '\n', 'utf8');
+
+  const out = await checkChannelHealth({
+    groupsPath,
+    reportPath,
+    check: (url) => Promise.resolve({ url, status: STATUS.OK, reason: 'public' }),
+    recheck: async () => {},
+    now,
+    force: true,
+  });
+  assert.equal(out.checked, 17);
+  assert.equal(out.wroteReport, true);
+});
+
 test('checkChannelHealth --delay spaces out individual checks', async (t) => {
   const { groupsPath, reportPath } = fixture(t);
   const times = [];

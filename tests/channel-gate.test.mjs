@@ -85,6 +85,64 @@ test('runGate maps channel soft rows without overwriting a seeded report', async
   assert.equal(await readFile(channelsReportPath, 'utf8'), sentinel);
 });
 
+test('runGate surfaces an already-proposed entry when nothing is due', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'channel-gate-'));
+  const groupsPath = join(dir, 'channels.json');
+  const channelsReportPath = join(dir, 'CHANNELS-TO-CHECK.md');
+  const pendingUrl = 'https://t.me/pending';
+  const now = new Date('2026-12-14T12:00:00Z');
+  await writeFile(groupsPath, `${JSON.stringify([{
+    role: 'a',
+    label: 'A',
+    channels: [pendingUrl],
+    sources: { [pendingUrl]: ['s'] },
+    health: {
+      [pendingUrl]: {
+        checkedAt: '2026-12-14',
+        failures: [
+          { at: '2026-12-12T10:00:00Z', reason: 'a' },
+          { at: '2026-12-14T10:00:00Z', reason: 'b' },
+        ],
+        proposedAt: '2026-12-14',
+      },
+    },
+  }], null, 2)}\n`, 'utf8');
+
+  let checkCalls = 0;
+  const checkChannels = (options) => checkChannelHealth({
+    ...options,
+    check: async (url) => {
+      checkCalls += 1;
+      return { url, status: STATUS.OK, reason: 'public' };
+    },
+    recheck: async () => {},
+    limit: 0,
+  });
+  const chunks = [];
+  const stdout = new Writable({ write: (chunk, _encoding, callback) => { chunks.push(String(chunk)); callback(); } });
+
+  const result = await runGate({
+    check: async () => ({ registry: { version: 1, categories: [], services: [] }, cache: {}, needsHuman: [], checked: 0, failed: 0 }),
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    checkChannels,
+    groupsPath,
+    channelsReportPath,
+    now,
+    stdout,
+    isTTY: false,
+  });
+
+  assert.equal(checkCalls, 0);
+  assert.equal(result.channelNeeds.length, 1);
+  assert.equal(result.channelNeeds[0].url, pendingUrl);
+  assert.equal(result.channelNeeds[0].proposal, true);
+  const output = chunks.join('');
+  assert.match(output, /ПРОВЕРКА КАНАЛОВ/);
+  assert.match(output, /https:\/\/t\.me\/pending/);
+});
+
 test('runGate with a real channel checker writes the proposal report and returns it', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'channel-gate-'));
   const groupsPath = join(dir, 'channels.json');
