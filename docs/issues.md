@@ -8,7 +8,7 @@ BL id and no row here.
 
 | BL id | Issue | PR |
 |---|---|---|
-| BL-11 | [#2](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/2) | — |
+| BL-11 | [#2](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/2) | [#12](https://github.com/mark-pribylnov/tg-channels-job-scrape/pull/12) |
 | BL-12 | [#3](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/3) | — |
 | BL-13 | [#4](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/4) | — |
 | BL-14 | [#5](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/5) | — |
