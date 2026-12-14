@@ -14,6 +14,18 @@ const registry = (service = entry()) => ({
   version: 1, categories: [{ id: 'boards', label: 'Доски' }], services: [service],
 });
 
+const SERVICE = {
+  id: 's', name: 'Gamedev HR Bot', kind: 'bot', url: 'https://t.me/gamedevHR_bot',
+  category: 'other', what: 'Вакансии в геймдеве', sources: [{ channel: null, foundIn: 'chat (manual)', snippet: '@gamedevjob' }],
+  checked: '2026-12-01', autoChecked: '2026-12-01', status: 'verified', statusReason: null, role: '',
+};
+const REG = {
+  version: 1,
+  categories: [{ id: 'other', label: 'Другое' }],
+  roles: [{ id: 'gamedev', label: 'Геймдев' }, { id: 'design', label: 'Дизайн' }],
+  services: [structuredClone(SERVICE)],
+};
+
 test('a fresh autoChecked entry costs no request', async () => {
   let calls = 0;
   const { checked } = await checkServices({
@@ -156,6 +168,160 @@ test('markService --ok publishes a candidate that already has what', () => {
     () => markService(registry(entry({ status: 'candidate', what: '', checked: '', autoChecked: '' })), 'h-careers', { verdict: 'ok' }),
     /what/,
   );
+});
+
+test('silent linked channel goes to the human list; 180 days marks stale', async () => {
+  const now = new Date('2026-12-14T00:00:00Z');
+  const service = { id: 's', kind: 'bot', url: 'https://t.me/gamedevHR_bot', category: 'other',
+    what: 'x', sources: [{ channel: null, foundIn: 'chat (manual)', snippet: '@gamedevjob' }],
+    checked: '2026-12-01', autoChecked: '2026-12-01', status: 'verified', role: '' };
+  const preview = { ok: true, lastPostAt: '2026-11-01', postsPerMonth: 1, title: 'g', description: 'games' };
+  const r = await checkServices({ registry: { version: 1, services: [service] }, now,
+    previewFetch: async () => preview });
+  assert.match(r.needsHuman[0].reason, /канал молчит/);
+  assert.equal(r.registry.services[0].linkedChannel, 'gamedevjob');
+  assert.equal(r.registry.services[0].lastPostAt, '2026-11-01');
+  assert.equal(r.registry.services[0].postsPerMonth, 1);
+  assert.equal(r.registry.services[0].status, 'verified');
+  const old = await checkServices({ registry: { version: 1, services: [{ ...service,
+    lastPostAt: '2026-05-01' }] }, now, previewFetch: async () => ({ ...preview, lastPostAt: '2026-05-01' }) });
+  assert.equal(old.registry.services[0].status, 'stale');
+  assert.match(old.registry.services[0].statusReason, /канал сервиса молчит/);
+});
+
+test('failed preview is non-fatal and a human role is preserved', async () => {
+  const r = await checkServices({ registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
+    now: day(14), previewFetch: async () => ({ ok: false, reason: 'offline' }) });
+  assert.equal(r.registry.services[0].role, 'design');
+  assert.equal(r.registry.services[0].status, 'verified');
+  assert.equal(r.checked, 0);
+  assert.equal(r.failed, 0);
+  assert.match(r.needsHuman[0].reason, /offline/);
+  assert.equal(r.linkedCache.gamedevjob.ok, false);
+});
+
+test('markService --role sets the role only', () => {
+  const { entry } = markService(REG, 's', { role: 'gamedev' });
+  assert.equal(entry.role, 'gamedev');
+  assert.equal(entry.status, 'verified');
+  assert.equal(entry.checked, '2026-12-01');
+});
+
+test('cached preview is reused and a human role is not overwritten', async () => {
+  let calls = 0;
+  const cached = { ok: true, title: 'Anything', description: 'whatever', lastPostAt: '2026-12-01', postsPerMonth: 2, fetchedAt: '2026-12-10' };
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
+    linkedCache: { gamedevjob: cached },
+    now: day(14),
+    previewFetch: async () => { calls++; throw new Error('network must not be called'); },
+  });
+  assert.equal(calls, 0);
+  assert.equal(r.registry.services[0].role, 'design');
+  assert.equal(r.registry.services[0].linkedChannel, 'gamedevjob');
+  assert.equal(r.registry.services[0].lastPostAt, '2026-12-01');
+  assert.equal(r.registry.services[0].postsPerMonth, 2);
+  assert.equal(r.linkedCache.gamedevjob.lastPostAt, '2026-12-01');
+  assert.deepEqual(r.needsHuman, []);
+});
+
+test('role is guessed from the service and preview only when empty', async () => {
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: '' }] },
+    now: day(14),
+    previewFetch: async () => ({ ok: true, title: 'Gamedev jobs', description: 'games', lastPostAt: '2026-12-01', postsPerMonth: 1 }),
+  });
+  assert.equal(r.registry.services[0].role, 'gamedev');
+  assert.deepEqual(r.needsHuman, []);
+});
+
+test('ambiguous role asks the human with the exact --role command', async () => {
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, name: '', what: 'x', role: '' }] },
+    now: day(14),
+    previewFetch: async () => ({ ok: true, title: 'g', description: '', lastPostAt: '2026-12-01', postsPerMonth: 0 }),
+  });
+  assert.equal(r.registry.services[0].role, '');
+  assert.match(r.needsHuman[0].reason, /роль не определена/);
+  assert.ok(r.needsHuman[0].reason.includes('node scripts/mark-service.mjs s --role <slug>'));
+});
+
+test('service URL and linked channel reasons merge into one human entry', async () => {
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: 'design', autoChecked: '' }] },
+    now: day(14),
+    fetchText: async () => ({ status: 500, finalUrl: 'https://t.me/gamedevHR_bot', html: '' }),
+    previewFetch: async () => ({ ok: true, title: 'Gamedev', description: '', lastPostAt: '2026-11-01', postsPerMonth: 1 }),
+  });
+  assert.equal(r.needsHuman.length, 1);
+  assert.match(r.needsHuman[0].reason, /HTTP 500/);
+  assert.match(r.needsHuman[0].reason, /канал молчит/);
+  assert.equal(r.needsHuman[0].reason.split('; ').length, 2);
+  assert.equal(r.checked, 1);
+  assert.equal(r.failed, 1);
+});
+
+test('180-day silence never changes a candidate status', async () => {
+  const r = await checkServices({
+    registry: { version: 1, services: [{ ...SERVICE, role: 'design', status: 'candidate', checked: '', statusReason: null }] },
+    now: day(14),
+    previewFetch: async () => ({ ok: true, title: 'g', description: '', lastPostAt: '2026-05-01', postsPerMonth: 0 }),
+  });
+  assert.equal(r.registry.services[0].status, 'candidate');
+  assert.equal(r.registry.services[0].statusReason, null);
+  assert.match(r.needsHuman[0].reason, /канал молчит/);
+});
+
+test('markService rejects an unknown role and requires verdict or role', () => {
+  assert.throws(() => markService(REG, 's', { role: 'nope' }), /роль|role/i);
+  assert.throws(() => markService(REG, 's', {}), /вердикт|роль|role/i);
+  assert.throws(() => markService(REG, 's', { verdict: 'bugs' }), /вердикт/);
+  const both = markService(REG, 's', { role: 'gamedev', verdict: 'ok', today: day(20) });
+  assert.equal(both.entry.role, 'gamedev');
+  assert.equal(both.entry.checked, '2026-12-20');
+});
+
+test('mark-service CLI accepts --role without a verdict', async () => {
+  const { mkdtemp, writeFile: write, readFile: read } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'mark-role-'));
+  const file = join(dir, 'services.json');
+  await write(file, JSON.stringify(REG, null, 2));
+  const { main } = await import('../scripts/mark-service.mjs');
+  const logs = [];
+  const original = console.log;
+  console.log = (...args) => logs.push(args.join(' '));
+  try {
+    const out = await main(['s', '--role', 'gamedev', '--registry', file]);
+    assert.equal(out.entry.role, 'gamedev');
+    assert.equal(out.entry.status, 'verified');
+  } finally {
+    console.log = original;
+  }
+  assert.equal(JSON.parse(await read(file, 'utf8')).services[0].role, 'gamedev');
+  assert.match(logs.join('\n'), /роль gamedev/);
+});
+
+test('saveCheckState writes the linked cache only when one is given', async () => {
+  const { mkdtemp, readFile: read, access } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { saveCheckState } = await import('../scripts/check-services.mjs');
+  const dir = await mkdtemp(join(tmpdir(), 'linked-state-'));
+  const paths = {
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    reportPath: join(dir, 'report.md'),
+    linkedCachePath: join(dir, 'linked.json'),
+  };
+  const data = registry(entry({ autoChecked: '2026-12-20' }));
+  await saveCheckState({ registry: data, cache: {}, linkedCache: { gamedevjob: { ok: true } }, needsHuman: [] }, paths);
+  assert.deepEqual(JSON.parse(await read(paths.linkedCachePath, 'utf8')), { gamedevjob: { ok: true } });
+  const { unlink } = await import('node:fs/promises');
+  await unlink(paths.linkedCachePath);
+  await saveCheckState({ registry: data, cache: {}, needsHuman: [] }, paths);
+  await assert.rejects(access(paths.linkedCachePath));
 });
 
 test('saveCheckState rebuilds SERVICES.md when it is given a path', async () => {

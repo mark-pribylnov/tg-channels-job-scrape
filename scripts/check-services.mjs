@@ -5,6 +5,9 @@ import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from './services-registry.mjs';
+import {
+  LINKED_CACHE_PATH, extractLinkedChannel, fetchChannelPreview, defaultPreviewFetch, guessRole,
+} from './services-linked-channel.mjs';
 
 export const AUTO_TTL_DAYS = 30;
 export const HUMAN_TTL_DAYS = 180;
@@ -53,7 +56,9 @@ function inspectHtml(kind, html) {
 export async function checkServices({
   registry,
   cache = {},
+  linkedCache = {},
   fetchText = defaultFetchText,
+  previewFetch = defaultPreviewFetch,
   now = new Date(),
   limit = 15,
   force = false,
@@ -61,6 +66,8 @@ export async function checkServices({
   const today = isoDate(now);
   const next = structuredClone(registry);
   const nextCache = structuredClone(cache ?? {});
+  const nextLinkedCache = structuredClone(linkedCache ?? {});
+  const linkedOutcomes = new Map();
   const needsHuman = [];
   let failed = 0;
 
@@ -113,15 +120,34 @@ export async function checkServices({
     }
   }
 
-  await Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
-    while (queue.length) {
-      const service = queue.shift();
-      outcomes.set(service.id, await inspect(service));
-    }
-  }));
+  // One-hop linked channel previews: only services that actually link a channel
+  // are fetched; the preview is cached by handle and every failure is recorded,
+  // never fatal and never a `dead` verdict.
+  async function inspectLinked(service) {
+    const handle = extractLinkedChannel(service);
+    if (!handle) return null;
+    const preview = await fetchChannelPreview(handle, previewFetch, now, nextLinkedCache[handle] ?? null);
+    nextLinkedCache[handle] = preview;
+    return { handle, preview };
+  }
+
+  const linkedChecks = next.services
+    .filter((service) => extractLinkedChannel(service))
+    .map(async (service) => { linkedOutcomes.set(service.id, await inspectLinked(service)); });
+
+  await Promise.all([
+    Promise.all(Array.from({ length: Math.min(3, queue.length) }, async () => {
+      while (queue.length) {
+        const service = queue.shift();
+        outcomes.set(service.id, await inspect(service));
+      }
+    })),
+    Promise.all(linkedChecks),
+  ]);
 
   for (const service of next.services) {
     const outcome = outcomes.get(service.id);
+    const linked = linkedOutcomes.get(service.id);
     const reasons = [];
     const wasPublic = ['verified', 'stale'].includes(service.status);
 
@@ -145,6 +171,36 @@ export async function checkServices({
       }
     }
 
+    if (linked) {
+      const { handle, preview } = linked;
+      if (preview.ok) {
+        service.linkedChannel = handle;
+        service.lastPostAt = typeof preview.lastPostAt === 'string' ? preview.lastPostAt : '';
+        service.postsPerMonth = Number.isInteger(preview.postsPerMonth) ? preview.postsPerMonth : null;
+        if (!service.role) {
+          const guessed = guessRole(
+            [service.name, service.what, preview.title, preview.description].filter(Boolean).join(' '),
+          );
+          if (guessed) service.role = guessed;
+        }
+        if (!service.role) {
+          reasons.push(`роль не определена: node scripts/mark-service.mjs ${service.id} --role <slug>`);
+        }
+        if (service.lastPostAt) {
+          const days = daysSince(service.lastPostAt, now);
+          if (Number.isFinite(days) && days > 30) {
+            reasons.push(`канал молчит ${days} дней (@${handle})`);
+          }
+          if (Number.isFinite(days) && days > 180 && wasPublic && service.status !== 'dead') {
+            service.status = 'stale';
+            service.statusReason = `канал сервиса молчит ${days} дней`;
+          }
+        }
+      } else {
+        reasons.push(`канал @${handle}: ${preview.reason}`);
+      }
+    }
+
     if (reasons.length) {
       needsHuman.push({
         id: service.id,
@@ -159,14 +215,28 @@ export async function checkServices({
     }
   }
 
-  return { registry: next, cache: nextCache, needsHuman, checked: outcomes.size, failed };
+  return { registry: next, cache: nextCache, linkedCache: nextLinkedCache, needsHuman, checked: outcomes.size, failed };
 }
 
-export function markService(registry, id, { verdict, reason = '', today = new Date() } = {}) {
+export function markService(registry, id, { verdict = '', reason = '', role = '', today = new Date() } = {}) {
   const next = structuredClone(registry);
   const entry = next.services.find((service) => service.id === id);
   if (!entry) throw new Error(`нет сервиса с id ${id}`);
   const date = isoDate(today);
+  const roleSlug = typeof role === 'string' ? role.trim() : '';
+
+  if (role && typeof role !== 'string') throw new Error(`роль должна быть строкой: ${role}`);
+  if (!verdict && !roleSlug) {
+    throw new Error('укажите --ok, --dead, --stale или --role');
+  }
+  if (roleSlug) {
+    const roles = Array.isArray(registry.roles) ? registry.roles : [];
+    const known = new Set(roles.map((item) => item?.id));
+    if (!known.has(roleSlug)) {
+      throw new Error(`неизвестная роль: ${roleSlug} (нет в registry.roles)`);
+    }
+    entry.role = roleSlug;
+  }
 
   if (verdict === 'ok') {
     if (entry.status === 'candidate') {
@@ -187,6 +257,7 @@ export function markService(registry, id, { verdict, reason = '', today = new Da
     entry.statusReason = String(reason).trim();
     return { registry: next, entry };
   }
+  if (!verdict) return { registry: next, entry };
   throw new Error(`вердикт должен быть ok, dead или stale, получено: ${verdict}`);
 }
 
@@ -217,11 +288,15 @@ export function renderCheckReport(needsHuman) {
 
 // Persist the automatic dates and the local report. Called by the CLI and by
 // the pre-run gate; the caller decides whether the registry is written.
-export async function saveCheckState({ registry, cache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', servicesPath, needsHuman = [] } = {}) {
+export async function saveCheckState({ registry, cache, linkedCache }, { registryPath = REGISTRY_PATH, cachePath = '.cache/services-health.json', reportPath = 'SERVICES-TO-CHECK.md', servicesPath, needsHuman = [], linkedCachePath = LINKED_CACHE_PATH } = {}) {
   await mkdir(dirname(resolve(registryPath)), { recursive: true });
   await writeFile(resolve(registryPath), `${JSON.stringify(registry, null, 2)}\n`, 'utf8');
   await mkdir(dirname(resolve(cachePath)), { recursive: true });
   await writeFile(resolve(cachePath), `${JSON.stringify(cache, null, 2)}\n`, 'utf8');
+  if (linkedCache !== undefined) {
+    await mkdir(dirname(resolve(linkedCachePath)), { recursive: true });
+    await writeFile(resolve(linkedCachePath), `${JSON.stringify(linkedCache, null, 2)}\n`, 'utf8');
+  }
   await mkdir(dirname(resolve(reportPath)), { recursive: true });
   if (needsHuman.length) {
     await writeFile(resolve(reportPath), renderCheckReport(needsHuman), 'utf8');
@@ -275,7 +350,8 @@ export async function main(argv = process.argv.slice(2)) {
   const registryPath = resolve(args.registry);
   const registry = await loadRegistry(registryPath);
   const cache = await readJson(resolve(args.cache));
-  const result = await checkServices({ registry, cache, limit: args.limit, force: args.force });
+  const linkedCache = await readJson(resolve(LINKED_CACHE_PATH));
+  const result = await checkServices({ registry, cache, linkedCache, limit: args.limit, force: args.force });
 
   const errors = validateRegistry(result.registry);
   if (errors.length) {
