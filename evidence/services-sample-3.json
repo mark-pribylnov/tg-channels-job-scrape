@@ -1,0 +1,367 @@
+{
+  "sampledAt": "2026-12-15",
+  "source": "node scripts/find-services.mjs --sample 40 --out evidence/services-sample-3.md",
+  "reviewedBy": "user, comments in evidence/services-sample-3.md",
+  "rows": [
+    {
+      "id": "buymeacoffee-com-itconnect",
+      "url": "https://buymeacoffee.com/itconnect",
+      "channel": "itconnectbelgrade",
+      "foundIn": "bio",
+      "snippet": "https://www.itconnect.community IT комьюнити в Белграде: — Оффлайн-мероприятия :) — Объединеняем людей, развиваем сеть контактов, делимся экспертизой. Поддержать https://buymeacoffee.com/itconnect",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "bvvc-portal-ru",
+      "url": "https://bvvc-portal.ru",
+      "channel": "angular_jobs_feed",
+      "foundIn": "post #2182",
+      "snippet": "Сайт-портфолио: https://bvvc-portal.ru/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "chatgpt-com",
+      "url": "https://chatgpt.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "▪️ ChatGPT — https://chatgpt.com/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "choicy-work",
+      "url": "https://choicy.work",
+      "channel": "choicy_work",
+      "foundIn": "bio",
+      "snippet": "про развитие на глобальном рынке Собрать команду: https://agency.choicy.work Больше вакансий: https://choicy.work/ Support: @choicy_support Международный проект, услуги не оказываются на территории Р…",
+      "label": "not-useful",
+      "comment": "нет: зарубежные вакансии"
+    },
+    {
+      "id": "cisoclub-ru-about",
+      "url": "https://cisoclub.ru/about",
+      "channel": "cisoclub",
+      "foundIn": "bio",
+      "snippet": "Медиа для специалистов по кибербезопасности и информационным технологиям. Для связи: info@cisoclub.ru Мы в MAX: https://max.ru/cisoclub Подробнее о нас: https://cisoclub.ru/about/ 18+",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "cjl-ist-post-jobs",
+      "url": "https://cjl.ist/post-jobs",
+      "channel": "cryptojobslist",
+      "foundIn": "bio",
+      "snippet": "Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume ✅ https://cjl.ist/post-jobs ← post jobs 📝 https://CryptoJobsList.com ← all jobs",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "claude-ai",
+      "url": "https://claude.ai",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "▪️ Claude — https://claude.ai/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "connectablejobs-com",
+      "url": "https://connectablejobs.com",
+      "channel": "zarubezhom_jobs",
+      "foundIn": "bio",
+      "snippet": "ящими фаундерами или командами. Наши читатели уже получили офферы в InDrive, Revolut, JetBrains и др. 💙 Разместить вакансию: https://www.connectablejobs.com/?utm_source=cj Q&A: @connectable_jobs_tea…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "cryptojobslist-com",
+      "url": "https://cryptojobslist.com",
+      "channel": "cryptojobslist",
+      "foundIn": "bio",
+      "snippet": "Largest Web3 Job & Talent Community ✨ @CryptoJobsListBot ← chat with our AI bot about jobs and your resume ✅ https://cjl.ist/post-jobs ← post jobs 📝 https://CryptoJobsList.com ← all jobs",
+      "label": "useful",
+      "comment": "да, оставить"
+    },
+    {
+      "id": "designed-to-scale-vercel-app",
+      "url": "https://designed-to-scale.vercel.app",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10853",
+      "snippet": "👉https://designed-to-scale.vercel.app/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "digitalhr-ru",
+      "url": "https://digitalhr.ru",
+      "channel": "digital_hr",
+      "foundIn": "bio",
+      "snippet": " DigitalHR (ДиджиталлЭйчАр). Новости вакансий в ИТ, диджитал, продукте, маркетинге и дизайне Для связи с нами: @DigitalHRAgency Наш сайт: https://digitalhr.ru/ № 7022231540 РКН: https://clck.ru/3GXVr…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "discord-com-invite-mx5tjevvqd",
+      "url": "https://discord.com/invite/mx5tjevvQd",
+      "channel": "flutterroles",
+      "foundIn": "bio",
+      "snippet": "Posting Internship/Job opportunities in Flutter Join us on Discord: https://discord.com/invite/mx5tjevvQd",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "elixirjobs-net",
+      "url": "https://elixirjobs.net",
+      "channel": "elixir_jobs",
+      "foundIn": "bio",
+      "snippet": "Telegram channel to publish latest Elixir job offers from https://elixirjobs.net",
+      "label": "useful",
+      "comment": "да, оставить"
+    },
+    {
+      "id": "expert-book-pro",
+      "url": "https://expert-book.pro",
+      "channel": "Dorogoj_redaktor_Teksty",
+      "foundIn": "bio",
+      "snippet": "ro/telegram Менеджер @JaMasha 📨 Разместить вакансию @netvorking_bot 📖 Реклама внутри книги https://expert-book.pro/pp 🥇 Напишем книгу под ключ и превратим ваш опыт в бренд: https://expert-book.pro…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "expert-book-pro-pp",
+      "url": "https://expert-book.pro/pp",
+      "channel": "Dorogoj_redaktor_Teksty",
+      "foundIn": "bio",
+      "snippet": "ro/telegram Менеджер @JaMasha 📨 Разместить вакансию @netvorking_bot 📖 Реклама внутри книги https://expert-book.pro/pp 🥇 Напишем книгу под ключ и превратим ваш опыт в бренд: https://expert-book.pro…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "exploit-media",
+      "url": "https://exploit.media",
+      "channel": "exploitex",
+      "foundIn": "bio",
+      "snippet": "Главное медиа об интернет-культуре и технологиях. Больше интересного на https://exploit.media Написать в редакцию: @exploitex_bot Сотрудничество: @todaycast РКН: https://clck.ru/3FjURF",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "find-dreamoffer-app",
+      "url": "https://find.dreamoffer.app",
+      "channel": "jobs_in_it_remoute",
+      "foundIn": "bio",
+      "snippet": "Наш job-board https://find.dreamoffer.app/?utm_source=channel Вопросы и реклама @negotiator_connector_bot Наш бот ищет вакансии за вас @find_dream_offer_bot Вакансии в IT. Все в одном месте. Мы монит…",
+      "label": "useful",
+      "comment": "да, оставить"
+    },
+    {
+      "id": "finder-work-employer",
+      "url": "https://finder.work/employer",
+      "channel": "jc_it",
+      "foundIn": "bio",
+      "snippet": "зработка, аналитика, тестирование, дизайн и другие направления. Разместить вакансию: https://finder.work/employer Купить рекламу: @theyseekuADS_bot Основной канал: @theyseeku РКН: https://vk.cc/cGDaq…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "finlead-team",
+      "url": "https://finlead.team",
+      "channel": "remotegeekjob",
+      "foundIn": "post #42769",
+      "snippet": "Head of Product в Finlead.team — IT-компания, разрабатывающая цифровые B2C-сервисы по подписочной модели для финансового сектора. Удалённая работа. Подробности …",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "forms-gle-emngr5jqz1ovx8fz7",
+      "url": "https://forms.gle/emngr5JQz1ovx8fZ7",
+      "channel": "youritjob",
+      "foundIn": "bio",
+      "snippet": "Разместить вакансию или рекламу: @lenkep_HR По спецпроектам: @polly_shu Заявка на поиск сотрудника: @lenkep_agency Отправить свое резюме: https://forms.gle/emngr5JQz1ovx8fZ7",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "free4talk-com",
+      "url": "https://free4talk.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "🔗 https://www.free4talk.com/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gamejobs-co-render-engineer-at-mundfish",
+      "url": "https://gamejobs.co/Render-Engineer-at-Mundfish",
+      "channel": "allgigs",
+      "foundIn": "post #1074",
+      "snippet": "Вторник ❄️ 1 декабря 📌 Разработка 🔗 Фулстек-разработчик (React, Node.js, TypeScript) для создания и масштабирования продуктов стартапов DevOps-инженер и два ф…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gamejobs-co-senior-principal-concept-artist-at-rebel-wolves",
+      "url": "https://gamejobs.co/Senior-Principal-Concept-Artist-at-Rebel-Wolves",
+      "channel": "allgigs",
+      "foundIn": "post #1081",
+      "snippet": "Четверг🔴10 декабря 📌 Разработка Фронтенд-разработчик для создания и доработки интерфейсов сайтов на React и Next.js Бэкенд-разработчик в Myto для разработки A…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "geekjob-ru-s3k5",
+      "url": "https://geekjob.ru/s3K5",
+      "channel": "forproducer",
+      "foundIn": "bio",
+      "snippet": "мдев, Образование, Креатив, Медиа, Продакшн. Собираем для вас вакансии, которых нет на работных сайтах. Бесплатно разместить свою вакансию: https://geekjob.ru/s3K5 Условия рекламы: https://new.hr/7be…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gemini-google-com",
+      "url": "https://gemini.google.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "▪️ Gemini — https://gemini.google.com/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gemma-ai",
+      "url": "https://gemma.ai",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10863",
+      "snippet": "Link: https://gemma.ai/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "git-io-jtnwb",
+      "url": "https://git.io/JtnWb",
+      "channel": "devops_jobs",
+      "foundIn": "bio",
+      "snippet": "равлению DevOps & SRE. Обмен инсайдами и аналитикой на рынке труда DevOps & SRE. Вакансии в @devops_jobs_feed FAQ и правила: https://git.io/JtnWb Старт бота \"/man\" См.также: @devops_ru, @kubernetes_r…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gosuslugi-ru-snet-67a22bbe7b",
+      "url": "https://gosuslugi.ru/snet/67a22bbe7b",
+      "channel": "rabota_v_gamedeve",
+      "foundIn": "bio",
+      "snippet": "бъявление через форму: https://forms.yandex.ru/cloud/62c309888e996baf5a12f7f2/ Страница включена в перечень зарегистрированных персональных страниц и каналов РКН - https://gosuslugi.ru/snet/67a22bbe7…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gosuslugi-ru-snet-67b5af099a7d4b3de190da62",
+      "url": "https://gosuslugi.ru/snet/67b5af099a7d4b3de190da62",
+      "channel": "rusukrjobs",
+      "foundIn": "bio",
+      "snippet": " за рубежом 🌏 Отзывы и предложения: @noborders_project Купить рекламу через Telega in: https://telega.in/c/rusukrjobs Канал в реестре Роскомнадзора: https://gosuslugi.ru/snet/67b5af099a7d4b3de190da6…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "gosuslugi-ru-snet-67bc47ccefb8e83e33cebed3",
+      "url": "https://gosuslugi.ru/snet/67bc47ccefb8e83e33cebed3",
+      "channel": "golangjobsit",
+      "foundIn": "bio",
+      "snippet": "oogle - Golang для разработчиков https://t.me/golangl - golang chat https://t.me/golangtests - golang tests https://t.me/golang_jobsgo - go chat Ркн: https://gosuslugi.ru/snet/67bc47ccefb8e83e33cebed…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "grow-google-ai",
+      "url": "https://grow.google/ai",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10848",
+      "snippet": "🔗 https://grow.google/ai",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "h-careers-for-business",
+      "url": "https://h.careers/for-business",
+      "channel": "hcareers_jobs",
+      "foundIn": "bio",
+      "snippet": "тфолио или подготовкой к собеседованию — то вам сюда: https://h.careers Разместить вакансию: https://h.careers/for-business Вопрос можно задать тут: @h4companies_bot Реестр РКН: https://clck.ru/3GMYg…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "heapy-io-kotlin-jobs",
+      "url": "https://heapy.io/kotlin_jobs",
+      "channel": "kotlin_jobs",
+      "foundIn": "bio",
+      "snippet": "Publish instructions: https://heapy.io/kotlin_jobs/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "hellotalk-com",
+      "url": "https://hellotalk.com",
+      "channel": "Job_IT_Junior",
+      "foundIn": "post #10900",
+      "snippet": "🔗 https://www.hellotalk.com/",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "hh-ru-resume-a0787773ff063acd5a0039ed1f4e6c31325331",
+      "url": "https://hh.ru/resume/a0787773ff063acd5a0039ed1f4e6c31325331",
+      "channel": "angular_jobs_feed",
+      "foundIn": "post #2182",
+      "snippet": "Полная версия резюме: https://hh.ru/resume/a0787773ff063acd5a0039ed1f4e6c31325331",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "hh-ru-resume-c2faba84ff09d2e3f40039ed1f3975574b394d",
+      "url": "https://hh.ru/resume/c2faba84ff09d2e3f40039ed1f3975574b394d",
+      "channel": "angular_jobs_feed",
+      "foundIn": "post #2183",
+      "snippet": "Полное резюме: https://hh.ru/resume/c2faba84ff09d2e3f40039ed1f3975574b394d",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "itconnect-community",
+      "url": "https://itconnect.community",
+      "channel": "itconnectbelgrade",
+      "foundIn": "bio",
+      "snippet": "https://www.itconnect.community IT комьюнити в Белграде: — Оффлайн-мероприятия :) — Объединеняем людей, развиваем сеть контактов, делимся экспертизой. Поддержать https://buymeacoffee.com/itconnect",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "jem-space-ru",
+      "url": "https://jem-space.ru",
+      "channel": "front_end_dev",
+      "foundIn": "bio",
+      "snippet": "🚀 Статьи, новости, туториалы по frontend разработке. http://jem-space.ru Admin: @jem_jem Пишу в @five_a_m AI и вайбкод @vibe_and_ai Читать на парковке: https://max.ru/front_end_dev Реклама: http://b…",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "jobs-devby-io",
+      "url": "https://jobs.devby.io",
+      "channel": "jobsdevby",
+      "foundIn": "bio",
+      "snippet": "Cервис вакансий для ИТ-специалистов: https://jobs.devby.io",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    },
+    {
+      "id": "jooby-dev-vacancy-form",
+      "url": "https://jooby.dev/vacancy_form",
+      "channel": "rubyjob",
+      "foundIn": "bio",
+      "snippet": "Post your Ruby & Elixir vacancy. Questions - @jooby_admin . — Post your vacancy via form https://jooby.dev/vacancy_form",
+      "label": "not-useful",
+      "comment": "нет; подтверждено по описанию и рекомендации"
+    }
+  ]
+}

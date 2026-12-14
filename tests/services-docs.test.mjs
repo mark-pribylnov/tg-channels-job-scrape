@@ -111,3 +111,13 @@ test('the second services sample has 40 labeled rows and links to the source pos
   assert.match(doc, /пост: https:\/\/t\.me\//);
   assert.match(doc, /Канал\/место:/);
 });
+
+test('the third services sample has 40 labeled rows and links to the source posts', async () => {
+  const sample = JSON.parse(await read('evidence/services-sample-3.json'));
+  assert.equal(sample.rows.length, 40);
+  for (const row of sample.rows) assert.ok(['useful', 'not-useful'].includes(row.label), row.id);
+  assert.equal(sample.rows.filter((row) => row.label === 'useful').length, 3);
+  const doc = await read('evidence/services-sample-3.md');
+  assert.match(doc, /пост: https:\/\/t\.me\//);
+  assert.match(doc, /Канал\/место:/);
+});

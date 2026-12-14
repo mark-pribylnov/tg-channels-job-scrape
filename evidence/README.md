@@ -64,6 +64,14 @@
 место, где бот найден или публикует резюме. JSON хранит те же `id`, `url`, `channel`,
 `foundIn`, `snippet`, `label` и комментарий пользователя `comment`; `start.mjs` его не читает.
 
+### `services-sample-3.md`, `services-sample-3.json`
+
+Третья выборка (2026-12-15, те же правила): 40 сайтов, из них 3 полезных —
+`cryptojobslist.com`, `elixirjobs.net`, `find.dreamoffer.app`; 37 отклонены. Для каждого сайта
+в Markdown указано, что реально отдаёт страница (включая 403, ошибки сети и заглушку
+Белтелекома), и ссылка на источник; у принятых — ссылки на каналы и пост, где сервис найден.
+JSON повторяет формат второй выборки.
+
 ### `services-mining.md`
 
 Как измерена точность поиска сервисов BL-7: правила (`scripts/services-signals.mjs`), размер
@@ -231,7 +239,7 @@ node scripts/generate-drop-list.mjs
 |---|---|
 | Почему у канала именно эта роль? | `channels-by-role.json` |
 | Почему пост считается вакансией или нет? | `job-posts-labeled.json`, `job-filter-evaluation.md` |
-| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-mining.md` |
+| Почему сервис попал в `SERVICES.md` и насколько точен поиск? | `services-sample.json`, `services-sample-2.json`, `services-sample-2.md`, `services-sample-3.json`, `services-sample-3.md`, `services-mining.md` |
 | Что ещё нужно доработать в оставленных каналах? | `BACKLOG.md` (BL-6, BL-7) |
 | Не ошиблись ли мы в методе и где слабые места? | `channels-audit.md` |
 | Канал реально существует? | `channels_check.json` |
