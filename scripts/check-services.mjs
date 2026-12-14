@@ -5,6 +5,7 @@ import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, loadRegistry, renderServices, validateRegistry } from './services-registry.mjs';
+import { createSessionBotProbe } from './bot-probe.mjs';
 
 export const AUTO_TTL_DAYS = 30;
 export const HUMAN_TTL_DAYS = 180;
@@ -373,10 +374,26 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   const registryPath = resolve(args.registry);
   const registry = await loadRegistry(registryPath);
   const cache = await readJson(resolve(args.cache));
-  const result = await checkServices({
-    registry, cache, limit: args.limit, force: args.force,
-    botProbe: deps.botProbe ?? null, now: deps.now,
-  });
+
+  // Tests pass botProbe directly; the CLI creates the one session probe and
+  // must always close it, even when the check throws, or Node stays open.
+  let botProbe = deps.botProbe ?? null;
+  let close = async () => {};
+  if (deps.botProbe === undefined) {
+    const factory = deps.createProbe ?? createSessionBotProbe;
+    const handle = await factory();
+    botProbe = handle.probe;
+    close = handle.close;
+  }
+  let result;
+  try {
+    result = await checkServices({
+      registry, cache, limit: args.limit, force: args.force,
+      botProbe, now: deps.now,
+    });
+  } finally {
+    await close();
+  }
 
   const errors = validateRegistry(result.registry);
   if (errors.length) {

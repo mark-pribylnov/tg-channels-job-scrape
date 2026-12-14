@@ -307,6 +307,36 @@ test('main prints the agent action line for an agent-required row', async () => 
   assert.match(output, /mark-service\.mjs jobs-bot --ok --method agent/);
 });
 
+test('main creates and closes the session probe when none is injected', async () => {
+  const { mkdtemp, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'main-probe-'));
+  const registryPath = join(dir, 'services.json');
+  await writeFile(registryPath, JSON.stringify(registry(entry())));
+  let created = 0;
+  let closed = 0;
+  const createProbe = async () => {
+    created++;
+    return {
+      probe: async () => ({ answered: true, method: 'session' }),
+      close: async () => { closed++; },
+    };
+  };
+  const original = console.log;
+  console.log = () => {};
+  try {
+    await main(
+      ['--registry', registryPath, '--cache', join(dir, 'cache.json'), '--report', join(dir, 'report.md')],
+      { createProbe, now: day(13) },
+    );
+  } finally {
+    console.log = original;
+  }
+  assert.equal(created, 1);
+  assert.equal(closed, 1);
+});
+
 test('saveCheckState rebuilds SERVICES.md when it is given a path', async () => {
   const { mkdtemp } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');

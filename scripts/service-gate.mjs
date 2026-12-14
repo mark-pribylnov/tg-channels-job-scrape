@@ -5,6 +5,7 @@ import { access, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGISTRY_PATH, CATEGORIES, loadRegistry, validateRegistry } from './services-registry.mjs';
+import { createSessionBotProbe } from './bot-probe.mjs';
 import { agentActionFor, checkServices, renderCheckReport, saveCheckState } from './check-services.mjs';
 
 const BOX = '='.repeat(60);
@@ -189,6 +190,7 @@ async function readJson(file) {
 
 export async function runGate({
   check = checkServices,
+  createProbe = null,
   registryPath = REGISTRY_PATH,
   cachePath = '.cache/services-health.json',
   reportPath = 'SERVICES-TO-CHECK.md',
@@ -200,19 +202,27 @@ export async function runGate({
   isTTY = Boolean(process.stdin.isTTY && process.stdout.isTTY),
   now = new Date(),
 } = {}) {
+  // A test that injects its own check gets no session by default; the real
+  // gate uses the one session probe and always closes it in finally.
+  const makeProbe = createProbe ?? (check === checkServices ? createSessionBotProbe : null);
+  const probeHandle = makeProbe ? await makeProbe() : null;
   let result = null;
   try {
-    let registry;
     try {
-      registry = await loadRegistry(registryPath);
-    } catch {
-      // no registry yet: nothing to check, but the injected check still runs
-      registry = { version: 1, categories: CATEGORIES, services: [] };
+      let registry;
+      try {
+        registry = await loadRegistry(registryPath);
+      } catch {
+        // no registry yet: nothing to check, but the injected check still runs
+        registry = { version: 1, categories: CATEGORIES, services: [] };
+      }
+      const cache = await readJson(cachePath);
+      result = await check({ registry, cache, now, botProbe: probeHandle?.probe });
+    } catch (error) {
+      stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
     }
-    const cache = await readJson(cachePath);
-    result = await check({ registry, cache, now });
-  } catch (error) {
-    stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
+  } finally {
+    await probeHandle?.close?.();
   }
 
   let channelNeeds = [];

@@ -60,6 +60,34 @@ test('without a TTY it never reads and never waits', async () => {
   assert.equal(await askGate({ stdin, stdout, isTTY: false, reportPath: 'r.md' }), 'continue');
 });
 
+test('runGate passes the session probe to the check and closes it afterwards', async () => {
+  const { mkdtemp } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'gate-probe-'));
+  let seenProbe = null;
+  let closed = 0;
+  const stdout = new Writable({ write: (_c, _e, cb) => cb() });
+  await runGate({
+    check: async ({ botProbe }) => {
+      seenProbe = botProbe;
+      return { registry: { version: 1, categories: [], services: [] }, cache: {}, needsHuman: [], checked: 1, failed: 0 };
+    },
+    createProbe: async () => ({
+      probe: async () => ({ answered: true, method: 'session' }),
+      close: async () => { closed++; },
+    }),
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    stdin: Readable.from(['1\n']),
+    stdout,
+    isTTY: false,
+  });
+  assert.equal(typeof seenProbe, 'function');
+  assert.equal(closed, 1);
+});
+
 test('runGate writes the report and returns show when the human answers 1', async () => {
   const { mkdtemp } = await import('node:fs/promises');
   const { tmpdir } = await import('node:os');
