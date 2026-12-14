@@ -27,7 +27,7 @@ behavior without asking anyone. If that is not true, the docs are incomplete.
 
 GitHub Issues is the only source of open work; `BACKLOG.md` is a stub pointing at the issue
 list. Every issue is a task; new issues use the GitHub issue number as their only id. The
-five pre-migration items keep `BL-11`…`BL-15` in their titles as historical aliases and are
+pre-migration items keep `BL-11`…`BL-17` in their titles as historical aliases and are
 mapped in `docs/issues.md`. `docs/DONE.md` is frozen as the pre-migration archive; new
 closures do not append to it. `tests/workflow.test.mjs` fails if an open `## BL-` item is
 added back to `BACKLOG.md` or the migrated state drifts.

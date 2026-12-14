@@ -14,16 +14,16 @@ test('BACKLOG.md is a stub that points at GitHub Issues', async () => {
   assert.match(text, /Do not add new items/);
 });
 
-test('docs/DONE.md is frozen and the legacy BL-11..BL-15 are not in it', async () => {
+test('docs/DONE.md is frozen and the legacy BL-11..BL-17 are not in it', async () => {
   const text = await read('docs/DONE.md');
   assert.match(text, /Frozen 2026-12-14/);
   assert.match(text, /docs\/issues\.md/);
-  for (const id of ['BL-11', 'BL-12', 'BL-13', 'BL-14', 'BL-15']) {
+  for (const id of ['BL-11', 'BL-12', 'BL-13', 'BL-14', 'BL-15', 'BL-16', 'BL-17']) {
     assert.doesNotMatch(text, new RegExp(`^## ${id} `, 'm'), `${id} is still open in GitHub Issues`);
   }
 });
 
-test('docs/issues.md maps BL-11..BL-15 to their GitHub issues', async () => {
+test('docs/issues.md maps BL-11..BL-17 to their GitHub issues', async () => {
   const text = await read('docs/issues.md');
   const expected = {
     'BL-11': 2,
@@ -31,6 +31,8 @@ test('docs/issues.md maps BL-11..BL-15 to their GitHub issues', async () => {
     'BL-13': 4,
     'BL-14': 5,
     'BL-15': 6,
+    'BL-16': 8,
+    'BL-17': 9,
   };
   for (const [id, issue] of Object.entries(expected)) {
     const row = new RegExp(`^\\| ${id} \\| \\[#${issue}\\]\\(https://github\\.com/mark-pribylnov/tg-channels-job-scrape/issues/${issue}\\) \\| (—|\\[#\\d+\\]\\(https://github\\.com/mark-pribylnov/tg-channels-job-scrape/pull/\\d+\\)) \\|$`, 'm');

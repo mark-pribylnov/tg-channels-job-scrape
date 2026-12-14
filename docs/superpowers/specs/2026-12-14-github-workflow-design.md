@@ -7,7 +7,7 @@ confirmed). The ruleset "No push to main" is active on GitHub. Implementation fo
 `docs/superpowers/plans/2026-12-14-github-workflow.md`.
 **Worktree:** `C:\Users\marug\Documents\MY_FILES\auto-job-search-worktrees\github-workflow`
 (created 2026-12-14 from `main` at `517c87c`)
-**Branch:** `chore/1-github-workflow` (migration issue `#1`; legacy issues BL-11 `#2` … BL-15 `#6`)
+**Branch:** `chore/1-github-workflow` (migration issue `#1`; legacy issues BL-11 `#2` … BL-15 `#6`, BL-16 `#8`, BL-17 `#9`)
 **Plan:** `docs/superpowers/plans/2026-12-14-github-workflow.md`
 
 ## Decisions and human approval
@@ -17,7 +17,7 @@ confirmed). The ruleset "No push to main" is active on GitHub. Implementation fo
 | GitHub stays the only forge. No GitLab/Gitea copy, no VPN. | confirmed by the evidence 2026-12-14 | — |
 | Access is the **local** `github-mcp-server` with a fine-grained PAT; the Copilot-hosted remote MCP stays disabled. | confirmed by the user 2026-12-14; setup guided in Task 1 | user creates the PAT |
 | **One ID: the GitHub issue number `#N`** is used in branches, commit/PR titles and PR bodies. No new `BL-*` ids and no `CS-*` prefix. Labels carry type and area. | confirmed by the user 2026-12-14 (Q1) | — |
-| The five open legacy items BL-11…BL-15 keep their BL id in the issue title as a historical alias; `docs/issues.md` maps BL → `#N`. No new BL ids. | confirmed by the user 2026-12-14 (Q1) | — |
+| The legacy items BL-11…BL-17 keep their BL id in the issue title as a historical alias; `docs/issues.md` maps BL → `#N`. No new BL ids. | confirmed by the user 2026-12-14 (Q1) | — |
 | Open work lives in GitHub Issues. `BACKLOG.md` becomes a stub. `docs/DONE.md` is frozen. | confirmed by the user 2026-12-14 | — |
 | **No direct commits to `main`.** Every change, even a typo, goes through a branch and a PR. | confirmed by the user 2026-12-14; ruleset active | ruleset "No push to main" |
 | **Issues are required** for `feat`, `fix`, `data`, `refactor`, `perf`; **optional** for `docs`, `chore`, `test`, `build`, `ci`, `style`, `revert`. | confirmed by the user 2026-12-14 (Q2) | — |
@@ -30,7 +30,7 @@ confirmed). The ruleset "No push to main" is active on GitHub. Implementation fo
 | Milestones are optional and do **not** block anything. No GitHub Projects board. | confirmed by the user 2026-12-14 | — |
 | Blocking is recorded as `status: blocked` + a `Blocked by:` line in the issue body. It is not a merge gate. | confirmed by the user 2026-12-14 | — |
 
-**Resolved 2026-12-14.** Q1: one ID `#N`; no new `BL-*`/`CS-*`; the five legacy BL ids live
+**Resolved 2026-12-14.** Q1: one ID `#N`; no new `BL-*`/`CS-*`; the legacy BL ids live
 only in the migrated issue titles and `docs/issues.md`. Q2: issues are required for
 `feat`/`fix`/`data`/`refactor`/`perf` and optional for `docs`/`chore`/`test`/`build`/`ci`/
 `style`/`revert`; no strict ticket-for-everything.
@@ -58,12 +58,13 @@ parallel task-id system.
 
 - Repository `mark-pribylnov/tg-channels-job-scrape` is public, issues are enabled, and at
   the time of measurement there were **0 issues and 0 pull requests**. After approval, the
-  migration issue `#1` and legacy items BL-11…BL-15 (`#2`…`#6`) were created; see
-  `docs/issues.md`. There is no `.github/` directory and no CI workflow yet (added in this
-  change).
-- `BACKLOG.md` holds five open items (BL-11…BL-15). `docs/DONE.md` holds BL-1…BL-10 with their
-  closure history. `tests/backlog.test.mjs` enforces “open in `BACKLOG.md`, done in
-  `docs/DONE.md`”.
+  migration issue `#1` and legacy items BL-11…BL-17 (`#2`…`#6`, `#8`, `#9`; PR `#7` is the
+  migration PR) were created on 2026-12-14; see `docs/issues.md`. There was no `.github/`
+  directory and no CI workflow before this change.
+- `BACKLOG.md` held five open items (BL-11…BL-15) at first measurement; BL-16 and BL-17 were
+  added on `main` (commit `0f3a9fb`) just before the migration, so this change migrates seven
+  legacy items (BL-11…BL-17). `docs/DONE.md` holds BL-1…BL-10 with their closure history. The
+  old `tests/backlog.test.mjs` enforced “open in `BACKLOG.md`, done in `docs/DONE.md`”.
 - Commit types in the last ~200 commits: `docs` 79, `feat` 47, `fix` 22, `chore` 10, `test` 8,
   `merge` 14. No `refactor`, `perf`, `build`, `ci`, `style` or `revert` yet.
 - `npm test` passes on Node **22.24.0**: 307 tests, 0 failures. On the installed Node 23.11 it
@@ -115,8 +116,8 @@ This is the part the user asked about most: **one number per task**.
   `area: scraping`, `area: workflow`; `status: blocked`, `status: needs-human`;
   `priority: high` only when the user says so. GitHub issue types (Task/Bug/Feature) can be
   used too if they are enabled; labels are the guaranteed baseline.
-- **Legacy BL ids are migrated, not continued.** The five open items become issues titled
-  `BL-11 — …` … `BL-15 — …` so old docs and `docs/DONE.md` references still resolve.
+- **Legacy BL ids are migrated, not continued.** The open items become issues titled
+  `BL-11 — …` … `BL-17 — …` so old docs and `docs/DONE.md` references still resolve.
   `docs/issues.md` maps each BL id to its issue number and PR. New issues have plain titles
   and no `BL-*` id. From the first new work on, `BL-*` does not grow.
 - **Chores, typos and docs:** an issue is optional (Q2). If the change is trivial and
@@ -182,7 +183,7 @@ The Copilot endpoint is removed from the configuration. No VPN is used at any po
 
 ### 2. Task tracking: GitHub Issues is the only source of open work
 
-- Every task is an issue. For the migrated BL-11…BL-15 the title is `BL-12 — <summary>`; new
+- Every task is an issue. For the migrated BL-11…BL-17 the title is `BL-12 — <summary>`; new
   issues have a plain descriptive title. The number in the URL and in `#12` references is the
   ID.
 - The issue body uses the task template:
@@ -207,9 +208,13 @@ The Copilot endpoint is removed from the configuration. No VPN is used at any po
 
   | BL id | Issue | PR |
   |---|---|---|
-  | BL-11 | [#<n>](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/<n>) | — |
-  | … | | |
-  | BL-15 | [#<n>](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/<n>) | — |
+  | BL-11 | [#2](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/2) | — |
+  | BL-12 | [#3](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/3) | — |
+  | BL-13 | [#4](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/4) | — |
+  | BL-14 | [#5](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/5) | — |
+  | BL-15 | [#6](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/6) | — |
+  | BL-16 | [#8](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/8) | — |
+  | BL-17 | [#9](https://github.com/mark-pribylnov/tg-channels-job-scrape/issues/9) | — |
 
   The row is added when the issue is created. The PR column is filled by a commit pushed to
   the **same PR** that closes the item, once the PR number exists; no post-merge commit is
@@ -378,14 +383,16 @@ by `tests/commit-convention.test.mjs` (format parser) and `tests/pr-lint.test.mj
 ### 5. Migration of the current backlog
 
 1. Bootstrap access (PAT, local binary, OpenCode config, verify as in §1).
-2. Create the **migration issue** with a plain title, no `BL-16`:
-   `Move task tracking to GitHub Issues and require a PR for every change`. It is the first
-   issue (#1 or whatever number GitHub assigns) and the migration PR closes it.
-3. Create issues for BL-11, BL-12, BL-13, BL-14 and BL-15 with their current `BACKLOG.md`
-   bodies (minus the `Status: open` line; the issue state is the status) and titles
-   `BL-11 — …` … `BL-15 — …`. Add labels, and on BL-15 `status: blocked` plus
-   `Blocked by: BL-12, BL-13, BL-14` in the body. No milestone is required.
-4. Fill `docs/issues.md` with the five legacy rows (Issue = the new issue numbers, PR = `—`).
+2. Create the **migration issue** with a plain title, no BL id:
+   `Move task tracking to GitHub Issues and require a PR for every change`. It is issue `#1`
+   and the migration PR closes it.
+3. Create issues for BL-11, BL-12, BL-13, BL-14, BL-15, BL-16 and BL-17 with their current
+   `BACKLOG.md` bodies (minus the `Status: open` line; the issue state is the status) and
+   titles `BL-11 — …` … `BL-17 — …`. Add labels, and on BL-15 `status: blocked` plus
+   `Blocked by: BL-12, BL-13, BL-14` in the body. No milestone is required. BL-16 and BL-17
+   arrived on `main` in `0f3a9fb` just before the migration; read their bodies from that
+   commit if the worktree's `BACKLOG.md` is already the stub.
+4. Fill `docs/issues.md` with the seven legacy rows (Issue = the new issue numbers, PR = `—`).
 5. Replace `BACKLOG.md` with this stub:
 
    ```md
@@ -394,22 +401,21 @@ by `tests/commit-convention.test.mjs` (format parser) and `tests/pr-lint.test.mj
    Open work is tracked in the GitHub Issues of this repository:
    https://github.com/mark-pribylnov/tg-channels-job-scrape/issues
 
-   The pre-migration items BL-11…BL-15 are mapped to their issue numbers in
+   The pre-migration items BL-11…BL-17 are mapped to their issue numbers in
    [docs/issues.md](issues.md). Do not add new items to this file; create an issue instead.
    ```
 
    Freeze `docs/DONE.md` with a note at the top: “Frozen 2026-12-14. New closed work is
    recorded in GitHub Issues and pull requests; this file is the pre-migration archive.”
 6. The migration itself runs through the new flow: branch
-   `chore/<migration-issue-number>-github-workflow`, PR title `chore(#<n>): …`, body
-   `Closes #<n>`, CI, squash merge. After the PR is opened, CI runs once; then add the
-   `test` and `pr-lint` checks to the ruleset and merge. This is the first proof that the flow
-   works end to end.
-7. Only after the migration PR is merged do BL-11…BL-15 proceed under the new flow (their
+   `chore/1-github-workflow`, PR title `chore(#1): …`, body `Closes #1`, CI, squash merge.
+   After the PR is opened, CI runs once; then add the `test` and `pr-lint` checks to the
+   ruleset and merge. This is the first proof that the flow works end to end.
+7. Only after the migration PR is merged do BL-11…BL-17 proceed under the new flow (their
    branches use `feat/<issue-number>-…` / `chore/<issue-number>-…`, their PR titles use
    `#<issue-number>`, not `BL-12`).
 
-The migration PR must not “fix” the content of the five items beyond formatting and links to
+The migration PR must not “fix” the content of the seven items beyond formatting and links to
 the new issues. Their acceptance criteria stay as written.
 
 ### 6. Docs, tests and the definition of done
@@ -454,12 +460,12 @@ branch is deleted. A change that skips any of these is not done.
 
 - A direct push to `main` is rejected by the ruleset. A PR from a branch without the required
   issue number is rejected in review and by `pr-lint`.
-- GitHub Issues contains the migration issue and BL-11…BL-15 with their full bodies, labels,
+- GitHub Issues contains the migration issue and BL-11…BL-17 with their full bodies, labels,
   and the `Blocked by:` line on BL-15; `docs/issues.md` maps every legacy BL id to an issue
   number and, once a PR exists, to its PR number.
 - `BACKLOG.md` is the stub; `docs/DONE.md` carries the frozen note; the workflow test fails if
   an open `## BL-` item is added back to `BACKLOG.md`.
-- The migration PR title matches `chore(#<n>): …`, its body contains `Closes #<n>`, both
+- The migration PR title matches `chore(#1): …`, its body contains `Closes #1`, both
   `test` and `pr-lint` are green, and it lands as exactly one squash commit on `main`.
 - `pr-lint` rejects a title without a scope on an issue-required type, with an unknown type,
   with an uppercase/empty summary, with a branch that does not match the title's issue number,
@@ -501,7 +507,5 @@ branch is deleted. A change that skips any of these is not done.
   fixed above).
 - The exact wording of the Russian manual and the English original.
 - Label creation via the MCP `labels` toolset or the UI.
-- The exact `docs/issues.md` table links and the issue-creation commands for the five legacy
+- The exact `docs/issues.md` table links and the issue-creation commands for the seven legacy
   items.
-- The final branch name `chore/<migration-issue-number>-github-workflow` once the migration
-  issue exists.

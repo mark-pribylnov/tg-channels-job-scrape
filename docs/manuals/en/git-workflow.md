@@ -56,7 +56,7 @@ be a `docs:` PR on a `docs/<slug>` branch with no issue. Labels carry type and a
 ## Create or pick an issue
 
 Use the **Task** or **Bug** issue template; a new issue has a plain descriptive title and its
-number `#N` is the only id. The five migrated items keep `BL-11`…`BL-15` in their titles as
+number `#N` is the only id. The migrated items keep `BL-11`…`BL-17` in their titles as
 historical aliases (see `docs/issues.md`). Milestones are optional groups with a progress bar;
 they block nothing.
 

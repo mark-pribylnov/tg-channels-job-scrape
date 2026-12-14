@@ -21,7 +21,7 @@ the ruleset "No push to main" rejects direct pushes from anyone, including the o
 ## One ID: the GitHub issue number
 
 - New work uses only `#N` (the GitHub issue number). No new `BL-*` ids, no `CS-*`.
-- The five legacy items BL-11…BL-15 keep `BL-12` only in the issue title as a
+- The legacy items BL-11…BL-17 keep their BL id only in the issue title as a
   historical alias; `docs/issues.md` maps BL → `#N`.
 - Category is metadata, not an id prefix: labels `type: feat|fix|docs|chore|data`,
   `area: channels|services|scraping|workflow`, `status: blocked|needs-human`,

@@ -11,7 +11,7 @@ the GitHub API reachable from Belarus through the local `github-mcp-server` with
 `api.github.com`. Issues use templates and labels; branches carry the GitHub issue number;
 PR titles follow `<type>(#<issue>): <summary>`; `Closes #N` in the PR body closes the linked
 issue. A `pr-lint` CI job checks the title, branch and linked issue; `test` runs the suite on
-Node 22. The migration PR creates the GitHub side (labels, issues BL-11…BL-15 and the
+Node 22. The migration PR creates the GitHub side (labels, issues BL-11…BL-17 and the
 migration issue), replaces `BACKLOG.md` with a stub, freezes `docs/DONE.md`, adds
 `docs/issues.md`, the workflow manual, `AGENTS.md`/`README.md` updates and tests.
 
@@ -21,7 +21,9 @@ API via `fetch`, official `github-mcp-server` v2.3.0. No new npm dependencies.
 **Spec:** `docs/superpowers/specs/2026-12-14-github-workflow-design.md`
 
 **Issue:** `#1` — Move task tracking to GitHub Issues and require a PR for every change.
-Legacy issues: BL-11 `#2`, BL-12 `#3`, BL-13 `#4`, BL-14 `#5`, BL-15 `#6` (`docs/issues.md`).
+Legacy issues: BL-11 `#2`, BL-12 `#3`, BL-13 `#4`, BL-14 `#5`, BL-15 `#6`, BL-16 `#8`,
+BL-17 `#9` (`docs/issues.md`; BL-16 and BL-17 were added on `main` in `0f3a9fb` before the
+migration). PR `#7` is the migration PR.
 **Worktree:** `C:\Users\marug\Documents\MY_FILES\auto-job-search-worktrees\github-workflow`
 **Branch:** `chore/1-github-workflow` (renamed in Task 1; `N` in the steps below is `1`)
 
@@ -36,7 +38,7 @@ Legacy issues: BL-11 `#2`, BL-12 `#3`, BL-13 `#4`, BL-14 `#5`, BL-15 `#6` (`docs
 | Every change through branch + PR; no direct commits to `main` | confirmed; ruleset active | ruleset "No push to main" |
 | PR title/commit: `<type>(#N): <summary>` or `<type>: <summary>`; `Closes #N` in PR body | confirmed | — |
 | Squash merge only; 0 approvals; agent merges via GitHub API after CI; waits on `status: needs-human` and destructive channel data | confirmed | — |
-| `docs/DONE.md` frozen; `BACKLOG.md` stub; `docs/issues.md` only for legacy BL-11…BL-15 | confirmed | — |
+| `docs/DONE.md` frozen; `BACKLOG.md` stub; `docs/issues.md` only for legacy BL-11…BL-17 | confirmed | — |
 | Milestones omitted; blocking via `status: blocked` + `Blocked by:` line, no merge gate | confirmed | — |
 | Ruleset: user adds `test` and `pr-lint` as required checks after the first CI run | open | user, Task 4 |
 | The review file `2026-12-14-github-workflow-review.md` is a review aid, not committed | confirmed | — |
@@ -59,8 +61,9 @@ Legacy issues: BL-11 `#2`, BL-12 `#3`, BL-13 `#4`, BL-14 `#5`, BL-15 `#6` (`docs
 - User-facing docs: Russian in the existing voice; `docs/manuals/en/git-workflow.md` is the
   English original, `docs/manuals/git-workflow.md` is written from its points. Both keep the
   same sections, commands and facts.
-- The five BL issue bodies are copied from `BACKLOG.md` verbatim, minus the
-  `**Status:** open` line; add a `Blocked by: BL-12, BL-13, BL-14` line to BL-15. Do not
+- The seven legacy BL issue bodies are copied from `BACKLOG.md` verbatim, minus the
+  `**Status:** open` line; add a `Blocked by: BL-12, BL-13, BL-14` line to BL-15. BL-16 and
+  BL-17 arrived on `main` in `0f3a9fb` before the migration and are migrated too. Do not
   rewrite their scope or acceptance criteria.
 - Do not commit the design/review docs until their content is final; the design doc is
   committed in Task 4 with the rest of the branch (it is already in the worktree).
@@ -81,7 +84,7 @@ Legacy issues: BL-11 `#2`, BL-12 `#3`, BL-13 `#4`, BL-14 `#5`, BL-15 `#6` (`docs
    `npm run verify` and `npm run verify:services`. `pr-lint` must run on `opened`, `edited`,
    `synchronize`, `reopened` so a title/body edit re-runs it.
 5. **Migration state:** `BACKLOG.md` stub has no `## BL-` headings; `docs/DONE.md` has the
-   frozen note and no BL-11…BL-15; `docs/issues.md` maps all five legacy ids to existing
+   frozen note and no BL-11…BL-17; `docs/issues.md` maps all seven legacy ids to existing
    issue URLs and never claims open/closed; `tests/workflow.test.mjs` fails if an open item
    is added back to `BACKLOG.md`.
 
@@ -200,18 +203,23 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
   Acceptance criteria (reference the design's acceptance criteria). Record its number as
   `N` (expected `#1`). No milestone.
 
-- [ ] **Step 8: Create the five legacy issues BL-11…BL-15**
+- [ ] **Step 8: Create the legacy issues BL-11…BL-17**
 
   Create issues in order, titles exactly as in `BACKLOG.md` (keeping the `BL-xx — ` prefix):
   `BL-11 — Automatic freshness for channels.json without manual review`,
   `BL-12 — Check that a bot actually answers and can be used`,
   `BL-13 — Follow the channel a service links to, judge its rhythm and derive the role`,
   `BL-14 — Language and education filter before the human gate`,
-  `BL-15 — Review the remaining service candidates in batches`.
+  `BL-15 — Review the remaining service candidates in batches`,
+  `BL-16 — Pick a local AI-usage analytics tool that reads native OpenCode sessions`,
+  `BL-17 — Learn the shape of a real engineering day from 2026-12-13`.
   Body: the corresponding `BACKLOG.md` section verbatim, minus the `**Status:** open` line.
-  Labels: BL-11 `type: feat`, `area: channels`; BL-12/13/14 `type: feat`, `area: services`;
-  BL-15 `type: chore`, `area: services`, `status: blocked`, and add the line
-  `Blocked by: BL-12, BL-13, BL-14` at the top of the body. Record the five issue numbers.
+  BL-16 and BL-17 were added on `main` in `0f3a9fb`; read their sections from
+  `git show origin/main:BACKLOG.md` (or `0f3a9fb`) if the worktree's `BACKLOG.md` is already
+  the stub. Labels: BL-11 `type: feat`, `area: channels`; BL-12/13/14 `type: feat`,
+  `area: services`; BL-15 `type: chore`, `area: services`, `status: blocked`, and add the
+  line `Blocked by: BL-12, BL-13, BL-14` at the top of the body; BL-16 `type: feat`,
+  `area: workflow`; BL-17 `type: docs`, `area: workflow`. Record the seven issue numbers.
 
 - [ ] **Step 9: Rename the branch to carry the migration issue number**
 
@@ -325,8 +333,8 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
 
   Tests that pin: `BACKLOG.md` has no `## BL-` headings and contains
   `https://github.com/mark-pribylnov/tg-channels-job-scrape/issues` and a link to
-  `docs/issues.md`; `docs/DONE.md` contains the frozen note and does not contain BL-11…BL-15
-  headings; `docs/issues.md` has a row for each BL-11…BL-15 with a GitHub issue URL and a
+  `docs/issues.md`; `docs/DONE.md` contains the frozen note and does not contain BL-11…BL-17
+  headings; `docs/issues.md` has a row for each BL-11…BL-17 with a GitHub issue URL and a
   PR cell that is `—` or a PR URL; `.github/pull_request_template.md` contains `Closes #`;
   `.github/workflows/ci.yml` contains `node-version: 22`, `npm test`, `npm run verify`,
   `npm run verify:services`, `pr-lint`, `check-pr.mjs`; `AGENTS.md` contains the no-direct-
@@ -342,7 +350,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
 - [ ] **Step 3: Write the migration state**
 
   - `docs/issues.md`: title, a two-line intro (legacy ids only; new work uses the issue
-    number), the table with the five BL-11…BL-15 rows and the actual issue numbers from
+    number), the table with the seven BL-11…BL-17 rows and the actual issue numbers from
     Task 1; PR column `—`.
   - `BACKLOG.md`: the stub text from the design.
   - `docs/DONE.md`: add the frozen note under the intro (2026-12-14, link to
@@ -447,7 +455,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
   ```
 
   Verify `git log --oneline -1` is `chore(#<N>): … (#P)`, `git status` is clean, issue `#N`
-  is closed, and BL-11…BL-15 remain open. The review file is not in the repo.
+  is closed, and BL-11…BL-17 remain open. The review file is not in the repo.
 
 - [ ] **Step 7: Record the result**
 
