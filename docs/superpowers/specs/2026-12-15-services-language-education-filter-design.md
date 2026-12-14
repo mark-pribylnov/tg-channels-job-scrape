@@ -54,19 +54,22 @@ Issue #5 (BL-14): два систематических промаха разб�
   - иначе `ru`.
 - `isEducationalExcluded(text)` → `true` для курсов, школ, академий, университетов, уроков,
   обучения/изучения и языковых приложений. Ключевые слова: `курс*`, `course*`, `обучени*`,
-  `изучени*`, `навчан*`, `вивчен*`, `educat*`, `academy`, `school*`, `школ*`,
+  `изучени*`, `навчан*`, `вивчен*`, `educat*`, `academ*`, `академ*`, `school*`, `школ*`,
   `университет*`, `university`, `college`, `урок*`, `lesson*`, `tutorial*`, `тренинг*`,
   `вебинар*`, `лекци*`, `учебн*`, `dictionary`, `словар*`, `nederlands*`, `leren`,
   `learn/learning english`, `english grammar`, а также связки «изучать/учить/прокачать/
-  learn/study + язык».
+  learn/study + язык» (слева от глагола — граница слова, между глаголом и языком — пробел).
   - «машинное обучение» и `machine learning` вырезаются перед проверкой, чтобы вакансии ML
     не считались образованием.
   - Исключение (возвращает `false`): собеседование/интервью/`interview`, карьерное
     обучение/образование/развитие/рост (`career education/development/growth/coaching/mentoring`).
 - `isProposableService({ text, language })` → `false`, если `language === 'uk'` или
   `isEducationalExcluded(text)`.
-- `isProposableEntry(service)` → `isProposableService` по `name` + `sources[].snippet` и
-  `language` записи реестра.
+- `isProposableEntry(service)` → текст = `name` + `sources[].snippet`. Явный
+  `language === 'uk'` записи реестра считается украинским; при любом другом значении язык
+  заново определяется из этого текста через `detectServiceLanguage`, и результат передаётся в
+  `isProposableService`. Поэтому старые записи с `language: "ru"` и украинским текстом
+  отсеиваются без переписывания `data/services.json`.
 
 ## Behavior
 
@@ -76,7 +79,8 @@ Issue #5 (BL-14): два систематических промаха разб�
 - `mergeCandidates`: новая запись получает `language: candidate.language ?? 'ru'`;
   существующие записи не меняются.
 - `find-services.mjs --sample`: строки-кандидаты фильтруются `isProposableEntry` до
-  `.slice(0, args.sample)`. Формат таблицы не меняется.
+  `.slice(0, args.sample)`; при этом язык существующих строк перепроверяется по имени и
+  фрагментам, если только в записи не указан явный `uk`. Формат таблицы не меняется.
 
 ## Documentation
 

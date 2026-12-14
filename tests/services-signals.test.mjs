@@ -136,6 +136,11 @@ test('detectServiceLanguage finds uk, en and defaults to ru', () => {
   assert.equal(detectServiceLanguage(''), 'ru');
 });
 
+test('detectServiceLanguage strips urls and @handles before counting letters', () => {
+  assert.equal(detectServiceLanguage('https://t.me/jobs_bot'), 'ru');
+  assert.equal(detectServiceLanguage('@CryptoJobsListBot'), 'ru');
+});
+
 test('education and language-learning rules filter courses, apps and ukrainian, keep interview prep', () => {
   assert.equal(isEducationalExcluded('Наша платформа: Stanford AI courses'), true);
   assert.equal(isEducationalExcluded('Бот для изучения английского: @learn_english_bot'), true);
@@ -148,6 +153,22 @@ test('education and language-learning rules filter courses, apps and ukrainian, 
   assert.equal(isProposableService({ text: 'Job board and resume help', language: 'en' }), true);
   assert.equal(isProposableService({ text: 'Подготовка к собеседованиям', language: 'ru' }), true);
   assert.equal(isProposableService({ text: 'Курсы для QA', language: 'ru' }), false);
+});
+
+test('language-learning phrases match one space and start at a whole word', () => {
+  assert.equal(isEducationalExcluded('Учить английский'), true);
+  assert.equal(isEducationalExcluded('Учу английский'), true);
+  assert.equal(isEducationalExcluded('Получу английский'), false);
+});
+
+test('education filter matches cyrillic academies and english plural academies', () => {
+  assert.equal(isEducationalExcluded('Онлайн-академия, созданная маркетологами'), true);
+  assert.equal(isEducationalExcluded('Top academies for product managers'), true);
+});
+
+test('education filter ignores the english machine learning phrase', () => {
+  assert.equal(isEducationalExcluded('Platform for machine learning jobs'), false);
+  assert.equal(isEducationalExcluded('machine learning'), false);
 });
 
 test('isProposableEntry checks an existing registry row by name, snippets and language', () => {
@@ -163,6 +184,19 @@ test('isProposableEntry checks an existing registry row by name, snippets and la
     sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Job board and resume help' }],
   }), true);
   assert.equal(isProposableEntry({ ...course, language: 'uk' }), false);
+});
+
+test('isProposableEntry re-checks language for stale language ru rows', () => {
+  assert.equal(isProposableEntry({
+    name: 'boards.example',
+    language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Доска вакансий' }],
+  }), true);
+  assert.equal(isProposableEntry({
+    name: 'robota.example',
+    language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Пошук вакансій та роботи в Україні' }],
+  }), false);
 });
 
 test('extractCandidates drops ukrainian and education candidates but keeps interview prep', () => {

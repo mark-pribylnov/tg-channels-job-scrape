@@ -107,8 +107,8 @@ export function guessCategory(text, kind = 'website') {
 }
 
 const UKRAINIAN_RE = /[іїєґІЇЄҐ]/;
-const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|academy|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
-const LANGUAGE_LEARNING_RE = /(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*\s|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
+const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|академ\p{L}*|academ\p{L}*|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
+const LANGUAGE_LEARNING_RE = /(?<![\p{L}])(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
 const KEEP_EDUCATION_RE = /собеседован\p{L}*|интервью|(?<![\p{L}])interview(?:s|ing)?(?![\p{L}])|(?:карьерн\p{L}*|career)\s+(?:обучени\p{L}*|образован\p{L}*|развити\p{L}*|рост\p{L}*|education|development|growth|coaching|mentoring)/iu;
 const MACHINE_LEARNING_RE = /машинн\p{L}*\s+обучени\p{L}*|machine\s+learning/giu;
 
@@ -142,7 +142,11 @@ export function isProposableEntry(service) {
     service?.name ?? '',
     ...(service?.sources ?? []).map((source) => source?.snippet ?? ''),
   ].join(' ');
-  return isProposableService({ text, language: service?.language ?? '' });
+  // Old rows were stored with language: "ru" even when their text is Ukrainian,
+  // and data/services.json is not rewritten. Trust only an explicit "uk";
+  // otherwise re-check the language from the name and snippets.
+  const language = service?.language === 'uk' ? 'uk' : detectServiceLanguage(text);
+  return isProposableService({ text, language });
 }
 
 export function snippetAround(text, needle, max = 200) {

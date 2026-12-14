@@ -161,6 +161,12 @@ test('--sample hides education and ukrainian rows already in the registry', asyn
       checked: '', autoChecked: '', status: 'candidate', statusReason: null,
     },
     {
+      id: 'stale-uk', name: 'robota.example', kind: 'website', url: 'https://robota.example',
+      category: 'boards', what: '', price: '', language: 'ru',
+      sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Пошук вакансій та роботи в Україні' }],
+      checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+    },
+    {
       id: 'boards-ok', name: 'boards.test', kind: 'website', url: 'https://boards.test',
       category: 'boards', what: '', price: '', language: 'ru',
       sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Доска вакансий' }],
@@ -176,6 +182,7 @@ test('--sample hides education and ukrainian rows already in the registry', asyn
   assert.match(table, /\| boards-ok \|/);
   assert.doesNotMatch(table, /course-fast-ai/);
   assert.doesNotMatch(table, /uk-bot/);
+  assert.doesNotMatch(table, /stale-uk/);
 });
 
 test('mining drops courses and ukrainian services but keeps interview prep', async () => {

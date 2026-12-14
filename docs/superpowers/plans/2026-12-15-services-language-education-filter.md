@@ -57,8 +57,9 @@
    а не `ru`/`uk` (Task 1, Task 2).
 3. **«Машинное обучение» в вакансии** не считается образованием (Task 1).
 4. **`isProposableEntry` на реальных строках реестра** не падает без `snippet` и не скрывает
-   нормальные строки; выборка не показывает `course-fast-ai` и `uk-bot`, но показывает
-   `boards-ok` (Task 2).
+   нормальные строки; выборка не показывает `course-fast-ai`, `uk-bot` и старую украинскую
+   строку `stale-uk` с `language: "ru"` (язык перепроверяется по имени и фрагментам), но
+   показывает `boards-ok` (Task 2).
 5. **Повторный `--sample` стабилен:** `slice(0, args.sample)` считается уже после фильтра, а
    формат таблицы не меняется (Task 2, Task 3).
 
@@ -89,16 +90,24 @@ test('detectServiceLanguage finds uk, en and defaults to ru', () => {
   assert.equal(detectServiceLanguage('Largest Web3 Job & Talent Community'), 'en');
   assert.equal(detectServiceLanguage('Вакансии: https://jobboard.test'), 'ru');
   assert.equal(detectServiceLanguage(''), 'ru');
+  assert.equal(detectServiceLanguage('https://t.me/jobs_bot'), 'ru');
+  assert.equal(detectServiceLanguage('@CryptoJobsListBot'), 'ru');
 });
 
 test('education and language-learning rules filter courses, apps and ukrainian, keep interview prep', () => {
   assert.equal(isEducationalExcluded('Наша платформа: Stanford AI courses'), true);
   assert.equal(isEducationalExcluded('Бот для изучения английского: @learn_english_bot'), true);
+  assert.equal(isEducationalExcluded('Учить английский'), true);
+  assert.equal(isEducationalExcluded('Учу английский'), true);
+  assert.equal(isEducationalExcluded('Получу английский'), false);
   assert.equal(isEducationalExcluded('Прокачуємо англійську: добірка корисних ресурсів'), true);
   assert.equal(isEducationalExcluded('Gezellig Nederlands leren'), true);
+  assert.equal(isEducationalExcluded('Онлайн-академия, созданная маркетологами'), true);
+  assert.equal(isEducationalExcluded('Top academies for product managers'), true);
   assert.equal(isEducationalExcluded('Подготовка к собеседованиям: https://interview-prep.example'), false);
   assert.equal(isEducationalExcluded('Карьерное обучение и менторинг: https://career-edu.example'), false);
   assert.equal(isEducationalExcluded('Вакансии в машинном обучении: https://mljobs.example'), false);
+  assert.equal(isEducationalExcluded('Platform for machine learning jobs'), false);
   assert.equal(isProposableService({ text: 'Бот для пошуку вакансій', language: 'uk' }), false);
   assert.equal(isProposableService({ text: 'Job board and resume help', language: 'en' }), true);
   assert.equal(isProposableService({ text: 'Подготовка к собеседованиям', language: 'ru' }), true);
@@ -117,6 +126,16 @@ test('isProposableEntry checks an existing registry row by name, snippets and la
     language: 'en',
     sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Job board and resume help' }],
   }), true);
+  assert.equal(isProposableEntry({
+    name: 'boards.example',
+    language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Доска вакансий' }],
+  }), true);
+  assert.equal(isProposableEntry({
+    name: 'robota.example',
+    language: 'ru',
+    sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Пошук вакансій та роботи в Україні' }],
+  }), false);
   assert.equal(isProposableEntry({ ...course, language: 'uk' }), false);
 });
 ```
@@ -132,8 +151,8 @@ Expected: FAIL при импорте — модуль не экспортиру�
 
 ```js
 const UKRAINIAN_RE = /[іїєґІЇЄҐ]/;
-const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|academy|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
-const LANGUAGE_LEARNING_RE = /(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*\s|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
+const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|академ\p{L}*|academ\p{L}*|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
+const LANGUAGE_LEARNING_RE = /(?<![\p{L}])(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
 const KEEP_EDUCATION_RE = /собеседован\p{L}*|интервью|(?<![\p{L}])interview(?:s|ing)?(?![\p{L}])|(?:карьерн\p{L}*|career)\s+(?:обучени\p{L}*|образован\p{L}*|развити\p{L}*|рост\p{L}*|education|development|growth|coaching|mentoring)/iu;
 const MACHINE_LEARNING_RE = /машинн\p{L}*\s+обучени\p{L}*|machine\s+learning/giu;
 
@@ -167,7 +186,11 @@ export function isProposableEntry(service) {
     service?.name ?? '',
     ...(service?.sources ?? []).map((source) => source?.snippet ?? ''),
   ].join(' ');
-  return isProposableService({ text, language: service?.language ?? '' });
+  // Old rows were stored with language: "ru" even when their text is Ukrainian,
+  // and data/services.json is not rewritten. Trust only an explicit "uk";
+  // otherwise re-check the language from the name and snippets.
+  const language = service?.language === 'uk' ? 'uk' : detectServiceLanguage(text);
+  return isProposableService({ text, language });
 }
 ```
 
@@ -268,6 +291,12 @@ test('--sample hides education and ukrainian rows already in the registry', asyn
       checked: '', autoChecked: '', status: 'candidate', statusReason: null,
     },
     {
+      id: 'stale-uk', name: 'robota.example', kind: 'website', url: 'https://robota.example',
+      category: 'boards', what: '', price: '', language: 'ru',
+      sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Пошук вакансій та роботи в Україні' }],
+      checked: '', autoChecked: '', status: 'candidate', statusReason: null,
+    },
+    {
       id: 'boards-ok', name: 'boards.test', kind: 'website', url: 'https://boards.test',
       category: 'boards', what: '', price: '', language: 'ru',
       sources: [{ channel: 'x', foundIn: 'bio', snippet: 'Доска вакансий' }],
@@ -283,6 +312,7 @@ test('--sample hides education and ukrainian rows already in the registry', asyn
   assert.match(table, /\| boards-ok \|/);
   assert.doesNotMatch(table, /course-fast-ai/);
   assert.doesNotMatch(table, /uk-bot/);
+  assert.doesNotMatch(table, /stale-uk/);
 });
 
 test('mining drops courses and ukrainian services but keeps interview prep', async () => {

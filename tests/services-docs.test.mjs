@@ -49,7 +49,7 @@ test('the services manual documents the language and education filters', async (
   const doc = await read('docs/manuals/services-directory.md');
   for (const needle of [
     'detectServiceLanguage', 'isEducationalExcluded', 'isProposableService',
-    'language', '`uk`', 'собеседован',
+    'isProposableEntry', 'language', '`uk`', 'перепроверяется', 'собеседован',
   ]) assert.ok(doc.includes(needle), needle);
 });
 
