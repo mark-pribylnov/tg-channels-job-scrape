@@ -1,0 +1,48 @@
+name: Task
+description: A tracked change with acceptance criteria (feature, fix, data, refactor).
+title: ""
+labels: []
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open work lives in GitHub Issues. New tasks use the GitHub issue number as their only id.
+        See `docs/manuals/git-workflow.md` for the issue → branch → PR → squash merge flow.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: One sentence describing the outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Why this matters; what is broken or missing today.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What is in scope and what is out of scope.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Checkable outcomes that close the issue.
+    validations:
+      required: true
+  - type: textarea
+    id: related
+    attributes:
+      label: Related
+      description: Other issues, docs, specs or files.
+  - type: textarea
+    id: decisions
+    attributes:
+      label: Decisions
+      description: Decisions already made and open questions.
