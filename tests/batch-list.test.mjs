@@ -1052,3 +1052,15 @@ test('usage and README document linked channels, cadence and the role override',
     assert.match(doc, /node scripts\/mark-service\.mjs <id> --role <slug>/);
   }
 });
+
+test('usage and readme explain public groups without and with login', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const help = usage();
+  for (const text of [readme, help]) {
+    assert.match(text, /публичн\S* групп/i);
+    assert.match(text, /--login-qr/);
+    assert.match(text, /front_end_jobs/);
+  }
+  assert.match(readme, /нет веб-превью; возможно, это публичная группа/);
+  assert.match(readme, /Источник: публичная группа \(MTProto\)/);
+});

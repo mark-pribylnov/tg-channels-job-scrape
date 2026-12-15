@@ -49,7 +49,7 @@ const SHARE_LINK_RE = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram
 const BAD_SHAPE = 'Файл списка должен быть массивом ссылок t.me/<канал> или объектом с полем channels.';
 
 function usage() {
-  return `Качает посты Telegram-канала — публичного или закрытого — и делает файл, готовый для ИИ.
+  return `Качает посты Telegram-канала — публичного, публичной группы без веб-превью или закрытого — и делает файл, готовый для ИИ.
 Один канал — Markdown-файл. Список каналов — папка Markdown-файлов для агента.
 
   node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
@@ -78,6 +78,8 @@ function usage() {
   node start.mjs --list channels.json 100 --links --links-fresh
   node start.mjs careerspace --job-flags
   node start.mjs --list channels.json --jobs-only
+  node start.mjs --role frontend,junior --days 30 --jobs-only --no-service-check
+  node start.mjs front_end_jobs --days 30 --jobs-only
 
 Один канал (один файл):
   results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
@@ -113,6 +115,18 @@ function usage() {
   «Telegram просит подождать N с».
   В --list/--all ссылка без сессии пропускается, код выхода остаётся 0.
   Файлы такие же: results/invite_<id канала>/, в карточке — ссылка t.me/c/<id>/<номер>.
+
+Публичные группы без веб-превью (@front_end_jobs, t.me/front_end_jobs):
+  Сначала пробуется веб-превью; если постов нет и есть вход, группа читается
+  с вашего аккаунта по MTProto, без вступления. tg_api ключи и сессия те же,
+  что для закрытых каналов: один раз node start.mjs --login-qr (или --login).
+  node start.mjs --role frontend,junior --days 30 --jobs-only --no-service-check
+  node start.mjs front_end_jobs --days 30 --jobs-only
+  Без входа группа пропускается: "@front_end_jobs — нет веб-превью; возможно,
+  это публичная группа. Нужен вход: node start.mjs --login-qr (или --login),
+  затем повторите запуск." В --list/--all это не ошибка, код выхода 0.
+  Файл называется по имени группы, ссылки — t.me/<имя>/<номер>, в заголовке —
+  # Источник: публичная группа (MTProto). Закрытые группы и вступление не поддерживаются.
 
 --role выбирает группы {role, channels} из списка. Значение — слаг роли
 через запятую, регистр не важен; опцию можно повторить. Без --list берётся
