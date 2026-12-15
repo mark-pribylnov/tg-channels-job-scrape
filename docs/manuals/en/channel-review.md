@@ -185,6 +185,8 @@ session); without a configured session only the invitation preview is available.
 New channels normally arrive through `scripts/extract-telegram-links.mjs`:
 
 1. Put the page URL in `scripts/sources.txt` (one per line) or pass it as an argument.
+   If the page writes channels as bare `@handle` text instead of `t.me` links, add it to
+   `scripts/sources-at-mentions.txt` and run the extractor with `--at-mentions`.
    The extractor opens pages in a real browser; headed mode is the default because some
    sites serve an anti-bot page to headless clients.
 2. The extractor records that URL as a `source` for every channel it finds. Channels

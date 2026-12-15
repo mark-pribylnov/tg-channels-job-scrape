@@ -182,6 +182,29 @@ export function allowTextMentions(source) {
   return !isCanonicalTgstat(source);
 }
 
+/**
+ * Find bare `@handle` mentions in visible page text. Bots and explicitly ignored
+ * handles are skipped: list pages often mention their own site channel or a posting bot.
+ */
+export function extractMentionedHandles(text, { ignore = [] } = {}) {
+  const ignored = new Set(
+    ignore.map((value) => String(value).replace(/^@/, '').toLowerCase()),
+  );
+  const seen = new Set();
+  const links = [];
+  const pattern = /(^|[^A-Za-z0-9_/])@([A-Za-z][A-Za-z0-9_]{3,31})\b/g;
+  for (const match of String(text ?? '').matchAll(pattern)) {
+    const handle = match[2];
+    if (/bot$/i.test(handle) || ignored.has(handle.toLowerCase())) continue;
+    const url = `https://t.me/${handle}`;
+    const key = dedupeKey(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    links.push(url);
+  }
+  return links;
+}
+
 function isCanonicalTgstat(source) {
   let host = '';
   try {

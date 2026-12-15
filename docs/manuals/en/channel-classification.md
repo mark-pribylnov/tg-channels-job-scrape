@@ -228,6 +228,17 @@ arrays are left untouched and the command exits with code 1. A zero-link page is
 harvest (anti-bot page, changed layout), not proof that the source became empty. Pages that
 still yield some links keep the normal last-source rule.
 
+Some list pages write channels as bare `@handle` text instead of `t.me` links. Run those
+with `--at-mentions`; the file `scripts/sources-at-mentions.txt` holds them:
+
+```powershell
+node scripts/extract-telegram-links.mjs --file scripts/sources-at-mentions.txt --at-mentions --headless
+```
+
+The flag reads `@handle` mentions from visible page text. Handles ending in `bot` and the
+site's own handle (the first part of its hostname) are skipped. Canonical tgstat pages
+still ignore text mentions even with the flag.
+
 ## Operational caveat
 
 `channels.json` no longer contains `dead` or `unknown` groups. Private invite links are

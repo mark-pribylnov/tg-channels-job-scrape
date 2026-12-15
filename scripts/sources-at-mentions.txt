@@ -1,0 +1,4 @@
+# Pages that list channels as bare @handles in visible text.
+# Scan with: node scripts/extract-telegram-links.mjs --file scripts/sources-at-mentions.txt --at-mentions
+https://freelance.tg/guides/it-telegram-channels
+https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami
