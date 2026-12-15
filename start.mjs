@@ -1284,7 +1284,15 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
 
   if (checkpoint?.state?.source === 'public-group') await switchToGroup();
 
-  console.log(`Канал: ${channelLabel} | ${mode}${publicGroup ? ' (публичная группа, MTProto)' : ''}`);
+  let channelLinePrinted = false;
+  const printChannelLine = () => {
+    if (channelLinePrinted) return;
+    console.log(`Канал: ${channelLabel} | ${mode}${publicGroup ? ' (публичная группа, MTProto)' : ''}`);
+    channelLinePrinted = true;
+  };
+  // A fresh public handle prints only after the first page tells us whether
+  // the source is the preview or an MTProto group.
+  if (publicGroup || isInvite || checkpoint || !deps.openPublicGroup) printChannelLine();
 
   if (checkpoint && nextBefore && seen.size < numericLimit) {
     try {
@@ -1323,6 +1331,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
       await switchToGroup();
       pageData = await readPage(null);
     }
+    printChannelLine();
 
     const pagePosts = pageData.posts;
     pages++;

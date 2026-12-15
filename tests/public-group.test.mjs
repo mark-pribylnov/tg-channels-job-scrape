@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -40,6 +41,29 @@ test('an empty public preview falls back to the group source and marks the resul
   assert.equal(opened, 1);
   assert.equal(result.publicGroup, true);
   assert.deepEqual(result.posts.map((p) => p.id), [30]);
+});
+
+test('the channel line says the posts came from a public group', async () => {
+  const moduleUrl = new URL('../start.mjs', import.meta.url).href;
+  const code = `
+    import { scrapeChannel } from ${JSON.stringify(moduleUrl)};
+    await scrapeChannel(
+      { channel: 'front_end_jobs', ref: { kind: 'public', handle: 'front_end_jobs' }, limit: 5, outDir: process.env.OUT, delay: 0, fresh: true },
+      {
+        fetchPage: async () => '<html></html>',
+        openPublicGroup: async () => ({
+          page: async (before) => before
+            ? { title: 'Front-End Developer Jobs', posts: [], nextBefore: null, end: true }
+            : { title: 'Front-End Developer Jobs', posts: [{ id: 30, iso: '2026-12-13T10:00:00.000Z', text: 'вакансия' }], nextBefore: 30, end: false },
+        }),
+      },
+    );
+  `;
+  const out = execFileSync(process.execPath, ['--input-type=module', '-e', code], {
+    encoding: 'utf8',
+    env: { ...process.env, OUT: await mkTemp() },
+  });
+  assert.match(out, /Канал: @front_end_jobs \| последние 5 \(публичная группа, MTProto\)/);
 });
 
 test('a preview with posts never opens the group source', async () => {
