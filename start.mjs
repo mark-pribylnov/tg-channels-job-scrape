@@ -118,8 +118,9 @@ function usage() {
 
 Публичные группы без веб-превью (@front_end_jobs, t.me/front_end_jobs):
   Сначала пробуется веб-превью; если постов нет и есть вход, группа читается
-  с вашего аккаунта по MTProto, без вступления. tg_api ключи и сессия те же,
-  что для закрытых каналов: один раз node start.mjs --login-qr (или --login).
+  с вашего аккаунта по MTProto, без вступления. Ключи TG_API_ID/TG_API_HASH и
+  сессия те же, что для закрытых каналов: один раз node start.mjs --login-qr
+  (или --login).
   node start.mjs --role frontend,junior --days 30 --jobs-only --no-service-check
   node start.mjs front_end_jobs --days 30 --jobs-only
   Без входа группа пропускается: "@front_end_jobs — нет веб-превью; возможно,

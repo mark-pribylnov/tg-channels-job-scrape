@@ -1063,4 +1063,7 @@ test('usage and readme explain public groups without and with login', async () =
   }
   assert.match(readme, /нет веб-превью; возможно, это публичная группа/);
   assert.match(readme, /Источник: публичная группа \(MTProto\)/);
+  assert.match(readme, /сессия есть, а ключей нет/);
+  assert.match(readme, /нет TG_API_ID\/TG_API_HASH/);
+  assert.match(help, /TG_API_ID\/TG_API_HASH/);
 });
