@@ -5,6 +5,7 @@ import {
   allowTextMentions,
   anchorSelector,
   collectTelegramLinks,
+  extractMentionedHandles,
   extractMentionedLinks,
   mergePages,
 } from '../scripts/telegram-links.mjs';
@@ -78,6 +79,19 @@ test('finds plain-text t.me mentions in page text', () => {
 test('ignores non-telegram and empty hrefs', () => {
   const links = collectTelegramLinks(['', '   ', 'https://example.com', 'mailto:a@b.c']);
   assert.deepEqual(links, []);
+});
+
+test('finds bare @handles in page text, skipping bots and ignored site handles', () => {
+  const links = collectTelegramLinks(
+    extractMentionedHandles(
+      'Каналы: @remote_jobs_relocate, @Vakansi_Rus и снова @remote_jobs_relocate. Наш бот @freelance_tgbot, сайт @soprovodai, почта user@example.com',
+      { ignore: ['@soprovodai'] },
+    ),
+  );
+  assert.deepEqual(links, [
+    'https://t.me/remote_jobs_relocate',
+    'https://t.me/Vakansi_Rus',
+  ]);
 });
 
 test('fills PASTEHERE slots in order, then appends', () => {

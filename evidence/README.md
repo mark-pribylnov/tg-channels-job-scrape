@@ -145,7 +145,7 @@ node scripts/generate-drop-list.mjs
 
 ### `channels_check.json`
 
-Сырой результат live-проверки 370 ссылок на 2026-12-15. Для каждой ссылки:
+Сырой результат live-проверки 396 ссылок на 2026-12-15. Для каждой ссылки:
 
 - `url` и `checked_url`;
 - `http_status` и `final_url`;
@@ -179,10 +179,12 @@ node scripts/generate-drop-list.mjs
 а не ошибка; `classify-channels.mjs` и `audit-channels.mjs` читают только `BROKEN`, поэтому
 `UNVERIFIED` не попадает в группу `dead`.
 
-В текущем снимке: **370 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-15, после добавления
-5 каналов Runello и возврата `@WebWorkerr` по решению пользователя). В этом прогоне общая
-страница `Telegram: Contact @…` не появилась ни разу: у всех 370 строк `reason` — `public`,
-полей `contact_check` и `recheck` нет, поэтому перепроверять было нечего. Правило остаётся нужным: в предыдущем прогоне пять каналов
+В текущем снимке: **396 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-15, после добавления
+5 каналов Runello, возврата `@WebWorkerr` по решению пользователя и импорта 26 каналов из
+`freelance.tg` и `soprovodai.ru`). В этом прогоне общая страница `Telegram: Contact @…`
+появилась у двух каналов — `@devjobs` и `@DevZoneGD`; публичная лента подтвердила оба, поэтому у
+них `reason` — `public (contact page, preview confirms)`, заполнено поле `contact_check`, а
+перепроверять было нечего: `recheck` нет. У остальных 394 строк `reason` — `public`. Правило остаётся нужным: в предыдущем прогоне пять каналов
 (`@devjobs`, `@DevZoneGD`, `@forgamedev`, `@GameDev_and_Tech_vacancy`,
 `@gamedev_unity_unreal_engine_jobs`) получили Contact и были записаны как `BROKEN`, хотя были
 живыми. Одна такая страница — не вердикт: проверяющий скрипт открывает как второй источник
@@ -288,7 +290,7 @@ node scripts/generate-drop-list.mjs
 node -e "const c=require('./evidence/channels_check.json'); console.log(c.length, c.filter(x=>x.status==='OK').length, c.filter(x=>x.status==='BROKEN').length, c.filter(x=>x.status==='UNVERIFIED').length)"
 ```
 
-Ожидаемо для этого снимка: `370 370 0 0`.
+Ожидаемо для этого снимка: `396 396 0 0`.
 
 Проверка ролей:
 

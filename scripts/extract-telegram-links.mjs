@@ -7,6 +7,7 @@ import {
   allowTextMentions,
   anchorSelector,
   collectTelegramLinks,
+  extractMentionedHandles,
   extractMentionedLinks,
   mergePages,
 } from './telegram-links.mjs';
@@ -19,12 +20,14 @@ function usage() {
   console.log(`Собрать ссылки t.me со страниц и обновить channels.json.
 
 Использование:
-  node scripts/extract-telegram-links.mjs [--file sources.txt] [--out channels.json] [--denylist evidence/removed-channels.json] [--headless] [URL ...]
+  node scripts/extract-telegram-links.mjs [--file sources.txt] [--out channels.json] [--denylist evidence/removed-channels.json] [--headless] [--at-mentions] [URL ...]
 
   --file <файл>      список страниц, по одной в строке (# — комментарий)
   --out <файл>       куда писать результат (по умолчанию channels.json)
   --denylist <файл>  что не добавлять (по умолчанию evidence/removed-channels.json)
   --headless         без видимого окна браузера (по умолчанию окно видно)
+  --at-mentions      читать @handle из видимого текста страницы: для списков, где каналы
+                     написаны без t.me-ссылок; боты и @handle самого сайта пропускаются
   -h, --help         эта справка
 
 Форматы файла:
@@ -49,11 +52,12 @@ evidence/removed-channels.json — список удалённых канало�
 }
 
 function parseArgs(argv) {
-  const opts = { headed: true, file: null, out: DEFAULT_OUT, denylist: DEFAULT_DENYLIST, sources: [] };
+  const opts = { headed: true, file: null, out: DEFAULT_OUT, denylist: DEFAULT_DENYLIST, sources: [], atMentions: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === '--headed') opts.headed = true;
     else if (arg === '--headless') opts.headed = false;
+    else if (arg === '--at-mentions') opts.atMentions = true;
     else if (arg === '--file') opts.file = argv[++index];
     else if (arg === '--out') opts.out = path.resolve(argv[++index]);
     else if (arg === '--denylist') opts.denylist = path.resolve(argv[++index]);
@@ -117,7 +121,26 @@ async function settle(page) {
   await page.waitForTimeout(750);
 }
 
-async function extractFromPage(browser, source) {
+function siteHandle(source) {
+  try {
+    return new URL(source).hostname.replace(/^www\./i, '').split('.')[0].toLowerCase();
+  } catch {
+    return '';
+  }
+}
+
+function dropBotsAndSiteHandle(links, source) {
+  const own = siteHandle(source);
+  return links.filter((url) => {
+    const handle = url
+      .replace(/^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me|telegram\.dog)\//i, '')
+      .split(/[/?#]/)[0]
+      .toLowerCase();
+    return Boolean(handle) && !handle.endsWith('bot') && handle !== own;
+  });
+}
+
+async function extractFromPage(browser, source, opts) {
   const context = await browser.newContext({
     locale: 'ru-RU',
     viewport: { width: 1366, height: 900 },
@@ -134,7 +157,12 @@ async function extractFromPage(browser, source) {
       text: document.body ? document.body.innerText : '',
     }), selector);
     const textLinks = allowTextMentions(source) ? extractMentionedLinks(text) : [];
-    return collectTelegramLinks([...hrefs, ...textLinks]);
+    const handleLinks =
+      opts.atMentions && allowTextMentions(source)
+        ? extractMentionedHandles(text, { ignore: [siteHandle(source)] })
+        : [];
+    const links = collectTelegramLinks([...hrefs, ...textLinks, ...handleLinks]);
+    return opts.atMentions ? dropBotsAndSiteHandle(links, source) : links;
   } finally {
     await context.close();
   }
@@ -157,7 +185,7 @@ async function main() {
     for (const [index, source] of sources.entries()) {
       console.log(`[${index + 1}/${sources.length}] ${source}`);
       try {
-        const channels = await extractFromPage(browser, source);
+        const channels = await extractFromPage(browser, source, opts);
         if (channels.length) {
           pages.push({ source, channels });
           console.log(`  найдено ссылок: ${channels.length}`);

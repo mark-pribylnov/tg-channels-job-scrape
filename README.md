@@ -230,7 +230,10 @@ node start.mjs --list channels.json --fresh
 
 ```powershell
 node scripts/extract-telegram-links.mjs --file scripts/sources.txt --headless
+node scripts/extract-telegram-links.mjs --file scripts/sources-at-mentions.txt --at-mentions --headless
 ```
+
+Флаг `--at-mentions` нужен для страниц-списков, где каналы написаны обычным текстом как `@handle`, без ссылок `t.me`. В этом режиме скрипт читает `@handle` из видимого текста; боты (`…bot`) и `@handle` самого сайта пропускаются.
 
 Для ролевого `channels.json` скрипт обновляет `sources` у каждого канала, а новые каналы добавляет в группу `unclassified`. Старый формат `{ source, channels }` тоже поддерживается.
 

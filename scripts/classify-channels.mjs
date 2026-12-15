@@ -175,6 +175,21 @@ set('business-analysis', ['runello_jobs_analyst']);
 set('product', ['runello_jobs_product', 'product_work']);
 set('onec-bitrix', ['runello_jobs_erp_crm', 'adina_1c']);
 set('other', ['runello_jobs_sales', 'puniapple_findjob']);
+// @handle-list import (2026-12-15) from freelance.tg and soprovodai.ru. Roles follow
+// the groups the channels were placed in; some handles (hr_itwork, fileclouds,
+// top_fins, buhjob, theypaywell, distantsiya) would otherwise match a different
+// heuristic by name or wording.
+set('relocation', ['remote_jobs_relocate']);
+set('frontend', ['frontend_jobs_vakansii']);
+set('backend', ['javadevjob', 'rabota_razrabotchikj', 'python_vakansii_jobs']);
+set('data-ai', ['neirosetiwork', 'neiro_ai_vacancy']);
+set('general-it', ['hr_itwork', 'fileclouds', 'workvc']);
+set('qa', ['qa_rab']);
+set('marketing', ['normrabota', 'workasap', 'digital_jobster', 'rabota_go', 'dnative_job100']);
+set('design', ['zakaz_design', 'motionhunter', 'vakansi_rus']);
+set('content', ['work_copywriters', 'copywriter_vacancies']);
+set('hr', ['hrorhr']);
+set('other', ['distantsiya', 'top_fins', 'buhjob', 'theypaywell']);
 
 // Tags are secondary signals; role is already chosen.
 const tagRules = [
@@ -225,6 +240,7 @@ setType('vacancies', ['itlenta']);
 setType('unknown', ['vmv31','dejobs']);
 setType('inactive', ['startupkitchen','codeforbeginners','freelance_vacancy']);
 setType('redirect', ['pravkiforyou']);
+setType('vacancies', ['distantsiya']);
 
 function classify(rec) {
   const handle = (rec.handle || '').toLowerCase();
@@ -249,6 +265,7 @@ function classify(rec) {
     gogetajob: 'high', supapro: 'high', time2find: 'high',
     c_plus_plus_job_geeklink: 'high', database_administrator_job: 'high',
     manager_job_geeklink: 'high', video_sound_job: 'high', sales_manager_job: 'high',
+    distantsiya: 'high',
     logic: 'medium', vezdeworker: 'medium', itkotiki: 'medium', techchina: 'medium',
     vmv31: 'low', dejobs: 'low', startupkitchen: 'low', codeforbeginners: 'low', freelance_vacancy: 'low',
   };
@@ -279,6 +296,8 @@ function classify(rec) {
     itkotiki: 'Only "Channel created" and a photo update; description is vague.',
     techchina: 'Chinese-language tech community; no recent posts captured.',
     vezdeworker: 'Job-posting bot link; part of a digital/media vacancy network.',
+    distantsiya:
+      'Live description: Канал проекта «Дистанция». Публикуем вакансии на удалёнке и фриланс-проекты.',
   };
 
   const roleChecks = [
