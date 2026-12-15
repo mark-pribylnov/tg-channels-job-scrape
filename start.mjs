@@ -29,7 +29,7 @@ import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex }
 import { classifyPost, jobCounts } from './scripts/job-filter.mjs';
 import { login as telegramLogin, loginQr as telegramLoginQr } from './scripts/telegram-client.mjs';
 import { NO_CREDENTIALS, NO_SESSION, cachePath, connect, createClientApi, credentials, hasSession, readCache, writeCache } from './scripts/telegram-client.mjs';
-import { createInviteSource } from './scripts/telegram-source.mjs';
+import { createInviteSource, createPublicGroupSource } from './scripts/telegram-source.mjs';
 import { buildEndBanner, runGate, servicesRegistryExists } from './scripts/service-gate.mjs';
 import { checkChannelHealth } from './scripts/check-channels-health.mjs';
 import { decodeEntities, expandPostLinks, toPlainText } from './scripts/post-links.mjs';
@@ -49,7 +49,7 @@ const SHARE_LINK_RE = /^(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me|telegram
 const BAD_SHAPE = 'Файл списка должен быть массивом ссылок t.me/<канал> или объектом с полем channels.';
 
 function usage() {
-  return `Качает посты Telegram-канала — публичного или закрытого — и делает файл, готовый для ИИ.
+  return `Качает посты Telegram-канала — публичного, публичной группы без веб-превью или закрытого — и делает файл, готовый для ИИ.
 Один канал — Markdown-файл. Список каналов — папка Markdown-файлов для агента.
 
   node start.mjs <канал> [сколько|all] [--out папка] [--delay мс] [--fresh]
@@ -78,6 +78,8 @@ function usage() {
   node start.mjs --list channels.json 100 --links --links-fresh
   node start.mjs careerspace --job-flags
   node start.mjs --list channels.json --jobs-only
+  node start.mjs --role frontend,junior --days 30 --jobs-only --no-service-check
+  node start.mjs front_end_jobs --days 30 --jobs-only
 
 Один канал (один файл):
   results/<канал>_<ГГГГ-ММ-ДД>.md      — главный файл для ИИ
@@ -113,6 +115,19 @@ function usage() {
   «Telegram просит подождать N с».
   В --list/--all ссылка без сессии пропускается, код выхода остаётся 0.
   Файлы такие же: results/invite_<id канала>/, в карточке — ссылка t.me/c/<id>/<номер>.
+
+Публичные группы без веб-превью (@front_end_jobs, t.me/front_end_jobs):
+  Сначала пробуется веб-превью; если постов нет и есть вход, группа читается
+  с вашего аккаунта по MTProto, без вступления. Ключи TG_API_ID/TG_API_HASH и
+  сессия те же, что для закрытых каналов: один раз node start.mjs --login-qr
+  (или --login).
+  node start.mjs --role frontend,junior --days 30 --jobs-only --no-service-check
+  node start.mjs front_end_jobs --days 30 --jobs-only
+  Без входа группа пропускается: "@front_end_jobs — нет веб-превью; возможно,
+  это публичная группа. Нужен вход: node start.mjs --login-qr (или --login),
+  затем повторите запуск." В --list/--all это не ошибка, код выхода 0.
+  Файл называется по имени группы, ссылки — t.me/<имя>/<номер>, в заголовке —
+  # Источник: публичная группа (MTProto). Закрытые группы и вступление не поддерживаются.
 
 --role выбирает группы {role, channels} из списка. Значение — слаг роли
 через запятую, регистр не важен; опцию можно повторить. Без --list берётся
@@ -849,7 +864,7 @@ function renderLinkedSection(entries) {
   return `\n\n**Ссылки-вакансии:**\n\n${blocks.join('\n\n')}`;
 }
 
-function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false, links = false, jobFlags = false, jobsOnly = false }) {
+function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = false, links = false, jobFlags = false, jobsOnly = false, publicGroup = false }) {
   const isInvite = ref?.kind === 'invite';
   const withFlags = Boolean(jobFlags || jobsOnly);
   const counts = jobCounts(posts);
@@ -920,6 +935,7 @@ function buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory = fa
       : [
           `# t.me/${channel}${title ? ` — ${title}` : ''}`,
           `# Ссылка: https://t.me/${channel}`,
+          ...(publicGroup ? ['# Источник: публичная группа (MTProto)'] : []),
         ]),
     `# Дата парсинга: ${fmtDate(new Date().toISOString())}`,
     `# Постов: ${posts.length} (${mode})`,
@@ -959,9 +975,31 @@ async function clearCheckpoint(paths) {
 }
 
 const noPreviewMessage = (channel) =>
-  `Нет доступа: у канала @${channel} нет открытого веб-превью.\n` +
-  'Приватный канал/группа, неверное имя или превью отключено.\n' +
-  'Такие чаты читаются только со своего аккаунта (MTProto) — скрипт так не умеет.';
+  `Нет доступа: у @${channel} нет веб-превью. Возможно, это публичная группа — ` +
+  'войдите: node start.mjs --login-qr (или --login), затем повторите команду.';
+
+const noPreviewSkip = (channel) =>
+  `@${channel} — нет веб-превью; возможно, это публичная группа. ` +
+  'Нужен вход: node start.mjs --login-qr (или --login), затем повторите запуск.';
+
+function skippedPublicGroup(singleReason, batchReason) {
+  const err = new Error(singleReason);
+  err.skipInBatch = batchReason;
+  return err;
+}
+
+// Public groups are read only with a real account. The check is made before
+// connecting, so a run without keys or a session stays completely offline.
+async function openPublicGroupForRun(handle, getApi, env = process.env) {
+  if (!hasSession(env)) {
+    throw skippedPublicGroup(noPreviewMessage(handle), noPreviewSkip(handle));
+  }
+  if (!credentials(env)) {
+    throw skippedPublicGroup(NO_CREDENTIALS, NO_CREDENTIALS);
+  }
+  const api = await getApi();
+  return createPublicGroupSource({ api, handle });
+}
 
 function postUrl(ref, postId) {
   if (ref && typeof ref === 'object' && ref.kind === 'invite') {
@@ -984,10 +1022,10 @@ function decorate(rawPosts, ref) {
   });
 }
 
-async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory, links = false, jobFlags, jobsOnly }) {
+async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPrehistory, links = false, jobFlags, jobsOnly, publicGroup = false }) {
   await writeFile(
     `${base}.md`,
-    buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory, links, jobFlags, jobsOnly }),
+    buildMarkdown({ channel, title, posts, mode, ref, hiddenPrehistory, links, jobFlags, jobsOnly, publicGroup }),
     'utf8',
   );
 }
@@ -1165,9 +1203,31 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   const started = Date.now();
   const channelLabel = isInvite ? channel : `@${channel}`;
 
-  // One page source for both kinds: the public preview keeps fetchPage +
-  // parsePosts + data-before, an invite asks the MTProto source for a page.
+  // One page source for three kinds: the public preview keeps fetchPage +
+  // parsePosts + data-before; an invite and a public group ask an MTProto
+  // source for a page. The source can be swapped only before any checkpoint
+  // is written, so a run never mixes two histories.
+  let groupPage = null;
+  let publicGroup = false;
+
+  const groupPageData = (page) => ({
+    title: page.title ?? '',
+    description: '',
+    posts: page.posts,
+    cursor: page.nextBefore,
+    end: page.end === true,
+    hiddenPrehistory: page.hiddenPrehistory === true,
+  });
+
+  async function switchToGroup() {
+    if (!deps.openPublicGroup || isInvite || ref.kind !== 'public') return false;
+    groupPage = (await deps.openPublicGroup(channel)).page;
+    publicGroup = true;
+    return true;
+  }
+
   async function readPage(before) {
+    if (groupPage) return groupPageData(await groupPage(before ?? null));
     if (isInvite) {
       const page = await deps.inviteSource.page(before ?? null);
       return {
@@ -1223,7 +1283,17 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     console.log(`Найден сохранённый прогресс ${channelLabel}: ${seen.size} ${postsWord(seen.size)} уже скачано. Продолжаю...`);
   }
 
-  console.log(`Канал: ${channelLabel} | ${mode}`);
+  if (checkpoint?.state?.source === 'public-group') await switchToGroup();
+
+  let channelLinePrinted = false;
+  const printChannelLine = () => {
+    if (channelLinePrinted) return;
+    console.log(`Канал: ${channelLabel} | ${mode}${publicGroup ? ' (публичная группа, MTProto)' : ''}`);
+    channelLinePrinted = true;
+  };
+  // A fresh public handle prints only after the first page tells us whether
+  // the source is the preview or an MTProto group.
+  if (publicGroup || isInvite || checkpoint || !deps.openPublicGroup) printChannelLine();
 
   if (checkpoint && nextBefore && seen.size < numericLimit) {
     try {
@@ -1250,10 +1320,19 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
     try {
       pageData = await readPage(nextBefore);
     } catch (err) {
+      if (publicGroup) throw err;
       if (pages === 0 && !checkpoint) throw new Error(`Не удалось открыть ${isInvite ? channelLabel : baseUrl}: ${err.message}`);
       console.log(`  Ошибка на странице ${pages + 1} (${err.message}), сохраняю что есть.`);
       break;
     }
+
+    // A public group has no web preview. Open the MTProto source only after
+    // the preview has proved empty, before any checkpoint is written.
+    if (pages === 0 && pageData.posts.length === 0 && !checkpoint && !isInvite && !publicGroup && deps.openPublicGroup) {
+      await switchToGroup();
+      pageData = await readPage(null);
+    }
+    printChannelLine();
 
     const pagePosts = pageData.posts;
     pages++;
@@ -1266,7 +1345,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
         hiddenNoticePrinted = true;
       }
     }
-    if (pages === 1 && pagePosts.length === 0 && !checkpoint && !isInvite) {
+    if (pages === 1 && pagePosts.length === 0 && !checkpoint && !isInvite && !publicGroup) {
       throw new Error(noPreviewMessage(channel));
     }
 
@@ -1286,6 +1365,7 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
       windowKey: requestedKey,
       cutoffMs,
       windowLabel: mode,
+      ...(publicGroup ? { source: 'public-group' } : {}),
       startedAt: checkpoint?.state.startedAt ?? new Date(started).toISOString(),
       updatedAt: new Date().toISOString(),
     });
@@ -1323,10 +1403,10 @@ async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = f
   const undatedCount = raw.filter((p) => !p.iso).length;
   if (raw.length === 0) {
     if (cutoffMs === null) throw new Error(`Не удалось прочитать ни одного сообщения ${channelLabel}.`);
-    return { stopped: false, title, description, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory };
+    return { stopped: false, title, description, posts: [], mode, paths, undatedCount: 0, empty: true, ref, hiddenPrehistory, publicGroup };
   }
 
-  return { stopped: stopping, title, description, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory };
+  return { stopped: stopping, title, description, posts: decorate(raw, ref), mode, paths, undatedCount, empty: false, ref, hiddenPrehistory, publicGroup };
 }
 
 // Resolve one invite entry into a stable folder key and a scrape ref. The
@@ -1414,6 +1494,7 @@ async function runBatch(args, deps = {}) {
     if (!inviteApi) inviteApi = createClientApi(await connect({ env }));
     return inviteApi;
   }
+  const openPublicGroup = deps.openPublicGroup ?? ((handle) => openPublicGroupForRun(handle, inviteClient, env));
 
   async function runEntries() {
   for (let i = 0; i < parsed.channels.length; i++) {
@@ -1478,7 +1559,7 @@ async function runBatch(args, deps = {}) {
         delay: args.delay,
         fresh: false,
         checkpointKind: 'batch',
-      }, sourceDeps);
+      }, { ...sourceDeps, openPublicGroup });
 
       if (result.empty) {
         console.log(`  ${ref.kind === 'invite' ? name : `@${name}`} — нет постов ${window.phrase}.`);
@@ -1517,6 +1598,7 @@ async function runBatch(args, deps = {}) {
         mode,
         ref,
         hiddenPrehistory: result.hiddenPrehistory,
+        publicGroup: result.publicGroup,
         links: args.links,
         jobFlags: args.jobFlags,
         jobsOnly: args.jobsOnly,
@@ -1539,6 +1621,10 @@ async function runBatch(args, deps = {}) {
 
       await clearCheckpoint(paths);
     } catch (err) {
+      if (err.skipInBatch) {
+        parsed.ignored.push({ raw: item.raw ?? name, reason: err.skipInBatch });
+        continue;
+      }
       console.error(`  ${name}: ${String(err.message).replace(/\s*\n\s*/g, ' ')}`);
       failures.push({ raw: name, reason: err.message });
       // A dead session fails every following channel the same way: stop
@@ -1674,14 +1760,26 @@ async function main() {
     };
   }
 
+  // A public group only needs a client if the web preview turns out empty.
+  // Keeping this lazy means ordinary channels stay completely offline.
+  let publicApi = null;
+  async function getPublicApi() {
+    if (!publicApi) publicApi = createClientApi(await connect({ env: process.env }));
+    return publicApi;
+  }
+  const openPublicGroup = (handle) => openPublicGroupForRun(handle, getPublicApi, process.env);
+
   // The client is closed on every path (success, empty period, interrupt,
   // error): its socket keeps Node alive and a forgotten disconnect looks like
   // a frozen run.
   try {
-    await runSingle(args, { channel, ref, sourceDeps });
+    await runSingle(args, { channel, ref, sourceDeps: { ...sourceDeps, openPublicGroup } });
   } finally {
     if (typeof api?.disconnect === 'function') {
       await api.disconnect().catch(() => {});
+    }
+    if (typeof publicApi?.disconnect === 'function') {
+      await publicApi.disconnect().catch(() => {});
     }
   }
   endBanner();
@@ -1733,6 +1831,7 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
       posts,
       ref,
       hiddenPrehistory: result.hiddenPrehistory,
+      publicGroup: result.publicGroup,
       jobFlags: args.jobFlags,
       jobsOnly: args.jobsOnly,
       mode: window
@@ -1772,6 +1871,7 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
     posts,
     ref,
     hiddenPrehistory: result.hiddenPrehistory,
+    publicGroup: result.publicGroup,
     links: args.links,
     mode: result.mode,
     jobFlags: args.jobFlags,
@@ -1809,6 +1909,7 @@ export {
   extractContacts,
   normalizeChannel,
   CHANNEL_RE,
+  noPreviewMessage,
   parseArgs,
   resolveWindow,
   readChannelList,

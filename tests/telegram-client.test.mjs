@@ -1,6 +1,6 @@
 ﻿import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi, inspectInvite, joinInvite } from '../scripts/telegram-client.mjs';
+import { sessionPath, credentials, redact, friendlyError, askCode, toError, clientParams, applyKeystrokes, renderHiddenInput, loginQr, loginTokenUrl, createClientApi, inspectInvite, joinInvite, resolvePublicGroup } from '../scripts/telegram-client.mjs';
 
 test('the session lives outside the repository', () => {
   const p = sessionPath({ LOCALAPPDATA: 'C:\\Users\\u\\AppData\\Local' });
@@ -122,13 +122,64 @@ test('createClientApi binds the invite wrappers to a raw client', async () => {
     },
   };
   const api = createClientApi(client);
-  for (const name of ['inspectInvite', 'joinInvite', 'resolveChannel', 'fetchHistory', 'disconnect']) {
+  for (const name of ['inspectInvite', 'joinInvite', 'resolveChannel', 'fetchHistory', 'resolvePublicGroup', 'disconnect']) {
     assert.equal(typeof api[name], 'function', name);
   }
   const info = await api.inspectInvite('abc');
   assert.equal(info.type, 'channel');
   assert.equal(info.title, 'Jobs');
   assert.deepEqual(seen[0], ['checkChatInvite', 'https://t.me/+abc']);
+});
+
+test('resolvePublicGroup accepts a megagroup Channel', async () => {
+  const seen = [];
+  const client = {
+    invoke: async (request) => {
+      seen.push(request);
+      return {
+        peer: { className: 'PeerChannel', channelId: 77 },
+        chats: [{ className: 'Channel', id: 77, accessHash: 9, title: 'Front-End Developer Jobs', megagroup: true }],
+      };
+    },
+  };
+  const group = await resolvePublicGroup(client, 'front_end_jobs');
+  assert.equal(seen[0].className, 'contacts.ResolveUsername');
+  assert.equal(seen[0].username, 'front_end_jobs');
+  assert.deepEqual(group, { id: 77, accessHash: 9, title: 'Front-End Developer Jobs' });
+});
+
+test('resolvePublicGroup rejects a broadcast channel with the documented reason', async () => {
+  const client = {
+    invoke: async () => ({
+      peer: { className: 'PeerChannel', channelId: 5 },
+      chats: [{ className: 'Channel', id: 5, accessHash: 1, title: 'Channel', megagroup: false }],
+    }),
+  };
+  await assert.rejects(() => resolvePublicGroup(client, 'some_channel'), /это публичный канал, а не группа/);
+});
+
+test('resolvePublicGroup maps an unknown username to the not-found reason', async () => {
+  for (const errorMessage of ['USERNAME_NOT_OCCUPIED', 'USERNAME_INVALID']) {
+    const client = {
+      invoke: async () => {
+        const err = new Error(errorMessage);
+        err.errorMessage = errorMessage;
+        throw err;
+      },
+    };
+    await assert.rejects(() => resolvePublicGroup(client, 'missing'), /публичная группа с таким именем не найдена/);
+  }
+});
+
+test('resolvePublicGroup rejects a user/bot result as not a group', async () => {
+  const client = {
+    invoke: async () => ({
+      peer: { className: 'PeerUser', userId: 1 },
+      users: [{ className: 'User', id: 1 }],
+      chats: [],
+    }),
+  };
+  await assert.rejects(() => resolvePublicGroup(client, 'some_bot'), /публичная группа с таким именем не найдена/);
 });
 
 test('createClientApi binds /start to the raw client', async () => {

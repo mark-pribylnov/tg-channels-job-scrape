@@ -401,6 +401,38 @@ async function resolveChannel(client, { hash, channelId, cache } = {}) {
   return resolved;
 }
 
+// A public username can point at a broadcast channel, a megagroup, a user or
+// a bot. Only a public megagroup is readable here: this path never joins and
+// never guesses whether a private chat might be behind the name.
+async function resolvePublicGroup(client, handle) {
+  let result;
+  try {
+    result = await client.invoke(
+      new Api.contacts.ResolveUsername({ username: String(handle).replace(/^@/, '') }),
+    );
+  } catch (err) {
+    const message = `${err?.errorMessage ?? ''} ${err?.message ?? ''}`;
+    if (/USERNAME_NOT_OCCUPIED|USERNAME_INVALID/i.test(message)) {
+      throw new Error(`@${handle} — публичная группа с таким именем не найдена.`);
+    }
+    throw toError(err);
+  }
+
+  const peerId = result?.peer?.className === 'PeerChannel' ? result.peer.channelId : null;
+  const chats = Array.isArray(result?.chats) ? result.chats : [];
+  const chat =
+    chats.find((item) => item?.className === 'Channel' && (peerId == null || item.id === peerId)) ??
+    chats.find((item) => item?.className === 'Channel');
+
+  if (chat?.className === 'Channel' && chat.megagroup === true) {
+    return { id: chat.id, accessHash: chat.accessHash, title: chat.title ?? '' };
+  }
+  if (chat?.className === 'Channel') {
+    throw new Error(`@${handle} — это публичный канал, а не группа; веб-превью у него нет — такой канал пока не читается.`);
+  }
+  throw new Error(`@${handle} — публичная группа с таким именем не найдена.`);
+}
+
 // One page of history, walking back by message id.
 async function fetchHistory(client, { id, accessHash, offsetId = 0, limit = 100 }) {
   let result;
@@ -461,6 +493,7 @@ function createClientApi(client) {
     inspectInvite: (hash) => inspectInvite(client, hash),
     joinInvite: (hash) => joinInvite(client, hash),
     resolveChannel: (options) => resolveChannel(client, options),
+    resolvePublicGroup: (handle) => resolvePublicGroup(client, handle),
     fetchHistory: (options) => fetchHistory(client, options),
     sendStart: (handle, options) => sendStart(client, handle, options),
     // start.mjs closes the client on every path; keep that working through
@@ -513,6 +546,7 @@ export {
   readCache,
   redact,
   resolveChannel,
+  resolvePublicGroup,
   sendStart,
   sessionPath,
   toError,

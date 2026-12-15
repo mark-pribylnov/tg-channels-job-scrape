@@ -1,7 +1,8 @@
-// The invite page source: the same { title, posts, nextBefore, end } shape
+// The MTProto page source: the same { title, posts, nextBefore, end } shape
 // the public preview source produces, so scrapeChannel's loop, checkpoint and
 // window handling stay untouched. All package calls arrive as `api`, so the
-// tests never touch the network.
+// tests never touch the network. Invites and public groups differ only in how
+// the chat is resolved; paging, flood control and mapping are shared.
 import { mapMessages } from './telegram-map.mjs';
 
 const FLOOD_WAIT_RE = /FLOOD_WAIT_(\d+)/i;
@@ -16,25 +17,14 @@ function floodWaitSeconds(err) {
   return match ? Number(match[1]) : null;
 }
 
-function createInviteSource({ api, hash, channelId, join = false, cache = null, sleep = defaultSleep } = {}) {
+function createHistorySource({ api, resolve, sleep = defaultSleep } = {}) {
   if (!api) throw new Error('нет клиента MTProto');
   let channel = null;
   const seen = new Set();
 
-  // Resolve once per run: group check first, then membership, then the
-  // channel itself (cache first inside the wrapper).
-  async function resolve() {
+  async function resolvedPeer() {
     if (channel) return channel;
-    const info = await api.inspectInvite(hash);
-    if (info.type === 'group') throw new Error('это группа — не вступаю');
-    if (info.type !== 'already') {
-      if (!join) throw new Error('не участник — добавьте --join или вступите вручную');
-      const result = await api.joinInvite(hash);
-      if (result?.status === 'request') {
-        throw new Error('заявка отправлена, нужно одобрение админа');
-      }
-    }
-    channel = await api.resolveChannel({ hash, channelId, cache });
+    channel = await resolve();
     return channel;
   }
 
@@ -58,7 +48,7 @@ function createInviteSource({ api, hash, channelId, join = false, cache = null, 
   }
 
   async function page(before) {
-    const resolved = await resolve();
+    const resolved = await resolvedPeer();
     const result = await fetchPage(before ?? 0);
     const mapped = mapMessages(result.messages, { channelId: resolved.id });
     // A page may repeat the boundary message (offsetId is exclusive, but a
@@ -78,4 +68,35 @@ function createInviteSource({ api, hash, channelId, join = false, cache = null, 
   return { page };
 }
 
-export { createInviteSource };
+// Resolve once per run: group check first, then membership, then the channel
+// itself (cache first inside the wrapper).
+function createInviteSource({ api, hash, channelId = null, join = false, cache = null, sleep = defaultSleep } = {}) {
+  return createHistorySource({
+    api,
+    sleep,
+    resolve: async () => {
+      const info = await api.inspectInvite(hash);
+      if (info.type === 'group') throw new Error('это группа — не вступаю');
+      if (info.type !== 'already') {
+        if (!join) throw new Error('не участник — добавьте --join или вступите вручную');
+        const result = await api.joinInvite(hash);
+        if (result?.status === 'request') {
+          throw new Error('заявка отправлена, нужно одобрение админа');
+        }
+      }
+      return api.resolveChannel({ hash, channelId, cache });
+    },
+  });
+}
+
+// A public username is already resolved by the caller-backed `api`; this
+// source never joins and never hides an unreadable chat behind an empty dump.
+function createPublicGroupSource({ api, handle, sleep = defaultSleep } = {}) {
+  return createHistorySource({
+    api,
+    sleep,
+    resolve: () => api.resolvePublicGroup(handle),
+  });
+}
+
+export { createInviteSource, createPublicGroupSource };

@@ -12,6 +12,14 @@ already cost a real session on 2026-12-13.
   (override with `TG_SESSION_PATH`). It stays outside the repository.
 - The resolved-invite cache is `invites.json` next to the session.
 
+## Public groups
+
+Public groups with a username (for example `@front_end_jobs`) have no web preview.
+With these keys and a saved session, `start.mjs` reads their history over MTProto
+without joining the group. Without the keys or the session, such groups are skipped
+with a reason and every other channel is still downloaded. There is no extra setup:
+the same keys and the `TG_SESSION_PATH` override apply.
+
 ## Set up once (recommended)
 
 ```powershell
