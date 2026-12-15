@@ -221,7 +221,7 @@ test('a page without posts reports no access', async () => {
       { channel: 'test', limit: 100, all: false, window: null, outDir, delay: 0, fresh: true },
       { fetchPage: async () => '<html></html>' },
     ),
-    /Нет доступа: у канала @test нет открытого веб-превью/,
+    /Нет доступа: у @test нет веб-превью\. Возможно, это публичная группа/,
   );
 });
 
