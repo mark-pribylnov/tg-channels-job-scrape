@@ -65,7 +65,10 @@ evidence, denylist).
    branch or editing the title/body (both re-trigger `pr-lint`).
 7. **Squash merge** via the GitHub MCP/API (`merge_method: squash`) after CI. 0
    approvals; wait for the user's "merge" comment only on `status: needs-human` PRs and
-   destructive `channels.json` changes.
+   destructive `channels.json` changes. With the PAT in `GITHUB_PERSONAL_ACCESS_TOKEN`
+   the REST `PUT /pulls/N/merge` returns 404; the GraphQL `mergePullRequest` mutation
+   (`mergeMethod: SQUASH`) works. Confirm `merged: true` before step 8: deleting the head
+   branch of an open PR closes it without merging.
 8. **Cleanup:**
    ```powershell
    git switch main
