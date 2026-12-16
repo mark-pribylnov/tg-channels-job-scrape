@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, writeFile, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -118,31 +118,38 @@ test('sorting: backend before frontend, newest first inside a role', () => {
   ]);
 });
 
-test('CLI writes RESULTS.json, RESULTS.csv and RESULTS.md and prints progress', async () => {
+test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progress', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'results-'));
   await writeFile(join(dir, 'test.md'), SAMPLE, 'utf8');
   const out = runCli([dir]);
   assert.match(out, /читаю посты/);
   assert.match(out, /отбираю вакансии/);
-  assert.match(out, /создаю таблицу для Google Sheets \(RESULTS\.csv\)/);
-  assert.match(out, /создаю таблицу RESULTS\.md/);
-  const json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  assert.match(out, /создаю таблицу для Google Sheets \(0_RESULTS\.csv\)/);
+  assert.match(out, /создаю таблицу 0_RESULTS\.md/);
+  const json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.equal(json.summary.posts, 5);
   assert.equal(json.summary.vacancies, 3);
   assert.equal(json.summary.resumes, 1);
   assert.equal(json.summary.other, 1);
   assert.equal(json.results.length, 3);
   assert.equal(json.results[0].title, 'Senior Python-разработчик');
-  const csv = await readFile(join(dir, 'RESULTS.csv'), 'utf8');
+  const csv = await readFile(join(dir, '0_RESULTS.csv'), 'utf8');
   assert.equal(csv.charCodeAt(0), 0xfeff);
   assert.match(csv.slice(1), /^Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Текст ссылки,Дата/);
   assert.match(csv, /Бэкенд,senior,от 3 лет/);
-  const md = await readFile(join(dir, 'RESULTS.md'), 'utf8');
+  const md = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
   assert.match(
     md,
     /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Текст ссылки \| Дата \|/,
   );
   assert.match(md, /\[Senior Python-разработчик\]\(https:\/\/t\.me\/test\/2\)/);
+  const listing = (await readdir(dir)).sort();
+  const firstThree = listing.filter((name) => name.startsWith('0_RESULTS')).map((name) => name);
+  assert.deepEqual(firstThree, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.md']);
+  assert.ok(
+    listing.indexOf('0_RESULTS.md') < listing.indexOf('test.md'),
+    'RESULTS files must sort above the channel dumps',
+  );
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -150,10 +157,10 @@ test('filters narrow the selection: role, format, text, days', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'results-'));
   await writeFile(join(dir, 'test.md'), SAMPLE, 'utf8');
   runCli([dir, '--role', 'backend', '--format', 'удалёнка', '--text', 'python']);
-  let json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  let json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.deepEqual(json.results.map((r) => r.title), ['Middle Python-разработчик']);
   runCli([dir, '--days', '3']);
-  json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.deepEqual(json.results.map((r) => r.title), [
     'Senior Python-разработчик',
     'Middle Python-разработчик',
@@ -178,11 +185,11 @@ test('experience "не важен" is quoted in tables and plain in JSON', async
   ].join('\n');
   await writeFile(join(dir, 'test.md'), md, 'utf8');
   runCli([dir]);
-  const json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  const json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.equal(json.results[0].experience, 'не важен');
-  const csv = await readFile(join(dir, 'RESULTS.csv'), 'utf8');
+  const csv = await readFile(join(dir, '0_RESULTS.csv'), 'utf8');
   assert.ok(csv.includes('"""не важен"""'), csv);
-  const mdOut = await readFile(join(dir, 'RESULTS.md'), 'utf8');
+  const mdOut = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
   assert.match(mdOut, /"не важен"/);
   await rm(dir, { recursive: true, force: true });
 });
@@ -209,7 +216,7 @@ test('digest posts with several external links add a row per link with link text
   ].join('\n');
   await writeFile(join(dir, 'test.md'), md, 'utf8');
   runCli([dir]);
-  const json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  const json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   const digest = json.results.filter((r) => r.link.includes('acme.ru') || r.link.includes('beta.ru'));
   assert.deepEqual(digest.map((r) => r.link), [
     'https://beta.ru/jobs/backend',
@@ -245,19 +252,19 @@ test('--help and README document the results script and its columns', async () =
     '--text',
     '--days',
     '--out',
-    'RESULTS.json',
-    'RESULTS.csv',
-    'RESULTS.md',
+    '0_RESULTS.json',
+    '0_RESULTS.csv',
+    '0_RESULTS.md',
   ]) {
     assert.ok(help.includes(token), `help is missing ${token}`);
   }
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
-  assert.match(readme, /### Вакансии в таблицу: RESULTS\.json/);
+  assert.match(readme, /### Вакансии в таблицу: 0_RESULTS\.json/);
   for (const token of [
     'node scripts/build-results.mjs',
-    'RESULTS.json',
-    'RESULTS.csv',
-    'RESULTS.md',
+    '0_RESULTS.json',
+    '0_RESULTS.csv',
+    '0_RESULTS.md',
     'Локация',
     'Текст ссылки',
     'не важен',

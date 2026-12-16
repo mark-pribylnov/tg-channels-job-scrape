@@ -1,4 +1,4 @@
-# Sorted vacancy selection (RESULTS.json and tables)
+# Sorted vacancy selection (0_RESULTS.json and tables)
 
 Date: 2026-12-16
 Status: approved (issue #54; the user approved the design in the conversation)
@@ -10,13 +10,13 @@ After a `start.mjs` run the user has a folder of full channel dumps. Answering
 suitable vacancies. The fields the user checks first are known and stable, so a script
 can extract them and hand over a short sorted selection instead of the raw dumps.
 
-The selection is written to `RESULTS.json`; the same records are also written as a table
-for Google Sheets (`RESULTS.csv`) and a Markdown copy (`RESULTS.md`). The AI only reads
+The selection is written to `0_RESULTS.json`; the same records are also written as a table
+for Google Sheets (`0_RESULTS.csv`) and a Markdown copy (`0_RESULTS.md`). The AI only reads
 these small files, if it is needed at all.
 
 ## Goals
 
-- One `RESULTS.json` per results folder: vacancies only, one record per post.
+- One `0_RESULTS.json` per results folder: vacancies only, one record per post.
 - Fields in the user's order: location (or remote), role, grade, experience, salary,
   stack, link, date (`DD.MM.YYYY`, last column).
 - Resume posts are detected, marked internally and never added to the result: the
@@ -42,7 +42,7 @@ these small files, if it is needed at all.
 | Decision | Status | Human approval / owner |
 |---|---|---|
 | Separate script `scripts/build-results.mjs` reads a results folder; `start.mjs` is unchanged | confirmed | user approved design 2026-12-16 |
-| Output files `RESULTS.json`, `RESULTS.csv`, `RESULTS.md` live in the source folder or `--out` | confirmed | user |
+| Output files `0_RESULTS.json`, `0_RESULTS.csv`, `0_RESULTS.md` live in the source folder or `--out` | confirmed | user |
 | CSV is comma-separated UTF-8 with BOM for Google Sheets | confirmed | default call |
 | Rows are sorted by role groups, newest first inside each group; date `DD.MM.YYYY` last | confirmed | user |
 | Resume posts are excluded from the result; the JSON summary counts them | confirmed | user |
@@ -83,7 +83,7 @@ the script to do the work without AI).
 
 ## Output contract
 
-`RESULTS.json`:
+`0_RESULTS.json`:
 
 ```json
 {
@@ -120,10 +120,10 @@ the script to do the work without AI).
 
 The order of `results` is the table order.
 
-`RESULTS.csv` has a UTF-8 BOM, comma separator, a header row
+`0_RESULTS.csv` has a UTF-8 BOM, comma separator, a header row
 `Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Текст ссылки,Дата`, and the same rows as
-`RESULTS.json`; in the table `не важен` is written in quotes (`"не важен"`), stack is
-joined with `, `. `RESULTS.md` is the same table as a Markdown table with the link
+`0_RESULTS.json`; in the table `не важен` is written in quotes (`"не важен"`), stack is
+joined with `, `. `0_RESULTS.md` is the same table as a Markdown table with the link
 clickable: `[Текст ссылки](ссылка)`.
 
 ## CLI
@@ -138,8 +138,8 @@ and a missing or empty folder exit with code 1 and a Russian error message.
 
 Progress lines (stdout): start and folder, `читаю посты…` with file count, after reading
 `прочитано постов: N`, `отбираю вакансии…`, `вакансий: X, резюме исключено: Y,
-не вакансий: Z`, `создаю RESULTS.json`, `создаю таблицу для Google Sheets (RESULTS.csv)`,
-`создаю таблицу RESULTS.md`, final `готово: …`.
+не вакансий: Z`, `создаю 0_RESULTS.json`, `создаю таблицу для Google Sheets (0_RESULTS.csv)`,
+`создаю таблицу 0_RESULTS.md`, final `готово: …`.
 
 ## Evidence and tests
 
