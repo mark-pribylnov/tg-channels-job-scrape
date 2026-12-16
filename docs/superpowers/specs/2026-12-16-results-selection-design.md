@@ -3,7 +3,8 @@
 Date: 2026-12-16
 Status: approved (issue #54; the user approved the design in the conversation; amended by issue #61:
 the selection also runs automatically after a batch download and writes `0_RESULTS.log`;
-amended by issue #63: excluded posts are listed below the vacancies in the same tables)
+amended by issue #63: excluded posts are listed below the vacancies in the same tables;
+amended by issue #65: `0_RESULTS.xlsx` adds column filters for Google Sheets)
 
 ## Intent and why
 
@@ -61,6 +62,8 @@ these small files, if it is needed at all.
 | Below the vacancy rows the tables show two sections with the same columns: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63) | confirmed | user asked to see what the script excluded to check it |
 | Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
+| `0_RESULTS.xlsx` repeats the table with a frozen header row and an AutoFilter over the header and vacancy rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...); excluded sections stay below, outside the filter range (#65) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets |
+| The xlsx is written by the project itself (zip + SpreadsheetML in Node) without new dependencies (#65) | confirmed | default call: project rule, no new dependencies |
 
 ## Approach chosen
 
@@ -140,6 +143,13 @@ The order of `results` is the table order.
 joined with `, `. `0_RESULTS.md` is the same table as a Markdown table with the link
 clickable: `[Текст ссылки](ссылка)`.
 
+`0_RESULTS.xlsx` (#65) is one worksheet `Вакансии` with the same 9 columns and rows as
+`0_RESULTS.csv`: bold header row frozen at the top, the excluded sections below the
+vacancies (after the same blank line and heading rows), and `<autoFilter ref="A1:I{1+vacancies}">`
+covering the header plus the vacancy rows only — Google Sheets imports that AutoFilter as
+filter dropdowns over the values already in the cells. There are no new dependencies: the
+file is a small zip (deflate) of SpreadsheetML parts written by `scripts/build-results.mjs`.
+
 Below the vacancy rows both tables repeat the columns for the excluded posts (#63):
 first the heading `Не вакансии: реклама, новости и т.д. (N)` with `excluded.not_vacancies`,
 then `Резюме (N)` with `excluded.resumes`. In Markdown they are `##` headings; in CSV
@@ -162,7 +172,8 @@ writes `0_RESULTS.log` next to the tables; on an error the log gets an `ошиб
 Progress lines (stdout and `0_RESULTS.log`): start and folder, `читаю посты…` with
 file count, after reading `прочитано постов: N`, `отбираю вакансии…`, `вакансий: X,
 резюме исключено: Y, не вакансий: Z`, `создаю 0_RESULTS.json`, `создаю таблицу для
-Google Sheets (0_RESULTS.csv)`, `создаю таблицу 0_RESULTS.md`, final `готово: …`.
+Google Sheets (0_RESULTS.csv)`, `создаю таблицу 0_RESULTS.xlsx`, `создаю таблицу 0_RESULTS.md`,
+final `готово: …`.
 The automatic run after a batch adds the heading `Собираю таблицы вакансий…` first;
 a failure prints `Таблицы не собраны: <причина>` and leaves the download exit code.
 
@@ -171,7 +182,8 @@ a failure prints `Таблицы не собраны: <причина>` and leav
 - `tests/vacancy-fields.test.mjs`: role, grade, experience, format/city, salary, stack,
   resume rules (real resume and vacancy snippets).
 - `tests/build-results.test.mjs`: Markdown card parsing, sorting by role then date,
-  resume exclusion, three output files, CLI progress lines, filters, missing-folder
-  error, digest link rows.
+  resume exclusion, output files, CLI progress lines, filters, missing-folder
+  error, digest link rows, xlsx zip parts, frozen header, AutoFilter range and
+  cell escaping.
 - `README.md` gets a section and the quick-reference row; the script `--help` matches
   it; `tests/build-results.test.mjs` pins the README and help contract.

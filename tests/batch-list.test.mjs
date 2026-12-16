@@ -1117,10 +1117,11 @@ test('buildResultsForRun builds RESULTS tables and a timestamped log in the run 
   }
   assert.equal(summary.vacancies, 1);
   assert.ok(logs.includes('Собираю таблицы вакансий…'));
+  assert.ok(logs.includes('создаю таблицу 0_RESULTS.xlsx'));
   assert.ok(logs.includes('создаю таблицу 0_RESULTS.md'));
   assert.ok(logs.some((line) => line.startsWith('готово: 1 строк')));
   const files = (await readdir(folder)).sort();
-  assert.deepEqual(files, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.log', '0_RESULTS.md', 'test.md']);
+  assert.deepEqual(files, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.log', '0_RESULTS.md', '0_RESULTS.xlsx', 'test.md']);
   const log = await readFile(join(folder, '0_RESULTS.log'), 'utf8');
   assert.match(log, /Собираю таблицы вакансий…/);
   assert.match(log, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} читаю посты…/m);
@@ -1150,6 +1151,7 @@ test('usage and README document automatic RESULTS tables and --no-results', asyn
   for (const text of [usage(), readme]) {
     assert.match(text, /--no-results/);
     assert.match(text, /0_RESULTS\.log/);
+    assert.match(text, /0_RESULTS\.xlsx/);
     assert.match(text, /Собираю таблицы вакансий/);
   }
 });
