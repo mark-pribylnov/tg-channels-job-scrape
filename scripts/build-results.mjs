@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Turns a downloaded channel folder (Markdown dumps) into one sorted vacancy
-// selection: RESULTS.json, RESULTS.csv (Google Sheets) and RESULTS.md.
+// selection: 0_RESULTS.json, 0_RESULTS.csv (Google Sheets) and 0_RESULTS.md.
 //
 // Usage:
 //   node scripts/build-results.mjs [папка] [--out папка] [--text слова]
@@ -36,9 +36,9 @@ export function usage() {
 
 Читает Markdown-файлы каналов из папки (по умолчанию — последняя папка в
 results/) и пишет в неё три файла:
-  RESULTS.json  — отсортированная выборка вакансий (её можно отдать ИИ);
-  RESULTS.csv   — таблица для Google Sheets;
-  RESULTS.md    — та же таблица текстом.
+  0_RESULTS.json  — отсортированная выборка вакансий (её можно отдать ИИ);
+  0_RESULTS.csv   — таблица для Google Sheets;
+  0_RESULTS.md    — та же таблица текстом.
 
 Поля строки: локация, роль, грейд, опыт, зарплата, стек, ссылка, текст
 ссылки, дата (DD.MM.YYYY). Сортировка: сначала группы ролей (бэкенд, затем
@@ -406,7 +406,7 @@ async function main() {
   if (options.city) filters.city = options.city;
   if (options.days !== null) filters.days = options.days;
 
-  console.log('создаю RESULTS.json');
+  console.log('создаю 0_RESULTS.json');
   const payload = {
     source: sourceLabel,
     generated_at: new Date().toISOString(),
@@ -414,13 +414,13 @@ async function main() {
     filters,
     results: records,
   };
-  await writeFile(join(outDir, 'RESULTS.json'), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  await writeFile(join(outDir, '0_RESULTS.json'), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 
-  console.log('создаю таблицу для Google Sheets (RESULTS.csv)');
-  await writeFile(join(outDir, 'RESULTS.csv'), toCsv(records), 'utf8');
+  console.log('создаю таблицу для Google Sheets (0_RESULTS.csv)');
+  await writeFile(join(outDir, '0_RESULTS.csv'), toCsv(records), 'utf8');
 
-  console.log('создаю таблицу RESULTS.md');
-  await writeFile(join(outDir, 'RESULTS.md'), toMarkdown(records, sourceLabel), 'utf8');
+  console.log('создаю таблицу 0_RESULTS.md');
+  await writeFile(join(outDir, '0_RESULTS.md'), toMarkdown(records, sourceLabel), 'utf8');
 
   console.log(`готово: ${records.length} строк → ${outDir}`);
 }
