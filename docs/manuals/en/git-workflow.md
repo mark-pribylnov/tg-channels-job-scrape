@@ -144,6 +144,23 @@ git branch -D <type>/<N>-<slug>
 
 The issue closes automatically through `Closes #N`; delete the remote branch after the merge.
 
+Cleanup is not limited to your own branch: short branch and worktree lists are the only
+reliable way to avoid working in the wrong checkout. A branch is stale when its work is
+already on `main`. A squash merge creates no shared commit, so `git branch --merged` does
+not list a merged branch; compare content instead — an empty `git diff main <branch>` means
+the branch is already on `main`. Delete stale local branches (`git branch -D <branch>`),
+stale remote branches (`git push origin --delete <branch>`), merged worktrees
+(`git worktree remove <path>`) and an empty worktree directory a harness left behind (for
+example `~/.local/share/opencode/worktree/`). Do this at session start and after every
+merge:
+
+```powershell
+git fetch origin --prune
+git worktree list          # only the main checkout should be left
+git branch -a              # delete branches whose diff against main is empty
+git diff main <branch>     # empty output = the branch is already on main
+```
+
 ## Agent status messages and handoffs
 
 Every assistant message that ends a turn starts with one status line:
