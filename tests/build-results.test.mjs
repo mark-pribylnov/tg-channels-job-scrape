@@ -234,3 +234,34 @@ test('missing folder and unknown option fail with a Russian message', async () =
   );
   await rm(dir, { recursive: true, force: true });
 });
+
+test('--help and README document the results script and its columns', async () => {
+  const help = runCli(['--help']);
+  for (const token of [
+    '--role',
+    '--grade',
+    '--format',
+    '--city',
+    '--text',
+    '--days',
+    '--out',
+    'RESULTS.json',
+    'RESULTS.csv',
+    'RESULTS.md',
+  ]) {
+    assert.ok(help.includes(token), `help is missing ${token}`);
+  }
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /### Вакансии в таблицу: RESULTS\.json/);
+  for (const token of [
+    'node scripts/build-results.mjs',
+    'RESULTS.json',
+    'RESULTS.csv',
+    'RESULTS.md',
+    'Локация',
+    'Текст ссылки',
+    'не важен',
+  ]) {
+    assert.ok(readme.includes(token), `README is missing ${token}`);
+  }
+});
