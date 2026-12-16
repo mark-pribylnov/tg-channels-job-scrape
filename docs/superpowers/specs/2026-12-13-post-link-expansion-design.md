@@ -69,7 +69,7 @@ node start.mjs hcareers_jobs 100 --links --links-fresh
 `selectVacancyLinks(post)` returns links in document order, deduplicated by a
 canonical URL (fragment and tracking parameters removed). Rules live in one
 exported table in `scripts/post-links.mjs` and are documented in
-`docs/manuals/post-links.md`.
+`docs/manuals/post-links.ru.md`.
 
 Always skipped:
 
@@ -246,7 +246,7 @@ Failed links get one indented line each:
   §10 files table.
 - `usage()` in `start.mjs`: option list, two examples, one paragraph about the
   cache and limits.
-- `docs/manuals/post-links.md`: the rule table, score, whitelist, cache layout,
+- `docs/manuals/post-links.ru.md`: the rule table, score, whitelist, cache layout,
   failure reasons, how to add a host, the robots/ToS decision.
 - `tests/post-links.test.mjs` and fixtures: `@hcareers_jobs` digest, one
   `h.careers` job page, one `hh.ru` vacancy page.

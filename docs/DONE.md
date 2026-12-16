@@ -355,7 +355,7 @@ the raw client vs `createClientApi`, and `ChatInvitePeek` misclassified as a gro
 
 - `usage()` in `start.mjs` — the help text now documents `--login`, `--join` and the reasons.
 - `scripts/telegram-client.mjs` — the only module that touches the MTProto package.
-- `docs/manuals/channel-classification.md` § Ограничения при работе — invites are no longer rejected.
+- `docs/manuals/channel-classification.ru.md` § Ограничения при работе — invites are no longer rejected.
 - BL-1 — more invite successors may appear as redirect stubs get resolved.
 
 ---
@@ -380,7 +380,7 @@ no closed channel can be read.
   attempts failed with `API ID invalid. (caused by auth.SendCode)` because the file still
   held the documentation's sample pair (`1234567` / `0123…cdef`); after replacing them
   Telegram accepts the request. This cost two full sessions — see
-  `docs/manuals/local-setup.md`.
+  `docs/manuals/local-setup.ru.md`.
 - **Phone.** `+375…` number copied from my.telegram.org for the same account. Telegram
   accepts it and names delivery «приложение Telegram», so the number is registered and the
   international format is not the problem.
@@ -431,7 +431,7 @@ no closed channel can be read.
 ### Related
 
 - BL-2 — the reader this blocks; plan Task 9 is the live proof.
-- `docs/manuals/local-setup.md` — the setup traps found while debugging this.
+- `docs/manuals/local-setup.ru.md` — the setup traps found while debugging this.
 - `docs/superpowers/plans/2026-12-13-invite-channels-mtproto.md` — Task 9.
 
 ---
@@ -472,7 +472,7 @@ protection.
   denylisted channels (with their `sources`) from an existing list.
 - `extract-telegram-links.mjs` loads `evidence/removed-channels.json` by default (override with `--denylist FILE`)
   and prints how many links were filtered.
-- Documented in `README.md`, `docs/manuals/channel-classification.md` and `evidence/README.md`;
+- Documented in `README.md`, `docs/manuals/channel-classification.ru.md` and `evidence/README.md`;
   5 new tests cover skipping, stripping, alias matching, the file format, and the no-provenance
   regression (`jobsdevby` used to be silently deleted because its `sources` array was empty).
 - **Re-verified end to end 2026-12-13:** a headless harvest of a fixture page with 7 `t.me` links
@@ -485,7 +485,7 @@ protection.
 
 - Re-running `extract-telegram-links` against the old sources does not re-add any denylisted URL.
 - The denylist survives a re-scan and is documented in `evidence/README.md` and
-  `docs/manuals/channel-classification.md`.
+  `docs/manuals/channel-classification.ru.md`.
 - Tests cover "harvested link on the denylist is skipped".
 - `README.md`, `usage()` and the contract tests are updated if the user-visible list behavior changes.
 
@@ -729,7 +729,7 @@ Decisions, all confirmed in the design spec
   with `[…обрезано: показаны первые 20000 символов]`.
 
 Code and docs: `scripts/post-links.mjs`, `start.mjs` (`--links`, `--links-fresh`, the card
-section, the per-channel summary), `docs/manuals/post-links.md`, `README.md` §4, §6, §8, §9, §10,
+section, the per-channel summary), `docs/manuals/post-links.ru.md`, `README.md` §4, §6, §8, §9, §10,
 `usage()`. Tests: `tests/post-links.test.mjs` (18 tests, including the stored `@hcareers_jobs`
 digest fixture and the two real job pages) and the `--links` contract tests in
 `tests/batch-list.test.mjs`.
@@ -764,7 +764,7 @@ the unit tests, not against a labelled sample of many channels.
 - `@refer_me_it` — keeps full vacancy text in the post, so it does not need this.
 - Spec: `docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`.
 - Plan: `docs/superpowers/plans/2026-12-13-post-link-expansion.md`.
-- Manual: `docs/manuals/post-links.md`.
+- Manual: `docs/manuals/post-links.ru.md`.
 
 ---
 
@@ -790,7 +790,7 @@ not exist.
 This matters because BL-1 turns a `BROKEN` row into a proposed drop. A false positive can
 silently remove a good channel, and the user explicitly asked to pin the lesson: a batch
 `BROKEN` is a hypothesis, not a verdict. The immediate guard is documented in
-`docs/manuals/channel-review.md` and `channel-classification.md`; this item makes the checker
+`docs/manuals/channel-review.ru.md` and `docs/manuals/channel-classification.ru.md`; this item makes the checker
 itself trustworthy.
 
 ### What to investigate
@@ -849,7 +849,7 @@ The five false `BROKEN` rows that started this item (`@devjobs`, `@DevZoneGD`, `
 
 Docs updated in the same change: `README.md` (the `channels_check.json` row and
 `check-channels-core.mjs`), `evidence/README.md` (status vocabulary, rechecks, the counts
-check), `docs/manuals/channel-classification.md` and `docs/manuals/channel-review.md` (what to do
+check), `docs/manuals/channel-classification.ru.md` and `docs/manuals/channel-review.ru.md` (what to do
 with `BROKEN` and `UNVERIFIED`), plus the usage/README contract assertions in
 `tests/batch-list.test.mjs`.
 

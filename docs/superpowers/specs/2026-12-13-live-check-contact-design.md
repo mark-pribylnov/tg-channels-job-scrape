@@ -235,9 +235,9 @@ Existing tests get two additions:
   three statuses.
 - `evidence/README.md` — status/reason vocabulary, `contact_check` and `recheck` fields,
   the 2026-12-13 false-positive note, refreshed counts and date after the final batch.
-- `docs/manuals/channel-classification.md` — the dead-link rule, `UNVERIFIED`, the
+- `docs/manuals/channel-classification.ru.md` — the dead-link rule, `UNVERIFIED`, the
   `--url --out` requirement, and the fact that `UNVERIFIED` is ignored by the classifier.
-- `docs/manuals/channel-review.md` — the BL-8 guard paragraph now describes automatic
+- `docs/manuals/channel-review.ru.md` — the BL-8 guard paragraph now describes automatic
   confirmation; a human still opens the link before dropping a pre-existing channel.
 - `docs/comprehension-log.md` — already updated in this session with «страница канала» /
   «лента последних постов».

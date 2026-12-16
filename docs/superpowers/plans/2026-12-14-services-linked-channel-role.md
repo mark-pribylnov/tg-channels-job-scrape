@@ -318,8 +318,8 @@ Expected: PASS.
 ### Task 4: Docs in sync (English first, then Russian)
 
 **Files:**
-- Modify: `docs/manuals/en/services-directory.md`
-- Modify: `docs/manuals/services-directory.md`
+- Modify: `docs/manuals/en/services-directory.en.md`
+- Modify: `docs/manuals/services-directory.ru.md`
 - Modify: `README.md`
 - Modify: `start.mjs` (`usage()`)
 - Modify: `tests/batch-list.test.mjs`
@@ -335,7 +335,7 @@ Expected: PASS.
 test('docs describe linked channels, cadence and the role override', async () => {
   const readme = await read('README.md');
   assert.match(readme, /linkedChannel|связанного канала/);
-  const manual = await read('docs/manuals/services-directory.md');
+  const manual = await read('docs/manuals/services-directory.ru.md');
   for (const needle of ['linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль'])
     assert.ok(manual.includes(needle), needle);
 });

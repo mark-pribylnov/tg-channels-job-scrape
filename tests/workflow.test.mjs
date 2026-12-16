@@ -79,7 +79,7 @@ test('AGENTS.md states the no-direct-main rule, the issue policy and the convent
 });
 
 test('both workflow manuals exist with the setup, PR and troubleshooting facts', async () => {
-  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+  for (const file of ['docs/manuals/en/git-workflow.en.md', 'docs/manuals/git-workflow.ru.md']) {
     const text = await read(file);
     for (const needle of [
       'GITHUB_PERSONAL_ACCESS_TOKEN',
@@ -149,7 +149,7 @@ test('the handoff skill reads real git state and posts the eight blocks', async 
 });
 
 test('both workflow manuals describe the agent status lines and the handoff skill', async () => {
-  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+  for (const file of ['docs/manuals/en/git-workflow.en.md', 'docs/manuals/git-workflow.ru.md']) {
     const text = await read(file);
     for (const needle of ['WAIT —', 'YOUR TURN —', 'DONE —', 'handoff']) {
       assert.ok(text.includes(needle), `${file}: missing ${needle}`);
@@ -178,7 +178,7 @@ test('the Hermes project skills mirror the OpenCode skills', async () => {
 });
 
 test('both workflow manuals describe the Hermes project skills and the trust command', async () => {
-  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+  for (const file of ['docs/manuals/en/git-workflow.en.md', 'docs/manuals/git-workflow.ru.md']) {
     const text = await read(file);
     for (const needle of ['.hermes/skills/', 'hermes skills trust', 'trusted_project_dirs']) {
       assert.ok(text.includes(needle), `${file}: missing ${needle}`);
@@ -193,7 +193,7 @@ test('docs and skills require deleting stale branches and worktrees', async () =
   assert.match(agents, /git fetch origin --prune/);
   assert.match(agents, /git worktree remove/);
   assert.match(agents, /opencode\/worktree\//);
-  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+  for (const file of ['docs/manuals/en/git-workflow.en.md', 'docs/manuals/git-workflow.ru.md']) {
     const text = await read(file);
     assert.match(text, /git diff main <branch>/, `${file}: missing squash-merge stale branch check`);
     assert.match(text, /git fetch origin --prune/, `${file}: missing prune`);

@@ -56,8 +56,10 @@ or changes behavior/data, create an issue and use its number. Labels carry type 
 - For invites and channels kept for later, say «unread» / «not read yet»; never use a car metaphor.
 - On first use of a technical term, define it in one clause.
 - Each manual in `docs/manuals/` that came from English keeps the English text as
-  `docs/manuals/en/<name>.md`; `job-filter.md` was written in Russian and has no such copy. A behavior change
-  goes into the English file first. The Russian file is then written from scratch, in Russian,
+  `docs/manuals/en/<name>.en.md`; the Russian file is `<name>.ru.md`. Files with only
+  one language keep the plain name (`job-filter.md` was written in Russian and has no
+  such copy). A behavior change goes into the English file first. The Russian file is
+  then written from scratch, in Russian,
   from that file's main points — never as a sentence-by-sentence translation, because
   agent-made translations read poorly. Both files keep the same sections, commands and facts;
   the Russian file is the one the owner reads.
@@ -117,7 +119,7 @@ and branch, and lands through a pull request that is squash-merged into `main`.
   code that caused it.
 
 Conflict hotspots in this repository: `channels.json`, `README.md`, `docs/issues.md`,
-`docs/DONE.md`, and the tables in `docs/manuals/channel-classification.md`. Keep edits to them
+`docs/DONE.md`, and the tables in `docs/manuals/channel-classification.ru.md`. Keep edits to them
 small, and merge `main` early instead of at the very end.
 
 Lifecycle:
@@ -167,7 +169,7 @@ intermittently fails the test runner.
 - [ ] The design or plan status is `approved`, and every open decision is resolved or
       explicitly marked as needing human approval rather than silently assumed.
 - [ ] Destructive data changes (channel drops, denylist entries) have explicit user
-      approval; the procedure is in `docs/manuals/channel-review.md`.
+      approval; the procedure is in `docs/manuals/channel-review.ru.md`.
 - [ ] The issue is closed by `Closes #`; `docs/issues.md` points to the PR if a legacy BL item
       was closed; `docs/DONE.md` stays frozen.
 - [ ] The PR is squash-merged on top of current `main`, not a stale base; the worktree is
@@ -196,19 +198,19 @@ worktree, branch, exact commands, expected output and open decisions.
 ## Where the procedures live
 
 - Production workflow (issues, branches, PRs, CI, protected `main`):
-  `docs/manuals/git-workflow.md` (Russian) / `docs/manuals/en/git-workflow.md` (English)
+  `docs/manuals/git-workflow.ru.md` (Russian) / `docs/manuals/en/git-workflow.en.md` (English)
 - Legacy BL id → issue map: `docs/issues.md`
 - Project skill with this repository's conventions:
   `.opencode/skills/github-production-workflow/SKILL.md`
 - Handoff for a new session: `.opencode/skills/handoff/SKILL.md` (run only when the
   user asks for a handoff).
 - Hermes Agent copies of the same project skills: `.hermes/skills/` (trust the repo once
-  with `hermes skills trust`); see `docs/manuals/en/git-workflow.md` → "Project skills in
+  with `hermes skills trust`); see `docs/manuals/en/git-workflow.en.md` → "Project skills in
   Hermes Agent".
-- Channel keep/drop review: `docs/manuals/channel-review.md`
+- Channel keep/drop review: `docs/manuals/channel-review.ru.md`
 - Local MTProto setup and its pitfalls (keys, session, masked login prompt):
-  `docs/manuals/local-setup.md`
-- Classification pipeline and evidence refresh: `docs/manuals/channel-classification.md`
+  `docs/manuals/local-setup.ru.md`
+- Classification pipeline and evidence refresh: `docs/manuals/channel-classification.ru.md`
 - Design specs: `docs/superpowers/specs/`
 - Implementation plans: `docs/superpowers/plans/`
 - Plan template: `docs/superpowers/plans/_template.md`

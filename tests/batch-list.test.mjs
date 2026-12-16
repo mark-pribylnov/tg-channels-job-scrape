@@ -636,7 +636,7 @@ test('evidence docs explain what each proof file is for', async () => {
 });
 
 test('classification methodology documents the rules and refresh commands', async () => {
-  const doc = await readFile(new URL('../docs/manuals/channel-classification.md', import.meta.url), 'utf8');
+  const doc = await readFile(new URL('../docs/manuals/channel-classification.ru.md', import.meta.url), 'utf8');
   assert.match(doc, /php_jobs/);
   assert.match(doc, /jobs1c/);
   assert.match(doc, /scripts\/classify-channels\.mjs/);
@@ -654,7 +654,7 @@ test('classification methodology documents the rules and refresh commands', asyn
 });
 
 test('channel review manual documents the keep/drop rule and the human gate', async () => {
-  const doc = await readFile(new URL('../docs/manuals/channel-review.md', import.meta.url), 'utf8');
+  const doc = await readFile(new URL('../docs/manuals/channel-review.ru.md', import.meta.url), 'utf8');
   assert.match(doc, /Оставить.*публикует вакансии/);
   assert.match(doc, /Удалить.*не публикует вакансии никогда/);
   assert.match(doc, /эвристики по превью/);
@@ -670,8 +670,8 @@ test('channel review manual documents the keep/drop rule and the human gate', as
 test('channel freshness docs and usage pin the new commands and limits', async () => {
   const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
   const help = usage();
-  const ru = await readFile(new URL('../docs/manuals/channel-review.md', import.meta.url), 'utf8');
-  const en = await readFile(new URL('../docs/manuals/en/channel-review.md', import.meta.url), 'utf8');
+  const ru = await readFile(new URL('../docs/manuals/channel-review.ru.md', import.meta.url), 'utf8');
+  const en = await readFile(new URL('../docs/manuals/en/channel-review.en.md', import.meta.url), 'utf8');
 
   assert.match(readme, /30 (дней|суток)/i);
   assert.match(readme, /CHANNELS-TO-CHECK\.md/);
@@ -995,7 +995,7 @@ test('readme documents --links and the manual', async () => {
   assert.match(readme, /--links/);
   assert.match(readme, /--links-fresh/);
   assert.match(readme, /Ссылки-вакансии/);
-  assert.match(readme, /docs\/manuals\/post-links\.md/);
+  assert.match(readme, /docs\/manuals\/post-links\.ru\.md/);
 });
 
 test('runBatch writes fetched link text into the card', async () => {

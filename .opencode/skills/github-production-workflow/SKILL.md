@@ -8,7 +8,7 @@ description: Use when making any change in this repository. It runs a GitHub pro
 This repository is configured for a real production git workflow. Never commit to `main`;
 the ruleset "No push to main" rejects direct pushes from anyone, including the owner.
 
-- **Docs:** `docs/manuals/git-workflow.md` (Russian) / `docs/manuals/en/git-workflow.md`
+- **Docs:** `docs/manuals/git-workflow.ru.md` (Russian) / `docs/manuals/en/git-workflow.en.md`
   (English) — the runbook. `docs/issues.md` maps the legacy BL ids to issue numbers.
 - **Design/plan:** `docs/superpowers/specs/2026-12-14-github-workflow-design.md`,
   `docs/superpowers/plans/2026-12-14-github-workflow.md`.

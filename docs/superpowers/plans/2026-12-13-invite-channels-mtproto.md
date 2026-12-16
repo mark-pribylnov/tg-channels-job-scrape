@@ -53,7 +53,7 @@ new dependency), JSON data files. No other new packages.
   `evidence/invites-not-read-yet.json` is hand-maintained; the scraper never writes it.
 - One channel at a time, one call at a time. `FLOOD_WAIT_X` is waited out, at most 3 retries.
 - Docs change in the same commit as the behaviour: `README.md`, `usage()` in `start.mjs`,
-  `tests/batch-list.test.mjs`, `docs/manuals/channel-classification.md` (AGENTS.md).
+  `tests/batch-list.test.mjs`, `docs/manuals/channel-classification.ru.md` (AGENTS.md).
 
 ## Review Focus
 
@@ -598,7 +598,7 @@ git commit -m "feat: scrape invite channels through the existing loop"
 **Files:**
 - Modify: `start.mjs:42-121` (`usage()`)
 - Modify: `README.md` (§ the public-only promise, dependencies, troubleshooting table)
-- Modify: `docs/manuals/channel-classification.md` (invites are no longer rejected)
+- Modify: `docs/manuals/channel-classification.ru.md` (invites are no longer rejected)
 - Test: `tests/batch-list.test.mjs`
 
 **Interfaces:** no new code; the strings below are the contract.
@@ -638,7 +638,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add start.mjs README.md docs/manuals/channel-classification.md tests/batch-list.test.mjs
+git add start.mjs README.md docs/manuals/channel-classification.ru.md tests/batch-list.test.mjs
 git commit -m "docs: document closed channels, --login and --join"
 ```
 
@@ -810,4 +810,4 @@ worktree, delete the branch.
 - **Files touched:** `scripts/invites.mjs`, `scripts/telegram-client.mjs`,
   `scripts/telegram-map.mjs`, `scripts/telegram-source.mjs`, `start.mjs`, `package.json`,
   `channels.json`, `evidence/*`, `tests/*`, `README.md`, `BACKLOG.md`, `docs/DONE.md`,
-  `docs/manuals/channel-classification.md`.
+  `docs/manuals/channel-classification.ru.md`.

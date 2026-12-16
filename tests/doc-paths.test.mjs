@@ -6,8 +6,8 @@ import { existsSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url);
 const DOCS = [
   'AGENTS.md',
-  'docs/manuals/channel-review.md',
-  'docs/manuals/channel-classification.md',
+  'docs/manuals/channel-review.ru.md',
+  'docs/manuals/channel-classification.ru.md',
 ];
 // Git-ignored working files are mentioned in the docs but are not in the repo.
 const IGNORED = new Set([

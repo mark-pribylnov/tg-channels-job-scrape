@@ -31,7 +31,7 @@ catalogue of IT job channels, so it is a good recurring source, not a one-off li
   anchors matching `t.me` / `telegram.me` / `telegram.dog`, normalizes them
   (`scripts/telegram-links.mjs`), and merges pages into `channels.json`.
 - New channels go to `role: unclassified`; existing channels only gain the new source.
-- `docs/manuals/channel-review.md` defines the keep/drop procedure and the human gate.
+- `docs/manuals/channel-review.ru.md` defines the keep/drop procedure and the human gate.
 
 ## What the tag page contains
 

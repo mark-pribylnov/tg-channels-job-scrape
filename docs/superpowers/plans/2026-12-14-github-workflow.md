@@ -58,8 +58,8 @@ migration). PR `#7` is the migration PR.
 - Do not change `start.mjs`, `usage()` or the scraper CLI contract tests.
 - Do not commit the PAT, `.env` or the review file. The PAT lives in the Windows user
   environment; `.gitignore` gains `.env`, `.env.*`, `*.token`, `github.token`.
-- User-facing docs: Russian in the existing voice; `docs/manuals/en/git-workflow.md` is the
-  English original, `docs/manuals/git-workflow.md` is written from its points. Both keep the
+- User-facing docs: Russian in the existing voice; `docs/manuals/en/git-workflow.en.md` is the
+  English original, `docs/manuals/git-workflow.ru.md` is written from its points. Both keep the
   same sections, commands and facts.
 - The seven legacy BL issue bodies are copied from `BACKLOG.md` verbatim, minus the
   `**Status:** open` line; add a `Blocked by: BL-12, BL-13, BL-14` line to BL-15. BL-16 and
@@ -320,8 +320,8 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
 **Files:**
 - Modify: `AGENTS.md`, `README.md`, `docs/DONE.md`
 - Replace: `BACKLOG.md` (stub)
-- Create: `docs/issues.md`, `docs/manuals/en/git-workflow.md`,
-  `docs/manuals/git-workflow.md`
+- Create: `docs/issues.md`, `docs/manuals/en/git-workflow.en.md`,
+  `docs/manuals/git-workflow.ru.md`
 - Create: `.opencode/skills/github-production-workflow/SKILL.md` (the project skill —
   this repo's conventions; see Task 3 Step 8)
 - Replace: `tests/backlog.test.mjs` with `tests/workflow.test.mjs`
@@ -364,23 +364,23 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
   the PR lifecycle (`worktree → branch → commits → push → PR with Closes #N → CI → squash
   merge via API → pull main → remove worktree → delete branch`); 0 approvals and the merge
   wait rule; the “Before you merge” checklist; conflict hotspots (`channels.json`,
-  `README.md`, `docs/issues.md`, `docs/DONE.md`, `docs/manuals/channel-classification.md`);
+  `README.md`, `docs/issues.md`, `docs/DONE.md`, `docs/manuals/channel-classification.ru.md`);
   handoff section includes the issue number, branch, PR and worktree. Remove the “docs-only
   changes may go directly on `main`” exception. Keep the worktree rules and the style rules.
 
 - [ ] **Step 5: Write the workflow manual (English first, then Russian)**
 
-  `docs/manuals/en/git-workflow.md`: sections One-time setup (PAT, local MCP, verify),
+  `docs/manuals/en/git-workflow.en.md`: sections One-time setup (PAT, local MCP, verify),
   Issues (when required, labels, blocking), Branch and worktree, Commit and PR titles, Open
   a PR (`Closes #N`), CI checks, Squash merge via API, Cleanup, Protected `main` ruleset,
   Troubleshooting (401/403, MCP not connected, red CI, protected branch, branch behind,
   checks not selectable before first run), Quick reference. Commands must be
-  copy-pasteable in PowerShell. Then write `docs/manuals/git-workflow.md` in Russian from
+  copy-pasteable in PowerShell. Then write `docs/manuals/git-workflow.ru.md` in Russian from
   those points, same sections/commands/facts (not a sentence-by-sentence translation).
 
 - [ ] **Step 6: Update `README.md`**
 
-  Add `docs/manuals/git-workflow.md` and `docs/issues.md` to the docs table (the table
+  Add `docs/manuals/git-workflow.ru.md` and `docs/issues.md` to the docs table (the table
   around line 770) and a short paragraph that work is tracked in GitHub Issues and lands
   through pull requests. Do not change CLI sections.
 
@@ -398,7 +398,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
   Create `.opencode/skills/github-production-workflow/SKILL.md` with this repo's
   conventions (single `#N` id, types, issue policy, branch/commit/PR formats, `Closes #N`,
   CI checks, local MCP path, cleanup commands) and a pointer to
-  `docs/manuals/git-workflow.md`. Its `description` should fire when the agent makes any
+  `docs/manuals/git-workflow.ru.md`. Its `description` should fire when the agent makes any
   change in this repository. It is committed as part of this PR; the global
   `github-production-workflow-setup` skill (in `~/.config/opencode/skills`) is the
   generic "offer to set up" version for other, not-yet-configured repositories and is
@@ -482,7 +482,7 @@ Windows user environment `GITHUB_PERSONAL_ACCESS_TOKEN`, global
   `.github/workflows/ci.yml`, `scripts/check-pr.mjs`, `tests/commit-convention.test.mjs`,
   `tests/pr-lint.test.mjs`, `tests/workflow.test.mjs`, `tests/backlog.test.mjs` (deleted),
   `AGENTS.md`, `README.md`, `BACKLOG.md`, `docs/DONE.md`, `docs/issues.md`,
-  `docs/manuals/en/git-workflow.md`, `docs/manuals/git-workflow.md`,
+  `docs/manuals/en/git-workflow.en.md`, `docs/manuals/git-workflow.ru.md`,
   `.opencode/skills/github-production-workflow/SKILL.md`,
   `docs/superpowers/specs/2026-12-14-github-workflow-design.md`,
   `docs/superpowers/plans/2026-12-14-github-workflow.md`, `.gitignore`, `package.json`.

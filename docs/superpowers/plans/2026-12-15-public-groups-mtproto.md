@@ -314,7 +314,7 @@ git commit -m "feat(#31): fall back to MTProto for public groups"
 
 **Files:**
 - Modify: `README.md`, `start.mjs` (`usage()`), `tests/batch-list.test.mjs`
-- Modify: `docs/manuals/local-setup.md`, `docs/manuals/en/local-setup.md`
+- Modify: `docs/manuals/local-setup.ru.md`, `docs/manuals/en/local-setup.en.md`
 
 **Interfaces:**
 - Consumes: exact reason strings from spec §6 and behavior from Task 3.
@@ -360,7 +360,7 @@ Expected: FAIL until README/`usage()` contain the new text.
   - add troubleshooting rows for the new messages: no-preview group without login, broadcast channel without preview, public group not found, missing `TG_API_ID`/`TG_API_HASH` (already exists — cross-reference).
   - update the command summary block `node start.mjs <канал> ...` text to mention public groups; mention `--login-qr` for public groups.
 - `usage()` in `start.mjs` must match: add a public-groups block after closed channels with examples and the skip reason; update top description «публичного или закрытого» to mention public groups.
-- `docs/manuals/en/local-setup.md` first, then `docs/manuals/local-setup.md`: one short paragraph: public groups use the same keys/session; no extra setup; without keys/session they are skipped; session path override `TG_SESSION_PATH` (Windows vs WSL note stays).
+- `docs/manuals/en/local-setup.en.md` first, then `docs/manuals/local-setup.ru.md`: one short paragraph: public groups use the same keys/session; no extra setup; without keys/session they are skipped; session path override `TG_SESSION_PATH` (Windows vs WSL note stays).
 - Keep all existing README/help contract tests passing (docs/reference sync tests).
 
 - [ ] **Step 4: Run contract tests and full suite**
@@ -373,7 +373,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add README.md start.mjs tests/batch-list.test.mjs docs/manuals/local-setup.md docs/manuals/en/local-setup.md
+git add README.md start.mjs tests/batch-list.test.mjs docs/manuals/local-setup.ru.md docs/manuals/en/local-setup.en.md
 git commit -m "docs(#31): document public groups and login modes"
 ```
 
@@ -426,4 +426,4 @@ Open the PR with title `feat(#31): read public groups via MTProto`, body Summary
 - **Commands:** `npx -y node@22 scripts/run-tests.mjs`; `npm run verify`; `npm run verify:services`.
 - **Expected output:** all tests pass; verify scripts exit 0; manual `front_end_jobs` run produces `Готово` and the group dump.
 - **Human approval:** design approved 2026-12-15; no open decisions remain.
-- **Files touched:** `scripts/telegram-client.mjs`, `scripts/telegram-source.mjs`, `start.mjs`, `README.md`, `tests/telegram-client.test.mjs`, `tests/telegram-source.test.mjs`, `tests/public-group.test.mjs`, `tests/date-window.test.mjs`, `tests/invite-scrape.test.mjs`, `tests/batch-list.test.mjs`, `docs/manuals/local-setup.md`, `docs/manuals/en/local-setup.md`, `docs/superpowers/specs/2026-12-15-public-groups-mtproto-design.md`, `docs/superpowers/plans/2026-12-15-public-groups-mtproto.md`.
+- **Files touched:** `scripts/telegram-client.mjs`, `scripts/telegram-source.mjs`, `start.mjs`, `README.md`, `tests/telegram-client.test.mjs`, `tests/telegram-source.test.mjs`, `tests/public-group.test.mjs`, `tests/date-window.test.mjs`, `tests/invite-scrape.test.mjs`, `tests/batch-list.test.mjs`, `docs/manuals/local-setup.ru.md`, `docs/manuals/en/local-setup.en.md`, `docs/superpowers/specs/2026-12-15-public-groups-mtproto-design.md`, `docs/superpowers/plans/2026-12-15-public-groups-mtproto.md`.

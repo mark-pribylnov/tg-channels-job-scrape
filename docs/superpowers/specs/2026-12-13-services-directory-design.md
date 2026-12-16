@@ -106,7 +106,7 @@ Out of scope here:
 | `scripts/services-registry.mjs` | load, validate, render `SERVICES.md` |
 | `scripts/build-services.mjs` | write `SERVICES.md`, `--check` for CI |
 | `scripts/verify-services.mjs` | `npm run verify:services`: schema + generated file is current |
-| `docs/manuals/services-directory.md` | rules, commands, review procedure, freshness, pinned gap |
+| `docs/manuals/services-directory.ru.md` | rules, commands, review procedure, freshness, pinned gap |
 | `evidence/services-sample.json` | mined candidates with the human labels (the measured sample) |
 | `evidence/services-mining.md` | rule set, sample size, precision, method limits |
 

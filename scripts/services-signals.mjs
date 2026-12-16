@@ -1,5 +1,5 @@
 // Rules for what counts as a service worth putting in SERVICES.md. One file, no
-// imports: scripts/find-services.mjs writes candidates, docs/manuals/services-directory.md
+// imports: scripts/find-services.mjs writes candidates, docs/manuals/services-directory.ru.md
 // repeats these rules for a human reader, and this module is the source of truth.
 
 // A URL inside a post is a candidate only when the post talks about a service.

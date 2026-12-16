@@ -155,8 +155,8 @@ The skill carries the procedure previously in `AGENTS.md`:
   - `AGENTS.md` no longer contains `## Handoffs between sessions`;
   - `.opencode/skills/handoff/SKILL.md` exists and contains the trigger, the real-state
     commands, and the eight handoff blocks.
-- `docs/manuals/en/git-workflow.md` gets a short section on the agent status lines and
-  the handoff skill; `docs/manuals/git-workflow.md` is written from those points in
+- `docs/manuals/en/git-workflow.en.md` gets a short section on the agent status lines and
+  the handoff skill; `docs/manuals/git-workflow.ru.md` is written from those points in
   Russian (same sections and facts). `.opencode/skills/github-production-workflow/SKILL.md`
   notes the status protocol and the handoff skill.
 

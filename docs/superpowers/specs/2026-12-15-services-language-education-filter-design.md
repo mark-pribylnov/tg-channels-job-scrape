@@ -30,7 +30,7 @@ Issue #5 (BL-14): два систематических промаха разб�
   карьерное обучение — остаются.
 
 Правила должны жить в `scripts/services-signals.mjs` и повторяться в
-`docs/manuals/services-directory.md`.
+`docs/manuals/services-directory.ru.md`.
 
 ## Approaches
 
@@ -84,7 +84,7 @@ Issue #5 (BL-14): два систематических промаха разб�
 
 ## Documentation
 
-- `docs/manuals/services-directory.md`: правила языка и образования описаны со ссылками на
+- `docs/manuals/services-directory.ru.md`: правила языка и образования описаны со ссылками на
   функции и поле `language`; отмечено, что фильтр действует и в выборке.
 - `README.md`, абзац про `SERVICES.md`: украинские сервисы, курсы и образовательные
   платформы отсеиваются до выборки; английские по теме и подготовка к собеседованиям

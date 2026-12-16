@@ -37,7 +37,7 @@
 - Никаких новых зависимостей: только встроенные модули Node.
 - `data/services.json` не редактируется; существующие записи и их `language` не меняются.
 - `scripts/services-signals.mjs` — единственный источник правил языка и образования;
-  `docs/manuals/services-directory.md` повторяет их для человека.
+  `docs/manuals/services-directory.ru.md` повторяет их для человека.
 - `find-services.mjs` только добавляет: не меняет `status`, `checked`, `autoChecked`, `what`,
   `name`, `category` существующих записей.
 - CLI, команды и формат вывода `--sample` не меняются; новых флагов и ошибок нет.
@@ -392,7 +392,7 @@ git commit -m "feat(#5): filter services by language and education"
 ### Task 3: Документация правил
 
 **Files:**
-- Modify: `docs/manuals/services-directory.md`
+- Modify: `docs/manuals/services-directory.ru.md`
 - Modify: `README.md`
 - Modify: `evidence/services-mining.md`
 - Test: `tests/services-docs.test.mjs`
@@ -407,7 +407,7 @@ git commit -m "feat(#5): filter services by language and education"
 
 ```js
 test('the services manual documents the language and education filters', async () => {
-  const doc = await read('docs/manuals/services-directory.md');
+  const doc = await read('docs/manuals/services-directory.ru.md');
   for (const needle of [
     'detectServiceLanguage', 'isEducationalExcluded', 'isProposableService',
     'language', '`uk`', 'собеседован',
@@ -428,7 +428,7 @@ Expected: FAIL — в документации ещё нет новых стро
 
 - [ ] **Step 3: Update the three documents**
 
-В `docs/manuals/services-directory.md` заменить два пункта в разделе «Что попадает в список,
+В `docs/manuals/services-directory.ru.md` заменить два пункта в разделе «Что попадает в список,
 а что нет» (строки 24–26) на:
 
 ```md
@@ -456,7 +456,7 @@ Expected: FAIL — в документации ещё нет новых стро
 `SERVICES.md` — такой же отдельный справочник, но про сервисы: сайты и Telegram-боты, которые
 помогают искать работу и откликаться. Он собирается из `data/services.json`. Найти новых
 кандидатов — `node scripts/find-services.mjs`, проверить живость — `node scripts/check-services.mjs`,
-правила и команды — `docs/manuals/services-directory.md`. Украинские сервисы, курсы и
+правила и команды — `docs/manuals/services-directory.ru.md`. Украинские сервисы, курсы и
 образовательные платформы отсеиваются до выборки; английские сервисы по теме остаются, как и
 подготовка к собеседованиям. В `channels.json` сервисы не добавляются: это площадки, а не
 источники вакансий.
@@ -477,7 +477,7 @@ Expected: FAIL — в документации ещё нет новых стро
 
 ```md
 - «Полезно» — субъективное решение: английский сервис принят, украинский отклонён, обучение
-  языкам отклонено. Эти правила записаны в `docs/manuals/services-directory.md` и применяются
+  языкам отклонено. Эти правила записаны в `docs/manuals/services-directory.ru.md` и применяются
   автоматически в `scripts/services-signals.mjs`.
 ```
 
@@ -489,7 +489,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add docs/manuals/services-directory.md README.md evidence/services-mining.md tests/services-docs.test.mjs
+git add docs/manuals/services-directory.ru.md README.md evidence/services-mining.md tests/services-docs.test.mjs
 git commit -m "docs(#5): document language and education filters"
 ```
 
@@ -523,5 +523,5 @@ git commit -m "docs(#5): document language and education filters"
   проверить чистый `git status` на `main`.
 - **Files touched:** `scripts/services-signals.mjs`, `scripts/find-services.mjs`,
   `tests/services-signals.test.mjs`, `tests/find-services.test.mjs`,
-  `tests/services-docs.test.mjs`, `docs/manuals/services-directory.md`, `README.md`,
+  `tests/services-docs.test.mjs`, `docs/manuals/services-directory.ru.md`, `README.md`,
   `evidence/services-mining.md`, `docs/issues.md` (после PR).

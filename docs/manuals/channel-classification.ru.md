@@ -1,5 +1,5 @@
 > Это перевод.  
-> Оригинал: [en/channel-classification.md](en/channel-classification.md) (на случай, если русский перевод от ИИ получился некачественный)
+> Оригинал: [en/channel-classification.en.md](en/channel-classification.en.md) (на случай, если русский перевод от ИИ получился некачественный)
 
 # Методология классификации каналов
 
@@ -8,7 +8,7 @@
 `start.mjs` ничего из него не читает.
 
 О том, остаётся ли канал в списке вообще, какие нужны доказательства и кто принимает решение,
-читай в `channel-review.md`.
+читай в `channel-review.ru.md`.
 
 ## Конвейер
 
@@ -284,7 +284,7 @@ node scripts/extract-telegram-links.mjs --file scripts/sources-at-mentions.txt -
 | `evidence/removed-channels.json` | Удалённые каналы; сбор ссылок их пропускает и вычищает из списка |
 | `evidence/kept-channels.json` | Проверенные каналы не про вакансии, оставленные источниками вакансий; `generate-drop-list.mjs` читает их вердикты `keep` |
 | `docs/DONE.md` | Завершённые пункты бэклога (BL-1, …), перенесённые из `BACKLOG.md` |
-| `docs/manuals/channel-review.md` | Проверка «оставить или удалить»: правило, доказательства, вердикты, решение человека |
+| `docs/manuals/channel-review.ru.md` | Проверка «оставить или удалить»: правило, доказательства, вердикты, решение человека |
 | `channels.example.json` | Минимальный пример списка по ролям |
 | `evidence/channels-by-role.json` | Роль, уверенность, доказательства и источники каждого канала |
 | `evidence/channels-audit.md` | Сводный отчёт проверки |

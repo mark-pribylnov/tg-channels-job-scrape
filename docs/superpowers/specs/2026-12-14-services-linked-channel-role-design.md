@@ -161,8 +161,8 @@ gains a top-level `roles` array of `{ id, label }` mirroring the `channels.json`
 
 ## Docs
 
-- English manual `docs/manuals/en/services-directory.md` first, then Russian
-  `docs/manuals/services-directory.md` rewritten from its main points: new fields, role rules,
+- English manual `docs/manuals/en/services-directory.en.md` first, then Russian
+  `docs/manuals/services-directory.ru.md` rewritten from its main points: new fields, role rules,
   thresholds, `--role`, and the human reasons.
 - `README.md` and `usage()` in `start.mjs`: a short note that services now record a linked
   channel, its rhythm and a role, plus `mark-service … --role`. `tests/batch-list.test.mjs`

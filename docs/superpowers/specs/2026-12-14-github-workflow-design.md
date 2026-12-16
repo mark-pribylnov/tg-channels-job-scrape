@@ -431,9 +431,9 @@ the new issues. Their acceptance criteria stay as written.
     linked with `Closes #`, squash merge, issue closed, worktree removed, branch deleted;
   - remove the “docs-only changes may go directly on `main`” exception;
   - update conflict hotspots and the handoff section.
-- `README.md`: add `docs/manuals/git-workflow.md` and `docs/issues.md` to the docs table; one
+- `README.md`: add `docs/manuals/git-workflow.ru.md` and `docs/issues.md` to the docs table; one
   short paragraph that work is tracked in Issues and lands through PRs.
-- `docs/manuals/git-workflow.md` (Russian) and `docs/manuals/en/git-workflow.md` (English
+- `docs/manuals/git-workflow.ru.md` (Russian) and `docs/manuals/en/git-workflow.en.md` (English
   original): PAT and MCP setup, issue policy, branch and worktree, commit/PR convention,
   `Closes`, CI, squash merge via API, cleanup, ruleset, troubleshooting rows for 401, “MCP not
   connected”, red CI, “protected branch” and “branch behind”. The English file is written
@@ -475,7 +475,7 @@ branch is deleted. A change that skips any of these is not done.
   `npm run verify:services` pass in CI.
 - The local MCP server connects without a VPN; `api.githubcopilot.com` is no longer in the
   configuration; no token appears in the repository or its history.
-- A user who reads only `docs/manuals/git-workflow.md` can create an issue, branch, PR and
+- A user who reads only `docs/manuals/git-workflow.ru.md` can create an issue, branch, PR and
   squash merge without asking anyone.
 - The merge rule is explicit: 0 required approvals, the agent merges after CI via the API, and
   it waits for the user's “merge” comment on `status: needs-human` PRs and destructive channel
