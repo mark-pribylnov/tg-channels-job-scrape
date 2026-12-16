@@ -1,8 +1,8 @@
 # Новые каналы: что проверить
 
-Здесь по порядку перечислены все 80 каналов, которые добавил этот проход. Для каждого: ссылка на канал, откуда он найден, краткое описание, дата последнего поста и моя рекомендация, оставить ли его в `channels.json`. Рекомендация «да» значит: канал по теме одной из ролей проекта и в нём идут посты. Если не согласны — напишите, какой канал убрать.
+Здесь по порядку пронумерованы все 80 каналов, которые добавил этот проход. Для каждого: ссылка на канал, откуда он найден, краткое описание, дата последнего поста и моя рекомендация, оставить ли его в `channels.json`. Рекомендация «да» значит: канал по теме одной из ролей проекта и в нём идут посты. Если не согласны — напишите номер канала и почему, например: «17 нет, потому что…».
 
-## @jobs_cg
+## 1. @jobs_cg
 
 - **Канал:** [@jobs_cg](https://t.me/jobs_cg)
 - **Роль:** gamedev
@@ -11,7 +11,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @jobforqa
+## 2. @jobforqa
 
 - **Канал:** [@jobforqa](https://t.me/jobforqa)
 - **Роль:** qa
@@ -20,7 +20,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @jun_qa
+## 3. @jun_qa
 
 - **Канал:** [@jun_qa](https://t.me/jun_qa)
 - **Роль:** qa
@@ -29,7 +29,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @qa_jobs_rabota
+## 4. @qa_jobs_rabota
 
 - **Канал:** [@qa_jobs_rabota](https://t.me/qa_jobs_rabota)
 - **Роль:** qa
@@ -38,7 +38,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @qa_testirovshchik_jobs_vakansii
+## 5. @qa_testirovshchik_jobs_vakansii
 
 - **Канал:** [@qa_testirovshchik_jobs_vakansii](https://t.me/qa_testirovshchik_jobs_vakansii)
 - **Роль:** qa
@@ -47,7 +47,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @qamatch
+## 6. @qamatch
 
 - **Канал:** [@qamatch](https://t.me/qamatch)
 - **Роль:** qa
@@ -56,7 +56,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @YotolabQA
+## 7. @YotolabQA
 
 - **Канал:** [@YotolabQA](https://t.me/YotolabQA)
 - **Роль:** qa
@@ -65,7 +65,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @datajobschannel
+## 8. @datajobschannel
 
 - **Канал:** [@datajobschannel](https://t.me/datajobschannel)
 - **Роль:** data-ai
@@ -74,7 +74,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @c_dotnet_jobs_vakansii
+## 9. @c_dotnet_jobs_vakansii
 
 - **Канал:** [@c_dotnet_jobs_vakansii](https://t.me/c_dotnet_jobs_vakansii)
 - **Роль:** backend
@@ -83,7 +83,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @godevjob
+## 10. @godevjob
 
 - **Канал:** [@godevjob](https://t.me/godevjob)
 - **Роль:** backend
@@ -92,7 +92,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @Gollang_Jobs
+## 11. @Gollang_Jobs
 
 - **Канал:** [@Gollang_Jobs](https://t.me/Gollang_Jobs)
 - **Роль:** backend
@@ -101,7 +101,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @java_jobs_vakansii
+## 12. @java_jobs_vakansii
 
 - **Канал:** [@java_jobs_vakansii](https://t.me/java_jobs_vakansii)
 - **Роль:** backend
@@ -110,7 +110,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @jobgolang
+## 13. @jobgolang
 
 - **Канал:** [@jobgolang](https://t.me/jobgolang)
 - **Роль:** backend
@@ -119,7 +119,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @php_jobs_vakansii
+## 14. @php_jobs_vakansii
 
 - **Канал:** [@php_jobs_vakansii](https://t.me/php_jobs_vakansii)
 - **Роль:** backend
@@ -128,7 +128,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @PHP_rabota
+## 15. @PHP_rabota
 
 - **Канал:** [@PHP_rabota](https://t.me/PHP_rabota)
 - **Роль:** backend
@@ -137,7 +137,7 @@
 - **Последний пост:** 2026-12-07
 - **Оставить в channels.json:** **да**
 
-## @Python_Jbs
+## 16. @Python_Jbs
 
 - **Канал:** [@Python_Jbs](https://t.me/Python_Jbs)
 - **Роль:** backend
@@ -146,7 +146,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @devops_jobs_vakansii
+## 17. @devops_jobs_vakansii
 
 - **Канал:** [@devops_jobs_vakansii](https://t.me/devops_jobs_vakansii)
 - **Роль:** devops
@@ -155,7 +155,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @vakansii_devops
+## 18. @vakansii_devops
 
 - **Канал:** [@vakansii_devops](https://t.me/vakansii_devops)
 - **Роль:** devops
@@ -164,7 +164,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @designer_ru_work
+## 19. @designer_ru_work
 
 - **Канал:** [@designer_ru_work](https://t.me/designer_ru_work)
 - **Роль:** design
@@ -173,7 +173,7 @@
 - **Последний пост:** 2026-12-10
 - **Оставить в channels.json:** **да**
 
-## @designer_vacancies
+## 20. @designer_vacancies
 
 - **Канал:** [@designer_vacancies](https://t.me/designer_vacancies)
 - **Роль:** design
@@ -182,7 +182,7 @@
 - **Последний пост:** 2026-12-14
 - **Оставить в channels.json:** **да**
 
-## @jun_hi_vacancies
+## 21. @jun_hi_vacancies
 
 - **Канал:** [@jun_hi_vacancies](https://t.me/jun_hi_vacancies)
 - **Роль:** design
@@ -191,7 +191,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @vakansii_dizaynerov
+## 22. @vakansii_dizaynerov
 
 - **Канал:** [@vakansii_dizaynerov](https://t.me/vakansii_dizaynerov)
 - **Роль:** design
@@ -200,7 +200,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @workindesign
+## 23. @workindesign
 
 - **Канал:** [@workindesign](https://t.me/workindesign)
 - **Роль:** design
@@ -209,7 +209,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @careerstation_pm
+## 24. @careerstation_pm
 
 - **Канал:** [@careerstation_pm](https://t.me/careerstation_pm)
 - **Роль:** product
@@ -218,7 +218,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @careerwithh
+## 25. @careerwithh
 
 - **Канал:** [@careerwithh](https://t.me/careerwithh)
 - **Роль:** product
@@ -227,7 +227,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @jobs_product_managers
+## 26. @jobs_product_managers
 
 - **Канал:** [@jobs_product_managers](https://t.me/jobs_product_managers)
 - **Роль:** product
@@ -236,7 +236,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @jobstobefound
+## 27. @jobstobefound
 
 - **Канал:** [@jobstobefound](https://t.me/jobstobefound)
 - **Роль:** product
@@ -245,7 +245,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @products_jobs_projects
+## 28. @products_jobs_projects
 
 - **Канал:** [@products_jobs_projects](https://t.me/products_jobs_projects)
 - **Роль:** product
@@ -254,7 +254,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @wantapply_managers
+## 29. @wantapply_managers
 
 - **Канал:** [@wantapply_managers](https://t.me/wantapply_managers)
 - **Роль:** product
@@ -263,7 +263,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @ya_jobs_pm
+## 30. @ya_jobs_pm
 
 - **Канал:** [@ya_jobs_pm](https://t.me/ya_jobs_pm)
 - **Роль:** product
@@ -272,7 +272,7 @@
 - **Последний пост:** 2026-12-07
 - **Оставить в channels.json:** **да**
 
-## @project_manager_pm_vakansii
+## 31. @project_manager_pm_vakansii
 
 - **Канал:** [@project_manager_pm_vakansii](https://t.me/project_manager_pm_vakansii)
 - **Роль:** project
@@ -281,7 +281,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @AFF_HUNTER
+## 32. @AFF_HUNTER
 
 - **Канал:** [@AFF_HUNTER](https://t.me/AFF_HUNTER)
 - **Роль:** hr
@@ -290,7 +290,7 @@
 - **Последний пост:** 2026-12-14
 - **Оставить в channels.json:** **да**
 
-## @CPA_TRAFFIC_HR
+## 33. @CPA_TRAFFIC_HR
 
 - **Канал:** [@CPA_TRAFFIC_HR](https://t.me/CPA_TRAFFIC_HR)
 - **Роль:** hr
@@ -299,7 +299,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @hr_vakansiy
+## 34. @hr_vakansiy
 
 - **Канал:** [@hr_vakansiy](https://t.me/hr_vakansiy)
 - **Роль:** hr
@@ -308,7 +308,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @hrremote_rff
+## 35. @hrremote_rff
 
 - **Канал:** [@hrremote_rff](https://t.me/hrremote_rff)
 - **Роль:** hr
@@ -317,7 +317,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @jobfeeds
+## 36. @jobfeeds
 
 - **Канал:** [@jobfeeds](https://t.me/jobfeeds)
 - **Роль:** marketing
@@ -326,7 +326,7 @@
 - **Последний пост:** 2026-12-04
 - **Оставить в channels.json:** **да**
 
-## @Marketing_Jobss
+## 37. @Marketing_Jobss
 
 - **Канал:** [@Marketing_Jobss](https://t.me/Marketing_Jobss)
 - **Роль:** marketing
@@ -335,7 +335,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @morejobs
+## 38. @morejobs
 
 - **Канал:** [@morejobs](https://t.me/morejobs)
 - **Роль:** marketing
@@ -344,7 +344,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @proo_vakansii
+## 39. @proo_vakansii
 
 - **Канал:** [@proo_vakansii](https://t.me/proo_vakansii)
 - **Роль:** marketing
@@ -353,7 +353,7 @@
 - **Последний пост:** 2026-11-24
 - **Оставить в channels.json:** **да**
 
-## @dddwork
+## 40. @dddwork
 
 - **Канал:** [@dddwork](https://t.me/dddwork)
 - **Роль:** content
@@ -362,7 +362,7 @@
 - **Последний пост:** 2026-12-14
 - **Оставить в channels.json:** **да**
 
-## @edit_zp
+## 41. @edit_zp
 
 - **Канал:** [@edit_zp](https://t.me/edit_zp)
 - **Роль:** content
@@ -371,7 +371,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @kopirayteri_vakansii
+## 42. @kopirayteri_vakansii
 
 - **Канал:** [@kopirayteri_vakansii](https://t.me/kopirayteri_vakansii)
 - **Роль:** content
@@ -380,7 +380,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @theblueprintcareer
+## 43. @theblueprintcareer
 
 - **Канал:** [@theblueprintcareer](https://t.me/theblueprintcareer)
 - **Роль:** content
@@ -389,7 +389,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @vakansii_copywriters
+## 44. @vakansii_copywriters
 
 - **Канал:** [@vakansii_copywriters](https://t.me/vakansii_copywriters)
 - **Роль:** content
@@ -398,7 +398,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @vdhl_good
+## 45. @vdhl_good
 
 - **Канал:** [@vdhl_good](https://t.me/vdhl_good)
 - **Роль:** content
@@ -407,7 +407,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @ibcghr
+## 46. @ibcghr
 
 - **Канал:** [@ibcghr](https://t.me/ibcghr)
 - **Роль:** web3
@@ -416,7 +416,7 @@
 - **Последний пост:** 2026-12-10
 - **Оставить в channels.json:** **да**
 
-## @changellenge
+## 47. @changellenge
 
 - **Канал:** [@changellenge](https://t.me/changellenge)
 - **Роль:** junior
@@ -425,7 +425,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @hsecareer
+## 48. @hsecareer
 
 - **Канал:** [@hsecareer](https://t.me/hsecareer)
 - **Роль:** junior
@@ -434,7 +434,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @jobbyrussia
+## 49. @jobbyrussia
 
 - **Канал:** [@jobbyrussia](https://t.me/jobbyrussia)
 - **Роль:** junior
@@ -443,7 +443,7 @@
 - **Последний пост:** 2026-12-03
 - **Оставить в channels.json:** **да**
 
-## @juniors_managers_jobs
+## 50. @juniors_managers_jobs
 
 - **Канал:** [@juniors_managers_jobs](https://t.me/juniors_managers_jobs)
 - **Роль:** junior
@@ -452,7 +452,7 @@
 - **Последний пост:** 2026-12-14
 - **Оставить в channels.json:** **да**
 
-## @mtsbankinterns
+## 51. @mtsbankinterns
 
 - **Канал:** [@mtsbankinterns](https://t.me/mtsbankinterns)
 - **Роль:** junior
@@ -461,7 +461,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @offervacancy
+## 52. @offervacancy
 
 - **Канал:** [@offervacancy](https://t.me/offervacancy)
 - **Роль:** junior
@@ -470,7 +470,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @profenture
+## 53. @profenture
 
 - **Канал:** [@profenture](https://t.me/profenture)
 - **Роль:** junior
@@ -479,7 +479,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @Young_and_Yandex
+## 54. @Young_and_Yandex
 
 - **Канал:** [@Young_and_Yandex](https://t.me/Young_and_Yandex)
 - **Роль:** junior
@@ -488,7 +488,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @jobs404
+## 55. @jobs404
 
 - **Канал:** [@jobs404](https://t.me/jobs404)
 - **Роль:** relocation
@@ -497,7 +497,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @alfabank_career
+## 56. @alfabank_career
 
 - **Канал:** [@alfabank_career](https://t.me/alfabank_career)
 - **Роль:** general-it
@@ -506,7 +506,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @avito_career
+## 57. @avito_career
 
 - **Канал:** [@avito_career](https://t.me/avito_career)
 - **Роль:** general-it
@@ -515,7 +515,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @beeline_job
+## 58. @beeline_job
 
 - **Канал:** [@beeline_job](https://t.me/beeline_job)
 - **Роль:** general-it
@@ -524,7 +524,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @careersber
+## 59. @careersber
 
 - **Канал:** [@careersber](https://t.me/careersber)
 - **Роль:** general-it
@@ -533,7 +533,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @FreelancerDesk
+## 60. @FreelancerDesk
 
 - **Канал:** [@FreelancerDesk](https://t.me/FreelancerDesk)
 - **Роль:** general-it
@@ -542,7 +542,7 @@
 - **Последний пост:** 2026-12-09
 - **Оставить в channels.json:** **да**
 
-## @g_jobchannel
+## 61. @g_jobchannel
 
 - **Канал:** [@g_jobchannel](https://t.me/g_jobchannel)
 - **Роль:** general-it
@@ -551,7 +551,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @hrlunapark
+## 62. @hrlunapark
 
 - **Канал:** [@hrlunapark](https://t.me/hrlunapark)
 - **Роль:** general-it
@@ -560,7 +560,7 @@
 - **Последний пост:** 2026-12-10
 - **Оставить в channels.json:** **да**
 
-## @it_vacancy_relocation
+## 63. @it_vacancy_relocation
 
 - **Канал:** [@it_vacancy_relocation](https://t.me/it_vacancy_relocation)
 - **Роль:** general-it
@@ -569,7 +569,7 @@
 - **Последний пост:** 2026-12-09
 - **Оставить в channels.json:** **да**
 
-## @itposition
+## 64. @itposition
 
 - **Канал:** [@itposition](https://t.me/itposition)
 - **Роль:** general-it
@@ -578,7 +578,7 @@
 - **Последний пост:** 2026-12-11
 - **Оставить в channels.json:** **да**
 
-## @jobs_it_digital
+## 65. @jobs_it_digital
 
 - **Канал:** [@jobs_it_digital](https://t.me/jobs_it_digital)
 - **Роль:** general-it
@@ -587,7 +587,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @kaspersky_career
+## 66. @kaspersky_career
 
 - **Канал:** [@kaspersky_career](https://t.me/kaspersky_career)
 - **Роль:** general-it
@@ -596,7 +596,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @magnittech
+## 67. @magnittech
 
 - **Канал:** [@magnittech](https://t.me/magnittech)
 - **Роль:** general-it
@@ -605,7 +605,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @megafonjobs
+## 68. @megafonjobs
 
 - **Канал:** [@megafonjobs](https://t.me/megafonjobs)
 - **Роль:** general-it
@@ -614,7 +614,7 @@
 - **Последний пост:** 2026-12-14
 - **Оставить в channels.json:** **да**
 
-## @mtsbankcareer
+## 69. @mtsbankcareer
 
 - **Канал:** [@mtsbankcareer](https://t.me/mtsbankcareer)
 - **Роль:** general-it
@@ -623,7 +623,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @normfreelance
+## 70. @normfreelance
 
 - **Канал:** [@normfreelance](https://t.me/normfreelance)
 - **Роль:** general-it
@@ -632,7 +632,7 @@
 - **Последний пост:** 2026-12-07
 - **Оставить в channels.json:** **да**
 
-## @ozon_bank_career
+## 71. @ozon_bank_career
 
 - **Канал:** [@ozon_bank_career](https://t.me/ozon_bank_career)
 - **Роль:** general-it
@@ -641,7 +641,7 @@
 - **Последний пост:** 2026-12-08
 - **Оставить в channels.json:** **да**
 
-## @ozon_tech
+## 72. @ozon_tech
 
 - **Канал:** [@ozon_tech](https://t.me/ozon_tech)
 - **Роль:** general-it
@@ -650,7 +650,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @proglib_jobs
+## 73. @proglib_jobs
 
 - **Канал:** [@proglib_jobs](https://t.me/proglib_jobs)
 - **Роль:** general-it
@@ -659,7 +659,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @rwb_career
+## 74. @rwb_career
 
 - **Канал:** [@rwb_career](https://t.me/rwb_career)
 - **Роль:** general-it
@@ -668,7 +668,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @t_crew
+## 75. @t_crew
 
 - **Канал:** [@t_crew](https://t.me/t_crew)
 - **Роль:** general-it
@@ -677,7 +677,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @vacancy_cs
+## 76. @vacancy_cs
 
 - **Канал:** [@vacancy_cs](https://t.me/vacancy_cs)
 - **Роль:** general-it
@@ -686,7 +686,7 @@
 - **Последний пост:** 2026-12-01
 - **Оставить в channels.json:** **да**
 
-## @workitkz
+## 77. @workitkz
 
 - **Канал:** [@workitkz](https://t.me/workitkz)
 - **Роль:** general-it
@@ -695,7 +695,7 @@
 - **Последний пост:** 2026-12-16
 - **Оставить в channels.json:** **да**
 
-## @x5_tech
+## 78. @x5_tech
 
 - **Канал:** [@x5_tech](https://t.me/x5_tech)
 - **Роль:** general-it
@@ -704,7 +704,7 @@
 - **Последний пост:** 2026-12-15
 - **Оставить в channels.json:** **да**
 
-## @sales_rabota
+## 79. @sales_rabota
 
 - **Канал:** [@sales_rabota](https://t.me/sales_rabota)
 - **Роль:** other
@@ -713,7 +713,7 @@
 - **Последний пост:** 2026-12-14
 - **Оставить в channels.json:** **да**
 
-## @tbank_team
+## 80. @tbank_team
 
 - **Канал:** [@tbank_team](https://t.me/tbank_team)
 - **Роль:** other
