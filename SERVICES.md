@@ -29,7 +29,7 @@
 | [elixirjobs.net](https://elixirjobs.net) · сайт | Доска вакансий для Elixir-разработчиков: поиск вакансий и публикация предложений работодателями. | — | [@elixir_jobs](https://t.me/elixir_jobs), bio | 2026-12-15 | 2026-12-15 |
 | [find.dreamoffer.app](https://find.dreamoffer.app) · сайт | Джоб-борд и мета-агрегатор вакансий в IT и Digital. | — | [@jobs_in_it_remoute](https://t.me/jobs_in_it_remoute), bio; [@jobs_in_it_remoute](https://t.me/jobs_in_it_remoute), [пост: https://t.me/jobs_in_it_remoute/39568](https://t.me/jobs_in_it_remoute/39568) | 2026-12-15 | 2026-12-15 |
 | [h.careers](https://h.careers/) · сайт | Доска вакансий для продактов и проджект-менеджеров; размещение — h.careers/for-business | — | [@hcareers_jobs](https://t.me/hcareers_jobs), bio | 2026-12-13 | 2026-12-14 |
-| [Young Junior](https://youngjunior.ru/) · сайт | Платформа вакансий и стажировок для начинающих в IT | — | [@bigtechjobs](https://t.me/bigtechjobs), bio; [@young_intern](https://t.me/young_intern), bio; [@yuniorapp](https://t.me/yuniorapp), bio; [@newdirections](https://t.me/newdirections), bio; [@young_june](https://t.me/young_june), bio; [@it_interns](https://t.me/it_interns), bio | 2026-12-13 | 2026-12-14 |
+| [Young Junior](https://youngjunior.ru/) · сайт | Платформа вакансий и стажировок для начинающих в IT | — | [@bigtechjobs](https://t.me/bigtechjobs), bio; [@young_intern](https://t.me/young_intern), bio; [@yuniorapp](https://t.me/yuniorapp), bio; [@newdirections](https://t.me/newdirections), bio; [@young_june](https://t.me/young_june), bio; [@it_interns](https://t.me/it_interns), bio | 2026-12-16 | 2026-12-16 |
 
 ## Поиск вакансий с ИИ и автоотклик
 
@@ -44,7 +44,7 @@
 | [@MPdesigns_bot](https://t.me/MPdesigns_bot) · бот | Размещает резюме и вакансии в @Designs_job и других каналах по дизайну и фрилансу. | Design / UX-UI / 3D | [@Designs_job](https://t.me/Designs_job), bio | 2026-12-15 | 2026-12-15 |
 | [@Resume_help_bot](https://t.me/Resume_help_bot) · бот | Помогает фрилансерам составить резюме для предложения своих услуг | — | вручную, чат | 2026-12-13 | 2026-12-13 |
 | [@RunelloBot](https://t.me/RunelloBot) · бот | Сервис поиска работы: загрузите резюме в @RunelloBot — Runello подбирает подходящие вакансии; сайт https://runello.ru. | — | [@runello_rus_goland](https://t.me/runello_rus_goland), bio; [@runello_rus_javascript](https://t.me/runello_rus_javascript), bio; [@runello_rus_html](https://t.me/runello_rus_html), bio; [@runello_rus_typescript](https://t.me/runello_rus_typescript), bio; [@runello_rus_mobileappdevelopment](https://t.me/runello_rus_mobileappdevelopment), bio; [@runello_rus_c](https://t.me/runello_rus_c), bio | 2026-12-15 | 2026-12-15 |
-| [rabota-v-ii.ru](https://rabota-v-ii.ru) · сайт | Сайт вакансий и резюме в сфере ИИ: можно разместить своё резюме (500 ₽) и искать вакансии. | — | [@rabota_v_ii](https://t.me/rabota_v_ii), bio | 2026-12-15 | 2026-12-15 |
+| [rabota-v-ii.ru](https://rabota-v-ii.ru) · сайт | Сайт вакансий и резюме в сфере ИИ: можно разместить своё резюме (500 ₽) и искать вакансии. | — | [@rabota_v_ii](https://t.me/rabota_v_ii), bio | 2026-12-16 | 2026-12-16 |
 
 ## Карьерные сообщества и менторинг
 
@@ -66,7 +66,7 @@
 
 | Сервис | Что делает | Роль | Источник | Проверено человеком | Автопроверка |
 |---|---|---|---|---|---|
-| [@GetClient_TG_bot](https://t.me/GetClient_TG_bot) · бот | Поиск клиентов фрилансерами | — | [@Designs_job](https://t.me/Designs_job), bio | 2026-12-13 | 2026-12-13 |
+| [@GetClient_TG_bot](https://t.me/GetClient_TG_bot) · бот | Поиск клиентов фрилансерами; платный, 3 дня бесплатно | — | [@Designs_job](https://t.me/Designs_job), bio | 2026-12-16 | 2026-12-16 |
 
 ## Устаревшие и закрытые
 
@@ -74,6 +74,6 @@
 |---|---|---|---|
 | [@Design_rabota_vacansy_bot](https://t.me/Design_rabota_vacansy_bot) · бот | устарел | автопроверка: бот не ответил на /start после 2 попыток | 2026-12-13 |
 | [@digitaltenderbot](https://t.me/digitaltenderbot) · бот | устарел | автопроверка: бот не ответил на /start после 2 попыток | 2026-12-13 |
-| [@it_jobs_resumes_bot](https://t.me/it_jobs_resumes_bot) · бот | устарел | автопроверка: бот не ответил на /start после 2 попыток | 2026-12-13 |
+| [@it_jobs_resumes_bot](https://t.me/it_jobs_resumes_bot) · бот | закрыт | не работает | 2026-12-13 |
 
 Машинный список: [data/services.json](data/services.json).

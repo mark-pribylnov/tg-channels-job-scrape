@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "note": "Сервисы, которые не подходят для справочника. Майнер пропускает эти хосты и ботов; запись можно убрать отсюда, только если сервис снова стал полезен.",
   "removed": [
     { "kind": "host", "value": "academy.openai.com", "reason": "не про вакансии: учебная платформа OpenAI", "removedAt": "2026-12-13" },
@@ -157,6 +157,13 @@
     { "kind": "host", "value": "enbek.kz", "reason": "государственная биржа труда Казахстана; упомянута в вакансии как навык, не сервис из описания канала", "removedAt": "2026-12-15" },
     { "kind": "host", "value": "hh.uz", "reason": "простая доска вакансий HeadHunter Узбекистана; упомянута в вакансии как навык", "removedAt": "2026-12-15" },
     { "kind": "host", "value": "qalampir.uz", "reason": "новостной сайт-работодатель из текста вакансии, не сервис поиска работы", "removedAt": "2026-12-15" },
-    { "kind": "host", "value": "subscribe.ru", "reason": "сервис email-рассылок; упомянут в тексте вакансии как навык", "removedAt": "2026-12-15" }
+    { "kind": "host", "value": "subscribe.ru", "reason": "сервис email-рассылок; упомянут в тексте вакансии как навык", "removedAt": "2026-12-15" },
+    { "kind": "bot", "value": "jobzila_bot", "reason": "украиноязычный сервис, не берём", "removedAt": "2026-12-16" },
+    { "kind": "bot", "value": "workado_ads_bot", "reason": "украиноязычный сервис, не берём", "removedAt": "2026-12-16" },
+    { "kind": "bot", "value": "uni_work_suggest_bot", "reason": "украиноязычный сервис, не берём", "removedAt": "2026-12-16" },
+    { "kind": "bot", "value": "jobforukrainiansvacancy_bot", "reason": "украиноязычный сервис, не берём", "removedAt": "2026-12-16" },
+    { "kind": "bot", "value": "it_jobs_resumes_bot", "reason": "не работает", "removedAt": "2026-12-16" },
+    { "kind": "host", "value": "hr-kafedra.com", "reason": "курсы для HR, не поиск работы", "removedAt": "2026-12-16" },
+    { "kind": "host", "value": "is.gd", "reason": "подозрительная сокращённая ссылка", "removedAt": "2026-12-16" }
   ]
 }
