@@ -29,7 +29,7 @@ import {
 } from './vacancy-fields.mjs';
 
 const CARD_HEADING = /^#{2,3} \d+\. (.+?) \| #(\d+)\s*$/;
-const COLUMNS = ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Текст ссылки', 'Дата'];
+const COLUMNS = ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата'];
 const ROLE_INDEX = new Map(ROLE_ORDER.map((slug, index) => [slug, index]));
 
 export function usage() {
@@ -50,8 +50,8 @@ results/) и пишет в неё пять файлов:
 После скачивания списка каналов (--all, --list, --role) эта же выборка
 собирается сама: отдельная команда не нужна.
 
-Поля строки: локация, роль, грейд, опыт, зарплата, стек, ссылка, текст
-ссылки, дата (DD.MM.YYYY). Сортировка: сначала группы ролей (бэкенд, затем
+Поля строки: локация, роль, грейд, опыт, зарплата, стек, ссылка, дата
+(DD.MM.YYYY). В 0_RESULTS.md ссылка кликабельная: [текст](url). Сортировка: сначала группы ролей (бэкенд, затем
 фронтенд, ...), внутри группы — свежие сверху. Резюме и не-вакансии в
 результат не попадают: скрипт печатает, сколько их исключено.
 
@@ -260,7 +260,6 @@ const tableCells = (record) => [
   record.salary || 'не указана',
   (record.stack || []).join(', ') || '—',
   record.link,
-  record.link_text || '',
   record.date,
 ];
 
@@ -376,7 +375,7 @@ const columnName = (index) => {
   return name;
 };
 
-const XLSX_WIDTHS = [28, 22, 12, 14, 24, 42, 46, 46, 12];
+const XLSX_WIDTHS = [28, 22, 12, 14, 24, 42, 46, 12];
 
 // Same rows as 0_RESULTS.csv: header, vacancies, blank line, excluded sections.
 function xlsxRows(records, excluded) {
@@ -410,11 +409,12 @@ function sheetXml(records, excluded) {
     .join('');
   // The filter covers the header and vacancy rows only; the excluded sections
   // below stay visible and are not part of the filter's value lists.
-  const filterRef = `A1:I${1 + records.length}`;
+  const lastColumn = columnName(COLUMNS.length - 1);
+  const filterRef = `A1:${lastColumn}${1 + records.length}`;
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-    `<dimension ref="A1:I${lastRow}"/>` +
+    `<dimension ref="A1:${lastColumn}${lastRow}"/>` +
     '<sheetViews><sheetView tabSelected="1" workbookViewId="0">' +
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
     '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>' +
@@ -493,7 +493,6 @@ export function toMarkdown(records, source = '', excluded = emptyExcluded()) {
     const cells = tableCells(record);
     const linkText = escape(record.link_text || record.link);
     cells[6] = `[${linkText}](${record.link})`;
-    cells[7] = escape(record.link_text || '');
     return `| ${cells.map(escape).join(' | ')} |`;
   });
   const head = `| ${COLUMNS.join(' | ')} |`;
@@ -508,7 +507,6 @@ export function toMarkdown(records, source = '', excluded = emptyExcluded()) {
       const cells = tableCells(record);
       const linkText = escape(record.link_text || record.link);
       cells[6] = `[${linkText}](${record.link})`;
-      cells[7] = escape(record.link_text || '');
       return `| ${cells.map(escape).join(' | ')} |`;
     }),
   ];

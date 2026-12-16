@@ -4,7 +4,8 @@ Date: 2026-12-16
 Status: approved (issue #54; the user approved the design in the conversation; amended by issue #61:
 the selection also runs automatically after a batch download and writes `0_RESULTS.log`;
 amended by issue #63: excluded posts are listed below the vacancies in the same tables;
-amended by issue #65: `0_RESULTS.xlsx` adds column filters for Google Sheets)
+amended by issue #65: `0_RESULTS.xlsx` adds column filters for Google Sheets;
+amended by issue #66: the duplicate `Текст ссылки` column is dropped)
 
 ## Intent and why
 
@@ -39,7 +40,8 @@ these small files, if it is needed at all.
 - No removal of views, reactions or media from the existing Markdown dumps.
 - No AI calls, no network calls, no new dependencies.
 - No proper digest parsing yet: a post that lists several vacancies as links is added
-  to the table as link + link text; how to parse such posts is an open question in #54.
+  to the table one row per link (the link with its anchor text); how to parse such
+  posts is an open question in #54.
 
 ## Decisions and human approval
 
@@ -54,11 +56,11 @@ these small files, if it is needed at all.
 | Rows are sorted by role groups, newest first inside each group; date `DD.MM.YYYY` last | confirmed | user |
 | Resume posts are excluded from the result; the JSON summary counts them | confirmed | user |
 | Experience «не важен» is quoted in the tables, plain in JSON; otherwise as stated or `—` | confirmed | user |
-| Table columns: Локация, Роль, Грейд, Опыт, Зарплата, Стек, Ссылка, Текст ссылки, Дата | confirmed | default call (link text column added for digest links) |
+| Table columns: Локация, Роль, Грейд, Опыт, Зарплата, Стек, Ссылка, Дата (#66 dropped the duplicate Текст ссылки) | confirmed | user asked to keep only Ссылка, because in `0_RESULTS.md` it already carries both the text and the URL |
 | Role labels and sort order live in `scripts/vacancy-fields.mjs` | confirmed | default call |
 | Filters are optional; without filters the selection is all vacancies in the folder | confirmed | user |
 | A post's "now" for `--days` is the newest post date in the folder (no wall clock) | confirmed | default call |
-| Digest links: one row per external link with link and link text | confirmed | user (parsing deferred, noted in #54) |
+| Digest links: one row per external link, the anchor text is the `link_text` of that row | confirmed | user (parsing deferred, noted in #54) |
 | Below the vacancy rows the tables show two sections with the same columns: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63) | confirmed | user asked to see what the script excluded to check it |
 | Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
@@ -138,14 +140,15 @@ printed in the download log under the heading `Собираю таблицы в�
 The order of `results` is the table order.
 
 `0_RESULTS.csv` has a UTF-8 BOM, comma separator, a header row
-`Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Текст ссылки,Дата`, and the same rows as
+`Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата`, and the same rows as
 `0_RESULTS.json`; in the table `не важен` is written in quotes (`"не важен"`), stack is
 joined with `, `. `0_RESULTS.md` is the same table as a Markdown table with the link
-clickable: `[Текст ссылки](ссылка)`.
+clickable: `[Текст ссылки](ссылка)` — the JSON field `link_text` stays and is used as
+the anchor text, there is no separate link-text column (#66).
 
-`0_RESULTS.xlsx` (#65) is one worksheet `Вакансии` with the same 9 columns and rows as
+`0_RESULTS.xlsx` (#65) is one worksheet `Вакансии` with the same 8 columns and rows as
 `0_RESULTS.csv`: bold header row frozen at the top, the excluded sections below the
-vacancies (after the same blank line and heading rows), and `<autoFilter ref="A1:I{1+vacancies}">`
+vacancies (after the same blank line and heading rows), and `<autoFilter ref="A1:H{1+vacancies}">`
 covering the header plus the vacancy rows only — Google Sheets imports that AutoFilter as
 filter dropdowns over the values already in the cells. There are no new dependencies: the
 file is a small zip (deflate) of SpreadsheetML parts written by `scripts/build-results.mjs`.

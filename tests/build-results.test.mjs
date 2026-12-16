@@ -11,6 +11,7 @@ import {
   sortRecords,
   buildRecord,
   formatDate,
+  toXlsx,
 } from '../scripts/build-results.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -160,13 +161,15 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.equal(json.results[0].title, 'Senior Python-разработчик');
   const csv = await readFile(join(dir, '0_RESULTS.csv'), 'utf8');
   assert.equal(csv.charCodeAt(0), 0xfeff);
-  assert.match(csv.slice(1), /^Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Текст ссылки,Дата/);
+  assert.match(csv.slice(1), /^Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата/);
   assert.match(csv, /Бэкенд,senior,от 3 лет/);
   const md = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
   assert.match(
     md,
-    /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Текст ссылки \| Дата \|/,
+    /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Дата \|/,
   );
+  assert.ok(!md.includes('Текст ссылки'), 'the duplicate link-text column is gone');
+  assert.ok(!csv.slice(1).split('\r\n')[0].includes('Текст ссылки'), 'csv header has no link-text column');
   assert.match(md, /\[Senior Python-разработчик\]\(https:\/\/t\.me\/test\/2\)/);
   assert.deepEqual(json.excluded.not_vacancies.map((r) => r.link), ['https://t.me/test/5']);
   assert.deepEqual(json.excluded.resumes.map((r) => r.link), ['https://t.me/test/4']);
@@ -182,7 +185,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(md.slice(md.indexOf(notVacHead)), /\(https:\/\/t\.me\/test\/5\)/);
   assert.match(md.slice(md.indexOf(resumeHead)), /\(https:\/\/t\.me\/test\/4\)/);
   const resumeRow = md.split('\n').find((line) => line.includes('https://t.me/test/4'));
-  assert.equal(resumeRow.split('|').length - 2, 9, 'excluded row has the same 9 columns');
+  assert.equal(resumeRow.split('|').length - 2, 8, 'excluded row has the same 8 columns');
   const csvNotVac = 'Не вакансии: реклама, новости и т.д. (1)';
   const csvResume = 'Резюме (1)';
   assert.ok(csv.indexOf('Senior Python-разработчик') < csv.indexOf(csvNotVac));
@@ -334,7 +337,8 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.xlsx',
     '0_RESULTS.md',
     'Локация',
-    'Текст ссылки',
+    'Ссылка',
+    'Дата',
     'не важен',
     'фильтр',
   ]) {
@@ -358,21 +362,22 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
     assert.ok(entries.has(name), `xlsx is missing ${name}`);
   }
   const sheet = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
-  // Header row with all 9 columns, frozen so it stays visible while scrolling.
-  for (const column of ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Текст ссылки', 'Дата']) {
+  // Header row with all 8 columns, frozen so it stays visible while scrolling.
+  for (const column of ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата']) {
     assert.ok(sheet.includes(`>${column}<`), `xlsx header is missing ${column}`);
   }
   assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
   // Filter dropdowns cover the header and the 3 vacancy rows only (rows 1-4).
-  assert.match(sheet, /<autoFilter ref="A1:I4"\/>/);
-  assert.ok(sheet.includes('Senior Python-разработчик'));
+  assert.ok(!sheet.includes('Текст ссылки'), 'xlsx has no duplicate link-text column');
+  assert.match(sheet, /<autoFilter ref="A1:H4"\/>/);
+  assert.ok(sheet.includes('Python, Django'));
   assert.ok(sheet.includes('Фронтенд'));
   assert.ok(sheet.includes('Удалённо'));
   assert.ok(sheet.includes('Python, Django'));
   // Excluded posts stay below the vacancies, outside the filter range.
   const notVacancies = sheet.indexOf('Не вакансии: реклама, новости и т.д. (1)');
   const resumes = sheet.indexOf('Резюме (1)');
-  assert.ok(notVacancies > sheet.indexOf('Senior Python-разработчик'));
+  assert.ok(notVacancies > sheet.indexOf('Python, Django'));
   assert.ok(resumes > notVacancies);
   assert.ok(sheet.indexOf('https://t.me/test/4') > resumes);
   // XML-sensitive characters are escaped, not injected raw.
@@ -381,27 +386,24 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test('xlsx escaping keeps &, < and > inside cell text', async () => {
-  const dir = await mkdtemp(join(tmpdir(), 'results-'));
-  const md = [
-    '# t.me/test — Test',
-    '',
-    '---',
-    card({
-      id: 21,
-      date: '2026-12-15 10:00 UTC',
-      url: 'https://t.me/test/21',
-      title: 'Frontend-разработчик <React & Vue>',
-      text: 'Frontend-разработчик <React & Vue>\nУдалённо\nИщем в команду, отклик: @hr',
-    }),
-    '',
-  ].join('\n');
-  await writeFile(join(dir, 'test.md'), md, 'utf8');
-  runCli([dir]);
-  const sheet = unzipEntries(await readFile(join(dir, '0_RESULTS.xlsx')))
+test('xlsx escaping keeps &, < and > inside cell text', () => {
+  const sheet = unzipEntries(
+    toXlsx([
+      {
+        location: 'Москва <центр> & склад',
+        role_label: 'Бэкенд',
+        grade: 'senior',
+        experience: '—',
+        salary: 'не указана',
+        stack: ['C++ & Rust'],
+        link: 'https://t.me/test/21?a=1&b=<2>',
+        date: '15.12.2026',
+      },
+    ]),
+  )
     .get('xl/worksheets/sheet1.xml')
     .toString('utf8');
-  assert.ok(sheet.includes('&lt;React &amp; Vue&gt;'));
-  assert.doesNotMatch(sheet, /<t[^>]*>[^<]*<React/);
-  await rm(dir, { recursive: true, force: true });
+  assert.ok(sheet.includes('Москва &lt;центр&gt; &amp; склад'));
+  assert.ok(sheet.includes('https://t.me/test/21?a=1&amp;b=&lt;2&gt;'));
+  assert.doesNotMatch(sheet, /<t[^>]*>[^<]*<центр/);
 });
