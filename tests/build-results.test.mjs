@@ -1,0 +1,267 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import {
+  parseChannelMarkdown,
+  sortRecords,
+  buildRecord,
+  formatDate,
+} from '../scripts/build-results.mjs';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../scripts/build-results.mjs', import.meta.url));
+
+const card = ({ id, date, url, title, text }) =>
+  [
+    `## 1. ${date} | #${id}`,
+    `- url: ${url}`,
+    `- подсказка.должность: ${title}`,
+    '- подсказка.зарплата: не указана',
+    '- подсказка.локация: не указана',
+    '',
+    '**Текст (дословно):**',
+    '~~~~text',
+    text,
+    '~~~~',
+  ].join('\n');
+
+const SAMPLE = [
+  '# t.me/test — Test',
+  '',
+  '---',
+  card({
+    id: 1,
+    date: '2026-12-10 07:03 UTC',
+    url: 'https://t.me/test/1',
+    title: 'Frontend-разработчик',
+    text: 'Frontend-разработчик\nУдалённо\nЗарплата: от 100 000 ₽\nИщем в команду, отклик: @hr',
+  }),
+  '',
+  '---',
+  card({
+    id: 2,
+    date: '2026-12-15 10:00 UTC',
+    url: 'https://t.me/test/2',
+    title: 'Senior Python-разработчик',
+    text: 'Senior Python-разработчик\nМосква, гибрид\nЗарплата: от 250 000 ₽\nСтек: Python, Django\nОпыт от 3 лет\nТребования: ...\nПрисылайте резюме на hr@acme.ru',
+  }),
+  '',
+  '---',
+  card({
+    id: 3,
+    date: '2026-12-14 10:00 UTC',
+    url: 'https://t.me/test/3',
+    title: 'Middle Python-разработчик',
+    text: 'Middle Python-разработчик\nУдалённо\nЗарплата: от 200 000 ₽\nИщем в команду, отклик: @hr',
+  }),
+  '',
+  '---',
+  card({
+    id: 4,
+    date: '2026-12-13 10:00 UTC',
+    url: 'https://t.me/test/4',
+    title: 'QA Engineer',
+    text: '#CV #resume #opentowork\nВсем привет! Ищу позицию QA Engineer.\nУдалённо\nЗарплата: 150 000 ₽',
+  }),
+  '',
+  '---',
+  card({
+    id: 5,
+    date: '2026-12-12 10:00 UTC',
+    url: 'https://t.me/test/5',
+    title: 'Заметка',
+    text: 'Новости рынка труда: зарплаты выросли',
+  }),
+  '',
+].join('\n');
+
+const runCli = (args) =>
+  execFileSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: ROOT });
+
+test('cards are parsed from markdown, grade/format/date fields filled', () => {
+  const cards = parseChannelMarkdown(SAMPLE, 'test');
+  assert.equal(cards.length, 5);
+  assert.equal(cards[1].url, 'https://t.me/test/2');
+  const { resume, job, record } = buildRecord(cards[1]);
+  assert.equal(resume, false);
+  assert.equal(job, true);
+  assert.equal(record.role, 'backend');
+  assert.equal(record.grade, 'senior');
+  assert.equal(record.experience, 'от 3 лет');
+  assert.equal(record.location, 'Москва, гибрид');
+  assert.equal(record.date, '15.12.2026');
+  assert.deepEqual(record.stack, ['Python', 'Django']);
+  assert.equal(record.salary, 'от 250 000 ₽');
+  assert.equal(record.salary_from, 250000);
+});
+
+test('resume is marked and not a job result', () => {
+  const cards = parseChannelMarkdown(SAMPLE, 'test');
+  const built = buildRecord(cards[3]);
+  assert.equal(built.resume, true);
+  assert.equal(built.record, null);
+  assert.equal(formatDate('2026-12-01T00:00:00.000Z'), '01.12.2026');
+});
+
+test('sorting: backend before frontend, newest first inside a role', () => {
+  const cards = parseChannelMarkdown(SAMPLE, 'test');
+  const records = cards.map(buildRecord).filter((b) => b.record).map((b) => b.record);
+  const sorted = sortRecords(records);
+  assert.deepEqual(sorted.map((r) => r.title), [
+    'Senior Python-разработчик',
+    'Middle Python-разработчик',
+    'Frontend-разработчик',
+  ]);
+});
+
+test('CLI writes RESULTS.json, RESULTS.csv and RESULTS.md and prints progress', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  await writeFile(join(dir, 'test.md'), SAMPLE, 'utf8');
+  const out = runCli([dir]);
+  assert.match(out, /читаю посты/);
+  assert.match(out, /отбираю вакансии/);
+  assert.match(out, /создаю таблицу для Google Sheets \(RESULTS\.csv\)/);
+  assert.match(out, /создаю таблицу RESULTS\.md/);
+  const json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  assert.equal(json.summary.posts, 5);
+  assert.equal(json.summary.vacancies, 3);
+  assert.equal(json.summary.resumes, 1);
+  assert.equal(json.summary.other, 1);
+  assert.equal(json.results.length, 3);
+  assert.equal(json.results[0].title, 'Senior Python-разработчик');
+  const csv = await readFile(join(dir, 'RESULTS.csv'), 'utf8');
+  assert.equal(csv.charCodeAt(0), 0xfeff);
+  assert.match(csv.slice(1), /^Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Текст ссылки,Дата/);
+  assert.match(csv, /Бэкенд,senior,от 3 лет/);
+  const md = await readFile(join(dir, 'RESULTS.md'), 'utf8');
+  assert.match(
+    md,
+    /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Текст ссылки \| Дата \|/,
+  );
+  assert.match(md, /\[Senior Python-разработчик\]\(https:\/\/t\.me\/test\/2\)/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('filters narrow the selection: role, format, text, days', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  await writeFile(join(dir, 'test.md'), SAMPLE, 'utf8');
+  runCli([dir, '--role', 'backend', '--format', 'удалёнка', '--text', 'python']);
+  let json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  assert.deepEqual(json.results.map((r) => r.title), ['Middle Python-разработчик']);
+  runCli([dir, '--days', '3']);
+  json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  assert.deepEqual(json.results.map((r) => r.title), [
+    'Senior Python-разработчик',
+    'Middle Python-разработчик',
+  ]);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('experience "не важен" is quoted in tables and plain in JSON', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  const md = [
+    '# t.me/test — Test',
+    '',
+    '---',
+    card({
+      id: 9,
+      date: '2026-12-15 10:00 UTC',
+      url: 'https://t.me/test/9',
+      title: 'Junior Python-разработчик',
+      text: 'Junior Python-разработчик\nУдалённо\nОпыт не важен\nЗарплата: от 80 000 ₽\nИщем в команду, отклик: @hr',
+    }),
+    '',
+  ].join('\n');
+  await writeFile(join(dir, 'test.md'), md, 'utf8');
+  runCli([dir]);
+  const json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  assert.equal(json.results[0].experience, 'не важен');
+  const csv = await readFile(join(dir, 'RESULTS.csv'), 'utf8');
+  assert.ok(csv.includes('"""не важен"""'), csv);
+  const mdOut = await readFile(join(dir, 'RESULTS.md'), 'utf8');
+  assert.match(mdOut, /"не важен"/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('digest posts with several external links add a row per link with link text', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  const md = [
+    '# t.me/test — Test',
+    '',
+    '---',
+    card({
+      id: 11,
+      date: '2026-12-15 10:00 UTC',
+      url: 'https://t.me/test/11',
+      title: 'Вакансии недели',
+      text: [
+        'Вакансии недели',
+        'Frontend-разработчик — Acme: https://acme.ru/jobs/frontend',
+        'Backend-разработчик — Beta: https://beta.ru/jobs/backend',
+        'Отклик: @jobs',
+      ].join('\n'),
+    }),
+    '',
+  ].join('\n');
+  await writeFile(join(dir, 'test.md'), md, 'utf8');
+  runCli([dir]);
+  const json = JSON.parse(await readFile(join(dir, 'RESULTS.json'), 'utf8'));
+  const digest = json.results.filter((r) => r.link.includes('acme.ru') || r.link.includes('beta.ru'));
+  assert.deepEqual(digest.map((r) => r.link), [
+    'https://beta.ru/jobs/backend',
+    'https://acme.ru/jobs/frontend',
+  ]);
+  assert.deepEqual(digest.map((r) => r.link_text), [
+    'Backend-разработчик — Beta',
+    'Frontend-разработчик — Acme',
+  ]);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('missing folder and unknown option fail with a Russian message', async () => {
+  assert.throws(
+    () => runCli(['no-such-folder-xyz']),
+    (err) => (err.status === 1 && /Папка не найдена/.test(String(err.stderr))),
+  );
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  assert.throws(
+    () => runCli([dir, '--unknown']),
+    (err) => (err.status === 1 && /Неизвестный параметр/.test(String(err.stderr))),
+  );
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('--help and README document the results script and its columns', async () => {
+  const help = runCli(['--help']);
+  for (const token of [
+    '--role',
+    '--grade',
+    '--format',
+    '--city',
+    '--text',
+    '--days',
+    '--out',
+    'RESULTS.json',
+    'RESULTS.csv',
+    'RESULTS.md',
+  ]) {
+    assert.ok(help.includes(token), `help is missing ${token}`);
+  }
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.match(readme, /### Вакансии в таблицу: RESULTS\.json/);
+  for (const token of [
+    'node scripts/build-results.mjs',
+    'RESULTS.json',
+    'RESULTS.csv',
+    'RESULTS.md',
+    'Локация',
+    'Текст ссылки',
+    'не важен',
+  ]) {
+    assert.ok(readme.includes(token), `README is missing ${token}`);
+  }
+});
