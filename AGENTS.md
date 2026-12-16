@@ -45,6 +45,8 @@ or changes behavior/data, create an issue and use its number. Labels carry type 
 
 ### Style
 
+- Write issues and pull requests (titles and bodies) in English. The Russian rule
+  below covers user-facing docs only.
 - Write user-facing docs in Russian, in the existing README voice; keep an English term only
   where it is the normal word (API, бот, канал), otherwise translate it. `README.md` and every
   file under `docs/manuals/` are user-facing and follow this rule, except the English originals

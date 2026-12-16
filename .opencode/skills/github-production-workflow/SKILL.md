@@ -107,6 +107,8 @@ approval.
 
 ## Rules
 
+- Write issues and pull requests (titles and bodies) in English; the Russian rule
+  applies to the user-facing docs (`README.md`, `docs/manuals/`) only.
 - Do not commit to `main`. Do not bypass the ruleset. Destructive `channels.json`
   changes always wait for the user's explicit yes.
 - No secrets in the repo; the PAT lives in the Windows user environment, and
