@@ -84,6 +84,83 @@
         "https://tgstat.ru/tag/it-vacancies",
         "https://freelance.tg/guides/it-telegram-channels"
       ]
+    },
+    "health": {
+      "https://t.me/devjobs": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/DevZoneGD": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/forgamedev": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/GameDev_and_Tech_vacancy": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/gamedev_unity_unreal_engine_jobs": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/gamedevjob": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/Gamedevjobs": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/gamedevjobtinder": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/gdjobs": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/job_gamedev": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/Jobs_Unity": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/rabota_v_gamedeve": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/ue_pub": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/uejobs": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/unity_jobs": {
+        "checkedAt": "2026-12-15",
+        "failures": [],
+        "proposedAt": null
+      }
     }
   },
   {
