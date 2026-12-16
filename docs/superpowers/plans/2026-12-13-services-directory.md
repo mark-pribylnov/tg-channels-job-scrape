@@ -1101,7 +1101,7 @@ git commit -m "feat: interrupt the run when services need a human"
 
 **Files:**
 - Modify: `README.md` (top check block, §4 command table, §10 files table + pointer, §9 row)
-- Create: `docs/manuals/services-directory.md`
+- Create: `docs/manuals/services-directory.ru.md`
 - Modify: `evidence/README.md`
 - Create: `tests/services-docs.test.mjs`
 
@@ -1132,7 +1132,7 @@ test('README announces the automatic check at the top and links SERVICES.md', as
 });
 
 test('the services manual documents rules, commands, the gate and the pinned gap', async () => {
-  const doc = await read('docs/manuals/services-directory.md');
+  const doc = await read('docs/manuals/services-directory.ru.md');
   for (const needle of [
     'scripts/services-signals.mjs', 'node scripts/find-services.mjs',
     'node scripts/check-services.mjs', 'node scripts/mark-service.mjs',
@@ -1171,11 +1171,11 @@ README, right after the intro, a static blockquote (not a live counter):
 `| запустить без проверки сервисов | node start.mjs <канал> --no-service-check |`.
 §10 files table: `SERVICES.md`, `data/services.json`, `scripts/find-services.mjs`,
 `scripts/check-services.mjs`, `scripts/mark-service.mjs`, `scripts/build-services.mjs`,
-`docs/manuals/services-directory.md`, `SERVICES-TO-CHECK.md` (explain it is local/generated).
+`docs/manuals/services-directory.ru.md`, `SERVICES-TO-CHECK.md` (explain it is local/generated).
 One-line pointer after the table. §9 troubleshooting row: «почему скрипт спрашивает про
 сервисы» → the gate, `SERVICES-TO-CHECK.md`, `--no-service-check`.
 
-`docs/manuals/services-directory.md` (Russian): what gets listed and what does not; the
+`docs/manuals/services-directory.ru.md` (Russian): what gets listed and what does not; the
 stable category list; the rule table with a pointer to `scripts/services-signals.mjs`; the
 four commands + `mark-service`; the 30-day automatic check and what it can prove; the two
 hard failures → `dead` rule; the 180-day human recheck and the gate/banner;
@@ -1193,7 +1193,7 @@ Expected: PASS; `npm run verify` → `verify: OK`.
 - [x] **Step 5: Commit**
 
 ```bash
-git add README.md docs/manuals/services-directory.md evidence/README.md tests/services-docs.test.mjs
+git add README.md docs/manuals/services-directory.ru.md evidence/README.md tests/services-docs.test.mjs
 git commit -m "docs: explain the services directory and the automatic check"
 ```
 
@@ -1357,7 +1357,7 @@ git branch -d feature/bl7-services-directory
   `SERVICES.md`, `README.md`, `scripts/services-signals.mjs`, `scripts/find-services.mjs`,
   `scripts/check-services.mjs`, `scripts/mark-service.mjs`, `scripts/service-gate.mjs`,
   `scripts/services-registry.mjs`, `scripts/build-services.mjs`, `scripts/verify-services.mjs`,
-  `docs/manuals/services-directory.md`, `evidence/README.md`,
+  `docs/manuals/services-directory.ru.md`, `evidence/README.md`,
   `evidence/services-sample.json`, `evidence/services-mining.md`, `BACKLOG.md`,
   `docs/DONE.md`, `tests/services-signals.test.mjs`, `tests/channel-meta.test.mjs`,
   `tests/services-registry.test.mjs`, `tests/find-services.test.mjs`,

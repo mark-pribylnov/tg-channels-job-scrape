@@ -72,7 +72,7 @@ Out of scope:
 - removing or rewriting `channels.json` from the automatic checker;
 - a new TTL or verdict policy for `services.json`;
 - reading channel posts to judge whether a channel is still about vacancies — that stays the
-  human procedure in `docs/manuals/channel-review.md`;
+  human procedure in `docs/manuals/channel-review.ru.md`;
 - changing the format of `evidence/channels_check.json` or the generated role/audit files.
 
 ## Approaches considered
@@ -162,8 +162,8 @@ require `health` to exist.
 | `tests/channel-health.test.mjs` | rules, BL-8 cases, proposal text |
 | `tests/channel-gate.test.mjs` | combined card/banner and report writing |
 | `tests/mark-channel.test.mjs` | drop/keep on temp files |
-| `docs/manuals/en/channel-review.md` | English source of the review procedure |
-| `docs/manuals/channel-review.md` | Russian manual, written from the English main points |
+| `docs/manuals/en/channel-review.en.md` | English source of the review procedure |
+| `docs/manuals/channel-review.ru.md` | Russian manual, written from the English main points |
 | `README.md`, `usage()` | user-facing commands and limits |
 
 ## Constraints

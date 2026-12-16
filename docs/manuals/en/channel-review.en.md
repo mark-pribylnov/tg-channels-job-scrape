@@ -4,7 +4,7 @@
 written; if it and the repository disagree, fix this manual in the same change.
 
 This document is the standing procedure for deciding whether a channel stays in
-`channels.json` at all. It complements `channel-classification.md`, which explains how a
+`channels.json` at all. It complements `channel-classification.en.md`, which explains how a
 channel is assigned a role, and `docs/DONE.md` §BL-1, which records the original review that
 produced the current list. The automatic freshness check also surfaces proposals here; see
 "Automatic freshness check" below.
@@ -125,7 +125,7 @@ node start.mjs --list channels.json --no-service-check
 Read the last several posts, not one. A job board can have a week of ads, and a media
 channel can quote a vacancy once. A channel behind an invite link is read from your
 account through an MTProto session — signing in to Telegram as a regular user rather
-than anonymously viewing the web preview (BL-2 is done; see `local-setup.md` for the
+than anonymously viewing the web preview (BL-2 is done; see `local-setup.en.md` for the
 session); without a configured session only the invitation preview is available.
 
 ## Procedure
@@ -134,7 +134,7 @@ session); without a configured session only the invitation preview is available.
    two strikes, open the link, read the posts, and record the verdict with
    `node scripts/mark-channel.mjs <url> --keep` or `--drop --reason "…"` (see "The human
    verdict"). A soft `UNVERIFIED` row is rechecked by hand; it is never a drop candidate.
-2. **Refresh the facts.** Run the normal pipeline from `channel-classification.md`:
+2. **Refresh the facts.** Run the normal pipeline from `channel-classification.en.md`:
    `fetch-channel-previews.mjs`, `check-channels.mjs`, `classify-channels.mjs`,
    `audit-channels.mjs`. Do not review against stale previews.
 3. **Build the candidate list.** For a whole-list pass run

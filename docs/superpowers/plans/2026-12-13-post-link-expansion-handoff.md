@@ -45,7 +45,7 @@ Finish when:
 - BL-6 is removed from BACKLOG.md and appended to docs/DONE.md with
   Status: done 2026-12-13 and its acceptance criteria marked met;
 - README.md, usage() in start.mjs, tests/batch-list.test.mjs and
-  docs/manuals/post-links.md are updated in the same commits as the code;
+  docs/manuals/post-links.ru.md are updated in the same commits as the code;
 - npm test and npm run verify pass in the worktree;
 - git status is clean.
 

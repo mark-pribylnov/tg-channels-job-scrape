@@ -13,14 +13,14 @@ test('README announces the automatic check at the top and links SERVICES.md', as
   assert.match(readme, /\| `SERVICES\.md`/);
   assert.match(readme, /\| `data\/services\.json`/);
   assert.match(readme, /node scripts\/find-services\.mjs/);
-  assert.match(readme, /docs\/manuals\/services-directory\.md/);
+  assert.match(readme, /docs\/manuals\/services-directory\.ru\.md/);
   for (const needle of ['/start', 'FLOOD_WAIT', '--method agent', 'ДЕЙСТВИЕ ТРЕБУЕТСЯ', 'telegram.session']) {
     assert.ok(readme.includes(needle), needle);
   }
 });
 
 test('the services manual documents rules, commands, the gate and the pinned gap', async () => {
-  const doc = await read('docs/manuals/services-directory.md');
+  const doc = await read('docs/manuals/services-directory.ru.md');
   for (const needle of [
     'scripts/services-signals.mjs', 'node scripts/find-services.mjs',
     'node scripts/check-services.mjs', 'node scripts/mark-service.mjs',
@@ -43,13 +43,13 @@ test('docs describe linked channels, cadence and the role override', async () =>
   const readme = await read('README.md');
   assert.match(readme, /linkedChannel|связанного канала/);
   assert.match(readme, /node scripts\/mark-service\.mjs <id> --role <slug>/);
-  const manual = await read('docs/manuals/services-directory.md');
+  const manual = await read('docs/manuals/services-directory.ru.md');
   for (const needle of [
     'linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль',
     'канал молчит', 'роль не определена', '30', '180',
     'node scripts/mark-service.mjs <id> --role <slug>',
   ]) assert.ok(manual.includes(needle), needle);
-  const en = await read('docs/manuals/en/services-directory.md');
+  const en = await read('docs/manuals/en/services-directory.en.md');
   for (const needle of [
     'Linked channel and role', 'linkedChannel', 'lastPostAt', 'postsPerMonth', '--role', 'Роль',
     'node scripts/mark-service.mjs <id> --role <slug>',
@@ -82,7 +82,7 @@ test('evidence README explains the services proofs', async () => {
 });
 
 test('the services manual documents the language and education filters', async () => {
-  const doc = await read('docs/manuals/services-directory.md');
+  const doc = await read('docs/manuals/services-directory.ru.md');
   for (const needle of [
     'detectServiceLanguage', 'isEducationalExcluded', 'isProposableService',
     'isProposableEntry', 'language', '`uk`', 'перепроверяется', 'собеседован',

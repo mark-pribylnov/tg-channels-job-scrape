@@ -250,7 +250,7 @@ check, `await check({ registry, cache, now, botProbe: probe })` (or `checkServic
 **Files:**
 - Modify: `docs/superpowers/specs/2026-12-13-services-directory-design.md` (lines 79, 214, 315),
   `docs/superpowers/specs/2026-12-14-bot-start-check-design.md` (Status → approved),
-  this plan, `docs/manuals/services-directory.md`, `README.md`,
+  this plan, `docs/manuals/services-directory.ru.md`, `README.md`,
   `tests/services-docs.test.mjs`, `docs/issues.md` (PR number row for BL-12)
 
 - [ ] **Step 1: Write failing doc tests**

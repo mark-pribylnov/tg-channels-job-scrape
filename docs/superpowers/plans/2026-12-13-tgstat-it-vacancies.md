@@ -311,8 +311,8 @@ git commit -m "feat: import tgstat IT-vacancies channels"
 ### Task 4: Document the source and refresh counts
 
 **Files:**
-- Modify: `docs/manuals/channel-classification.md`
-- Modify: `docs/manuals/channel-review.md`
+- Modify: `docs/manuals/channel-classification.ru.md`
+- Modify: `docs/manuals/channel-review.ru.md`
 - Modify: `README.md`
 - Modify: `evidence/README.md`
 - Modify: `docs/DONE.md`
@@ -348,7 +348,7 @@ Run `node --test "tests/*.test.mjs"`; expect the three new assertions to fail.
 
 - [ ] **Step 2: Update the classification manual**
 
-In `docs/manuals/channel-classification.md`, under "Sources and the extractor", add:
+In `docs/manuals/channel-classification.ru.md`, under "Sources and the extractor", add:
 
 ```
 Catalogue pages such as `https://tgstat.ru/tag/it-vacancies` are supported: a card that
@@ -361,7 +361,7 @@ with a username become entries in `channels.json`.
 
 - [ ] **Step 3: Update the review manual**
 
-In `docs/manuals/channel-review.md`, in "Adding a new source" step 5, add:
+In `docs/manuals/channel-review.ru.md`, in "Adding a new source" step 5, add:
 
 ```
 On 2026-12-13 `https://tgstat.ru/tag/it-vacancies` showed 111 «каналов и чатов»:
@@ -418,7 +418,7 @@ Run: `node --test "tests/*.test.mjs"`
 Expected: all tests pass.
 
 ```bash
-git add README.md docs/manuals/channel-classification.md docs/manuals/channel-review.md evidence/README.md docs/DONE.md BACKLOG.md tests/batch-list.test.mjs
+git add README.md docs/manuals/channel-classification.ru.md docs/manuals/channel-review.ru.md evidence/README.md docs/DONE.md BACKLOG.md tests/batch-list.test.mjs
 git commit -m "docs: explain the tgstat source and refresh evidence counts"
 ```
 

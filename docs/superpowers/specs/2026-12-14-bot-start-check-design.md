@@ -152,7 +152,7 @@ it only adds a line to the report with the reason `node start.mjs --login` (or `
 - Supersede the BL-7 "never message the bot" line in
   `docs/superpowers/specs/2026-12-13-services-directory-design.md` (lines 79, 214, 315) and point
   at this spec / issue #3.
-- `docs/manuals/services-directory.md`: session requirement, `/start` check, rate limits,
+- `docs/manuals/services-directory.ru.md`: session requirement, `/start` check, rate limits,
   side effects, `botCheck`, report-only agent fallback, `--method`.
 - `README.md`: the services section, troubleshooting rows (missing session, FLOOD_WAIT), and the
   command table for `check-services.mjs` / `mark-service.mjs --method`. `usage()` in `start.mjs`

@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Open work lives in GitHub Issues. New tasks use the GitHub issue number as their only id.
-        See `docs/manuals/git-workflow.md` for the issue → branch → PR → squash merge flow.
+        See `docs/manuals/git-workflow.ru.md` for the issue → branch → PR → squash merge flow.
   - type: textarea
     id: summary
     attributes:

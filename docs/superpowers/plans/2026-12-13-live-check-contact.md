@@ -807,8 +807,8 @@ git commit -m "fix: warn on unverified live checks instead of failing"
 **Files:**
 - Modify: `README.md:626-660` (files table)
 - Modify: `evidence/README.md:76-94`
-- Modify: `docs/manuals/channel-classification.md:41,136-168,207-233`
-- Modify: `docs/manuals/channel-review.md:41,61-68,134`
+- Modify: `docs/manuals/channel-classification.ru.md:41,136-168,207-233`
+- Modify: `docs/manuals/channel-review.ru.md:41,61-68,134`
 - Modify: `tests/batch-list.test.mjs:570-635`
 
 **Interfaces:**
@@ -858,7 +858,7 @@ Expected: FAIL on the new assertions.
 - Keep the current counts line as `365 OK`, `0 BROKEN`, `0 UNVERIFIED`; Task 6 replaces it
   with the actual numbers and the run date.
 
-`docs/manuals/channel-classification.md`:
+`docs/manuals/channel-classification.ru.md`:
 
 - Update the flag list at line 41: the end-of-batch recheck is automatic; no separate flag.
 - Rewrite the «Dead links» opening rule (lines 136-147) to require both pages and the
@@ -869,7 +869,7 @@ Expected: FAIL on the new assertions.
   `UNVERIFIED` is rechecked manually and never removed automatically.
 - Note that `classify-channels.mjs` reads only `BROKEN`, so `UNVERIFIED` is ignored.
 
-`docs/manuals/channel-review.md`:
+`docs/manuals/channel-review.ru.md`:
 
 - Change the evidence table row to `OK / BROKEN / UNVERIFIED`.
 - Replace the BL-8 paragraph in step 4: the checker confirms Contact against the public
@@ -885,7 +885,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add README.md evidence/README.md docs/manuals/channel-classification.md docs/manuals/channel-review.md tests/batch-list.test.mjs
+git add README.md evidence/README.md docs/manuals/channel-classification.ru.md docs/manuals/channel-review.ru.md tests/batch-list.test.mjs
 git commit -m "docs: document the live-check contact rule and UNVERIFIED status"
 ```
 
@@ -1000,5 +1000,5 @@ git commit -m "feat: close BL-8 with a confirmed live-check rule"
   `scripts/verify-channels.mjs`, `tests/check-channels.test.mjs` (new),
   `tests/verify-channels.test.mjs`, `tests/batch-list.test.mjs`,
   `tests/fixtures/check-pages/*.html` (new), `README.md`, `evidence/README.md`,
-  `evidence/channels_check.json`, `docs/manuals/channel-classification.md`,
-  `docs/manuals/channel-review.md`, `BACKLOG.md`, `docs/DONE.md`.
+  `evidence/channels_check.json`, `docs/manuals/channel-classification.ru.md`,
+  `docs/manuals/channel-review.ru.md`, `BACKLOG.md`, `docs/DONE.md`.

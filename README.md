@@ -115,7 +115,7 @@ notepad channels.json
 
 Старый список с разбивкой по источникам сохранён в `evidence/channel-sources.json` — это справочник для сверки, команды его не читают.
 
-Методология, правила ролей и команды пересборки — в `docs/manuals/channel-classification.md`.
+Методология, правила ролей и команды пересборки — в `docs/manuals/channel-classification.ru.md`.
 
 Принимается только JSON. Файлы .txt не читаются. Каждый элемент — ссылка вида
 `https://t.me/имя`; подходят `workvc`, `@workvc`, `t.me/workvc` и полная ссылка.
@@ -279,7 +279,7 @@ node scripts/mark-channel.mjs https://t.me/example --drop --reason "username doe
 
 `--no-service-check` отключает обе проверки — и сервисов, и каналов.
 
-Подробная процедура — в `docs/manuals/channel-review.md`.
+Подробная процедура — в `docs/manuals/channel-review.ru.md`.
 
 ### Закрытые каналы по ссылке-приглашению
 
@@ -499,7 +499,7 @@ node start.mjs --list channels.json 100 --links --links-fresh
 - `--links-fresh` перекачивает всё заново и работает только вместе с `--links`.
 - Без `--links` файлы не меняются.
 
-Правила выбора ссылок, кеш и причины отказа — в `docs/manuals/post-links.md`.
+Правила выбора ссылок, кеш и причины отказа — в `docs/manuals/post-links.ru.md`.
 
 ### Имена файлов
 
@@ -884,8 +884,8 @@ node start.mjs --list channels.json --jobs-only
 | `evidence/channels-audit.md`             | аудит полноты и live spot-check                                                             |
 | `evidence/channels_check.json`           | live-проверка всех ссылок (`OK` / `BROKEN` / `UNVERIFIED`)                                  |
 | `evidence/channel-sources.json`          | старый список с разбивкой по источникам (справочник)                                        |
-| `docs/manuals/channel-classification.md` | методология, правила ролей и пересборка                                                     |
-| `docs/manuals/channel-review.md`         | как проверить канал и решить, оставить его или удалить                                      |
+| `docs/manuals/channel-classification.ru.md` | методология, правила ролей и пересборка                                                     |
+| `docs/manuals/channel-review.ru.md`         | как проверить канал и решить, оставить его или удалить                                      |
 | `docs/manuals/job-filter.md`             | правила «вакансия или нет», порог и пересборка оценки                                       |
 | `SERVICES.md`                            | каталог сервисов для поиска работы: сайты и Telegram-боты, с датами проверки                |
 | `data/services.json`                     | машинный источник каталога сервисов: категории, записи, статусы и происхождение             |
@@ -894,14 +894,14 @@ node start.mjs --list channels.json --jobs-only
 | `scripts/channel-health.mjs`             | правила свежести каналов: срок, удары, предложение, отчёт                                  |
 | `scripts/check-channels-health.mjs`      | автоматическая проверка свежести каналов и отчёт `CHANNELS-TO-CHECK.md`                      |
 | `scripts/mark-channel.mjs`               | однострочный вердикт человека: `--keep` или `--drop --reason`                               |
-| `docs/manuals/en/channel-review.md`      | английский оригинал руководства по проверке каналов                                         |
+| `docs/manuals/en/channel-review.en.md`      | английский оригинал руководства по проверке каналов                                         |
 | `scripts/find-services.mjs`              | поиск кандидатов-сервисов в описаниях каналов и постах                                      |
 | `scripts/check-services.mjs`             | автоматическая проверка сайтов и ботов (карточка и `/start`), обновляет дату автопроверки   |
 | `scripts/services-linked-channel.mjs`    | правила связанного канала: извлечение имени, разбор превью, ритм и угадывание роли           |
 | `scripts/bot-probe.mjs`                  | проверка бота через `/start`: ожидание ответа, `FLOOD_WAIT`, отсутствие сессии              |
 | `scripts/mark-service.mjs`               | однострочный вердикт человека: `--ok`, `--dead --reason`, `--stale --reason`, `--role <slug>`, `--method agent|hand` |
 | `scripts/build-services.mjs`             | собрать `SERVICES.md` из `data/services.json`; `--check` — проверить, что файл не устарел    |
-| `docs/manuals/services-directory.md`     | правила каталога, команды, проверка живости и разбор спорных случаев                        |
+| `docs/manuals/services-directory.ru.md`     | правила каталога, команды, проверка живости и разбор спорных случаев                        |
 | `scripts/fetch-channel-previews.mjs`     | кэш публичных превью для классификатора                                                     |
 | `scripts/check-channels.mjs`             | live-проверка ссылок                                                                        |
 | `scripts/check-channels-core.mjs`        | правило проверки: страница канала, публичная лента последних постов, перепроверка           |
@@ -917,8 +917,8 @@ node start.mjs --list channels.json --jobs-only
 | `scripts/telegram-source.mjs`            | страницы закрытого канала: вступление, обход, flood wait                                    |
 | `scripts/telegram-map.mjs`               | сообщение MTProto → пост того же формата, что у превью                                      |
 | `scripts/post-links.mjs`                 | выбор ссылок-вакансий, разбор страницы, кеш и скачивание                                    |
-| `docs/manuals/post-links.md`             | правила выбора ссылок, кеш и причины отказа                                                 |
-| `docs/manuals/git-workflow.md`           | как устроена работа: задачи в Issues, ветка → PR → squash, CI и защита `main`              |
+| `docs/manuals/post-links.ru.md`             | правила выбора ссылок, кеш и причины отказа                                                 |
+| `docs/manuals/git-workflow.ru.md`           | как устроена работа: задачи в Issues, ветка → PR → squash, CI и защита `main`              |
 | `.opencode/skills/`                      | навыки проекта для OpenCode: рабочий процесс, handoff, простое объяснение, «попробуй другой путь» |
 | `.hermes/skills/`                        | те же навыки проекта для Hermes Agent; читаются после `hermes skills trust`               |
 | `docs/issues.md`                         | соответствие старых BL-id и номеров GitHub issue (BL-11…BL-17)                              |
@@ -929,14 +929,14 @@ node start.mjs --list channels.json --jobs-only
 
 Работа над изменениями идёт через GitHub Issues и pull requests: задача → ветка с номером
 issue → PR с `Closes #N` → squash merge в защищённый `main`. Правила, команды и настройка
-доступа — `docs/manuals/git-workflow.md`; старые номера BL-11…BL-17 сопоставлены с issue в
+доступа — `docs/manuals/git-workflow.ru.md`; старые номера BL-11…BL-17 сопоставлены с issue в
 `docs/issues.md`.
 
 Навыки проекта (правила работы, handoff, «попробуй другой путь») лежат в двух копиях:
 `.opencode/skills/` для OpenCode и `.hermes/skills/` для Hermes Agent. Hermes загружает
 их, только если репозиторий ему разрешён: один раз выполните `hermes skills trust` в папке
 репозитория и запускайте сессию оттуда же. Подробности — раздел «Навыки проекта в Hermes
-Agent» в `docs/manuals/git-workflow.md`.
+Agent» в `docs/manuals/git-workflow.ru.md`.
 
 `POST-CV-HERE.md` — отдельный список: где опубликовать резюме, с ценой, модерацией и датой
 проверки. В `channels.json` эти места не добавляются: там источники вакансий, а не площадки
@@ -946,7 +946,7 @@ Agent» в `docs/manuals/git-workflow.md`.
 помогают искать работу и откликаться. Он собирается из `data/services.json`. Найти новых
 кандидатов — `node scripts/find-services.mjs`, проверить живость — `node scripts/check-services.mjs`
 (сайты — по странице, боты — по карточке и ответу на `/start` через `telegram.session`),
-правила и команды — `docs/manuals/services-directory.md`. В колонке «Источник» канал и пост
+правила и команды — `docs/manuals/services-directory.ru.md`. В колонке «Источник» канал и пост
 становятся ссылками. Полезное — то, где соискатель может оставить своё резюме или искать
 работу; сервисы, размещающие только вакансии для работодателей, менторские программы и платные
 консультации не добавляются. Украинские сервисы, курсы и образовательные платформы отсеиваются

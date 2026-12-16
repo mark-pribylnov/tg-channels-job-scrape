@@ -141,7 +141,7 @@ node scripts/generate-drop-list.mjs
 Файлы появятся в `evidence/` и в git не попадут (они в `.gitignore`). Итог ревью фиксируется в
 `removed-channels.json` (что удалено и почему), `kept-channels.json` (что оставлено, хотя тип не
 вакансийный) и в `docs/DONE.md`, раздел BL-1 (что нужно дорабатывать — BL-4/BL-6 в `BACKLOG.md`).
-Правило и порядок ревью — `docs/manuals/channel-review.md`.
+Правило и порядок ревью — `docs/manuals/channel-review.ru.md`.
 
 ### `channels_check.json`
 
@@ -203,7 +203,7 @@ node scripts/generate-drop-list.mjs
 отдельном файле доказательств, а в необязательной карте `health` внутри `channels.json`.
 Отдельного файла в `evidence/` для них нет; локальный список решений —
 `CHANNELS-TO-CHECK.md`, он в git не попадает. Формат и ограничения проверяет `npm run verify`,
-а порядок действий описан в `docs/manuals/channel-review.md`.
+а порядок действий описан в `docs/manuals/channel-review.ru.md`.
 
 ### `channel-sources.json`
 

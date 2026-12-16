@@ -359,5 +359,5 @@ channel invite to `channels.json` again, and that is fine.
   `kind: "channel"`, BL-2 repeats them as a table with title + count + URL, evidence
   counts are refreshed, and `npm run verify` passes.
 - `npm test` passes; `README.md`, `usage()`, the contract tests and
-  `docs/manuals/channel-classification.md` describe the new behavior and every new
+  `docs/manuals/channel-classification.ru.md` describe the new behavior and every new
   failure mode.

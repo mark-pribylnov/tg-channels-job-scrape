@@ -44,7 +44,7 @@ workflow. No new dependencies.
 - No changes to the scraper CLI, data files, `start.mjs`, or `usage()`.
 - No new dependencies.
 - `AGENTS.md`, skills and the English manual are written in English. The Russian
-  `docs/manuals/git-workflow.md` is written from the English points, not sentence by
+  `docs/manuals/git-workflow.ru.md` is written from the English points, not sentence by
   sentence, with the same sections, commands and facts; keep the labels `WAIT`, `YOUR
   TURN`, `DONE` and the skill name `handoff` as-is.
 - Repository checks: `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`,
@@ -412,8 +412,8 @@ No repository commit for this task (the global files are outside git).
 ### Task 4: Workflow docs and project skill
 
 **Files:**
-- Modify: `docs/manuals/en/git-workflow.md`
-- Modify: `docs/manuals/git-workflow.md`
+- Modify: `docs/manuals/en/git-workflow.en.md`
+- Modify: `docs/manuals/git-workflow.ru.md`
 - Modify: `.opencode/skills/github-production-workflow/SKILL.md`
 - Test: `tests/workflow.test.mjs`
 
@@ -428,7 +428,7 @@ In `tests/workflow.test.mjs`, append:
 
 ```js
 test('both workflow manuals describe the agent status lines and the handoff skill', async () => {
-  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+  for (const file of ['docs/manuals/en/git-workflow.en.md', 'docs/manuals/git-workflow.ru.md']) {
     const text = await read(file);
     for (const needle of ['WAIT —', 'YOUR TURN —', 'DONE —', 'handoff']) {
       assert.ok(text.includes(needle), `${file}: missing ${needle}`);
@@ -451,7 +451,7 @@ Expected: FAIL on the new manual test and the project-skill assertions.
 
 - [ ] **Step 3: Update the English manual first**
 
-In `docs/manuals/en/git-workflow.md`, add a section before `## Protected \`main\``:
+In `docs/manuals/en/git-workflow.en.md`, add a section before `## Protected \`main\``:
 
 ```markdown
 ## Agent status messages and handoffs
@@ -476,7 +476,7 @@ Human approval, Finish. It is not run automatically after plan approval.
 
 - [ ] **Step 4: Write the Russian manual section from those points**
 
-In `docs/manuals/git-workflow.md`, add the matching section in Russian before the
+In `docs/manuals/git-workflow.ru.md`, add the matching section in Russian before the
 protected-`main` section. Cover the same facts: the three labels `WAIT — ...`,
 `YOUR TURN — ...`, `DONE — ...`; `WAIT` while work is still running and a separate
 `DONE` after cleanup/review; `DONE` only when the PR is squash-merged, the issue is
@@ -511,7 +511,7 @@ Expected: PASS (all workflow tests pass).
 - [ ] **Step 7: Commit**
 
 ```powershell
-git add docs/manuals/en/git-workflow.md docs/manuals/git-workflow.md .opencode/skills/github-production-workflow/SKILL.md tests/workflow.test.mjs
+git add docs/manuals/en/git-workflow.en.md docs/manuals/git-workflow.ru.md .opencode/skills/github-production-workflow/SKILL.md tests/workflow.test.mjs
 git commit -m "docs(#19): document agent status lines and handoff skill"
 ```
 
@@ -601,4 +601,4 @@ checks that passed, worktree removed/branch deleted, and clean `git status` on `
 - **Commands:** `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`, `npm run verify:services`
 - **Expected output:** all tests pass with 0 failures; both verify commands pass; Task 3 global checks print the three labels, `True`, eight block matches, and nothing for `npx -y node@22`.
 - **Human approval:** none open; all design decisions confirmed 2026-12-15.
-- **Files touched:** `AGENTS.md`, `tests/workflow.test.mjs`, `.opencode/skills/handoff/SKILL.md`, `.opencode/skills/github-production-workflow/SKILL.md`, `docs/manuals/en/git-workflow.md`, `docs/manuals/git-workflow.md`, `docs/superpowers/specs/2026-12-15-agent-status-and-handoff-skill-design.md`, `docs/superpowers/plans/2026-12-15-agent-status-and-handoff-skill.md`; outside git: `C:\Users\marug\.config\opencode\AGENTS.md`, `C:\Users\marug\.config\opencode\skills\handoff\SKILL.md`.
+- **Files touched:** `AGENTS.md`, `tests/workflow.test.mjs`, `.opencode/skills/handoff/SKILL.md`, `.opencode/skills/github-production-workflow/SKILL.md`, `docs/manuals/en/git-workflow.en.md`, `docs/manuals/git-workflow.ru.md`, `docs/superpowers/specs/2026-12-15-agent-status-and-handoff-skill-design.md`, `docs/superpowers/plans/2026-12-15-agent-status-and-handoff-skill.md`; outside git: `C:\Users\marug\.config\opencode\AGENTS.md`, `C:\Users\marug\.config\opencode\skills\handoff\SKILL.md`.

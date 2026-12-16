@@ -42,7 +42,7 @@ no open decisions; if one appears, ask before implementing past it.
 - No destructive change to `channels.json` or `evidence/removed-channels.json` in this PR.
 - Docs change with behavior: `README.md`, `usage()` in `start.mjs`, both channel-review
   manuals, `evidence/README.md`, and the contract tests in `tests/batch-list.test.mjs`.
-- Russian is the language of user-facing docs; `docs/manuals/en/channel-review.md` is the
+- Russian is the language of user-facing docs; `docs/manuals/en/channel-review.en.md` is the
   English source and the Russian file is rewritten from its main points, not translated
   sentence by sentence.
 - Use `npx -y node@22` for local test runs (CI pins Node 22; installed Node 23 is flaky).
@@ -316,9 +316,9 @@ git commit -m "feat(#2): add human channel verdict command"
 ### Task 6: Docs and contract tests
 
 **Files:**
-- Modify: `README.md`, `usage()` in `start.mjs`, `docs/manuals/channel-review.md`,
+- Modify: `README.md`, `usage()` in `start.mjs`, `docs/manuals/channel-review.ru.md`,
   `evidence/README.md`, `tests/batch-list.test.mjs`
-- Create: `docs/manuals/en/channel-review.md`
+- Create: `docs/manuals/en/channel-review.en.md`
 
 - [ ] **Step 1: Add failing contract test assertions** to `tests/batch-list.test.mjs`
   pinning: README documents the 30-day TTL, `CHANNELS-TO-CHECK.md`, `check-channels-health.mjs`,
@@ -328,7 +328,7 @@ git commit -m "feat(#2): add human channel verdict command"
 - [ ] **Step 2:** Run `npx -y node@22 --test tests/batch-list.test.mjs` → FAIL.
 - [ ] **Step 3: Write the English manual first** with sections: when to review, the auto
   rotation, what a strike is, the BL-8 guard, the proposal, the human verdict, and the
-  commands. Then rewrite the Russian `channel-review.md` from those main points in Russian;
+  commands. Then rewrite the Russian `channel-review.ru.md` from those main points in Russian;
   keep the same section order, commands and facts. Add a short paragraph to
   `evidence/README.md` saying health lives in `channels.json`, not in a new evidence file.
 - [ ] **Step 4: Update README and `usage()`** in Russian: a new subsection near §3 with
@@ -388,4 +388,4 @@ Expected: `git status` clean on `main`.
 - **Commands:** `npx -y node@22 scripts/run-tests.mjs`, `npm run verify`, `npm run verify:services`, `node scripts/check-pr.mjs --title "feat(#2): add automatic channel freshness" --branch "feat/2-channel-freshness" --body "Closes #2"`.
 - **Expected output:** full test suite PASS; `verify: OK`; services verify OK; PR lint clean.
 - **Human approval:** none open. Any real `--drop` is a destructive data change and needs the user's explicit yes at that time — not part of this PR.
-- **Files touched:** `scripts/channel-health.mjs`, `scripts/check-channels-health.mjs`, `scripts/mark-channel.mjs`, `scripts/service-gate.mjs`, `scripts/verify-channels.mjs`, `start.mjs`, `.gitignore`, `README.md`, `docs/manuals/en/channel-review.md`, `docs/manuals/channel-review.md`, `evidence/README.md`, `docs/issues.md`, and the new tests.
+- **Files touched:** `scripts/channel-health.mjs`, `scripts/check-channels-health.mjs`, `scripts/mark-channel.mjs`, `scripts/service-gate.mjs`, `scripts/verify-channels.mjs`, `start.mjs`, `.gitignore`, `README.md`, `docs/manuals/en/channel-review.en.md`, `docs/manuals/channel-review.ru.md`, `evidence/README.md`, `docs/issues.md`, and the new tests.

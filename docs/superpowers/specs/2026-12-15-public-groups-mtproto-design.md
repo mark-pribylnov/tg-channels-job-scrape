@@ -214,7 +214,7 @@ The log line for a scraped group says the source plainly, e.g. `Канал: @fro
   add one example without login and one after `--login-qr`, add the skip reason.
 - Troubleshooting table rows for the new reasons.
 - `tests/batch-list.test.mjs`: contract tests pin the new usage/README lines.
-- `docs/manuals/local-setup.md` and `en/local-setup.md`: note that public groups use the
+- `docs/manuals/local-setup.ru.md` and `en/local-setup.md`: note that public groups use the
   same keys and session, no extra setup; keep WSL warning in mind (session lives on the
   Windows side unless `TG_SESSION_PATH` is pointed at it).
 

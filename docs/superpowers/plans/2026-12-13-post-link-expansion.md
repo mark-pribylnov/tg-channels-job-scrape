@@ -34,7 +34,7 @@
 - Fetch sequentially, with `--delay` between real downloads; cache hits do not sleep.
 - A link failure (`403`, `404`, non-HTML, network, timeout) is recorded with a reason and never fails the channel or changes the exit code.
 - Tests run with `node --test "tests/*.test.mjs"`; `npm test` must stay green.
-- Documentation (`README.md`, `usage()`, contract tests, `docs/manuals/post-links.md`) ships in the same commit as the behavior.
+- Documentation (`README.md`, `usage()`, contract tests, `docs/manuals/post-links.ru.md`) ships in the same commit as the behavior.
 
 ## Review Focus
 
@@ -414,7 +414,7 @@ git commit -m "feat: cache fetched vacancy pages and report failures"
 **Files:**
 - Modify: `start.mjs` (`parseArgs` at 326-426, `buildMarkdown` at 748-806, `runBatch` at 1189-1381, `runSingle` at 1475-1554, `usage()` at 46-156, exports)
 - Modify: `README.md` §4, §6, §8, §9, §10
-- Create: `docs/manuals/post-links.md`
+- Create: `docs/manuals/post-links.ru.md`
 - Test: `tests/post-links.test.mjs`, `tests/batch-list.test.mjs`
 
 **Interfaces:**
@@ -551,8 +551,8 @@ Set `const POST_LINKS_CACHE = join('.cache', 'post-links');` near `DEFAULT_DELAY
 - `README.md` §6: a sample `Ссылки-вакансии` block and a fields-table row.
 - `README.md` §8: one bullet on one hop, the cache, the cap and failure handling.
 - `README.md` §9: rows for `--links-fresh работает только вместе с --links.`, a 403/404 failure (site blocks the bot or removed the page; open in a browser; the cache keeps the result; retry with `--links-fresh`) and the truncation marker.
-- `README.md` §10: rows for `scripts/post-links.mjs`, `docs/manuals/post-links.md`, `.cache/post-links/`.
-- `docs/manuals/post-links.md`: rule table, skip list, score, cap, cache layout, failure reasons, how to add a host (`WHITELIST` + a test), one hop, robots/ToS decision, determinism.
+- `README.md` §10: rows for `scripts/post-links.mjs`, `docs/manuals/post-links.ru.md`, `.cache/post-links/`.
+- `docs/manuals/post-links.ru.md`: rule table, skip list, score, cap, cache layout, failure reasons, how to add a host (`WHITELIST` + a test), one hop, robots/ToS decision, determinism.
 
 - [ ] **Step 5: Run the tests to verify they pass**
 
@@ -565,7 +565,7 @@ Expected: `--links`, `--links-fresh`, `.cache/post-links` and `до 20 000 си�
 - [ ] **Step 6: Commit**
 
 ```bash
-git add start.mjs README.md docs/manuals/post-links.md tests/post-links.test.mjs tests/batch-list.test.mjs
+git add start.mjs README.md docs/manuals/post-links.ru.md tests/post-links.test.mjs tests/batch-list.test.mjs
 git commit -m "feat: add opt-in --links vacancy text expansion"
 ```
 
@@ -619,4 +619,4 @@ git commit -m "docs: close BL-6 with link expansion"
 - **Expected output:** new tests pass; the full suite is green; `verify: OK`; the real digest card contains four h.careers vacancy pages and skips `/search` and `/jobs`; the second run reports cache hits.
 - **Human approval:** none.
 - **Finish:** BL-6 is in `docs/DONE.md`, `BACKLOG.md` has no BL-6, and `npm test` plus `npm run verify` pass in the worktree.
-- **Files touched:** `start.mjs`, `scripts/post-links.mjs`, `README.md`, `docs/manuals/post-links.md`, `tests/post-links.test.mjs`, `tests/batch-list.test.mjs`, `tests/fixtures/{hcareers_jobs,hcareers-job,hh-vacancy}.html`, `docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`, `docs/superpowers/plans/2026-12-13-post-link-expansion.md`, `BACKLOG.md`, `docs/DONE.md`.
+- **Files touched:** `start.mjs`, `scripts/post-links.mjs`, `README.md`, `docs/manuals/post-links.ru.md`, `tests/post-links.test.mjs`, `tests/batch-list.test.mjs`, `tests/fixtures/{hcareers_jobs,hcareers-job,hh-vacancy}.html`, `docs/superpowers/specs/2026-12-13-post-link-expansion-design.md`, `docs/superpowers/plans/2026-12-13-post-link-expansion.md`, `BACKLOG.md`, `docs/DONE.md`.

@@ -5,7 +5,7 @@ classification, and why the evidence files exist. It is written for maintainers
 and future agents; `start.mjs` does not need any of it.
 
 Whether a channel should stay in the list at all — the keep/drop decision, its
-evidence and the human review gate — is covered in `channel-review.md`.
+evidence and the human review gate — is covered in `channel-review.en.md`.
 
 ## Pipeline
 
@@ -277,7 +277,7 @@ Group invites are refused, never joined, and are listed in
 | `evidence/removed-channels.json` | Removed channels; harvest skips them and strips them from the list |
 | `evidence/kept-channels.json` | Reviewed non-job channels kept as job sources; `generate-drop-list.mjs` reads their `keep` verdicts |
 | `docs/DONE.md` | Completed backlog items (BL-1, …) moved out of `BACKLOG.md` |
-| `docs/manuals/channel-review.md` | Keep/drop review: rule, evidence, verdicts, human gate |
+| `docs/manuals/channel-review.ru.md` | Keep/drop review: rule, evidence, verdicts, human gate |
 | `channels.example.json` | Minimal role-grouped example |
 | `evidence/channels-by-role.json` | Per-channel role, confidence, evidence, sources |
 | `evidence/channels-audit.md` | Aggregate verification report |
