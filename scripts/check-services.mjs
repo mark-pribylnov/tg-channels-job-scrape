@@ -260,6 +260,12 @@ export async function checkServices({
 
     if (linked) {
       const { handle, preview } = linked;
+      // A human confirmation holds until a preview fetched after that date is
+      // observed: reasons rebuilt from an older or same-day cached preview must
+      // not put a confirmed entry back on the human list.
+      const confirmedAt = typeof service.checked === 'string' ? service.checked : '';
+      const fetchedAt = typeof preview.fetchedAt === 'string' ? preview.fetchedAt : '';
+      const observedAfterConfirmation = !confirmedAt || (fetchedAt !== '' && fetchedAt > confirmedAt);
       if (preview.ok) {
         service.linkedChannel = handle;
         service.lastPostAt = typeof preview.lastPostAt === 'string' ? preview.lastPostAt : '';
@@ -270,26 +276,20 @@ export async function checkServices({
           );
           if (guessed) service.role = guessed;
         }
-        if (!service.role) {
+        if (!service.role && observedAfterConfirmation) {
           reasons.push(`роль не определена: node scripts/mark-service.mjs ${service.id} --role <slug>`);
         }
         if (service.lastPostAt) {
           const days = daysSince(service.lastPostAt, now);
-          if (Number.isFinite(days) && days > 30) {
+          if (Number.isFinite(days) && days > 30 && observedAfterConfirmation) {
             reasons.push(`канал молчит ${days} дней (@${handle})`);
           }
-          // A human confirmation holds until a preview fetched after that date
-          // is observed: mark-service --ok sets checked to today, so an older
-          // or same-day cached preview must not immediately re-stale the entry.
-          const confirmedAt = typeof service.checked === 'string' ? service.checked : '';
-          const fetchedAt = typeof preview.fetchedAt === 'string' ? preview.fetchedAt : '';
-          const observedAfterConfirmation = !confirmedAt || (fetchedAt !== '' && fetchedAt > confirmedAt);
           if (Number.isFinite(days) && days > 180 && wasPublic && service.status !== 'dead' && observedAfterConfirmation) {
             service.status = 'stale';
             service.statusReason = `канал сервиса молчит ${days} дней`;
           }
         }
-      } else {
+      } else if (observedAfterConfirmation) {
         reasons.push(`канал @${handle}: ${preview.reason}`);
       }
     }

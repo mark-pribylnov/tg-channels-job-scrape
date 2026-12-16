@@ -240,7 +240,11 @@ slugs exist for a human override).
 `sources[].snippet`, and `botCheck.reply` (the bot's answer to `/start`), in that order:
 `@handle` or a `t.me/<handle>` link (also `telegram.me/<handle>`). A handle ending in `bot`
 (the service itself), the service's own handle, and repeats are skipped; the first remaining
-handle wins. If nothing is found, `linkedChannel` stays empty and no preview is requested.
+handle wins. A handle introduced as a contact — «админ», «по вопросам», «реклама»,
+«размещение», «сотрудничество», «поддержка», «связь», «контакт» — is skipped unless the
+same phrase also says «канал»: an admin or ad contact is not the service's channel, and its
+preview would only answer «канал не найден». If nothing is found, `linkedChannel` stays
+empty and no preview is requested.
 Only the public preview `https://t.me/s/<handle>` is read: the channel is never crawled.
 
 **Checking the posting place.** If the card, bot reply, or source contains a link to a
@@ -263,12 +267,20 @@ channel) is recorded in the cache and shown to a human with the reason
 `канал @handle: <reason>`. It is never fatal, never counts as a hard failure, and never
 marks the service `dead`.
 
+**Confirmation holds the reasons.** The linked-channel reasons — «канал молчит N дней»,
+«канал @handle: …» and «роль не определена» — are shown to the human only when the preview
+was fetched after the last human confirmation (`checked`; an empty `checked` counts as
+eligible). A preview fetched on the confirmation day or earlier, and a cached one, do not
+put a confirmed entry back on the list; a preview fetched after that date asks again. That
+is why `mark-service --ok` clears these entries from the card until a newer preview is
+observed.
+
 **Silent channel.** If the preview was read and `lastPostAt` is older than **30** days,
-the service goes to the human list with the reason «канал молчит N дней (@handle)». If it
+the service goes to the human list with the reason «канал молчит N дней (@handle)» — unless
+the preview is not newer than the last human confirmation. If it
 is older than **180** days, the service additionally gets `status: stale` with
 `statusReason: "канал сервиса молчит N дней"` — only for an entry that is currently public
-(`verified` or `stale`), and only when the evaluated preview was fetched after the last
-human confirmation (`checked`; an empty `checked` counts as eligible). The human can
+(`verified` or `stale`), and only under the same rule. The human can
 reverse it with `mark-service --ok`, which sets `checked` to today: the confirmation holds
 until a preview fetched after that date is observed. It is never set automatically to
 `dead` and never applied to `candidate` or `rejected`.
@@ -279,8 +291,9 @@ description`. The first matching rule wins, so the result is reproducible; no ma
 `role` empty. The rules reuse the 24 role slugs from `channels.json`. A non-empty role is
 written only when the field is empty: a human-set role is never overwritten by automatic
 checks. If the role is still empty after the guess, the service goes to the human list
-with the reason «роль не определена» and the exact command:
-`node scripts/mark-service.mjs <id> --role <slug>`.
+with the reason «роль не определена» and the exact command
+`node scripts/mark-service.mjs <id> --role <slug>` — again only when the preview is newer
+than the last human confirmation.
 
 **Showing the role.** In `SERVICES.md` the verified table has a «Роль» column between
 «Что делает» and «Источник»: it shows the role label from `roles`, or `—` when the role is

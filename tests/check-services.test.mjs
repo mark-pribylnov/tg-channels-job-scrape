@@ -465,6 +465,48 @@ test('mark-service --ok reverses silence stale until a newer preview is fetched'
   assert.match(newer.registry.services[0].statusReason, /канал сервиса молчит/);
 });
 
+test('a human confirmation silences reasons from a preview fetched on or before the checked date', async () => {
+  const now = new Date('2026-12-16T00:00:00Z');
+  const service = {
+    id: 's', name: '', kind: 'bot', url: 'https://t.me/gamedevHR_bot', category: 'other',
+    what: 'x', sources: [{ channel: null, foundIn: 'chat (manual)', snippet: '@gamedevjob' }],
+    checked: '2026-12-16', autoChecked: '2026-12-16', status: 'verified', statusReason: null, role: '',
+  };
+  const failedPreview = { ok: false, reason: 'канал не найден: gamedevjob', fetchedAt: '2026-12-15' };
+  const cached = await checkServices({
+    registry: { version: 1, services: [service] },
+    linkedCache: { gamedevjob: failedPreview },
+    now,
+    previewFetch: async () => { throw new Error('fresh cache must be reused'); },
+  });
+  assert.deepEqual(cached.needsHuman, []);
+  assert.equal(cached.registry.services[0].status, 'verified');
+
+  const sameDay = await checkServices({
+    registry: { version: 1, services: [service] },
+    now,
+    previewFetch: async () => ({ ok: false, reason: 'канал не найден: gamedevjob' }),
+  });
+  assert.deepEqual(sameDay.needsHuman, []);
+
+  // A preview fetched after the confirmation asks the human again: silence,
+  // missing role and a failed preview all come back.
+  const newer = await checkServices({
+    registry: { version: 1, services: [{ ...service, checked: '2026-12-15' }] },
+    now,
+    previewFetch: async () => ({ ok: true, title: 'g', description: '', lastPostAt: '2026-05-01', postsPerMonth: 0 }),
+  });
+  assert.match(newer.needsHuman[0].reason, /канал молчит/);
+  assert.match(newer.needsHuman[0].reason, /роль не определена/);
+
+  const newerFailure = await checkServices({
+    registry: { version: 1, services: [{ ...service, checked: '2026-12-15' }] },
+    now,
+    previewFetch: async () => ({ ok: false, reason: 'канал не найден: gamedevjob' }),
+  });
+  assert.match(newerFailure.needsHuman[0].reason, /канал @gamedevjob/);
+});
+
 test('failed preview is non-fatal and a human role is preserved', async () => {
   const r = await checkServices({ registry: { version: 1, services: [{ ...SERVICE, role: 'design' }] },
     now: day(14), previewFetch: async () => ({ ok: false, reason: 'offline' }) });
