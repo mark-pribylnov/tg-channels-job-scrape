@@ -204,6 +204,12 @@ export async function runGate({
   isTTY = Boolean(process.stdin.isTTY && process.stdout.isTTY),
   now = new Date(),
 } = {}) {
+  // The pre-run check makes network requests and can take tens of seconds; the
+  // header and the per-request lines tell the user what the run is waiting for.
+  const writeLine = (line) => stdout.write(`${line}\n`);
+  const progress = (line) => writeLine(`  ${line}`);
+  writeLine('Проверка сервисов и каналов перед запуском: идут запросы в сеть (отключается --no-service-check)');
+
   // A test that injects its own check gets no session by default; the real
   // gate uses the one session probe and always closes it in finally.
   const makeProbe = createProbe ?? (check === checkServices ? createSessionBotProbe : null);
@@ -220,7 +226,7 @@ export async function runGate({
       }
       const cache = await readJson(cachePath);
       const linkedCache = await readJson(linkedCachePath);
-      result = await check({ registry, cache, linkedCache, now, botProbe: probeHandle?.probe });
+      result = await check({ registry, cache, linkedCache, now, botProbe: probeHandle?.probe, log: progress });
     } catch (error) {
       stdout.write(`Проверка сервисов не удалась: ${error.message}\n`);
     }
@@ -229,9 +235,11 @@ export async function runGate({
   }
 
   let channelNeeds = [];
+  let channelsChecked = 0;
   if (checkChannels) {
     try {
-      const channelResult = await checkChannels({ groupsPath, reportPath: channelsReportPath, now });
+      const channelResult = await checkChannels({ groupsPath, reportPath: channelsReportPath, now, log: progress });
+      channelsChecked = channelResult.checked ?? 0;
       channelNeeds = [
         ...(channelResult.proposals ?? []).map((item) => ({
           url: item.url,
@@ -271,6 +279,12 @@ export async function runGate({
       stdout.write(`Не удалось сохранить проверку сервисов: ${error.message}\n`);
     }
   }
+
+  const servicesChecked = (result?.checked ?? 0) + (result?.linkedChecked ?? 0);
+  writeLine(
+    `Проверка завершена: сервисов проверено ${servicesChecked}, каналов ${channelsChecked}, ` +
+      `ждут человека ${needsHuman.length + channelNeeds.length}.`,
+  );
 
   if (needsHuman.length === 0 && channelNeeds.length === 0) {
     return { needsHuman, channelNeeds, action: 'continue' };

@@ -179,3 +179,40 @@ test('a linked-preview-only run with no human list still saves registry and cach
   assert.deepEqual(JSON.parse(await readFile(cachePath, 'utf8')), cache);
   assert.deepEqual(JSON.parse(await readFile(linkedCachePath, 'utf8')), linkedCache);
 });
+
+test('runGate announces the check before any request and prints a closing summary', async () => {
+  const { mkdtemp } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = await mkdtemp(join(tmpdir(), 'gate-progress-'));
+  const chunks = [];
+  const stdout = new Writable({ write: (chunk, _encoding, callback) => { chunks.push(String(chunk)); callback(); } });
+  let outline = '';
+  let afterProgress = '';
+  await runGate({
+    check: async ({ log }) => {
+      assert.equal(typeof log, 'function');
+      outline = chunks.join('');
+      log('проверяю сайт https://h.careers/');
+      afterProgress = chunks.join('');
+      return {
+        registry: { version: 1, categories: [], services: [] },
+        cache: {},
+        needsHuman: [],
+        checked: 2,
+        linkedChecked: 1,
+        failed: 0,
+      };
+    },
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    linkedCachePath: join(dir, 'linked.json'),
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    stdin: Readable.from([]),
+    stdout,
+    isTTY: false,
+  });
+  assert.match(outline, /^Проверка сервисов и каналов перед запуском: .*--no-service-check\)$/m);
+  assert.match(afterProgress, /^  проверяю сайт https:\/\/h\.careers\/$/m);
+  assert.match(chunks.join(''), /Проверка завершена: сервисов проверено 3, каналов 0, ждут человека 0\./);
+});

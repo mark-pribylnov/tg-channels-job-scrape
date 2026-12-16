@@ -327,3 +327,16 @@ test('runChannelHealth surfaces confirmed proposals from existing strikes', asyn
   assert.equal(out.proposals[0].url, url);
   assert.equal(out.groups[0].health[url].proposedAt, '2026-12-14');
 });
+
+test('runChannelHealth logs the channel before the check request starts', async () => {
+  const input = [group(undefined, ['https://t.me/a'])];
+  const lines = [];
+  let linesAtCheck = [];
+  const check = async (url) => {
+    linesAtCheck = [...lines];
+    return row(url, STATUS.OK, 'public');
+  };
+  await runChannelHealth({ groups: input, check, now, limit: 0, log: (line) => lines.push(line) });
+  assert.deepEqual(linesAtCheck, ['проверяю канал https://t.me/a']);
+  assert.deepEqual(lines, ['проверяю канал https://t.me/a', 'OK https://t.me/a | public']);
+});

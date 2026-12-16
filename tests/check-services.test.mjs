@@ -842,3 +842,25 @@ test('saveCheckState rebuilds SERVICES.md when it is given a path', async () => 
   );
   assert.equal(await readFile(join(dir, 'SERVICES.md'), 'utf8'), renderServices(data));
 });
+
+test('a due check logs its site, linked channel and bot through log before each request returns', async () => {
+  const lines = [];
+  let linesAtFetch = [];
+  const service = botEntry({ sources: [{ channel: null, foundIn: 'chat (manual)', snippet: '@gamedevjob' }] });
+  await checkServices({
+    registry: registry(service),
+    now: day(13),
+    fetchText: async () => { linesAtFetch = [...lines]; return okCard(); },
+    previewFetch: async () => {
+      lines.push('preview-called');
+      return { ok: true, title: 'g', description: '', lastPostAt: '2026-12-01', postsPerMonth: 1 };
+    },
+    botProbe: async (handle) => { lines.push(`probe ${handle}`); return { answered: true, method: 'session' }; },
+    log: (line) => lines.push(line),
+  });
+  assert.deepEqual(linesAtFetch, ['проверяю сайт https://t.me/jobs_bot']);
+  assert.ok(lines.indexOf('проверяю канал сервиса @gamedevjob') >= 0);
+  assert.ok(lines.indexOf('проверяю канал сервиса @gamedevjob') < lines.indexOf('preview-called'));
+  assert.ok(lines.indexOf('проверяю бота @jobs_bot') >= 0);
+  assert.ok(lines.indexOf('проверяю бота @jobs_bot') < lines.indexOf('probe jobs_bot'));
+});

@@ -90,6 +90,7 @@ export async function checkServices({
   now = new Date(),
   limit = 15,
   force = false,
+  log = () => {},
 } = {}) {
   const today = isoDate(now);
   const next = structuredClone(registry);
@@ -109,6 +110,7 @@ export async function checkServices({
   async function inspect(service) {
     const key = service.url;
     const previous = nextCache[key] ?? { failures: [] };
+    log(`проверяю сайт ${service.url}`);
     try {
       const page = await fetchText(service.url);
       const hard = HARD_STATUSES.has(page.status);
@@ -180,6 +182,7 @@ export async function checkServices({
   async function inspectLinked(service) {
     const handle = linkedHandles.get(service.id);
     linkedChecked++;
+    log(`проверяю канал сервиса @${handle}`);
     const preview = await fetchChannelPreview(handle, previewFetch, now, null);
     nextLinkedCache[handle] = preview;
     linkedOutcomes.set(service.id, { handle, preview });
@@ -224,6 +227,7 @@ export async function checkServices({
         continue;
       }
       probedBots++;
+      log(`проверяю бота @${handle}`);
       try {
         botOutcomes.set(service.id, await botProbe(handle));
       } catch (error) {
@@ -543,7 +547,7 @@ export async function main(argv = process.argv.slice(2), deps = {}) {
   try {
     result = await checkServices({
       registry, cache, linkedCache, limit: args.limit, force: args.force,
-      botProbe, now: deps.now,
+      botProbe, now: deps.now, log: (line) => console.log(`  ${line}`),
     });
   } finally {
     await close();
