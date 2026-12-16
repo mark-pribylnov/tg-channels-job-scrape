@@ -189,6 +189,9 @@ worktree, branch, exact commands, expected output and open decisions.
   `.opencode/skills/github-production-workflow/SKILL.md`
 - Handoff for a new session: `.opencode/skills/handoff/SKILL.md` (run only when the
   user asks for a handoff).
+- Hermes Agent copies of the same project skills: `.hermes/skills/` (trust the repo once
+  with `hermes skills trust`); see `docs/manuals/en/git-workflow.md` → "Project skills in
+  Hermes Agent".
 - Channel keep/drop review: `docs/manuals/channel-review.md`
 - Local MTProto setup and its pitfalls (keys, session, masked login prompt):
   `docs/manuals/local-setup.md`

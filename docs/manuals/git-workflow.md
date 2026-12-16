@@ -166,6 +166,38 @@ Issue закрывается автоматически по `Closes #N`; уда
 публикует восемь блоков по порядку: Worktree, Branch, Issue / PR, Already done, Start,
 Commands, Human approval, Finish. Сам он после одобрения плана самостоятельно не запускается.
 
+## Навыки проекта в Hermes Agent
+
+Навыки этого репозитория лежат в двух папках, текст один и тот же:
+
+| Папка | Кто читает |
+| --- | --- |
+| `.opencode/skills/` | OpenCode и другие инструменты, которые смотрят эту папку |
+| `.hermes/skills/` | Hermes Agent |
+
+Hermes Agent загружает навыки проекта только из репозитория, которому вы разрешили ему
+доверять. Разрешите один раз, находясь в папке репозитория (для worktree путь надо указать
+явно), и запускайте Hermes оттуда же:
+
+```powershell
+hermes skills trust
+# или из любой папки:
+hermes skills trust C:/Users/marug/Documents/MY_FILES/AUTO_JOB_SEARCH
+```
+
+Разрешённые папки хранятся в `skills.trusted_project_dirs` в `~/.hermes/config.yaml`
+(на Windows — `%LOCALAPPDATA%/hermes/config.yaml`). Доверие относится к одной папке
+репозитория, поэтому новому worktree нужен свой вызов `hermes skills trust <путь>`; отозвать
+его — `hermes skills untrust`. Навыки видны только в сессии, начатой внутри репозитория (или
+папки ниже него). При запуске баннер пишет, сколько навыков проекта загружено; команда
+`hermes skills list` навыки проекта не показывает — смотрите список, который видит агент.
+
+`.gitignore` игнорирует всё внутри `.hermes/`, кроме `.hermes/skills/`: служебные файлы
+сессий Hermes в git не попадают, а текст навыков остаётся версионированным.
+
+Если навык проекта меняется, правьте файл в `.opencode/skills/` и его копию в
+`.hermes/skills/` одним коммитом: инструкции для обоих агентов должны совпадать.
+
 ## Защищённый `main`
 
 Ruleset **No push to main** (Settings → Rules → Rulesets), target `main`:

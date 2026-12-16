@@ -163,6 +163,38 @@ When you ask for a handoff to continue in a new session, the `handoff` skill
 the eight blocks in order: Worktree, Branch, Issue / PR, Already done, Start, Commands,
 Human approval, Finish. It is not run automatically after plan approval.
 
+## Project skills in Hermes Agent
+
+The repository's project skills live in two places with the same content:
+
+| Path | Agent |
+| --- | --- |
+| `.opencode/skills/` | OpenCode and other tools that read this directory |
+| `.hermes/skills/` | Hermes Agent |
+
+Hermes Agent only loads project skills from a repository it trusts. Trust this repository
+once, from inside the checkout (in a worktree pass the path as well) and then start Hermes
+in that directory:
+
+```powershell
+hermes skills trust
+# or, from any directory:
+hermes skills trust C:/Users/marug/Documents/MY_FILES/AUTO_JOB_SEARCH
+```
+
+Trusted paths are stored in `skills.trusted_project_dirs` in `~/.hermes/config.yaml`
+(`%LOCALAPPDATA%/hermes/config.yaml` on Windows). Trust is per checkout, so a new
+worktree needs its own `hermes skills trust <path>`; `hermes skills untrust` revokes it.
+Skill loading is per session: start Hermes inside the checkout (or a directory below it)
+to see the skills. The banner lists how many project skills loaded; `hermes skills list`
+does not show project skills, use the skills shown to the agent instead.
+
+`.gitignore` ignores everything under `.hermes/` except `.hermes/skills/`, so Hermes
+session files and caches never reach git while the skill text does.
+
+When a project skill changes, update the `.opencode/skills/` file and its `.hermes/skills/`
+copy in the same commit; they carry the same instructions for the two agents.
+
 ## Protected `main`
 
 Ruleset **No push to main** (Settings → Rules → Rulesets), target `main`:
