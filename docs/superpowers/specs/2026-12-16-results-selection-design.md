@@ -2,7 +2,8 @@
 
 Date: 2026-12-16
 Status: approved (issue #54; the user approved the design in the conversation; amended by issue #61:
-the selection also runs automatically after a batch download and writes `0_RESULTS.log`)
+the selection also runs automatically after a batch download and writes `0_RESULTS.log`;
+amended by issue #63: excluded posts are listed below the vacancies in the same tables)
 
 ## Intent and why
 
@@ -57,6 +58,9 @@ these small files, if it is needed at all.
 | Filters are optional; without filters the selection is all vacancies in the folder | confirmed | user |
 | A post's "now" for `--days` is the newest post date in the folder (no wall clock) | confirmed | default call |
 | Digest links: one row per external link with link and link text | confirmed | user (parsing deferred, noted in #54) |
+| Below the vacancy rows the tables show two sections with the same columns: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63) | confirmed | user asked to see what the script excluded to check it |
+| Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
+| In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
 
 ## Approach chosen
 
@@ -135,6 +139,14 @@ The order of `results` is the table order.
 `0_RESULTS.json`; in the table `не важен` is written in quotes (`"не важен"`), stack is
 joined with `, `. `0_RESULTS.md` is the same table as a Markdown table with the link
 clickable: `[Текст ссылки](ссылка)`.
+
+Below the vacancy rows both tables repeat the columns for the excluded posts (#63):
+first the heading `Не вакансии: реклама, новости и т.д. (N)` with `excluded.not_vacancies`,
+then `Резюме (N)` with `excluded.resumes`. In Markdown they are `##` headings; in CSV
+each is a row whose first cell is the heading (quoted) and the rest are empty, preceded
+by an empty line. Excluded rows use the same record shape as vacancies (`buildRecord`
+returns `row` for them); when no title hint exists the first line of the post (up to
+120 chars) is used. `results` in JSON never contains excluded rows.
 
 ## CLI
 
