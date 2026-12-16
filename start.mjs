@@ -89,11 +89,13 @@ function usage() {
 Список каналов (только Markdown, новая папка на каждый запуск):
   results/<ГГГГ-ММ-ДД_ЧЧММ>/<канал>.md
   После скачивания скрипт сам собирает таблицы вакансий в той же папке:
-  results/<ГГГГ-ММ-ДД_ЧЧММ>/0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.md и 0_RESULTS.log.
+  results/<ГГГГ-ММ-ДД_ЧЧММ>/0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.xlsx, 0_RESULTS.md и 0_RESULTS.log.
   Он печатает «Собираю таблицы вакансий…», «читаю посты…», «отбираю вакансии…»,
   «создаю 0_RESULTS.json», «создаю таблицу для Google Sheets (0_RESULTS.csv)»,
-  «создаю таблицу 0_RESULTS.md» и «готово: N строк → папка». Ход отбора с датой и
-  временем пишется в 0_RESULTS.log. Прерванный запуск таблицы не собирает.
+  «создаю таблицу 0_RESULTS.xlsx», «создаю таблицу 0_RESULTS.md» и «готово: N строк → папка».
+  0_RESULTS.xlsx — та же таблица с готовыми фильтрами по столбцам для Google Sheets
+  (импорт xlsx сохраняет фильтр: можно оставить только Фронтенд, middle, Удалённо).
+  Ход отбора с датой и временем пишется в 0_RESULTS.log. Прерванный запуск таблицы не собирает.
   Отключить сбор таблиц: --no-results.
   Ошибочный канал не останавливает остальные. В конце печатается папка для агента.
   Используйте один режим: либо канал, либо --list. "all" для списка не принимается.
@@ -1224,9 +1226,9 @@ function runFolderLabel(runFolder) {
   return runFolder;
 }
 
-// Builds the vacancy selection (0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.md and
-// 0_RESULTS.log) for a finished batch run. A selection error is printed and
-// never changes the download run's exit code.
+// Builds the vacancy selection (0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.xlsx,
+// 0_RESULTS.md and 0_RESULTS.log) for a finished batch run. A selection error is
+// printed and never changes the download run's exit code.
 async function buildResultsForRun(runFolder, { log = (line) => console.log(line) } = {}) {
   if (!runFolder) return null;
   try {

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Turns a downloaded channel folder (Markdown dumps) into one sorted vacancy
-// selection: 0_RESULTS.json, 0_RESULTS.csv (Google Sheets) and 0_RESULTS.md.
+// selection: 0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.xlsx (Google Sheets with
+// filters), 0_RESULTS.md and 0_RESULTS.log.
 //
 // Usage:
 //   node scripts/build-results.mjs [папка] [--out папка] [--text слова]
@@ -11,6 +12,7 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { deflateRawSync } from 'node:zlib';
 import { analyze } from '../start.mjs';
 import { classifyPost } from './job-filter.mjs';
 import {
@@ -35,9 +37,13 @@ export function usage() {
   node scripts/build-results.mjs [папка] [параметры]
 
 Читает Markdown-файлы каналов из папки (по умолчанию — последняя папка в
-results/) и пишет в неё четыре файла:
+results/) и пишет в неё пять файлов:
   0_RESULTS.json  — отсортированная выборка вакансий (её можно отдать ИИ);
   0_RESULTS.csv   — таблица для Google Sheets;
+  0_RESULTS.xlsx  — та же таблица с готовыми фильтрами по столбцам
+                    (открой Google Таблицы → «Файл» → «Импорт» → загрузи файл;
+                    в заголовке уже стоят фильтры: оставь, например, только
+                    Фронтенд, middle или Удалённо);
   0_RESULTS.md    — та же таблица текстом;
   0_RESULTS.log   — ход отбора с датой и временем каждой строки.
 
@@ -273,6 +279,212 @@ export function toCsv(records, excluded = emptyExcluded()) {
   section(`${NOT_VACANCIES_TITLE} (${excluded.notVacancies.length})`, excluded.notVacancies);
   section(`${RESUMES_TITLE} (${excluded.resumes.length})`, excluded.resumes);
   return `\uFEFF${lines.join('\r\n')}\r\n`;
+}
+
+// ---- 0_RESULTS.xlsx: a small, dependency-free xlsx (zip + SpreadsheetML) ----
+// It carries the same table as 0_RESULTS.csv plus an AutoFilter over the
+// vacancy rows and a frozen header, so Google Sheets opens it ready to filter
+// by the values already in the cells (Роль, Грейд, Локация, ...).
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(buffer) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buffer.length; i++) c = CRC_TABLE[(c ^ buffer[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function createZip(entries) {
+  const local = [];
+  const central = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nameBuf = Buffer.from(name, 'utf8');
+    const compressed = deflateRawSync(data);
+    const crc = crc32(data);
+    const header = Buffer.alloc(30);
+    header.writeUInt32LE(0x04034b50, 0);
+    header.writeUInt16LE(20, 4);
+    header.writeUInt16LE(0x0800, 6);
+    header.writeUInt16LE(8, 8);
+    header.writeUInt16LE(0, 10);
+    header.writeUInt16LE(0x21, 12);
+    header.writeUInt32LE(crc, 14);
+    header.writeUInt32LE(compressed.length, 18);
+    header.writeUInt32LE(data.length, 22);
+    header.writeUInt16LE(nameBuf.length, 26);
+    header.writeUInt16LE(0, 28);
+    local.push(header, nameBuf, compressed);
+
+    const dir = Buffer.alloc(46);
+    dir.writeUInt32LE(0x02014b50, 0);
+    dir.writeUInt16LE(20, 4);
+    dir.writeUInt16LE(20, 6);
+    dir.writeUInt16LE(0x0800, 8);
+    dir.writeUInt16LE(8, 10);
+    dir.writeUInt16LE(0, 12);
+    dir.writeUInt16LE(0x21, 14);
+    dir.writeUInt32LE(crc, 16);
+    dir.writeUInt32LE(compressed.length, 20);
+    dir.writeUInt32LE(data.length, 24);
+    dir.writeUInt16LE(nameBuf.length, 28);
+    dir.writeUInt16LE(0, 30);
+    dir.writeUInt16LE(0, 32);
+    dir.writeUInt16LE(0, 34);
+    dir.writeUInt16LE(0, 36);
+    dir.writeUInt32LE(0, 38);
+    dir.writeUInt32LE(offset, 42);
+    central.push(dir, nameBuf);
+    offset += header.length + nameBuf.length + compressed.length;
+  }
+  const centralBuf = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(0, 4);
+  end.writeUInt16LE(0, 6);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(centralBuf.length, 12);
+  end.writeUInt32LE(offset, 16);
+  end.writeUInt16LE(0, 20);
+  return Buffer.concat([...local, centralBuf, end]);
+}
+
+const xmlEscape = (value) =>
+  String(value ?? '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+const columnName = (index) => {
+  let n = index + 1;
+  let name = '';
+  while (n > 0) {
+    const rest = (n - 1) % 26;
+    name = String.fromCharCode(65 + rest) + name;
+    n = Math.floor((n - 1) / 26);
+  }
+  return name;
+};
+
+const XLSX_WIDTHS = [28, 22, 12, 14, 24, 42, 46, 46, 12];
+
+// Same rows as 0_RESULTS.csv: header, vacancies, blank line, excluded sections.
+function xlsxRows(records, excluded) {
+  const rows = [COLUMNS, ...records.map(tableCells), [], [`${NOT_VACANCIES_TITLE} (${excluded.notVacancies.length})`]];
+  rows.push(...excluded.notVacancies.map(tableCells));
+  rows.push([], [`${RESUMES_TITLE} (${excluded.resumes.length})`]);
+  rows.push(...excluded.resumes.map(tableCells));
+  return rows;
+}
+
+function sheetXml(records, excluded) {
+  const rows = xlsxRows(records, excluded);
+  const lastRow = rows.length;
+  const cols = XLSX_WIDTHS.map(
+    (width, index) => `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`,
+  ).join('');
+  const rowXml = rows
+    .map((cells, rowIndex) => {
+      const r = rowIndex + 1;
+      const style = r === 1 ? ' s="1"' : '';
+      const cellXml = cells
+        .map((value, colIndex) => {
+          const text = String(value ?? '');
+          if (!text) return '';
+          const space = /^\s|\s$/.test(text) ? ' xml:space="preserve"' : '';
+          return `<c r="${columnName(colIndex)}${r}" t="inlineStr"${style}><is><t${space}>${xmlEscape(text)}</t></is></c>`;
+        })
+        .join('');
+      return `<row r="${r}">${cellXml}</row>`;
+    })
+    .join('');
+  // The filter covers the header and vacancy rows only; the excluded sections
+  // below stay visible and are not part of the filter's value lists.
+  const filterRef = `A1:I${1 + records.length}`;
+  return (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    `<dimension ref="A1:I${lastRow}"/>` +
+    '<sheetViews><sheetView tabSelected="1" workbookViewId="0">' +
+    '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
+    '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>' +
+    '</sheetView></sheetViews>' +
+    '<sheetFormatPr defaultRowHeight="15"/>' +
+    `<cols>${cols}</cols>` +
+    `<sheetData>${rowXml}</sheetData>` +
+    `<autoFilter ref="${filterRef}"/>` +
+    '</worksheet>'
+  );
+}
+
+export function toXlsx(records, excluded = emptyExcluded()) {
+  const entries = [
+    {
+      name: '[Content_Types].xml',
+      data:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+        '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+        '</Types>',
+    },
+    {
+      name: '_rels/.rels',
+      data:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+        '</Relationships>',
+    },
+    {
+      name: 'xl/workbook.xml',
+      data:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+        'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheets><sheet name="Вакансии" sheetId="1" r:id="rId1"/></sheets>' +
+        '</workbook>',
+    },
+    {
+      name: 'xl/_rels/workbook.xml.rels',
+      data:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        '</Relationships>',
+    },
+    {
+      name: 'xl/styles.xml',
+      data:
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+        '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+        '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>' +
+        '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+        '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+        '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+        '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+        '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
+        '</styleSheet>',
+    },
+    { name: 'xl/worksheets/sheet1.xml', data: sheetXml(records, excluded) },
+  ];
+  return createZip(entries.map(({ name, data }) => ({ name, data: Buffer.from(data, 'utf8') })));
 }
 
 export function toMarkdown(records, source = '', excluded = emptyExcluded()) {
@@ -532,6 +744,9 @@ export async function buildResults({
 
     write('создаю таблицу для Google Sheets (0_RESULTS.csv)');
     await writeFile(join(target, '0_RESULTS.csv'), toCsv(records, excluded), 'utf8');
+
+    write('создаю таблицу 0_RESULTS.xlsx');
+    await writeFile(join(target, '0_RESULTS.xlsx'), toXlsx(records, excluded));
 
     write('создаю таблицу 0_RESULTS.md');
     await writeFile(join(target, '0_RESULTS.md'), toMarkdown(records, label, excluded), 'utf8');

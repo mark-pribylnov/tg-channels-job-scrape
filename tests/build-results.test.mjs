@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { inflateRawSync } from 'node:zlib';
 import {
   parseChannelMarkdown,
   sortRecords,
@@ -82,6 +83,29 @@ const SAMPLE = [
 const runCli = (args) =>
   execFileSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', cwd: ROOT });
 
+// Minimal zip reader for the 0_RESULTS.xlsx checks: local file headers only,
+// which is what the project's xlsx writer emits.
+function unzipEntries(buffer) {
+  const entries = new Map();
+  let offset = 0;
+  while (offset + 30 <= buffer.length && buffer.readUInt32LE(offset) === 0x04034b50) {
+    const method = buffer.readUInt16LE(offset + 8);
+    const compressedSize = buffer.readUInt32LE(offset + 18);
+    const size = buffer.readUInt32LE(offset + 22);
+    const nameLength = buffer.readUInt16LE(offset + 26);
+    const extraLength = buffer.readUInt16LE(offset + 28);
+    const name = buffer.slice(offset + 30, offset + 30 + nameLength).toString('utf8');
+    const dataStart = offset + 30 + nameLength + extraLength;
+    const raw = buffer.slice(dataStart, dataStart + compressedSize);
+    const data = method === 8 ? inflateRawSync(raw) : raw;
+    assert.equal(data.length, size, `zip entry size mismatch: ${name}`);
+    entries.set(name, data);
+    offset = dataStart + compressedSize;
+  }
+  assert.equal(buffer.readUInt32LE(offset), 0x02014b50, 'zip central directory is missing');
+  return entries;
+}
+
 test('cards are parsed from markdown, grade/format/date fields filled', () => {
   const cards = parseChannelMarkdown(SAMPLE, 'test');
   assert.equal(cards.length, 5);
@@ -125,6 +149,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(out, /читаю посты/);
   assert.match(out, /отбираю вакансии/);
   assert.match(out, /создаю таблицу для Google Sheets \(0_RESULTS\.csv\)/);
+  assert.match(out, /создаю таблицу 0_RESULTS\.xlsx/);
   assert.match(out, /создаю таблицу 0_RESULTS\.md/);
   const json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.equal(json.summary.posts, 5);
@@ -165,8 +190,14 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.ok(csv.slice(csv.indexOf(csvNotVac), csv.indexOf(csvResume)).includes('https://t.me/test/5'));
   assert.ok(csv.slice(csv.indexOf(csvResume)).includes('https://t.me/test/4'));
   const listing = (await readdir(dir)).sort();
-  const firstThree = listing.filter((name) => name.startsWith('0_RESULTS')).map((name) => name);
-  assert.deepEqual(firstThree, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.log', '0_RESULTS.md']);
+  const tables = listing.filter((name) => name.startsWith('0_RESULTS')).map((name) => name);
+  assert.deepEqual(tables, [
+    '0_RESULTS.csv',
+    '0_RESULTS.json',
+    '0_RESULTS.log',
+    '0_RESULTS.md',
+    '0_RESULTS.xlsx',
+  ]);
   assert.ok(
     listing.indexOf('0_RESULTS.md') < listing.indexOf('test.md'),
     'RESULTS files must sort above the channel dumps',
@@ -286,6 +317,7 @@ test('--help and README document the results script and its columns', async () =
     '--out',
     '0_RESULTS.json',
     '0_RESULTS.csv',
+    '0_RESULTS.xlsx',
     '0_RESULTS.md',
     '0_RESULTS.log',
     'Не вакансии',
@@ -299,11 +331,77 @@ test('--help and README document the results script and its columns', async () =
     'node scripts/build-results.mjs',
     '0_RESULTS.json',
     '0_RESULTS.csv',
+    '0_RESULTS.xlsx',
     '0_RESULTS.md',
     'Локация',
     'Текст ссылки',
     'не важен',
+    'фильтр',
   ]) {
     assert.ok(readme.includes(token), `README is missing ${token}`);
   }
+});
+
+test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  await writeFile(join(dir, 'test.md'), SAMPLE, 'utf8');
+  runCli([dir]);
+  const entries = unzipEntries(await readFile(join(dir, '0_RESULTS.xlsx')));
+  for (const name of [
+    '[Content_Types].xml',
+    '_rels/.rels',
+    'xl/workbook.xml',
+    'xl/_rels/workbook.xml.rels',
+    'xl/styles.xml',
+    'xl/worksheets/sheet1.xml',
+  ]) {
+    assert.ok(entries.has(name), `xlsx is missing ${name}`);
+  }
+  const sheet = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
+  // Header row with all 9 columns, frozen so it stays visible while scrolling.
+  for (const column of ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Текст ссылки', 'Дата']) {
+    assert.ok(sheet.includes(`>${column}<`), `xlsx header is missing ${column}`);
+  }
+  assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
+  // Filter dropdowns cover the header and the 3 vacancy rows only (rows 1-4).
+  assert.match(sheet, /<autoFilter ref="A1:I4"\/>/);
+  assert.ok(sheet.includes('Senior Python-разработчик'));
+  assert.ok(sheet.includes('Фронтенд'));
+  assert.ok(sheet.includes('Удалённо'));
+  assert.ok(sheet.includes('Python, Django'));
+  // Excluded posts stay below the vacancies, outside the filter range.
+  const notVacancies = sheet.indexOf('Не вакансии: реклама, новости и т.д. (1)');
+  const resumes = sheet.indexOf('Резюме (1)');
+  assert.ok(notVacancies > sheet.indexOf('Senior Python-разработчик'));
+  assert.ok(resumes > notVacancies);
+  assert.ok(sheet.indexOf('https://t.me/test/4') > resumes);
+  // XML-sensitive characters are escaped, not injected raw.
+  const workbook = entries.get('xl/workbook.xml').toString('utf8');
+  assert.match(workbook, /<sheet [^>]*name="[^"]+"/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('xlsx escaping keeps &, < and > inside cell text', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'results-'));
+  const md = [
+    '# t.me/test — Test',
+    '',
+    '---',
+    card({
+      id: 21,
+      date: '2026-12-15 10:00 UTC',
+      url: 'https://t.me/test/21',
+      title: 'Frontend-разработчик <React & Vue>',
+      text: 'Frontend-разработчик <React & Vue>\nУдалённо\nИщем в команду, отклик: @hr',
+    }),
+    '',
+  ].join('\n');
+  await writeFile(join(dir, 'test.md'), md, 'utf8');
+  runCli([dir]);
+  const sheet = unzipEntries(await readFile(join(dir, '0_RESULTS.xlsx')))
+    .get('xl/worksheets/sheet1.xml')
+    .toString('utf8');
+  assert.ok(sheet.includes('&lt;React &amp; Vue&gt;'));
+  assert.doesNotMatch(sheet, /<t[^>]*>[^<]*<React/);
+  await rm(dir, { recursive: true, force: true });
 });
