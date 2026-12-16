@@ -919,6 +919,8 @@ node start.mjs --list channels.json --jobs-only
 | `scripts/post-links.mjs`                 | выбор ссылок-вакансий, разбор страницы, кеш и скачивание                                    |
 | `docs/manuals/post-links.md`             | правила выбора ссылок, кеш и причины отказа                                                 |
 | `docs/manuals/git-workflow.md`           | как устроена работа: задачи в Issues, ветка → PR → squash, CI и защита `main`              |
+| `.opencode/skills/`                      | навыки проекта для OpenCode: рабочий процесс, handoff, простое объяснение, «попробуй другой путь» |
+| `.hermes/skills/`                        | те же навыки проекта для Hermes Agent; читаются после `hermes skills trust`               |
 | `docs/issues.md`                         | соответствие старых BL-id и номеров GitHub issue (BL-11…BL-17)                              |
 | `.cache/post-links/`                     | кеш скачанных страниц вакансий (вне git)                                                    |
 | `.cache/services-linked-channels.json`   | кеш превью связанных каналов сервисов (вне git)                                             |
@@ -929,6 +931,12 @@ node start.mjs --list channels.json --jobs-only
 issue → PR с `Closes #N` → squash merge в защищённый `main`. Правила, команды и настройка
 доступа — `docs/manuals/git-workflow.md`; старые номера BL-11…BL-17 сопоставлены с issue в
 `docs/issues.md`.
+
+Навыки проекта (правила работы, handoff, «попробуй другой путь») лежат в двух копиях:
+`.opencode/skills/` для OpenCode и `.hermes/skills/` для Hermes Agent. Hermes загружает
+их, только если репозиторий ему разрешён: один раз выполните `hermes skills trust` в папке
+репозитория и запускайте сессию оттуда же. Подробности — раздел «Навыки проекта в Hermes
+Agent» в `docs/manuals/git-workflow.md`.
 
 `POST-CV-HERE.md` — отдельный список: где опубликовать резюме, с ценой, модерацией и датой
 проверки. В `channels.json` эти места не добавляются: там источники вакансий, а не площадки

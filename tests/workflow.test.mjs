@@ -156,3 +156,32 @@ test('both workflow manuals describe the agent status lines and the handoff skil
     }
   }
 });
+
+test('the Hermes project skills mirror the OpenCode skills', async () => {
+  const skillDirs = ['explain-plainly', 'github-production-workflow', 'handoff', 'try-another-path'];
+  const frontmatter = (text) => {
+    const match = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+    assert.ok(match, 'SKILL.md must start with YAML frontmatter');
+    return match[1].replace(/\r\n/g, '\n').trim();
+  };
+  for (const dir of skillDirs) {
+    const opencode = await read(`.opencode/skills/${dir}/SKILL.md`);
+    const hermes = await read(`.hermes/skills/${dir}/SKILL.md`);
+    assert.equal(frontmatter(hermes), frontmatter(opencode), `${dir}: frontmatter must match`);
+  }
+  const gitignore = await read('.gitignore');
+  assert.match(gitignore, /^\.hermes\/\*$/m, '.hermes runtime state must be ignored');
+  assert.match(gitignore, /^!\.hermes\/skills\/$/m, '.hermes/skills/ must stay tracked');
+  const agents = await read('AGENTS.md');
+  assert.match(agents, /\.hermes\/skills\//);
+  assert.match(agents, /hermes skills trust/);
+});
+
+test('both workflow manuals describe the Hermes project skills and the trust command', async () => {
+  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+    const text = await read(file);
+    for (const needle of ['.hermes/skills/', 'hermes skills trust', 'trusted_project_dirs']) {
+      assert.ok(text.includes(needle), `${file}: missing ${needle}`);
+    }
+  }
+});

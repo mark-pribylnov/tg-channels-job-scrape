@@ -13,3 +13,6 @@ evidence/channels-drop-candidates.json
 github.token
 # jsdoc output
 doc/
+# Hermes Agent runtime state lives in .hermes/; only the project skills are tracked.
+.hermes/*
+!.hermes/skills/
