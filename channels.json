@@ -164,6 +164,16 @@
         "checkedAt": "2026-12-15",
         "failures": [],
         "proposedAt": null
+      },
+      "https://t.me/unityjobs_pub": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/young_gamedev": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
       }
     }
   },
@@ -229,6 +239,73 @@
       "https://t.me/qamatch": [
         "telegram-search: вакансии qa тестировщик"
       ]
+    },
+    "health": {
+      "https://t.me/chursovQA": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/forallqa": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qa_chillout_jobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qa_jobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qa_job_geeklink": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/runello_jobs_qa": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qa_rab": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/YotolabQA": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/jobforqa": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qa_testirovshchik_jobs_vakansii": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/jun_qa": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qa_jobs_rabota": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/qamatch": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      }
     }
   },
   {
@@ -262,6 +339,38 @@
         "https://tgstat.ru/tag/it-vacancies",
         "https://tgstat.ru/tag/runello"
       ]
+    },
+    "health": {
+      "https://t.me/analyst_geeklink": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/analyst_job": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/analysts_hunter": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/tzprofi_job": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/analyst_consultant_1c_job": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/runello_jobs_analyst": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      }
     }
   },
   {
@@ -381,6 +490,123 @@
       "https://t.me/datajobschannel": [
         "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ]
+    },
+    "health": {
+      "https://t.me/bds_job": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/data_analysis_ml": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/data_science_job": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/data_science_place": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/data_vacancies": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datajob": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datajobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datajobskz": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datascienceiot": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datasciencejobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datascienceml_jobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/datascjobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/foranalysts": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/machinelearning_jobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/ml_data_science_job": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/ml_jobs_kz": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/not_boring_ds_jobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/opento_data": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/rabota_v_ii": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/runello_rus_datascience": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/sql_jobs": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/analyst_job_geeklink": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      },
+      "https://t.me/runello_rus_prompt": {
+        "checkedAt": "2026-12-16",
+        "failures": [],
+        "proposedAt": null
+      }
     }
   },
   {
