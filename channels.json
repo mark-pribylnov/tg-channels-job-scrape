@@ -19,8 +19,7 @@
       "https://t.me/uejobs",
       "https://t.me/unity_jobs",
       "https://t.me/unityjobs_pub",
-      "https://t.me/young_gamedev",
-      "https://t.me/jobs_cg"
+      "https://t.me/young_gamedev"
     ],
     "sources": {
       "https://t.me/devjobs": [
@@ -88,11 +87,6 @@
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
         "https://tgstat.ru/tag/it-vacancies",
         "https://freelance.tg/guides/it-telegram-channels"
-      ],
-      "https://t.me/jobs_cg": [
-        "https://t.me/devjobs",
-        "https://t.me/ue_pub",
-        "https://t.me/unityjobs_pub"
       ]
     },
     "health": {
@@ -564,7 +558,10 @@
       "https://t.me/Python_Jbs",
       "https://t.me/java_jobs_vakansii",
       "https://t.me/godevjob",
-      "https://t.me/jobgolang"
+      "https://t.me/jobgolang",
+      "https://t.me/phpdevjob",
+      "https://t.me/remote_python_jobs",
+      "https://t.me/remote_php_jobs"
     ],
     "sources": {
       "https://t.me/alljvmjobs": [
@@ -830,6 +827,15 @@
       ],
       "https://t.me/jobgolang": [
         "telegram-search: вакансии go"
+      ],
+      "https://t.me/phpdevjob": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/remote_python_jobs": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/remote_php_jobs": [
+        "https://tgstat.ru/tag/6696d113330f1"
       ]
     }
   },
@@ -1048,12 +1054,7 @@
       "https://t.me/runello_rus_webdesign",
       "https://t.me/Vakansi_Rus",
       "https://t.me/motionhunter",
-      "https://t.me/zakaz_design",
-      "https://t.me/jun_hi_vacancies",
-      "https://t.me/designer_vacancies",
-      "https://t.me/vakansii_dizaynerov",
-      "https://t.me/designer_ru_work",
-      "https://t.me/workindesign"
+      "https://t.me/zakaz_design"
     ],
     "sources": {
       "https://t.me/cgfreelance": [
@@ -1116,21 +1117,6 @@
       ],
       "https://t.me/zakaz_design": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
-      ],
-      "https://t.me/jun_hi_vacancies": [
-        "telegram-search: вакансии дизайнер"
-      ],
-      "https://t.me/designer_vacancies": [
-        "telegram-search: вакансии дизайнер"
-      ],
-      "https://t.me/vakansii_dizaynerov": [
-        "telegram-search: вакансии дизайнер"
-      ],
-      "https://t.me/designer_ru_work": [
-        "https://portal-tg.online/category/poisk-raboty?page=3"
-      ],
-      "https://t.me/workindesign": [
-        "https://portal-tg.online/category/poisk-raboty?page=4"
       ]
     }
   },
@@ -1508,7 +1494,8 @@
       "https://t.me/soliditydevjobs",
       "https://t.me/yourweb3jobs",
       "https://t.me/blockchain_solidity_job",
-      "https://t.me/ibcghr"
+      "https://t.me/ibcghr",
+      "https://t.me/WEB3OTECH"
     ],
     "sources": {
       "https://t.me/bloconomica": [
@@ -1551,6 +1538,9 @@
       ],
       "https://t.me/ibcghr": [
         "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/WEB3OTECH": [
+        "user-list: рекомендации каналов от пользователя 2026-12-16"
       ]
     }
   },
@@ -1658,7 +1648,8 @@
       "https://t.me/yuniorapp",
       "https://t.me/junior_intern_job",
       "https://t.me/mtsbankinterns",
-      "https://t.me/juniors_managers_jobs"
+      "https://t.me/juniors_managers_jobs",
+      "https://t.me/remotejun"
     ],
     "sources": {
       "https://t.me/DevZoneJunior": [
@@ -1725,6 +1716,9 @@
       ],
       "https://t.me/juniors_managers_jobs": [
         "telegram-search: вакансии junior"
+      ],
+      "https://t.me/remotejun": [
+        "user-list: рекомендации каналов от пользователя 2026-12-16"
       ]
     }
   },
@@ -1908,7 +1902,6 @@
       "https://t.me/avito_career",
       "https://t.me/ozon_bank_career",
       "https://t.me/ozon_tech",
-      "https://t.me/x5_tech",
       "https://t.me/rwb_career",
       "https://t.me/hrlunapark",
       "https://t.me/vacancy_cs",
@@ -1916,8 +1909,8 @@
       "https://t.me/proglib_jobs",
       "https://t.me/itposition",
       "https://t.me/it_vacancy_relocation",
-      "https://t.me/FreelancerDesk",
-      "https://t.me/workitkz"
+      "https://t.me/itmoscow",
+      "https://t.me/spboffice"
     ],
     "sources": {
       "https://t.me/alfadigital_jobs": [
@@ -2129,9 +2122,6 @@
       "https://t.me/ozon_tech": [
         "web-search: telegram канал вакансии Ozon t.me"
       ],
-      "https://t.me/x5_tech": [
-        "web-search: site:t.me вакансии X5 карьера канал"
-      ],
       "https://t.me/rwb_career": [
         "web-search: Wildberries вакансии телеграм канал t.me/s вакансии"
       ],
@@ -2153,11 +2143,11 @@
       "https://t.me/it_vacancy_relocation": [
         "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
-      "https://t.me/FreelancerDesk": [
-        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      "https://t.me/itmoscow": [
+        "user-list: рекомендации каналов от пользователя 2026-12-16"
       ],
-      "https://t.me/workitkz": [
-        "https://portal-tg.online/category/poisk-raboty?page=3"
+      "https://t.me/spboffice": [
+        "user-list: рекомендации каналов от пользователя 2026-12-16"
       ]
     }
   },

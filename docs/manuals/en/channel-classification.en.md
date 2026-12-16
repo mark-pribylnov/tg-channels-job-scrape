@@ -246,8 +246,12 @@ provenance string in `sources`: `web-search: <query>`, `telegram-search: <query>
 catalogue URL, or the source channel URL (`https://t.me/<channel>`) for cross-links.
 Chats and bots found on those pages are still not added. Channels with a hidden public
 preview (`t.me/s` shows no feed) are checked by read-only MTProto resolve/history; the
-command never joins them. Counts, marginal yields, and remaining blind spots are in
-`evidence/channel-coverage.md`.
+command never joins them. A repeated check of the same tgstat tag on the same day added
+three more channels and marked two abandoned ones; channels from the owner's list were
+added or rejected the same day, and nine earlier kept channels were removed after the
+owner revised the decisions. `evidence/channel-coverage-check.md` is a queue of channels
+still awaiting a decision, not an archive. Counts, marginal yields, and remaining blind
+spots are in `evidence/channel-coverage.md`.
 
 ## Operational caveat
 

@@ -11,9 +11,9 @@ Audit date: 2026-12-16
 
 ## 1. Completeness
 
-- Links in `channels.json`: **448** unique
-- Links in `channels-by-role.json`: **448** (448 unique)
-- Active links: **448**
+- Links in `channels.json`: **446** unique
+- Links in `channels-by-role.json`: **446** (446 unique)
+- Active links: **446**
 - Missing links: **0**
 - Extra links: **0**
 
@@ -21,9 +21,9 @@ Dead links are removed from `channels.json` entirely; the list contains only lin
 
 ## 2. Evidence coverage
 
-- Active entries with a fetched title: **430/448**
-- Active entries with a fetched description: **380/448**
-- Active entries with at least one source: **448/448**
+- Active entries with a fetched title: **428/446**
+- Active entries with a fetched description: **378/446**
+- Active entries with at least one source: **446/446**
 - Active private invites / folder lists without normal channel metadata: **0**
 
 Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confidence`, `evidence` (a snippet of the fetched description or dead-check reason) and `sources`.
@@ -32,14 +32,14 @@ Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confi
 
 | Confidence | Channels | Lexically supported by their own name/title/description |
 |---|---:|---:|
-| high | 444 | 416/433 (96%) |
+| high | 442 | 415/431 (96%) |
 | medium | 4 | 1/4 (25%) |
 
 Lexical support means the assigned role has at least one explicit keyword in the channel handle/title/description. It is a sanity check, not a substitute for human judgment.
 
 ## 3b. Determinism
 
-SHA-256 of `channels-by-role.json`: `5a207115c9c7e0c4310f85de622b1a34f2acece7a4ec9a7c9b75127fd0b46454`
+SHA-256 of `channels-by-role.json`: `ed349788b6ce18d94ba178aefa11c3d49abd76e3e2a1dc6f22a2911a858ef260`
 
 Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.
 
@@ -116,7 +116,6 @@ These were assigned from context (e.g. source list, handle, or an explicit taxon
 
 | Channel | Role | Confidence | Evidence |
 |---|---|---|---|
-| [@jobs_cg](https://t.me/jobs_cg) | GameDev | high | Канал о CG-вакансиях: свежие предложения работы для 3D- и 2D-художников, аниматоров, VFX-специалистов и других |
 | [@c_plus_plus_job_geeklink](https://t.me/c_plus_plus_job_geeklink) | Backend | high | Title only: Вакансии C++ разработчиков |
 | [@ProCxxJobs](https://t.me/ProCxxJobs) | Backend | high | Вакансии сообщества pro.* и pro.cxx в частности. Допустимы любые IT-вакансии. Публикация по согласованию с @Al |
 | [@database_administrator_job](https://t.me/database_administrator_job) | DevOps / SRE / Sysadmin | high | Title only: Вакансии DBA (PostgreSQL, MySQL, Oracle) |

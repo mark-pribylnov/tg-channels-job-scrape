@@ -3,43 +3,43 @@
   "sourceFile": "channels.json",
   "method": "Each active public channel was visited through its t.me preview page (title, description, recent posts). Roles were assigned from the channel name, title, description and content. Private invite links were checked through their invite preview; links with no public metadata are marked unknown. The DEAD CHANNELS block from channels.json was verified live and is kept in a separate dead group.",
   "summary": {
-    "totalLinks": 448,
-    "activeLinks": 448,
+    "totalLinks": 446,
+    "activeLinks": 446,
     "deadLinks": 0,
-    "publicChannels": 448,
+    "publicChannels": 446,
     "privateInvites": 0,
     "folderLinks": 0,
     "deadPublicChannels": 0,
     "deadInviteLinks": 0,
     "deadCheckedAt": "2026-12-16",
     "byRole": {
-      "gamedev": 18,
+      "gamedev": 17,
       "qa": 13,
       "business-analysis": 6,
       "data-ai": 26,
       "frontend": 18,
-      "backend": 77,
+      "backend": 80,
       "mobile": 19,
       "devops": 14,
       "security": 6,
-      "design": 25,
+      "design": 20,
       "product": 15,
       "project": 6,
       "leadership": 5,
       "hr": 9,
       "marketing": 26,
       "content": 13,
-      "web3": 13,
+      "web3": 14,
       "onec-bitrix": 13,
       "embedded": 2,
-      "junior": 19,
+      "junior": 20,
       "relocation": 18,
       "career-services": 5,
-      "general-it": 71,
+      "general-it": 70,
       "other": 11
     },
     "byType": {
-      "vacancies": 423,
+      "vacancies": 421,
       "mixed": 20,
       "community": 1,
       "service": 4
@@ -50,7 +50,7 @@
       "role": "gamedev",
       "label": "GameDev",
       "description": "Game development: programming, art, design, Unity/Unreal, QA inside gamedev.",
-      "count": 18,
+      "count": 17,
       "channels": [
         {
           "url": "https://t.me/devjobs",
@@ -226,24 +226,6 @@
           "evidence": "Вк https://vk.com/gamedev_job Сайт gamedevjob.ru Бот для размещения @gamedevjobBot Канал для поиска работы в геймдеве для 3д художников, программистов, QA тестировщиков, геймдизайн",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/jobs_cg",
-          "handle": "jobs_cg",
-          "telegram": "@jobs_cg",
-          "title": "CG Work",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "design"
-          ],
-          "confidence": "high",
-          "evidence": "Канал о CG-вакансиях: свежие предложения работы для 3D- и 2D-художников, аниматоров, VFX-специалистов и других специалистов компьютерной графики. vk: https://vk.com/cgvacancy Конта",
-          "sources": [
-            "https://t.me/devjobs",
-            "https://t.me/ue_pub",
-            "https://t.me/unityjobs_pub"
           ]
         },
         {
@@ -1412,7 +1394,7 @@
       "role": "backend",
       "label": "Backend",
       "description": "Backend engineering and language-specific channels: Java, Python, PHP, Go, C/C++, C#, Ruby, Rust, Scala, etc.",
-      "count": 77,
+      "count": 80,
       "channels": [
         {
           "url": "https://t.me/alljvmjobs",
@@ -2155,6 +2137,22 @@
           ]
         },
         {
+          "url": "https://t.me/phpdevjob",
+          "handle": "phpdevjob",
+          "telegram": "@phpdevjob",
+          "title": "PHP jobs — вакансии по PHP, Symfony, Laravel",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing"
+          ],
+          "confidence": "high",
+          "evidence": "Лучшие вакансии по PHP, Symfony, Laravel. По рекламе: @tproger_sales_bot Учиться у нас: https://proglib.io/w/1f532d59 Для обратной связи: @proglibrary_feeedback_bot Наши каналы: ht",
+          "sources": [
+            "https://tgstat.ru/tag/6696d113330f1"
+          ]
+        },
+        {
           "url": "https://t.me/ProCxxJobs",
           "handle": "ProCxxJobs",
           "telegram": "@ProCxxJobs",
@@ -2376,6 +2374,41 @@
           "evidence": "По рекламе: @anothertechrock",
           "sources": [
             "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+          ]
+        },
+        {
+          "url": "https://t.me/remote_php_jobs",
+          "handle": "remote_php_jobs",
+          "telegram": "@remote_php_jobs",
+          "title": "Remote PHP Jobs",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "career",
+            "remote"
+          ],
+          "confidence": "high",
+          "evidence": "Explore premier remote PHP jobs&#33; 🚀 📚 Dive into exclusive vacancies, industry insights, and a supportive PHP developer community. Advance your career from anywhere&#33;",
+          "sources": [
+            "https://tgstat.ru/tag/6696d113330f1"
+          ]
+        },
+        {
+          "url": "https://t.me/remote_python_jobs",
+          "handle": "remote_python_jobs",
+          "telegram": "@remote_python_jobs",
+          "title": "Remote Python Jobs: Find your dream remote Python job&#33;",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing",
+            "career",
+            "remote"
+          ],
+          "confidence": "high",
+          "evidence": "Find your dream remote Python job&#33; 🐍 💻 Join us for exclusive Python developer roles, career tips, and a vibrant community. Accelerate your career remotely&#33; Buy ads: https",
+          "sources": [
+            "https://tgstat.ru/tag/6696d113330f1"
           ]
         },
         {
@@ -3314,7 +3347,7 @@
       "role": "design",
       "label": "Design / UX-UI / 3D",
       "description": "Product, UI/UX, graphic, motion, 3D/CG design and design communities.",
-      "count": 25,
+      "count": 20,
       "channels": [
         {
           "url": "https://t.me/animator_modeller_2d_3d_job",
@@ -3391,36 +3424,6 @@
           "evidence": "You can view and join @designer_jobs right away.",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/designer_ru_work",
-          "handle": "designer_ru_work",
-          "telegram": "@designer_ru_work",
-          "title": "designer.ru: клиенты каждый день",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "😎 Админы сами дизайнеры —- 💬 Чат https://t.me/+5GyFNQGibSpkYmRi (основной) --- 💬 Чат @designer_ru_work_chat (старый) —- 👁️ #разбордизайнпрофиля (в чате) —- 👑 Клиентам https://",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=3"
-          ]
-        },
-        {
-          "url": "https://t.me/designer_vacancies",
-          "handle": "designer_vacancies",
-          "telegram": "@designer_vacancies",
-          "title": "Вакансии для дизайнеров",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "mobile"
-          ],
-          "confidence": "high",
-          "evidence": "Если вы дизайнер: - Графический дизайнер - Иллюстратор - Дизайн мобильных приложений - UX/UI-дизайнеры - Дизайнер 3D-графики на этом канале вы всегда сможете найти подходящий заказ",
-          "sources": [
-            "telegram-search: вакансии дизайнер"
           ]
         },
         {
@@ -3514,22 +3517,6 @@
           "evidence": "🔥Дизайнеры✏️всех✏️дизайнов тут🔥 Чат официальной группы: vk.com/jobs_design",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/jun_hi_vacancies",
-          "handle": "jun_hi_vacancies",
-          "telegram": "@jun_hi_vacancies",
-          "title": "Вакансии дизайнерам",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Разместить вакансию или рекламу: @generalsupport Основной канал: @jun_hi Канал с рефами: @refs_hi ——— Собираю вакансии UX/UI, графического и продуктового дизайна с 40+ источников и",
-          "sources": [
-            "telegram-search: вакансии дизайнер"
           ]
         },
         {
@@ -3647,36 +3634,6 @@
           "evidence": "Размещай вакансии и запросы на поиск работы по направлению UX, UI, Product design. #️⃣ Отмечаем посты тегами #вакансия, #резюме 📌 Правила в закрепе 👨‍💻 По всем вопросам - @olego",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/vakansii_dizaynerov",
-          "handle": "vakansii_dizaynerov",
-          "telegram": "@vakansii_dizaynerov",
-          "title": "ВАКАНСИИ UX/UI ПРОДУКТОВЫХ ДИЗАЙНЕРОВ",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Привет, я Виктория, владелец сетки каналов с вакансиями с 2021 года Условия размещения t.me/dizaynpr По вопросам: @northen_girl",
-          "sources": [
-            "telegram-search: вакансии дизайнер"
-          ]
-        },
-        {
-          "url": "https://t.me/workindesign",
-          "handle": "workindesign",
-          "telegram": "@workindesign",
-          "title": "Work for Designers",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "№ 7007251462 Канал с вакансиями для дизайнеров всех направлений, от Web до 3D и Motion. Стоимость размещения вакансии – 500р. Размещение вакансии – @WorkforDesBot Реклама/вакансии ",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=4"
           ]
         },
         {
@@ -4296,12 +4253,12 @@
           "url": "https://t.me/itrecruit_ua",
           "handle": "itrecruit_ua",
           "telegram": "@itrecruit_ua",
-          "title": "IT Recruitment UA",
+          "title": "",
           "type": "vacancies",
           "status": "active",
           "tags": [],
           "confidence": "high",
-          "evidence": "🇺🇦Україна🇺🇦 В цьому чаті ви зможете знайти цікаві вакансії та рекомендації кандидатів 📬З приводу питань 👇 @workituarecruit",
+          "evidence": "No public description (preview disabled).",
           "sources": [
             "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
           ]
@@ -4950,7 +4907,7 @@
       "role": "web3",
       "label": "Web3 / Crypto / Blockchain",
       "description": "Crypto, blockchain, Ethereum, Solidity, DeFi, Web3 jobs.",
-      "count": 13,
+      "count": 14,
       "channels": [
         {
           "url": "https://t.me/blockchain_solidity_job",
@@ -5119,6 +5076,22 @@
           "evidence": "No public description (preview disabled).",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+          ]
+        },
+        {
+          "url": "https://t.me/WEB3OTECH",
+          "handle": "WEB3OTECH",
+          "telegram": "@WEB3OTECH",
+          "title": "WEB3 TECH | INFLOW",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "data-ai"
+          ],
+          "confidence": "high",
+          "evidence": "WEB3.0 | AI | BLOCKCHAIN & CRYPTO | JOBS FOR TECH POSITIONS",
+          "sources": [
+            "user-list: рекомендации каналов от пользователя 2026-12-16"
           ]
         },
         {
@@ -5399,7 +5372,7 @@
       "role": "junior",
       "label": "Junior / Internship",
       "description": "Cross-role channels for juniors, interns, trainees and first-job seekers.",
-      "count": 19,
+      "count": 20,
       "channels": [
         {
           "url": "https://t.me/DevZoneJunior",
@@ -5523,12 +5496,15 @@
           "url": "https://t.me/junior_vacancies",
           "handle": "junior_vacancies",
           "telegram": "@junior_vacancies",
-          "title": "",
+          "title": "Вакансии и стажировки для начинающих разработчиков, тестировщиков и аналитиков",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "qa",
+            "ba"
+          ],
           "confidence": "high",
-          "evidence": "No public description (preview disabled).",
+          "evidence": "Здесь мы публикуем вакансии наших партнёров и просто хороших компаний, которым нужны руки. Сообщество - @hexletcommunity . Помощь - @hexlet_help_bot",
           "sources": [
             "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
           ]
@@ -5618,6 +5594,23 @@
           "evidence": "Nomad Jobs. IT вакансии для начинающих специалистов. Для связи: @nomadjobsbot",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
+          ]
+        },
+        {
+          "url": "https://t.me/remotejun",
+          "handle": "remotejun",
+          "telegram": "@remotejun",
+          "title": "Remote Junior (INFLOW)",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing",
+            "remote"
+          ],
+          "confidence": "high",
+          "evidence": "Вакансии для junior специалистов в it на удаленку. Публикация вакансий, вп, реклама - пишите @courierus ✅ РКН: 5364829587",
+          "sources": [
+            "user-list: рекомендации каналов от пользователя 2026-12-16"
           ]
         },
         {
@@ -6105,7 +6098,7 @@
       "role": "general-it",
       "label": "General IT / Mixed",
       "description": "Broad IT/digital job channels covering several roles, or company-wide tech vacancies.",
-      "count": 71,
+      "count": 70,
       "channels": [
         {
           "url": "https://t.me/alfadigital_jobs",
@@ -6324,22 +6317,6 @@
           ]
         },
         {
-          "url": "https://t.me/FreelancerDesk",
-          "handle": "FreelancerDesk",
-          "telegram": "@FreelancerDesk",
-          "title": "Freelance Desk",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "remote"
-          ],
-          "confidence": "high",
-          "evidence": "Работа и задания для фрилансеров. На этом канале вы можете найти вакансию для удаленной работы. Предложить свое объявление вы можете мне - @StetsMedia .",
-          "sources": [
-            "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
-          ]
-        },
-        {
           "url": "https://t.me/FreeVacanciesIT",
           "handle": "FreeVacanciesIT",
           "telegram": "@FreeVacanciesIT",
@@ -6533,6 +6510,20 @@
           "evidence": "AI IT крипто вакансии работа | B2B P2P Арбитраж; публикация вакансий.",
           "sources": [
             "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
+          ]
+        },
+        {
+          "url": "https://t.me/itmoscow",
+          "handle": "itmoscow",
+          "telegram": "@itmoscow",
+          "title": "Job Moscow it (Inflow)",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "Работа в сфере it, в офисе, в Москве. По вопросам публикаций обращайтесь к @courierus",
+          "sources": [
+            "user-list: рекомендации каналов от пользователя 2026-12-16"
           ]
         },
         {
@@ -6785,20 +6776,6 @@
           ]
         },
         {
-          "url": "https://t.me/otp_job_geeklink",
-          "handle": "otp_job_geeklink",
-          "telegram": "@otp_job_geeklink",
-          "title": "Вакансии специалистов техподдержки (ОТП)",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Title only: Вакансии специалистов техподдержки (ОТП)",
-          "sources": [
-            "https://t.me/geeklink_ru/582"
-          ]
-        },
-        {
           "url": "https://t.me/profunctor_jobs",
           "handle": "profunctor_jobs",
           "telegram": "@profunctor_jobs",
@@ -6954,6 +6931,22 @@
           ]
         },
         {
+          "url": "https://t.me/spboffice",
+          "handle": "spboffice",
+          "telegram": "@spboffice",
+          "title": "Job SPB it (Inflow)",
+          "type": "vacancies",
+          "status": "active",
+          "tags": [
+            "marketing"
+          ],
+          "confidence": "high",
+          "evidence": "it вакансии в Питере Реклама, вп и публикации @courierus",
+          "sources": [
+            "user-list: рекомендации каналов от пользователя 2026-12-16"
+          ]
+        },
+        {
           "url": "https://t.me/theyseeku_it",
           "handle": "theyseeku_it",
           "telegram": "@theyseeku_it",
@@ -7093,20 +7086,6 @@
           ]
         },
         {
-          "url": "https://t.me/workitkz",
-          "handle": "workitkz",
-          "telegram": "@workitkz",
-          "title": "IT Вакансии Казахстан",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Это не headhunter (хедхантер, .hh.kz), это #workITkz &#33; У нас только вакансии с указанием зп. Обсуждения вакансий в https://t.me/itmankz/29634 Как подать и правила https://sync.",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=3"
-          ]
-        },
-        {
           "url": "https://t.me/workvc",
           "handle": "workvc",
           "telegram": "@workvc",
@@ -7218,6 +7197,20 @@
           ]
         },
         {
+          "url": "https://t.me/otp_job_geeklink",
+          "handle": "otp_job_geeklink",
+          "telegram": "@otp_job_geeklink",
+          "title": "",
+          "type": "mixed",
+          "status": "active",
+          "tags": [],
+          "confidence": "high",
+          "evidence": "No public description (preview disabled).",
+          "sources": [
+            "https://t.me/geeklink_ru/582"
+          ]
+        },
+        {
           "url": "https://t.me/ozon_bank_career",
           "handle": "ozon_bank_career",
           "telegram": "@ozon_bank_career",
@@ -7264,20 +7257,6 @@
           "sources": [
             "web-search: Wildberries вакансии телеграм канал t.me/s вакансии"
           ]
-        },
-        {
-          "url": "https://t.me/x5_tech",
-          "handle": "x5_tech",
-          "telegram": "@x5_tech",
-          "title": "X5 Tech",
-          "type": "mixed",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Всё о технологиях в ритейле О команде — x5.tech",
-          "sources": [
-            "web-search: site:t.me вакансии X5 карьера канал"
-          ]
         }
       ]
     },
@@ -7308,10 +7287,12 @@
           "url": "https://t.me/distantsiya",
           "handle": "distantsiya",
           "telegram": "@distantsiya",
-          "title": "",
+          "title": "Дистанция",
           "type": "vacancies",
           "status": "active",
-          "tags": [],
+          "tags": [
+            "remote"
+          ],
           "confidence": "high",
           "evidence": "Live description: Канал проекта «Дистанция». Публикуем вакансии на удалёнке и фриланс-проекты.",
           "sources": [

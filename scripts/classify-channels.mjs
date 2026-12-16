@@ -246,25 +246,23 @@ setType('vacancies', ['distantsiya']);
 // Coverage expansion import (2026-12-16): company career channels, firstmessage.ru,
 // tgstat tag 6696d113330f1, Telegram global search, portal-tg.online and cross-links
 // from existing channel previews. Roles mirror the groups in channels.json.
-set('gamedev', ['jobs_cg']);
 set('qa', ['YotolabQA', 'jobforqa', 'qa_testirovshchik_jobs_vakansii', 'jun_qa', 'qa_jobs_rabota', 'qamatch']);
 set('data-ai', ['datajobschannel']);
-set('backend', ['c_dotnet_jobs_vakansii', 'php_jobs_vakansii', 'Gollang_Jobs', 'PHP_rabota', 'Python_Jbs', 'java_jobs_vakansii', 'godevjob', 'jobgolang']);
+set('backend', ['c_dotnet_jobs_vakansii', 'php_jobs_vakansii', 'Gollang_Jobs', 'PHP_rabota', 'Python_Jbs', 'java_jobs_vakansii', 'godevjob', 'jobgolang', 'phpdevjob', 'remote_python_jobs', 'remote_php_jobs']);
 set('devops', ['devops_jobs_vakansii', 'vakansii_devops']);
-set('design', ['jun_hi_vacancies', 'designer_vacancies', 'vakansii_dizaynerov', 'designer_ru_work', 'workindesign']);
 set('product', ['ya_jobs_pm', 'jobstobefound', 'careerstation_pm', 'products_jobs_projects', 'jobs_product_managers', 'wantapply_managers', 'careerwithh']);
 set('project', ['project_manager_pm_vakansii']);
 set('hr', ['hrremote_rff', 'AFF_HUNTER', 'hr_vakansiy', 'CPA_TRAFFIC_HR']);
 set('marketing', ['jobfeeds', 'Marketing_Jobss', 'proo_vakansii', 'morejobs']);
 set('content', ['edit_zp', 'vakansii_copywriters', 'kopirayteri_vakansii', 'theblueprintcareer', 'dddwork', 'vdhl_good']);
-set('web3', ['ibcghr']);
-set('junior', ['mtsbankinterns', 'Young_and_Yandex', 'profenture', 'jobbyrussia', 'hsecareer', 'changellenge', 'juniors_managers_jobs', 'offervacancy']);
+set('web3', ['ibcghr', 'WEB3OTECH']);
+set('junior', ['mtsbankinterns', 'Young_and_Yandex', 'profenture', 'jobbyrussia', 'hsecareer', 'changellenge', 'juniors_managers_jobs', 'offervacancy', 'remotejun']);
 set('relocation', ['jobs404']);
 set('other', ['tbank_team', 'sales_rabota']);
-set('general-it', ['t_crew', 'careersber', 'avito_career', 'ozon_bank_career', 'ozon_tech', 'alfabank_career', 'mtsbankcareer', 'megafonjobs', 'kaspersky_career', 'x5_tech', 'rwb_career', 'beeline_job', 'magnittech', 'hrlunapark', 'vacancy_cs', 'jobs_it_digital', 'proglib_jobs', 'itposition', 'it_vacancy_relocation', 'FreelancerDesk', 'workitkz', 'g_jobchannel', 'normfreelance']);
+set('general-it', ['itmoscow', 'spboffice', 't_crew', 'careersber', 'avito_career', 'ozon_bank_career', 'ozon_tech', 'alfabank_career', 'mtsbankcareer', 'megafonjobs', 'kaspersky_career', 'rwb_career', 'beeline_job', 'magnittech', 'hrlunapark', 'vacancy_cs', 'jobs_it_digital', 'proglib_jobs', 'itposition', 'it_vacancy_relocation', 'g_jobchannel', 'normfreelance']);
 
-setType('mixed', ['tbank_team', 't_crew', 'careersber', 'ozon_tech', 'ozon_bank_career', 'alfabank_career', 'mtsbankcareer', 'megafonjobs', 'kaspersky_career', 'x5_tech', 'rwb_career', 'beeline_job', 'magnittech', 'mtsbankinterns', 'Young_and_Yandex', 'theblueprintcareer', 'careerwithh', 'hsecareer', 'changellenge', 'morejobs']);
-setType('vacancies', ['ya_jobs_pm', 'avito_career', 'hrlunapark', 'vacancy_cs', 'jobs_it_digital', 'proglib_jobs', 'itposition', 'ibcghr', 'c_dotnet_jobs_vakansii', 'php_jobs_vakansii', 'Gollang_Jobs', 'PHP_rabota', 'project_manager_pm_vakansii', 'YotolabQA', 'jobforqa', 'datajobschannel', 'it_vacancy_relocation', 'FreelancerDesk', 'jobfeeds', 'jobstobefound', 'edit_zp', 'vakansii_copywriters', 'kopirayteri_vakansii', 'careerstation_pm', 'products_jobs_projects', 'jobs_product_managers', 'wantapply_managers', 'jun_hi_vacancies', 'designer_vacancies', 'vakansii_dizaynerov', 'Python_Jbs', 'java_jobs_vakansii', 'godevjob', 'jobgolang', 'devops_jobs_vakansii', 'vakansii_devops', 'qa_testirovshchik_jobs_vakansii', 'jun_qa', 'qa_jobs_rabota', 'qamatch', 'juniors_managers_jobs', 'hrremote_rff', 'AFF_HUNTER', 'hr_vakansiy', 'CPA_TRAFFIC_HR', 'Marketing_Jobss', 'proo_vakansii', 'sales_rabota', 'profenture', 'dddwork', 'vdhl_good', 'offervacancy', 'workitkz', 'designer_ru_work', 'g_jobchannel', 'workindesign', 'jobbyrussia', 'jobs404', 'normfreelance', 'jobs_cg']);
+setType('mixed', ['tbank_team', 't_crew', 'careersber', 'ozon_tech', 'ozon_bank_career', 'alfabank_career', 'mtsbankcareer', 'megafonjobs', 'kaspersky_career', 'rwb_career', 'beeline_job', 'magnittech', 'mtsbankinterns', 'Young_and_Yandex', 'theblueprintcareer', 'careerwithh', 'hsecareer', 'changellenge', 'morejobs']);
+setType('vacancies', ['ya_jobs_pm', 'avito_career', 'hrlunapark', 'vacancy_cs', 'jobs_it_digital', 'proglib_jobs', 'itposition', 'ibcghr', 'c_dotnet_jobs_vakansii', 'php_jobs_vakansii', 'Gollang_Jobs', 'PHP_rabota', 'project_manager_pm_vakansii', 'YotolabQA', 'jobforqa', 'datajobschannel', 'it_vacancy_relocation', 'jobfeeds', 'jobstobefound', 'edit_zp', 'vakansii_copywriters', 'kopirayteri_vakansii', 'careerstation_pm', 'products_jobs_projects', 'jobs_product_managers', 'wantapply_managers', 'Python_Jbs', 'java_jobs_vakansii', 'godevjob', 'jobgolang', 'devops_jobs_vakansii', 'vakansii_devops', 'qa_testirovshchik_jobs_vakansii', 'jun_qa', 'qa_jobs_rabota', 'qamatch', 'juniors_managers_jobs', 'hrremote_rff', 'AFF_HUNTER', 'hr_vakansiy', 'CPA_TRAFFIC_HR', 'Marketing_Jobss', 'proo_vakansii', 'sales_rabota', 'profenture', 'dddwork', 'vdhl_good', 'offervacancy', 'g_jobchannel', 'jobbyrussia', 'jobs404', 'normfreelance', 'phpdevjob', 'remote_python_jobs', 'remote_php_jobs', 'remotejun', 'WEB3OTECH', 'itmoscow', 'spboffice']);
 
 function classify(rec) {
   const handle = (rec.handle || '').toLowerCase();
