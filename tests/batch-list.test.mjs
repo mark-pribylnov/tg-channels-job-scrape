@@ -179,11 +179,17 @@ test('parseArgs rejects --role without a value or with a single channel', () => 
   );
 });
 
-test('pickRunFolder uses UTC and _2 when the stamp exists', async () => {
-  const now = new Date('2026-11-30T22:59:00.000Z');
+test('pickRunFolder uses local time and _2 when the stamp exists', async () => {
+  const now = new Date(2026, 10, 30, 22, 59);
   const first = join('results', '2026-11-30_2259');
   const folder = await pickRunFolder('results', now, async (path) => path === first);
   assert.equal(folder, join('results', '2026-11-30_2259_2'));
+});
+
+test('pickRunFolder takes the stamp from the local clock, not UTC', async () => {
+  const now = new Date(2026, 11, 16, 22, 36);
+  const folder = await pickRunFolder('results', now, async () => false);
+  assert.equal(folder, join('results', '2026-12-16_2236'));
 });
 
 test('batch checkpoints are separate from single-channel checkpoints', () => {
@@ -776,14 +782,14 @@ test('pickBase avoids a name that exists only in the channel folder', async () =
   const dir = await mkdtemp(join(tmpdir(), 'pickbase-folder-'));
   await mkdir(join(dir, 'workvc'));
   await writeFile(join(dir, 'workvc', 'workvc_2026-12-11.md'), 'a');
-  const now = new Date('2026-12-11T10:20:00.000Z');
+  const now = new Date(2026, 11, 11, 10, 20);
   assert.equal(await pickBase(dir, 'workvc', now), join(dir, 'workvc_2026-12-11_1020'));
 });
 
 test('pickBase still avoids a name at the top level', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'pickbase-top-'));
   await writeFile(join(dir, 'workvc_2026-12-11.md'), 'a');
-  const now = new Date('2026-12-11T10:20:00.000Z');
+  const now = new Date(2026, 11, 11, 10, 20);
   assert.equal(await pickBase(dir, 'workvc', now), join(dir, 'workvc_2026-12-11_1020'));
 });
 

@@ -1035,16 +1035,25 @@ async function writeOutputs(base, { channel, title, posts, mode, ref, hiddenPreh
   );
 }
 
+// Date and time of the local clock: the owner looks for a run by the clock on
+// the wall, not by UTC.
+function localStamp(now) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return {
+    ymd: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+    hm: `${pad(now.getHours())}${pad(now.getMinutes())}`,
+  };
+}
+
 async function pickBase(outDir, channel, now, existsFn = exists) {
   const folder = join(outDir, channel);
   const taken = async (name) =>
     (await existsFn(join(outDir, `${name}.md`))) ||
     (await existsFn(join(folder, `${name}.md`)));
-  const ymd = now.toISOString().slice(0, 10);
+  const { ymd, hm } = localStamp(now);
   const plain = `${channel}_${ymd}`;
   let name = plain;
   if (await taken(name)) {
-    const hm = now.toISOString().slice(11, 16).replace(':', '');
     name = `${channel}_${ymd}_${hm}`;
     for (let n = 2; await taken(name); n++) name = `${channel}_${ymd}_${hm}_${n}`;
   }
@@ -1087,8 +1096,7 @@ async function organizeChannelResults(outDir, channel) {
 }
 
 async function pickRunFolder(parent, now, existsFn = exists) {
-  const ymd = now.toISOString().slice(0, 10);
-  const hm = now.toISOString().slice(11, 16).replace(':', '');
+  const { ymd, hm } = localStamp(now);
   const base = join(parent, `${ymd}_${hm}`);
   if (!(await existsFn(base))) return base;
   for (let n = 2; n < 1000; n++) {
@@ -1828,7 +1836,7 @@ async function runSingle(args, { channel, ref, sourceDeps }) {
   // An interrupted run writes the partial card first: expanding links here
   // would make Ctrl+C wait through up to 20 x 15 s of downloads.
   if (result.stopped) {
-    const ymd = now.toISOString().slice(0, 10);
+    const { ymd } = localStamp(now);
     const partialBase = join(args.outDir, `${channel}_${ymd}_partial`);
     await writeOutputs(partialBase, {
       channel,
