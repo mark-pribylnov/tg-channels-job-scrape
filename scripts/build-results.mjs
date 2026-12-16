@@ -25,11 +25,14 @@ import {
   extractRole,
   extractStack,
   isResume,
+  excludedKind,
   parseSalary,
 } from './vacancy-fields.mjs';
 
 const CARD_HEADING = /^#{2,3} \d+\. (.+?) \| #(\d+)\s*$/;
 const COLUMNS = ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата'];
+// Excluded sections prepend a «Вид» column: what the post is (реклама, резюме, ...).
+const EXCLUDED_COLUMNS = ['Вид', ...COLUMNS];
 const ROLE_INDEX = new Map(ROLE_ORDER.map((slug, index) => [slug, index]));
 
 export function usage() {
@@ -56,9 +59,11 @@ results/) и пишет в неё пять файлов:
 результат не попадают: скрипт печатает, сколько их исключено.
 
 Под вакансиями в тех же файлах идут две секции для проверки скрипта:
-«Не вакансии: реклама, новости и т.д. (N)» и «Резюме (N)» — те же столбцы,
-свежие сверху, без фильтров. В 0_RESULTS.json они лежат в excluded.not_vacancies
-и excluded.resumes, а в results — только вакансии.
+«Не вакансии: реклама, новости и т.д. (N)» и «Резюме (N)» — те же столбцы
+и первым столбцом «Вид»: что это за пост (реклама, резюме, новость, статья,
+обучение, конкурс/опрос, история/отзыв, прочее). Свежие сверху, без фильтров.
+В 0_RESULTS.json они лежат в excluded.not_vacancies и excluded.resumes
+(поле kind), а в results — только вакансии.
 
 Параметры:
   --out <папка>    куда писать файлы (по умолчанию — исходная папка)
@@ -132,17 +137,31 @@ export function buildRecord(card) {
     hints: { ...hints, contacts: card.contacts },
   });
   if (isResume(text)) {
-    return { resume: true, job: jobVerdict.isJob, record: null, row: makeRecord(card, hints, { fallbackTitle: true }) };
+    return {
+      resume: true,
+      job: jobVerdict.isJob,
+      record: null,
+      row: makeRecord(card, hints, { fallbackTitle: true, kind: 'резюме' }),
+    };
   }
   if (!jobVerdict.isJob) {
-    return { resume: false, job: false, record: null, row: makeRecord(card, hints, { fallbackTitle: true }) };
+    return {
+      resume: false,
+      job: false,
+      record: null,
+      row: makeRecord(card, hints, {
+        fallbackTitle: true,
+        kind: excludedKind(text, { signals: jobVerdict.signals }),
+      }),
+    };
   }
   return { resume: false, job: true, record: makeRecord(card, hints) };
 }
 
-// Same columns for vacancies and for the excluded posts shown below them.
+// Same columns for vacancies and for the excluded posts shown below them;
+// excluded rows also carry `kind` (shown as the first column «Вид»).
 // `fallbackTitle` lets a non-vacancy or resume use its first line as the title.
-function makeRecord(card, hints, { fallbackTitle = false } = {}) {
+function makeRecord(card, hints, { fallbackTitle = false, kind = '' } = {}) {
   const text = card.text;
   const formats = extractFormats(
     [hints.location, text.split('\n').slice(0, 8).join('\n')].join('\n'),
@@ -178,6 +197,7 @@ function makeRecord(card, hints, { fallbackTitle = false } = {}) {
     link: card.url,
     link_text: title || card.url,
     links: card.links,
+    ...(kind ? { kind } : {}),
   };
 }
 
@@ -263,17 +283,22 @@ const tableCells = (record) => [
   record.date,
 ];
 
+// Excluded rows get the kind first: Вид, Локация, Роль, ..., Дата.
+const excludedCells = (record) => [record.kind || 'прочее', ...tableCells(record)];
+
 export function toCsv(records, excluded = emptyExcluded()) {
   const cell = (value) => {
     const s = String(value ?? '');
     return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rowLine = (record) => tableCells(record).map(cell).join(',');
+  const excludedLine = (record) => excludedCells(record).map(cell).join(',');
   const lines = [COLUMNS.join(','), ...records.map(rowLine)];
   const section = (title, list) => {
     lines.push('');
-    lines.push([title, ...Array(COLUMNS.length - 1).fill('')].map(cell).join(','));
-    lines.push(...list.map(rowLine));
+    lines.push([title, ...Array(EXCLUDED_COLUMNS.length - 1).fill('')].map(cell).join(','));
+    lines.push(EXCLUDED_COLUMNS.join(','));
+    lines.push(...list.map(excludedLine));
   };
   section(`${NOT_VACANCIES_TITLE} (${excluded.notVacancies.length})`, excluded.notVacancies);
   section(`${RESUMES_TITLE} (${excluded.resumes.length})`, excluded.resumes);
@@ -375,14 +400,14 @@ const columnName = (index) => {
   return name;
 };
 
-const XLSX_WIDTHS = [28, 22, 12, 14, 24, 42, 46, 12];
+const XLSX_WIDTHS = [20, 24, 20, 12, 14, 22, 34, 42, 12];
 
 // Same rows as 0_RESULTS.csv: header, vacancies, blank line, excluded sections.
 function xlsxRows(records, excluded) {
   const rows = [COLUMNS, ...records.map(tableCells), [], [`${NOT_VACANCIES_TITLE} (${excluded.notVacancies.length})`]];
-  rows.push(...excluded.notVacancies.map(tableCells));
+  rows.push(EXCLUDED_COLUMNS, ...excluded.notVacancies.map(excludedCells));
   rows.push([], [`${RESUMES_TITLE} (${excluded.resumes.length})`]);
-  rows.push(...excluded.resumes.map(tableCells));
+  rows.push(EXCLUDED_COLUMNS, ...excluded.resumes.map(excludedCells));
   return rows;
 }
 
@@ -409,12 +434,12 @@ function sheetXml(records, excluded) {
     .join('');
   // The filter covers the header and vacancy rows only; the excluded sections
   // below stay visible and are not part of the filter's value lists.
-  const lastColumn = columnName(COLUMNS.length - 1);
-  const filterRef = `A1:${lastColumn}${1 + records.length}`;
+  const filterRef = `A1:${columnName(COLUMNS.length - 1)}${1 + records.length}`;
+  const lastCol = columnName(EXCLUDED_COLUMNS.length - 1);
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
     '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-    `<dimension ref="A1:${lastColumn}${lastRow}"/>` +
+    `<dimension ref="A1:${lastCol}${lastRow}"/>` +
     '<sheetViews><sheetView tabSelected="1" workbookViewId="0">' +
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
     '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>' +
@@ -489,26 +514,24 @@ export function toXlsx(records, excluded = emptyExcluded()) {
 
 export function toMarkdown(records, source = '', excluded = emptyExcluded()) {
   const escape = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
-  const rows = records.map((record) => {
-    const cells = tableCells(record);
-    const linkText = escape(record.link_text || record.link);
-    cells[6] = `[${linkText}](${record.link})`;
-    return `| ${cells.map(escape).join(' | ')} |`;
-  });
+  const markdownRow = (record, cells, columns) => {
+    const out = cells.slice();
+    const linkIndex = columns.indexOf('Ссылка');
+    const textIndex = columns.indexOf('Текст ссылки');
+    if (linkIndex > -1) out[linkIndex] = `[${escape(record.link_text || record.link)}](${record.link})`;
+    if (textIndex > -1) out[textIndex] = escape(record.link_text || '');
+    return `| ${out.map(escape).join(' | ')} |`;
+  };
+  const rows = records.map((record) => markdownRow(record, tableCells(record), COLUMNS));
   const head = `| ${COLUMNS.join(' | ')} |`;
   const sep = `| ${COLUMNS.map(() => '---').join(' | ')} |`;
   const section = (title, list) => [
     '',
     `## ${title} (${list.length})`,
     '',
-    head,
-    sep,
-    ...list.map((record) => {
-      const cells = tableCells(record);
-      const linkText = escape(record.link_text || record.link);
-      cells[6] = `[${linkText}](${record.link})`;
-      return `| ${cells.map(escape).join(' | ')} |`;
-    }),
+    `| ${EXCLUDED_COLUMNS.join(' | ')} |`,
+    `| ${EXCLUDED_COLUMNS.map(() => '---').join(' | ')} |`,
+    ...list.map((record) => markdownRow(record, excludedCells(record), EXCLUDED_COLUMNS)),
   ];
   const intro = [
     source ? `Папка: ${source}` : '',

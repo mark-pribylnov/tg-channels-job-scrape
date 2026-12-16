@@ -61,7 +61,7 @@ these small files, if it is needed at all.
 | Filters are optional; without filters the selection is all vacancies in the folder | confirmed | user |
 | A post's "now" for `--days` is the newest post date in the folder (no wall clock) | confirmed | default call |
 | Digest links: one row per external link, the anchor text is the `link_text` of that row | confirmed | user (parsing deferred, noted in #54) |
-| Below the vacancy rows the tables show two sections with the same columns: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63) | confirmed | user asked to see what the script excluded to check it |
+| Below the vacancy rows the tables show two sections with the same columns plus a leading `Вид` column: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63, #69) | confirmed | user asked to see what the script excluded to check it and what each excluded post is (реклама, резюме, ...) |
 | Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
 | `0_RESULTS.xlsx` repeats the table with a frozen header row and an AutoFilter over the header and vacancy rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...); excluded sections stay below, outside the filter range (#65) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets |
@@ -160,6 +160,17 @@ each is a row whose first cell is the heading (quoted) and the rest are empty, p
 by an empty line. Excluded rows use the same record shape as vacancies (`buildRecord`
 returns `row` for them); when no title hint exists the first line of the post (up to
 120 chars) is used. `results` in JSON never contains excluded rows.
+
+Excluded sections prepend a `Вид` column (#69): `реклама`, `резюме`, `новость`,
+`статья`, `обучение`, `конкурс/опрос`, `история/отзыв` or `прочее`, derived by
+`excludedKind(text, { resume, signals })` in `scripts/vacancy-fields.mjs` from
+`isResume` and the `classifyPost` signal ids (`candidate_resume`, `service_ad`,
+`education`, `news`/`policy_news`, `article`, `community`, `case_study`, plus a small
+ad-marker regex). The same value lives in JSON as `kind` on each excluded record;
+vacancy records have no `kind`. CSV and XLSX repeat a `Вид,...` header row inside each
+excluded section; Markdown uses it as the section table header. Resume markers now also
+include `#ищуработу`, `#opentowork`/`#open_to_work`, `#lookingforwork`, «Ожидания по
+ЗП» and «Резюме: по запросу» lines.
 
 ## CLI
 
