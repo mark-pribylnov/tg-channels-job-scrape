@@ -19,6 +19,8 @@ test('role comes from the title and falls back to text', () => {
   assert.equal(extractRole('QA Automation Engineer (Python)', ''), 'qa');
   assert.equal(extractRole('Вакансия', 'Требуется фронтенд-разработчик на React'), 'frontend');
   assert.equal(extractRole('Официант', ''), 'other');
+  assert.equal(extractRole('Вакансия Fullstack-разработчик', ''), 'backend');
+  assert.equal(extractRole('Sales Manager', ''), 'other');
   assert.equal(ROLE_ORDER[0], 'backend');
   assert.equal(ROLE_ORDER[1], 'frontend');
   assert.equal(ROLE_LABELS.backend, 'Бэкенд');
@@ -76,6 +78,11 @@ test('resume posts are detected, vacancy posts mentioning a CV are not', () => {
     true,
   );
   assert.equal(isResume('Рассматриваю предложения, зарплатные ожидания 200 000 ₽'), true);
+  assert.equal(
+    isResume('📃 Резюме Senior Full Stack Developer от @smoglv, от 270 000 ₽, удаленно, фуллтайм'),
+    true,
+  );
+  assert.equal(isResume('Резюме присылайте на hr@acme.ru'), false);
   assert.equal(
     isResume(
       'Вакансия: Python-разработчик\nРезюме присылайте на hr@acme.ru\nИщем в команду',
