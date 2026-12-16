@@ -172,7 +172,7 @@ node start.mjs --list channels.json --no-service-check
      `evidence/removed-channels.json` (`url`, `kind: "dead"`, `reason`, `removedAt`).
      Этот файл работает как стоп-лист: сборщик ссылок пропускает такие URL и вычищает их из
      `channels.json`. Пополняй файл только вручную и никогда не чисти его автоматически.
-   - Смешанному каналу нужен фильтр по постам → отметь его в `BACKLOG.md` (BL-4).
+   - Смешанному каналу нужен фильтр по постам → добавь его в список «Каналы, которым нужен фильтр» в `docs/manuals/job-filter.md`.
 7. **Пересобери и проверь.** Прогони конвейер из шага 2 ещё раз. Убедись, что SHA-256 в
    `evidence/channels-audit.md` совпадает с `evidence/channels-by-role.json`. Затем запусти
    `npm run verify` и `npm test`.

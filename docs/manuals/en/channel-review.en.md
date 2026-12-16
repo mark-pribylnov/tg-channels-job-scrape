@@ -163,7 +163,7 @@ session); without a configured session only the invitation preview is available.
      `evidence/removed-channels.json` (`url`, `kind: "dead"`, `reason`, `removedAt`).
      The file is the denylist: the extractor skips those URLs and strips them from
      `channels.json`. Keep it append-only; never prune it automatically.
-   - Mixed channels that need post-level filtering → mark them in `BACKLOG.md` (BL-4).
+   - Mixed channels that need post-level filtering → add them to the «Каналы, которым нужен фильтр» list in `docs/manuals/job-filter.md`.
 7. **Rebuild and verify.** Re-run the pipeline in step 2, confirm the SHA-256 in
    `evidence/channels-audit.md` matches `evidence/channels-by-role.json`, then run
    `npm run verify` and `npm test`.

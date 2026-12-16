@@ -3,10 +3,10 @@
   "sourceFile": "channels.json",
   "method": "Each active public channel was visited through its t.me preview page (title, description, recent posts). Roles were assigned from the channel name, title, description and content. Private invite links were checked through their invite preview; links with no public metadata are marked unknown. The DEAD CHANNELS block from channels.json was verified live and is kept in a separate dead group.",
   "summary": {
-    "totalLinks": 476,
-    "activeLinks": 476,
+    "totalLinks": 448,
+    "activeLinks": 448,
     "deadLinks": 0,
-    "publicChannels": 476,
+    "publicChannels": 448,
     "privateInvites": 0,
     "folderLinks": 0,
     "deadPublicChannels": 0,
@@ -23,24 +23,24 @@
       "devops": 14,
       "security": 6,
       "design": 25,
-      "product": 16,
+      "product": 15,
       "project": 6,
       "leadership": 5,
-      "hr": 11,
-      "marketing": 27,
-      "content": 19,
+      "hr": 9,
+      "marketing": 26,
+      "content": 13,
       "web3": 13,
       "onec-bitrix": 13,
       "embedded": 2,
-      "junior": 25,
+      "junior": 19,
       "relocation": 18,
       "career-services": 5,
-      "general-it": 81,
-      "other": 13
+      "general-it": 71,
+      "other": 11
     },
     "byType": {
-      "vacancies": 437,
-      "mixed": 34,
+      "vacancies": 423,
+      "mixed": 20,
       "community": 1,
       "service": 4
     }
@@ -3717,7 +3717,7 @@
       "role": "product",
       "label": "Product Management",
       "description": "Product managers/owners, CPO, product analytics and product jobs.",
-      "count": 16,
+      "count": 15,
       "channels": [
         {
           "url": "https://t.me/careerstation_pm",
@@ -3958,22 +3958,6 @@
           ]
         },
         {
-          "url": "https://t.me/careerwithh",
-          "handle": "careerwithh",
-          "telegram": "@careerwithh",
-          "title": "Эйч",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Cервис развития карьеры 💙 https://h.careers/?utm_source=tg_h&utm_medium=bio Оставить заявку → https://t.me/hcareers_support_bot?start=tgh_bio Запартнёриться → @iarromanov Бустанут",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=2"
-          ]
-        },
-        {
           "url": "https://t.me/product_work",
           "handle": "product_work",
           "telegram": "@product_work",
@@ -4193,40 +4177,8 @@
       "role": "hr",
       "label": "HR / Recruiting",
       "description": "HR, recruiting, talent acquisition, HR tech and HR careers.",
-      "count": 11,
+      "count": 9,
       "channels": [
-        {
-          "url": "https://t.me/AFF_HUNTER",
-          "handle": "AFF_HUNTER",
-          "telegram": "@AFF_HUNTER",
-          "title": "AFF HUNTER | HR | ВАКАНСИИ",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Лучшие вакансии от топовых команд. Большие объемы, связки, кейсы и мануалы, гибкие инструменты арбитража. 👨🏼‍💻 Админ: @adskiy_tony 📕 BlackList: @scam_desk 📝 Вакансии: @AFF_HUN",
-          "sources": [
-            "telegram-search: вакансии hr"
-          ]
-        },
-        {
-          "url": "https://t.me/CPA_TRAFFIC_HR",
-          "handle": "CPA_TRAFFIC_HR",
-          "telegram": "@CPA_TRAFFIC_HR",
-          "title": "Арбитраж трафика HR CPA Вакансии",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Актуальные вакансии CPA рынка Чат https://t.me/+q89sdOs2XmIyMDJi По всем вопросам @DmitriyBogatov и @akhloponin Наш сайт CPAGRAM.RU",
-          "sources": [
-            "telegram-search: вакансии hr"
-          ]
-        },
         {
           "url": "https://t.me/digital_hr",
           "handle": "digital_hr",
@@ -4374,7 +4326,7 @@
       "role": "marketing",
       "label": "Marketing / SEO / SMM / PR / Ads",
       "description": "Digital marketing, SEO, SMM, PR, traffic arbitrage, media buying.",
-      "count": 27,
+      "count": 26,
       "channels": [
         {
           "url": "https://t.me/digital_jobster",
@@ -4596,22 +4548,6 @@
           ]
         },
         {
-          "url": "https://t.me/proo_vakansii",
-          "handle": "proo_vakansii",
-          "telegram": "@proo_vakansii",
-          "title": "Биржа с вакансиями для SMM, Видеомонтажеров, Сторисмейкеров, Таргетологов, Дизайнеров, Маркетологов и т.д| GREEN Вакансии",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "design"
-          ],
-          "confidence": "high",
-          "evidence": "Биржа с вакансиями для SMM, Таргетологов, Дизайнеров, Маркетологов и т.д Актуальные заявки со множества бирж в одном месте&#33; По вопросам взаимодействия, рекламы и публикации пис",
-          "sources": [
-            "telegram-search: вакансии маркетолог"
-          ]
-        },
-        {
           "url": "https://t.me/prwork",
           "handle": "prwork",
           "telegram": "@prwork",
@@ -4804,7 +4740,7 @@
       "role": "content",
       "label": "Copywriting / Editorial / Content",
       "description": "Copywriters, editors, writers, translators, content managers.",
-      "count": 19,
+      "count": 13,
       "channels": [
         {
           "url": "https://t.me/Copy_Digital",
@@ -4853,22 +4789,6 @@
           ]
         },
         {
-          "url": "https://t.me/dddwork",
-          "handle": "dddwork",
-          "telegram": "@dddwork",
-          "title": "Работа в медиа",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Вакансии в медиасфере, СМИ и digital. Разместить вакансию, стоимость 2000 р: @ENBorisova По вопросам рекламы: @sashasuan РКН: https://knd.gov.ru/license ? id=673466a3342af512e767c3",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=1"
-          ]
-        },
-        {
           "url": "https://t.me/Dorogoj_redaktor_Teksty",
           "handle": "Dorogoj_redaktor_Teksty",
           "telegram": "@Dorogoj_redaktor_Teksty",
@@ -4882,22 +4802,6 @@
           "evidence": "👉 Купить рекламу https://reklama.expert-book.pro/telegram Менеджер @JaMasha 📨 Разместить вакансию @netvorking_bot 📖 Реклама внутри книги https://expert-book.pro/pp 🥇 Напишем кн",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/edit_zp",
-          "handle": "edit_zp",
-          "telegram": "@edit_zp",
-          "title": "Редактируем зп | Вакансии для копирайтеров",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Вакансии и проекты для копирайтеров ✍🏻 Реклама: @newmdealerx , @nevesna 💬 Работодателям: @worksend_bot 🛂 Жалобы: @workzavrsupport № 5393368401",
-          "sources": [
-            "telegram-search: вакансии копирайтер"
           ]
         },
         {
@@ -4949,23 +4853,6 @@
           ]
         },
         {
-          "url": "https://t.me/kopirayteri_vakansii",
-          "handle": "kopirayteri_vakansii",
-          "telegram": "@kopirayteri_vakansii",
-          "title": "Ищу | Копирайтеры &#092; Редакторы",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "КАНАЛ вакансий для копирайтеров, авторов и редакторов. ➡️ Размещение вакансий/резюме - @Helloo81 ➡️ Реклама в канале - @Helloo81",
-          "sources": [
-            "telegram-search: вакансии копирайтер"
-          ]
-        },
-        {
           "url": "https://t.me/runello_rus_contentmanagement",
           "handle": "runello_rus_contentmanagement",
           "telegram": "@runello_rus_contentmanagement",
@@ -5014,40 +4901,6 @@
           ]
         },
         {
-          "url": "https://t.me/vakansii_copywriters",
-          "handle": "vakansii_copywriters",
-          "telegram": "@vakansii_copywriters",
-          "title": "🖊 Таверна Копирайтеров и Сценаристов | РАБОТА | вакансии чат",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "🔥 Поиск Копирайтеров, сценаристов и редакторов, а так же резюме от опытных специалистов. ⚠️ Внимание: Вопросы по вакансиям и резюме принимаются только через бота @Post1_Cat_Bot . ",
-          "sources": [
-            "telegram-search: вакансии копирайтер"
-          ]
-        },
-        {
-          "url": "https://t.me/vdhl_good",
-          "handle": "vdhl_good",
-          "telegram": "@vdhl_good",
-          "title": "ВДХЛ - Вакансии для хороших людей",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "design",
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Вакансии в Москве и Санкт-Петербурге в сферах: Медиа, Дизайна, Креатива, Маркетинга, Рекламы и PR. РКН: https://clck.ru/3G3DhJ Разместить ВАКАНСИЮ: http://vdhl.ru/ostavit-vakansiyu",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=1"
-          ]
-        },
-        {
           "url": "https://t.me/video_sound_job",
           "handle": "video_sound_job",
           "telegram": "@video_sound_job",
@@ -5089,23 +4942,6 @@
           "evidence": "РКН: N°5033900786 Лучшие вакансии для пишущих людей: копирайтеров, редакторов, etc Контакт: @anna_w4w Отзывы: https://t.me/otzuvW4w",
           "sources": [
             "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
-          ]
-        },
-        {
-          "url": "https://t.me/theblueprintcareer",
-          "handle": "theblueprintcareer",
-          "telegram": "@theblueprintcareer",
-          "title": "«Карьера» The Blueprint",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "marketing",
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Канал издания The Blueprint о карьерных изменениях в креативных индустриях. Разместить вакансию или новость: https://theblueprint.ru/l/5TqYDLy Почта: career@theblueprint.ru Реклама",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=1"
           ]
         }
       ]
@@ -5563,7 +5399,7 @@
       "role": "junior",
       "label": "Junior / Internship",
       "description": "Cross-role channels for juniors, interns, trainees and first-job seekers.",
-      "count": 25,
+      "count": 19,
       "channels": [
         {
           "url": "https://t.me/DevZoneJunior",
@@ -5627,22 +5463,6 @@
           "evidence": "Це - канал для пошуку роботи в ІТ та можливостей розвитку для джуніків і не тільки Вітаємо в спільноті 🎉 Всі наші платформи https://linktr.ee/juniverse_ua Тут умови співпраці: htt",
           "sources": [
             "https://itvdn.com/ru/blog/article/top-10-telegram-job-search"
-          ]
-        },
-        {
-          "url": "https://t.me/jobbyrussia",
-          "handle": "jobbyrussia",
-          "telegram": "@jobbyrussia",
-          "title": "Jobby: вакансии без опыта / стажировки",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Здесь ты проходишь путь от «меня никуда не берут без опыта» до «поскорее бы пятница» По рекламе: @buyukly Присылайте сразу ссылку на ваш продукт&#33; Реестр РКН: https://clck.ru/3Q",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=1"
           ]
         },
         {
@@ -5801,36 +5621,6 @@
           ]
         },
         {
-          "url": "https://t.me/offervacancy",
-          "handle": "offervacancy",
-          "telegram": "@offervacancy",
-          "title": "Changellenge >>: стажировки и вакансии",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "РКН: Nº7267040900 Стажировки и вакансии от @changellenge — карьерной платформы для студентов и выпускников. Здесь уникальные предложения от топ-100 компаний России, которые дадут б",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=2"
-          ]
-        },
-        {
-          "url": "https://t.me/profenture",
-          "handle": "profenture",
-          "telegram": "@profenture",
-          "title": "Profenture: стажировки и волонтерство",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Получите профессию будущего с помощью наших стажировок, волонтёрских программ и образовательных курсов. Сотрудничество: @Alivian Ссылка на канал: @profenture Работаем с @Spiral_Yur",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=1"
-          ]
-        },
-        {
           "url": "https://t.me/univwork",
           "handle": "univwork",
           "telegram": "@univwork",
@@ -5898,38 +5688,6 @@
           ]
         },
         {
-          "url": "https://t.me/changellenge",
-          "handle": "changellenge",
-          "telegram": "@changellenge",
-          "title": "Changellenge >>",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Начните карьеру с лучшими Стажировки, кейс-чемпионаты, лидерские программы для студентов и выпускников с топ-100 работодателями России. Сотрудничество: @maria_alexandrovaaa Ваканси",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=2"
-          ]
-        },
-        {
-          "url": "https://t.me/hsecareer",
-          "handle": "hsecareer",
-          "telegram": "@hsecareer",
-          "title": "HSE Career",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Центр развития карьеры НИУ ВШЭ: вакансии для студентов, события и советы. Карьерный чат: @hsecareerchat Хотите разместить вакансию или сделать коллаб? Пишите нам на почту career@hs",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=2"
-          ]
-        },
-        {
           "url": "https://t.me/internsgo",
           "handle": "internsgo",
           "telegram": "@internsgo",
@@ -5957,22 +5715,6 @@
           "evidence": "Всё про стажировки в МТС Банке ✨ Здесь вакансии и мероприятия для студентов, истории стажёров и советы от рекрутеров. Посмотреть стажировки: https://clck.ru/3TShzS",
           "sources": [
             "web-search: МТС вакансии telegram канал mtsbankcareer"
-          ]
-        },
-        {
-          "url": "https://t.me/Young_and_Yandex",
-          "handle": "Young_and_Yandex",
-          "telegram": "@Young_and_Yandex",
-          "title": "Young&&Yandex",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Твой старт карьеры вместе с Яндексом 🦖 Стажировки, ивенты и другие карьерные возможности. Делимся полезными материалами для подготовки к собеседованиям и жизни в большом IT. Наш с",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty"
           ]
         }
       ]
@@ -6363,7 +6105,7 @@
       "role": "general-it",
       "label": "General IT / Mixed",
       "description": "Broad IT/digital job channels covering several roles, or company-wide tech vacancies.",
-      "count": 81,
+      "count": 71,
       "channels": [
         {
           "url": "https://t.me/alfadigital_jobs",
@@ -6625,22 +6367,6 @@
           "evidence": "Title only: Вакансии Fullstack-разработчиков",
           "sources": [
             "https://t.me/geeklink_ru/582"
-          ]
-        },
-        {
-          "url": "https://t.me/g_jobchannel",
-          "handle": "g_jobchannel",
-          "telegram": "@g_jobchannel",
-          "title": "getmatch: канал про карьеру в IT",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Лайфхаки про поиск работы и подготовку к интервью Получить лучшие возможности в tech: https://t.me/g_jobbot Работодателям: getmatch.ru/companies Регистрация в перечне РКН: https://",
-          "sources": [
-            "https://portal-tg.online/category/poisk-raboty?page=3"
           ]
         },
         {
@@ -7036,20 +6762,6 @@
           "evidence": "Все вакансии и стажировки: https://youngjunior.ru/ Лучшие вакансии и стажировки в IT&DIGITAL по всему миру. По вопросам рекламы/размещения вакансий @ads_young https://rkn.link/ICa",
           "sources": [
             "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://t.me/normfreelance",
-          "handle": "normfreelance",
-          "telegram": "@normfreelance",
-          "title": "Норм фриланс",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Разместить вакансию: @normfreelancebot Если остались вопросы или были проблемы: @vovzavr",
-          "sources": [
-            "https://t.me/normrabota"
           ]
         },
         {
@@ -7457,38 +7169,6 @@
           ]
         },
         {
-          "url": "https://t.me/alfabank_career",
-          "handle": "alfabank_career",
-          "telegram": "@alfabank_career",
-          "title": "Карьера в Альфа-Банке",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Рассказываем о карьере в Альфа-Банке. Все вакансии: https://alfa.me/sR4Qig #6PDRQ Регистрация в перечне РКН: https://www.gosuslugi.ru/snet/67b2ed429047f105ce4a2a7e",
-          "sources": [
-            "web-search: site:t.me вакансии Альфа-Банк карьера канал"
-          ]
-        },
-        {
-          "url": "https://t.me/beeline_job",
-          "handle": "beeline_job",
-          "telegram": "@beeline_job",
-          "title": "Работа в билайне",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Слово за тобой, поддержка и драйв — за нами&#33; Рассказываем о команде Билайна, делимся вакансиями и карьерными лайфхаками. Мечтаешь работать там, где слышат каждого, ценят смелые",
-          "sources": [
-            "web-search: Билайн вакансии телеграм канал beeline"
-          ]
-        },
-        {
           "url": "https://t.me/BoardOutsource",
           "handle": "BoardOutsource",
           "telegram": "@BoardOutsource",
@@ -7502,22 +7182,6 @@
           "evidence": "Telegram Channel for projects, leads, and resources exchange #1 in Eastern Europe https://boardoutsource.com/ Telegram BOT to publish your request @boardOutsourceBot Questions, ide",
           "sources": [
             "https://highload.tech/25-sajtov-i-telegram-kanalov-dlya-poiska-raboty-v-it/"
-          ]
-        },
-        {
-          "url": "https://t.me/careersber",
-          "handle": "careersber",
-          "telegram": "@careersber",
-          "title": "Карьера в Сбере&#33;",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "На связи команда Сбера&#33; Собрали всё о карьере и жизни в зелёном банке: • классные проекты • знакомство с командами • свежие вакансии • и немного закулисья&#33; ВК: vk.com/caree",
-          "sources": [
-            "web-search: telegram канал вакансии Сбер t.me"
           ]
         },
         {
@@ -7536,70 +7200,6 @@
             "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
             "https://tgstat.ru/tag/it-vacancies",
             "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://t.me/kaspersky_career",
-          "handle": "kaspersky_career",
-          "telegram": "@kaspersky_career",
-          "title": "Карьера в Kaspersky",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Мы – команда «Лаборатории Касперского»&#33; В этом канале рассказываем об условиях работы и вакансиях, знакомим с экспертами и технологиями. Наш карьерный портал careers.kaspersky.",
-          "sources": [
-            "web-search: site:t.me вакансии Касперский карьера вакансии"
-          ]
-        },
-        {
-          "url": "https://t.me/magnittech",
-          "handle": "magnittech",
-          "telegram": "@magnittech",
-          "title": "MAGNIT TECH career",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Рассказываем, как развивается IT в крупнейшем ритейлере. Работаем, живём, нанимаем в команду, немного шутим. ↗️ Ждём в команде: https://magnit.tech/",
-          "sources": [
-            "web-search: Магнит вакансии телеграм канал magnit"
-          ]
-        },
-        {
-          "url": "https://t.me/megafonjobs",
-          "handle": "megafonjobs",
-          "telegram": "@megafonjobs",
-          "title": "Карьера в МегаФоне",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Рассказываем о карьере, постим вакансии и делимся полезными материалами от наших коллег. Подключайся к команде первых&#33; 💜 Все вакансии: http://job.megafon.ru Заявление о регист",
-          "sources": [
-            "web-search: site:t.me вакансии МегаФон карьера канал"
-          ]
-        },
-        {
-          "url": "https://t.me/mtsbankcareer",
-          "handle": "mtsbankcareer",
-          "telegram": "@mtsbankcareer",
-          "title": "МТС Банк | Карьера",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Рассказываем о работе в МТС Банке, делимся вакансиями, новостями и лайфхаками. Вакансии: https://clck.ru/3TSi7r Регистрация в РКН: https://gosuslugi.ru/snet/683702ab4f37491622f9b16",
-          "sources": [
-            "web-search: site:t.me вакансии МТС карьера канал"
           ]
         },
         {
@@ -7666,20 +7266,6 @@
           ]
         },
         {
-          "url": "https://t.me/t_crew",
-          "handle": "t_crew",
-          "telegram": "@t_crew",
-          "title": "T-Crew",
-          "type": "mixed",
-          "status": "active",
-          "tags": [],
-          "confidence": "high",
-          "evidence": "Рассказываем про ИТ-команду Т-Банка и делимся актуальными вакансиями в проекты и команды по всей России. Все ИТ-вакансии: https://t.tb.ru/vacancies_all Канал о технологиях: t.me/ko",
-          "sources": [
-            "web-search: telegram канал вакансии Т-Банк Tinkoff t.me"
-          ]
-        },
-        {
           "url": "https://t.me/x5_tech",
           "handle": "x5_tech",
           "telegram": "@x5_tech",
@@ -7699,7 +7285,7 @@
       "role": "other",
       "label": "Other / Non-IT",
       "description": "Sales, general jobs, engineering/science and other non-IT roles.",
-      "count": 13,
+      "count": 11,
       "channels": [
         {
           "url": "https://t.me/buhjob",
@@ -7813,22 +7399,6 @@
           ]
         },
         {
-          "url": "https://t.me/sales_rabota",
-          "handle": "sales_rabota",
-          "telegram": "@sales_rabota",
-          "title": "IT Продажи Работа Вакансии",
-          "type": "vacancies",
-          "status": "active",
-          "tags": [
-            "marketing"
-          ],
-          "confidence": "high",
-          "evidence": "Вакансии в сфере продаж IT продуктов. Размещение вакансий и рекламы - @hr_rus Стоимость размещения - t.me/it_rab/11 Все каналы IT вакансий - @it_rab",
-          "sources": [
-            "telegram-search: вакансии продажи"
-          ]
-        },
-        {
           "url": "https://t.me/south_work",
           "handle": "south_work",
           "telegram": "@south_work",
@@ -7890,22 +7460,6 @@
           "evidence": "Vacinartmsk.com / Интересные вакансии в Москве, Европе, в мире Размещение: advacinartmsk@gmail.com Больше https://boosty.to/vvvaaaccc",
           "sources": [
             "https://blog.maed.ru/novice/top-10-telegram-kanalov-s-vakansiyami/"
-          ]
-        },
-        {
-          "url": "https://t.me/tbank_team",
-          "handle": "tbank_team",
-          "telegram": "@tbank_team",
-          "title": "Работа в Т-Банке",
-          "type": "mixed",
-          "status": "active",
-          "tags": [
-            "career"
-          ],
-          "confidence": "high",
-          "evidence": "Рассказываем о работе в Т-Банке для тех, кто хочет помогать клиентам и строить карьеру в крупной компании Больше вакансий: https://2w.ru/tbank_career Связаться с нами: https://vk.t",
-          "sources": [
-            "web-search: telegram канал вакансии Т-Банк Tinkoff t.me"
           ]
         }
       ]

@@ -11,9 +11,9 @@ Audit date: 2026-12-16
 
 ## 1. Completeness
 
-- Links in `channels.json`: **476** unique
-- Links in `channels-by-role.json`: **476** (476 unique)
-- Active links: **476**
+- Links in `channels.json`: **448** unique
+- Links in `channels-by-role.json`: **448** (448 unique)
+- Active links: **448**
 - Missing links: **0**
 - Extra links: **0**
 
@@ -21,9 +21,9 @@ Dead links are removed from `channels.json` entirely; the list contains only lin
 
 ## 2. Evidence coverage
 
-- Active entries with a fetched title: **458/476**
-- Active entries with a fetched description: **408/476**
-- Active entries with at least one source: **476/476**
+- Active entries with a fetched title: **430/448**
+- Active entries with a fetched description: **380/448**
+- Active entries with at least one source: **448/448**
 - Active private invites / folder lists without normal channel metadata: **0**
 
 Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confidence`, `evidence` (a snippet of the fetched description or dead-check reason) and `sources`.
@@ -32,14 +32,14 @@ Every entry in `evidence/channels-by-role.json` contains `title`, `type`, `confi
 
 | Confidence | Channels | Lexically supported by their own name/title/description |
 |---|---:|---:|
-| high | 472 | 437/459 (95%) |
+| high | 444 | 416/433 (96%) |
 | medium | 4 | 1/4 (25%) |
 
 Lexical support means the assigned role has at least one explicit keyword in the channel handle/title/description. It is a sanity check, not a substitute for human judgment.
 
 ## 3b. Determinism
 
-SHA-256 of `channels-by-role.json`: `5b5d405f7a6b3fa685c91575ad96548973afc0b78abd04eb3949d5164391c2e0`
+SHA-256 of `channels-by-role.json`: `5a207115c9c7e0c4310f85de622b1a34f2acece7a4ec9a7c9b75127fd0b46454`
 
 Re-running the classifier against the same raw cache produced the identical hash, so the output is reproducible and not generated fresh/randomly each time.
 
@@ -47,12 +47,12 @@ Re-running the classifier against the same raw cache produced the identical hash
 
 A deterministic sample of **40** public channels was re-fetched live. Selection: SHA-256 of the URL, first 40 in hash order.
 
-- Live page still supports the assigned role: **38/40**
-- Cached data already supported the role: **38/40**
-- Exact title match: **39/40**; exact description match: **17/40**
+- Live page still supports the assigned role: **39/40**
+- Cached data already supported the role: **39/40**
+- Exact title match: **39/40**; exact description match: **18/40**
 - Cached title empty, live page now exposes one: **1/40** (not a contradiction)
 - Title changed but live text still supports the role: **0/40**
-- Needs human review: **2/40**
+- Needs human review: **1/40**
 
 | Channel | Assigned role | Cached title | Live title | Role supported live |
 |---|---|---|---|---|
@@ -63,8 +63,10 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 | [@javadevjob](https://t.me/javadevjob) | Backend | Java jobs — вакансии для java-разработчиков | Java jobs — вакансии для java-разработчиков | yes |
 | [@jobforphp](https://t.me/jobforphp) | Backend | Job for PHP | Job for PHP | yes |
 | [@nodejsjobsfeed](https://t.me/nodejsjobsfeed) | Backend | NodeJS Jobs канал вакансий и резюме | NodeJS Jobs канал вакансий и резюме | yes |
+| [@runello_rus_goland](https://t.me/runello_rus_goland) | Backend | Go / Golang Job Offers | Go / Golang Job Offers | yes |
 | [@forallmedia](https://t.me/forallmedia) | Copywriting / Editorial / Content | Job for Media & Content | Job for Media & Content | yes |
 | [@ml_jobs_kz](https://t.me/ml_jobs_kz) | Data Science / ML / AI | AIMoLdin Jobs (DSML.KZ) | AIMoLdin Jobs (DSML.KZ) | yes |
+| [@rabota_v_ii](https://t.me/rabota_v_ii) | Data Science / ML / AI | Работа в ИИ \| Вакансии и резюме в искусственном интеллекте | Работа в ИИ \| Вакансии и резюме в искусственном интеллекте | yes |
 | [@DevOpsSRE_Jobs](https://t.me/DevOpsSRE_Jobs) | DevOps / SRE / Sysadmin | DevOps/SRE_Jobs | DevOps/SRE_Jobs | yes |
 | [@fordevops](https://t.me/fordevops) | DevOps / SRE / Sysadmin | Job for Sysadmin & DevOps | Job for Sysadmin & DevOps | yes |
 | [@angular_jobs_feed](https://t.me/angular_jobs_feed) | Frontend / Web | Angular Jobs — вакансии и резюме | Angular Jobs — вакансии и резюме | yes |
@@ -73,10 +75,9 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 | [@gamedev_unity_unreal_engine_jobs](https://t.me/gamedev_unity_unreal_engine_jobs) | GameDev | Вакансии GameDev, Unity и Unreal Engine разработчиков | Вакансии GameDev, Unity и Unreal Engine разработчиков | yes |
 | [@Jobs_Unity](https://t.me/Jobs_Unity) | GameDev | Работа Unity | Работа Unity | yes |
 | [@unity_jobs](https://t.me/unity_jobs) | GameDev | Unity Jobs | Unity Jobs | yes |
+| [@devshr](https://t.me/devshr) | General IT / Mixed | DEVs HR - вакансии для разработчиков | DEVs HR - вакансии для разработчиков | yes |
 | [@Getitrussia](https://t.me/Getitrussia) | General IT / Mixed | Get IT | Get IT | yes |
 | [@itjobs_nocode](https://t.me/itjobs_nocode) | General IT / Mixed | Вайб-кодинг \| No Code | Вайб-кодинг \| No Code | yes |
-| [@megafonjobs](https://t.me/megafonjobs) | General IT / Mixed | Карьера в МегаФоне | Карьера в МегаФоне | yes |
-| [@changellenge](https://t.me/changellenge) | Junior / Internship | Changellenge >> | Changellenge >> | yes |
 | [@mtsbankinterns](https://t.me/mtsbankinterns) | Junior / Internship | МТС Банк Стажёры | МТС Банк Стажёры | yes |
 | [@yuniorapp](https://t.me/yuniorapp) | Junior / Internship | Юниор: стажировки и вакансии для молодых специалистов | Юниор: стажировки и вакансии для молодых специалистов | yes |
 | [@teamlead_job_it](https://t.me/teamlead_job_it) | Architecture / Tech Leadership | Вакансии для Lead разработчиков, аналитиков, дизайнеров | Вакансии для Lead разработчиков, аналитиков, дизайнеров | yes |
@@ -85,7 +86,6 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 | [@workasap](https://t.me/workasap) | Marketing / SEO / SMM / PR / Ads | Работа в диджитал и медиа | Работа в диджитал и медиа | yes |
 | [@job_1C_SQL](https://t.me/job_1C_SQL) | 1C / Bitrix / ERP | _(empty)_ | Работа для SQL и 1С специалистов | yes |
 | [@buhjob](https://t.me/buhjob) | Other / Non-IT | Бухджоб — вакансии. Бесплатно | Бухджоб — вакансии. Бесплатно | n/a |
-| [@tbank_team](https://t.me/tbank_team) | Other / Non-IT | Работа в Т-Банке | Работа в Т-Банке | n/a |
 | [@products_jobs](https://t.me/products_jobs) | Product Management | Products Jobs — вакансии и аналитика | Products Jobs — вакансии и аналитика | yes |
 | [@qa_chillout_jobs](https://t.me/qa_chillout_jobs) | QA / Testing | QA Jobs | QA Jobs | yes |
 | [@qa_job_geeklink](https://t.me/qa_job_geeklink) | QA / Testing | Вакансии QA/тестировщиков | Вакансии QA/тестировщиков | yes |
@@ -100,7 +100,6 @@ A deterministic sample of **40** public channels was re-fetched live. Selection:
 ### Spot-check items needing review
 
 - [@buhjob](https://t.me/buhjob) — assigned **Other / Non-IT**, live title: “Бухджоб — вакансии. Бесплатно”, live description: “Вакансии для бухгалтеров, финансистов и менеджмента. Добавить вакансию: @BuhJobKlerk_bot Добавить резюме: @buhhanter_bot Вакансии публикуются в этом канале и на”
-- [@tbank_team](https://t.me/tbank_team) — assigned **Other / Non-IT**, live title: “Работа в Т-Банке”, live description: “Рассказываем о работе в Т-Банке для тех, кто хочет помогать клиентам и строить карьеру в крупной компании Больше вакансий: https://2w.ru/tbank_career Связаться ”
 
 ## 5. Known limitations
 
@@ -125,18 +124,13 @@ These were assigned from context (e.g. source list, handle, or an explicit taxon
 | [@sysadm_in_job](https://t.me/sysadm_in_job) | DevOps / SRE / Sysadmin | high | Sys-Admin Job — IT job search and offers group. |
 | [@jobstobefound](https://t.me/jobstobefound) | Product Management | high | Менеджмент продуктов и продуктовые команды. Можно публиковать вакансии и искать работу в чате https://t.me/min |
 | [@ya_jobs_pm](https://t.me/ya_jobs_pm) | Product Management | high | Здесь просто крутые PM становятся крутыми PM в Яндексе. Больше вакансий: https://clck.ru/33Y6QD Все каналы Янд |
-| [@careerwithh](https://t.me/careerwithh) | Product Management | high | Cервис развития карьеры 💙 https://h.careers/?utm_source=tg_h&utm_medium=bio Оставить заявку → https://t.me/hc |
 | [@manager_job_geeklink](https://t.me/manager_job_geeklink) | Architecture / Tech Leadership | high | Title only: Вакансии директоров, менеджеров в IT |
 | [@jobfeeds](https://t.me/jobfeeds) | Marketing / SEO / SMM / PR / Ads | high | Агрегатор интересных it вакансий. |
-| [@dddwork](https://t.me/dddwork) | Copywriting / Editorial / Content | high | Вакансии в медиасфере, СМИ и digital. Разместить вакансию, стоимость 2000 р: @ENBorisova По вопросам рекламы:  |
-| [@vdhl_good](https://t.me/vdhl_good) | Copywriting / Editorial / Content | high | Вакансии в Москве и Санкт-Петербурге в сферах: Медиа, Дизайна, Креатива, Маркетинга, Рекламы и PR. РКН: https: |
 | [@video_sound_job](https://t.me/video_sound_job) | Copywriting / Editorial / Content | high | Title only: Вакансии видеомонтаж и звук |
-| [@theblueprintcareer](https://t.me/theblueprintcareer) | Copywriting / Editorial / Content | high | Канал издания The Blueprint о карьерных изменениях в креативных индустриях. Разместить вакансию или новость: h |
 | [@eth_jobs](https://t.me/eth_jobs) | Web3 / Crypto / Blockchain | medium | No public description (preview disabled). |
 | [@bloconomica](https://t.me/bloconomica) | Web3 / Crypto / Blockchain | medium | No public description (preview disabled). |
 | [@joboneC](https://t.me/joboneC) | 1C / Bitrix / ERP | high | Вакансии 1С для синьоров № 7322196714 https://t.me/r1job - для джунов и мидлов https://t.me/r1_Management_job  |
 | [@univwork](https://t.me/univwork) | Junior / Internship | high | 🤟 Тут розпочинається твоя кар'єра 💼 Вакансії, стажування й кар'єрні можливості для студентів КНУ, КНЕУ, Моги |
-| [@hsecareer](https://t.me/hsecareer) | Junior / Internship | high | Центр развития карьеры НИУ ВШЭ: вакансии для студентов, события и советы. Карьерный чат: @hsecareerchat Хотите |
 | [@youritjob](https://t.me/youritjob) | Relocation / Jobs Abroad | high | Разместить вакансию или рекламу: @lenkep_HR По спецпроектам: @polly_shu Заявка на поиск сотрудника: @lenkep_ag |
 | [@zarubezhom_jobs](https://t.me/zarubezhom_jobs) | Relocation / Jobs Abroad | high | Вакансии от 450+ зарубежных компаний с русскоговорящими фаундерами или командами. Наши читатели уже получили о |
 | [@allgigs](https://t.me/allgigs) | General IT / Mixed | high | По будням публикуем подборки проектов, где нужны фрилансеры Помогаем получать оплату от зарубежных клиентов: h |

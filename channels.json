@@ -1152,8 +1152,7 @@
       "https://t.me/careerstation_pm",
       "https://t.me/products_jobs_projects",
       "https://t.me/jobs_product_managers",
-      "https://t.me/wantapply_managers",
-      "https://t.me/careerwithh"
+      "https://t.me/wantapply_managers"
     ],
     "sources": {
       "https://t.me/forproducts": [
@@ -1206,9 +1205,6 @@
       ],
       "https://t.me/wantapply_managers": [
         "telegram-search: вакансии продакт"
-      ],
-      "https://t.me/careerwithh": [
-        "https://portal-tg.online/category/poisk-raboty?page=2"
       ]
     }
   },
@@ -1286,9 +1282,7 @@
       "https://t.me/runello_rus_hr",
       "https://t.me/HRorHR",
       "https://t.me/hrremote_rff",
-      "https://t.me/AFF_HUNTER",
-      "https://t.me/hr_vakansiy",
-      "https://t.me/CPA_TRAFFIC_HR"
+      "https://t.me/hr_vakansiy"
     ],
     "sources": {
       "https://t.me/digital_hr": [
@@ -1316,13 +1310,7 @@
       "https://t.me/hrremote_rff": [
         "telegram-search: вакансии hr"
       ],
-      "https://t.me/AFF_HUNTER": [
-        "telegram-search: вакансии hr"
-      ],
       "https://t.me/hr_vakansiy": [
-        "telegram-search: вакансии hr"
-      ],
-      "https://t.me/CPA_TRAFFIC_HR": [
         "telegram-search: вакансии hr"
       ]
     }
@@ -1356,7 +1344,6 @@
       "https://t.me/dnative_job100",
       "https://t.me/jobfeeds",
       "https://t.me/Marketing_Jobss",
-      "https://t.me/proo_vakansii",
       "https://t.me/morejobs"
     ],
     "sources": {
@@ -1439,9 +1426,6 @@
       "https://t.me/Marketing_Jobss": [
         "telegram-search: вакансии маркетолог"
       ],
-      "https://t.me/proo_vakansii": [
-        "telegram-search: вакансии маркетолог"
-      ],
       "https://t.me/morejobs": [
         "https://portal-tg.online/category/poisk-raboty?page=1"
       ]
@@ -1463,13 +1447,7 @@
       "https://t.me/video_sound_job",
       "https://t.me/runello_rus_contentmanagement",
       "https://t.me/work_copywriters",
-      "https://t.me/copywriter_vacancies",
-      "https://t.me/edit_zp",
-      "https://t.me/vakansii_copywriters",
-      "https://t.me/kopirayteri_vakansii",
-      "https://t.me/theblueprintcareer",
-      "https://t.me/dddwork",
-      "https://t.me/vdhl_good"
+      "https://t.me/copywriter_vacancies"
     ],
     "sources": {
       "https://t.me/Copy_Digital": [
@@ -1511,24 +1489,6 @@
       ],
       "https://t.me/copywriter_vacancies": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
-      ],
-      "https://t.me/edit_zp": [
-        "telegram-search: вакансии копирайтер"
-      ],
-      "https://t.me/vakansii_copywriters": [
-        "telegram-search: вакансии копирайтер"
-      ],
-      "https://t.me/kopirayteri_vakansii": [
-        "telegram-search: вакансии копирайтер"
-      ],
-      "https://t.me/theblueprintcareer": [
-        "https://portal-tg.online/category/poisk-raboty?page=1"
-      ],
-      "https://t.me/dddwork": [
-        "https://portal-tg.online/category/poisk-raboty?page=1"
-      ],
-      "https://t.me/vdhl_good": [
-        "https://portal-tg.online/category/poisk-raboty?page=1"
       ]
     }
   },
@@ -1698,13 +1658,7 @@
       "https://t.me/yuniorapp",
       "https://t.me/junior_intern_job",
       "https://t.me/mtsbankinterns",
-      "https://t.me/Young_and_Yandex",
-      "https://t.me/juniors_managers_jobs",
-      "https://t.me/profenture",
-      "https://t.me/offervacancy",
-      "https://t.me/jobbyrussia",
-      "https://t.me/hsecareer",
-      "https://t.me/changellenge"
+      "https://t.me/juniors_managers_jobs"
     ],
     "sources": {
       "https://t.me/DevZoneJunior": [
@@ -1769,26 +1723,8 @@
       "https://t.me/mtsbankinterns": [
         "web-search: МТС вакансии telegram канал mtsbankcareer"
       ],
-      "https://t.me/Young_and_Yandex": [
-        "https://portal-tg.online/category/poisk-raboty"
-      ],
       "https://t.me/juniors_managers_jobs": [
         "telegram-search: вакансии junior"
-      ],
-      "https://t.me/profenture": [
-        "https://portal-tg.online/category/poisk-raboty?page=1"
-      ],
-      "https://t.me/offervacancy": [
-        "https://portal-tg.online/category/poisk-raboty?page=2"
-      ],
-      "https://t.me/jobbyrussia": [
-        "https://portal-tg.online/category/poisk-raboty?page=1"
-      ],
-      "https://t.me/hsecareer": [
-        "https://portal-tg.online/category/poisk-raboty?page=2"
-      ],
-      "https://t.me/changellenge": [
-        "https://portal-tg.online/category/poisk-raboty?page=2"
       ]
     }
   },
@@ -1969,19 +1905,11 @@
       "https://t.me/hr_itwork",
       "https://t.me/fileclouds",
       "https://t.me/workvc",
-      "https://t.me/t_crew",
-      "https://t.me/careersber",
       "https://t.me/avito_career",
       "https://t.me/ozon_bank_career",
       "https://t.me/ozon_tech",
-      "https://t.me/alfabank_career",
-      "https://t.me/mtsbankcareer",
-      "https://t.me/megafonjobs",
-      "https://t.me/kaspersky_career",
       "https://t.me/x5_tech",
       "https://t.me/rwb_career",
-      "https://t.me/beeline_job",
-      "https://t.me/magnittech",
       "https://t.me/hrlunapark",
       "https://t.me/vacancy_cs",
       "https://t.me/jobs_it_digital",
@@ -1989,9 +1917,7 @@
       "https://t.me/itposition",
       "https://t.me/it_vacancy_relocation",
       "https://t.me/FreelancerDesk",
-      "https://t.me/workitkz",
-      "https://t.me/g_jobchannel",
-      "https://t.me/normfreelance"
+      "https://t.me/workitkz"
     ],
     "sources": {
       "https://t.me/alfadigital_jobs": [
@@ -2194,12 +2120,6 @@
       "https://t.me/workvc": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
       ],
-      "https://t.me/t_crew": [
-        "web-search: telegram канал вакансии Т-Банк Tinkoff t.me"
-      ],
-      "https://t.me/careersber": [
-        "web-search: telegram канал вакансии Сбер t.me"
-      ],
       "https://t.me/avito_career": [
         "web-search: telegram канал вакансии Avito t.me"
       ],
@@ -2209,29 +2129,11 @@
       "https://t.me/ozon_tech": [
         "web-search: telegram канал вакансии Ozon t.me"
       ],
-      "https://t.me/alfabank_career": [
-        "web-search: site:t.me вакансии Альфа-Банк карьера канал"
-      ],
-      "https://t.me/mtsbankcareer": [
-        "web-search: site:t.me вакансии МТС карьера канал"
-      ],
-      "https://t.me/megafonjobs": [
-        "web-search: site:t.me вакансии МегаФон карьера канал"
-      ],
-      "https://t.me/kaspersky_career": [
-        "web-search: site:t.me вакансии Касперский карьера вакансии"
-      ],
       "https://t.me/x5_tech": [
         "web-search: site:t.me вакансии X5 карьера канал"
       ],
       "https://t.me/rwb_career": [
         "web-search: Wildberries вакансии телеграм канал t.me/s вакансии"
-      ],
-      "https://t.me/beeline_job": [
-        "web-search: Билайн вакансии телеграм канал beeline"
-      ],
-      "https://t.me/magnittech": [
-        "web-search: Магнит вакансии телеграм канал magnit"
       ],
       "https://t.me/hrlunapark": [
         "https://tgstat.ru/tag/6696d113330f1"
@@ -2256,12 +2158,6 @@
       ],
       "https://t.me/workitkz": [
         "https://portal-tg.online/category/poisk-raboty?page=3"
-      ],
-      "https://t.me/g_jobchannel": [
-        "https://portal-tg.online/category/poisk-raboty?page=3"
-      ],
-      "https://t.me/normfreelance": [
-        "https://t.me/normrabota"
       ]
     }
   },
@@ -2279,9 +2175,7 @@
       "https://t.me/distantsiya",
       "https://t.me/top_fins",
       "https://t.me/theypaywell",
-      "https://t.me/buhjob",
-      "https://t.me/tbank_team",
-      "https://t.me/sales_rabota"
+      "https://t.me/buhjob"
     ],
     "sources": {
       "https://t.me/forallsales": [
@@ -2318,12 +2212,6 @@
       ],
       "https://t.me/buhjob": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
-      ],
-      "https://t.me/tbank_team": [
-        "web-search: telegram канал вакансии Т-Банк Tinkoff t.me"
-      ],
-      "https://t.me/sales_rabota": [
-        "telegram-search: вакансии продажи"
       ]
     }
   }
