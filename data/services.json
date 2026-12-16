@@ -918,7 +918,7 @@
       "status": "stale",
       "statusReason": "автопроверка: бот не ответил на /start после 2 попыток",
       "linkedChannel": "digitaltender",
-      "lastPostAt": "2026-12-13",
+      "lastPostAt": "2026-12-15",
       "postsPerMonth": 20,
       "role": "marketing",
       "botCheck": {
@@ -952,8 +952,8 @@
       "status": "verified",
       "statusReason": null,
       "linkedChannel": "rabotaembedded",
-      "lastPostAt": "2026-12-11",
-      "postsPerMonth": 16,
+      "lastPostAt": "2026-12-15",
+      "postsPerMonth": 17,
       "role": "embedded",
       "botCheck": {
         "at": "2026-12-14",
@@ -1407,7 +1407,7 @@
       "status": "candidate",
       "statusReason": null,
       "linkedChannel": "internsgo",
-      "lastPostAt": "2026-12-14",
+      "lastPostAt": "2026-12-15",
       "postsPerMonth": 16,
       "role": "junior",
       "botCheck": {
@@ -1846,7 +1846,7 @@
       "status": "verified",
       "statusReason": null,
       "linkedChannel": "designs_job",
-      "lastPostAt": "2026-12-14",
+      "lastPostAt": "2026-12-15",
       "postsPerMonth": 20,
       "botCheck": {
         "at": "2026-12-14",
@@ -2224,7 +2224,7 @@
       "status": "candidate",
       "statusReason": null,
       "linkedChannel": "proglibrary",
-      "lastPostAt": "2026-12-14",
+      "lastPostAt": "2026-12-15",
       "postsPerMonth": 20,
       "role": "marketing",
       "botCheck": {
@@ -3431,7 +3431,7 @@
       "status": "candidate",
       "statusReason": null,
       "linkedChannel": "proglibrary",
-      "lastPostAt": "2026-12-14",
+      "lastPostAt": "2026-12-15",
       "postsPerMonth": 20,
       "role": "marketing"
     },
@@ -4787,7 +4787,7 @@
       "kind": "website",
       "url": "https://learn.nvidia.com",
       "category": "other",
-      "what": "",
+      "what": "Explore the latest NVIDIA technical training and gain in-demand skills, hands-on experience, and expert knowledge in AI, data science, and more.",
       "price": "",
       "language": "ru",
       "sources": [
@@ -4798,7 +4798,7 @@
         }
       ],
       "checked": "",
-      "autoChecked": "",
+      "autoChecked": "2026-12-15",
       "status": "candidate",
       "statusReason": null
     },
