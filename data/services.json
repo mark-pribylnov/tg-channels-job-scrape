@@ -1166,8 +1166,8 @@
       "kind": "bot",
       "url": "https://t.me/GetClient_TG_bot",
       "category": "other",
-      "what": "Поиск клиентов фрилансерами",
-      "price": "",
+      "what": "Поиск клиентов фрилансерами; платный, 3 дня бесплатно",
+      "price": "платный, 3 дня бесплатно (2026-12-16)",
       "language": "ru",
       "sources": [
         {
@@ -1176,8 +1176,8 @@
           "snippet": " по дизайну, а так же резюме от опытных специалистов. • Купить рекламу: https://t.me/+iVfQ8Iyk8Kg0ZTE6 • Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…"
         }
       ],
-      "checked": "2026-12-13",
-      "autoChecked": "2026-12-13",
+      "checked": "2026-12-16",
+      "autoChecked": "2026-12-16",
       "status": "verified",
       "statusReason": null,
       "linkedChannel": "art_66699",
@@ -1186,7 +1186,7 @@
       "botCheck": {
         "at": "2026-12-14",
         "answered": true,
-        "method": "session",
+        "method": "hand",
         "reply": "Добро пожаловать в GetClient 😎\n\nМы ежесекундно сканируем тысячи сообщений в поисках клиентов для Вас.\n\n📌Выберите категорию, по которой вы хотите получать заказы\n\n📌Нажмите \"О сервисе\" что бы узнать ",
         "replyAt": "2026-12-14",
         "canPost": "none",
@@ -1678,12 +1678,12 @@
       ],
       "checked": "2026-12-13",
       "autoChecked": "2026-12-14",
-      "status": "stale",
-      "statusReason": "автопроверка: бот не ответил на /start после 2 попыток",
+      "status": "dead",
+      "statusReason": "не работает",
       "botCheck": {
         "at": "2026-12-14",
         "answered": false,
-        "method": "session",
+        "method": "hand",
         "reply": "",
         "replyAt": "",
         "canPost": "unknown",
@@ -1708,8 +1708,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null,
+      "status": "rejected",
+      "statusReason": "украиноязычный сервис, не берём",
       "botCheck": {
         "at": "2026-12-14",
         "answered": true,
@@ -1738,8 +1738,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null,
+      "status": "rejected",
+      "statusReason": "украиноязычный сервис, не берём",
       "botCheck": {
         "at": "2026-12-14",
         "answered": true,
@@ -2938,8 +2938,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null,
+      "status": "rejected",
+      "statusReason": "украиноязычный сервис, не берём",
       "linkedChannel": "uni_work_suggest_bo",
       "lastPostAt": "",
       "postsPerMonth": 0,
@@ -3179,8 +3179,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null,
+      "status": "rejected",
+      "statusReason": "украиноязычный сервис, не берём",
       "botCheck": {
         "at": "2026-12-14",
         "answered": true,
@@ -4581,8 +4581,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "курсы для HR, не поиск работы"
     },
     {
       "id": "is-gd-6h6rzi",
@@ -4602,8 +4602,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "подозрительная ссылка"
     },
     {
       "id": "itconnect-community",
@@ -5037,8 +5037,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "украиноязычный сервис, не берём"
     },
     {
       "id": "linktr-ee-serbianqahub",
@@ -6305,8 +6305,8 @@
           "snippet": "е вакансии и резюме: AI-тренеры, ИИ-креаторы, ML-инженеры,рекрутеры, разработчики, дизайнеры и другие&#33; 📩 По вопросам размещения вакансий и резюме: @Work_in_ai 🌍 Наш сайт: https://rabota-v-ii.ru…"
         }
       ],
-      "checked": "2026-12-15",
-      "autoChecked": "2026-12-15",
+      "checked": "2026-12-16",
+      "autoChecked": "2026-12-16",
       "status": "verified",
       "statusReason": null
     },
@@ -8007,8 +8007,8 @@
       ],
       "checked": "",
       "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
+      "status": "rejected",
+      "statusReason": "ссылка битая"
     },
     {
       "id": "vk-cc-cn3vha",
@@ -8129,8 +8129,8 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null,
+      "status": "rejected",
+      "statusReason": "сложный интерфейс сайта",
       "linkedChannel": "irademidov",
       "lastPostAt": "",
       "postsPerMonth": 0
@@ -8474,8 +8474,8 @@
           "snippet": "Все вакансии и стажировки: https://youngjunior.ru/ Канал, где собрана информация о стажировках и обучении в IT. По вопросам рекламы/размещения вакансий @ads_young № 5172271468 РКН https://clck.ru/3JX…"
         }
       ],
-      "checked": "2026-12-13",
-      "autoChecked": "2026-12-14",
+      "checked": "2026-12-16",
+      "autoChecked": "2026-12-16",
       "status": "verified",
       "statusReason": null
     },
