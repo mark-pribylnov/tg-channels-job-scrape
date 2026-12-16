@@ -23,7 +23,7 @@
 // discards the saved progress and starts over.
 
 import { mkdir, writeFile, access, appendFile, readFile, readdir, unlink, rmdir, stat, rename } from 'node:fs/promises';
-import { join, resolve, dirname, basename } from 'node:path';
+import { join, resolve, dirname, basename, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { channelRefFromInput, inviteFolderKey, loadNotReadYet, notReadYetIndex } from './scripts/invites.mjs';
 import { classifyPost, jobCounts } from './scripts/job-filter.mjs';
@@ -56,6 +56,7 @@ function usage() {
   node start.mjs <канал> --days 90 | --since 2026-09-13 [--out папка]
   node start.mjs --list <файл> [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
   node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли]
+  node start.mjs --all [сколько] [--days N | --since ГГГГ-ММ-ДД] [--role роли] --no-results
 
   <канал>   @name, name, t.me/name, t.me/s/name или полная ссылка
   [сколько] число последних постов (по умолчанию 100) или "all" — все посты одного канала
@@ -87,6 +88,13 @@ function usage() {
 
 Список каналов (только Markdown, новая папка на каждый запуск):
   results/<ГГГГ-ММ-ДД_ЧЧММ>/<канал>.md
+  После скачивания скрипт сам собирает таблицы вакансий в той же папке:
+  results/<ГГГГ-ММ-ДД_ЧЧММ>/0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.md и 0_RESULTS.log.
+  Он печатает «Собираю таблицы вакансий…», «читаю посты…», «отбираю вакансии…»,
+  «создаю 0_RESULTS.json», «создаю таблицу для Google Sheets (0_RESULTS.csv)»,
+  «создаю таблицу 0_RESULTS.md» и «готово: N строк → папка». Ход отбора с датой и
+  временем пишется в 0_RESULTS.log. Прерванный запуск таблицы не собирает.
+  Отключить сбор таблиц: --no-results.
   Ошибочный канал не останавливает остальные. В конце печатается папка для агента.
   Используйте один режим: либо канал, либо --list. "all" для списка не принимается.
   --all означает все каналы из channels.json; с именем канала его не пишут —
@@ -160,6 +168,7 @@ other.
   --delay MS    пауза между запросами страниц (по умолчанию ${DEFAULT_DELAY} мс)
   --fresh       начать заново, не продолжая с сохранённого места
   --no-service-check  не проверять сервисы и каналы перед запуском и не печатать баннер
+  --no-results  не собирать таблицы 0_RESULTS.* после списка каналов
   --links       скачать текст вакансий по внешним ссылкам из постов
   --links-fresh перекачать ссылки заново, не брать из кеша (только с --links)
   --help        эта справка
@@ -418,6 +427,7 @@ function parseArgs(argv) {
     jobFlags: false,
     jobsOnly: false,
     noServiceCheck: false,
+    noResults: false,
   };
   const positional = [];
 
@@ -436,6 +446,7 @@ function parseArgs(argv) {
     else if (a === '--job-flags') out.jobFlags = true;
     else if (a === '--jobs-only') out.jobsOnly = true;
     else if (a === '--no-service-check') out.noServiceCheck = true;
+    else if (a === '--no-results') out.noResults = true;
     else if (a === '--limit') out.count = Number(argv[++i]);
     else if (a === '--list') {
       const path = argv[++i];
@@ -1205,6 +1216,34 @@ function printBatchSummary({ succeeded, failures, runFolder, skipped, ignored = 
   }
 }
 
+// The label shown in 0_RESULTS.json and the tables: a path relative to the
+// working directory when the run folder is inside it, else the full path.
+function runFolderLabel(runFolder) {
+  const rel = relative(process.cwd(), runFolder);
+  if (rel && !rel.startsWith('..')) return rel.split(sep).join('/');
+  return runFolder;
+}
+
+// Builds the vacancy selection (0_RESULTS.json, 0_RESULTS.csv, 0_RESULTS.md and
+// 0_RESULTS.log) for a finished batch run. A selection error is printed and
+// never changes the download run's exit code.
+async function buildResultsForRun(runFolder, { log = (line) => console.log(line) } = {}) {
+  if (!runFolder) return null;
+  try {
+    const { buildResults } = await import('./scripts/build-results.mjs');
+    return await buildResults({
+      folder: runFolder,
+      sourceLabel: runFolderLabel(runFolder),
+      outDir: runFolder,
+      heading: 'Собираю таблицы вакансий…',
+      log,
+    });
+  } catch (err) {
+    log(`Таблицы не собраны: ${String(err.message || err).replace(/\s*\n\s*/g, ' ')}`);
+    return null;
+  }
+}
+
 async function scrapeChannel({ ref = { kind: 'public' }, channel, limit, all = false, window = null, outDir, delay, fresh, checkpointKind = 'single' }, deps = {}) {
   const fetchPageFn = deps.fetchPage ?? fetchPage;
   const isInvite = ref.kind === 'invite';
@@ -1727,6 +1766,9 @@ async function main() {
   if (args.listPath) {
     const result = await runBatch({ ...args, notReadYet: unreadInvites() });
     process.exitCode = result.exitCode;
+    if (!args.noResults && result.runFolder && !result.interrupted) {
+      await buildResultsForRun(result.runFolder);
+    }
     endBanner();
     return;
   }
@@ -1942,6 +1984,7 @@ export {
   saveChannelMeta,
   resolveInviteEntry,
   runBatch,
+  buildResultsForRun,
   writeOutputs,
   usage,
 };

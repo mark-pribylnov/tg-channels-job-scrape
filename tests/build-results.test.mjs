@@ -145,11 +145,15 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(md, /\[Senior Python-разработчик\]\(https:\/\/t\.me\/test\/2\)/);
   const listing = (await readdir(dir)).sort();
   const firstThree = listing.filter((name) => name.startsWith('0_RESULTS')).map((name) => name);
-  assert.deepEqual(firstThree, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.md']);
+  assert.deepEqual(firstThree, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.log', '0_RESULTS.md']);
   assert.ok(
     listing.indexOf('0_RESULTS.md') < listing.indexOf('test.md'),
     'RESULTS files must sort above the channel dumps',
   );
+  const log = await readFile(join(dir, '0_RESULTS.log'), 'utf8');
+  assert.match(log, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} Папка: /m);
+  assert.match(log, /читаю посты…/);
+  assert.match(log, /готово: 3 строк → /);
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -255,6 +259,7 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.json',
     '0_RESULTS.csv',
     '0_RESULTS.md',
+    '0_RESULTS.log',
   ]) {
     assert.ok(help.includes(token), `help is missing ${token}`);
   }
