@@ -185,3 +185,26 @@ test('both workflow manuals describe the Hermes project skills and the trust com
     }
   }
 });
+
+test('docs and skills require deleting stale branches and worktrees', async () => {
+  const agents = await read('AGENTS.md');
+  assert.match(agents, /A branch is stale when its work is already on `main`/);
+  assert.match(agents, /git diff main <branch>/);
+  assert.match(agents, /git fetch origin --prune/);
+  assert.match(agents, /git worktree remove/);
+  assert.match(agents, /opencode\/worktree\//);
+  for (const file of ['docs/manuals/en/git-workflow.md', 'docs/manuals/git-workflow.md']) {
+    const text = await read(file);
+    assert.match(text, /git diff main <branch>/, `${file}: missing squash-merge stale branch check`);
+    assert.match(text, /git fetch origin --prune/, `${file}: missing prune`);
+    assert.match(text, /opencode\/worktree\//, `${file}: missing leftover harness worktree directory`);
+  }
+  for (const file of [
+    '.opencode/skills/github-production-workflow/SKILL.md',
+    '.hermes/skills/github-production-workflow/SKILL.md',
+  ]) {
+    const text = await read(file);
+    assert.match(text, /git diff main <branch>/, `${file}: missing stale branch check`);
+    assert.match(text, /git fetch origin --prune/, `${file}: missing prune`);
+  }
+});

@@ -84,8 +84,15 @@ and branch, and lands through a pull request that is squash-merged into `main`.
   `node_modules` or `.cache` between worktrees.
 - Do not merge half-done work. Merge one PR at a time, run the full test suite after each
   merge, and verify on `main`, not only in the worktree.
-- After the merge, remove the worktree and delete the branch. A short worktree list is the
-  only reliable way to avoid working in the wrong checkout.
+- After the merge, remove the worktree and delete the branch, local and remote. A short
+  worktree list is the only reliable way to avoid working in the wrong checkout.
+- A branch is stale when its work is already on `main`. A squash merge leaves no shared
+  commit, so `git branch --merged` does not list it; compare content instead — an empty
+  `git diff main <branch>` means the branch is already on `main`. Delete the local branch
+  (`git branch -D`), delete the remote branch (`git push origin --delete <branch>`), remove
+  the worktree (`git worktree remove <path>`) and delete an empty worktree directory a
+  harness left behind (for example `~/.local/share/opencode/worktree/`). Do this at session
+  start and after every merge, so the next agent never inherits a stale checkout or branch.
 - There is no docs-only exception: even a one-line typo goes through a branch and a PR.
 - Features that edit `channels.json` are data features. Do not run two of them in parallel:
   merge them one at a time or fold them into one branch. Role changes and provenance are too
@@ -140,6 +147,9 @@ git switch main
 git pull --ff-only
 git worktree remove ../auto-job-search-worktrees/<slug>
 git branch -D <type>/<issue-number>-<slug>
+git fetch origin --prune
+git worktree list
+git diff main <branch>    # empty output = branch is already on main: delete it
 ```
 
 Use `npx -y node@22` for the local test run: CI pins Node 22 LTS, and the installed Node 23
@@ -163,6 +173,9 @@ intermittently fails the test runner.
 - [ ] The PR is squash-merged on top of current `main`, not a stale base; the worktree is
       removed and the branch is deleted. No direct commit to `main`.
 - [ ] `git status` is clean after the merge.
+- [ ] No stale branches or worktrees are left: no local branch whose `git diff main <branch>`
+      is empty, the remote branch is deleted, `git worktree list` shows only the main
+      checkout, and no empty worktree directory is left by the harness.
 
 `npm run verify` is the data-side check: unique roles and links, provenance entries,
 kept/removed consistency, evidence coverage, the audit hash, and broken links that are

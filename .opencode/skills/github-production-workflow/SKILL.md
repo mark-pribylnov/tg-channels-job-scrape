@@ -72,7 +72,14 @@ evidence, denylist).
    git pull --ff-only
    git worktree remove ..\auto-job-search-worktrees\<slug>
    git branch -D <type>/<N>-<slug>
+   git fetch origin --prune
    ```
+   Delete the remote branch too, and delete stale branches and worktrees from earlier
+   sessions: a branch is stale when its work is already on `main`. A squash merge hides it
+   from `git branch --merged`, so check `git diff main <branch>` (empty = already on
+   `main`), then `git branch -D`, `git push origin --delete <branch>`, `git worktree remove
+   <path>`, and remove an empty worktree directory a harness left behind (e.g.
+   `~/.local/share/opencode/worktree/`). Do the same check at session start.
 
 ## Commit / PR title format
 
@@ -106,4 +113,6 @@ approval.
   `.gitignore` covers `.env`, `*.token`, `github.token`.
 - Docs change with behavior: `README.md`, `usage()` in `start.mjs`, and the contract
   tests in the same change (see `AGENTS.md`).
-- Keep worktrees short: remove the worktree and delete the branch after the merge.
+- Keep worktrees short: after the merge delete the local and remote branch and remove the
+  worktree; also delete stale branches and worktrees from earlier sessions (check by content
+  with `git diff main <branch>` — squash merges hide them from `git branch --merged`).
