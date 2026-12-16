@@ -35,10 +35,14 @@ export function usage() {
   node scripts/build-results.mjs [папка] [параметры]
 
 Читает Markdown-файлы каналов из папки (по умолчанию — последняя папка в
-results/) и пишет в неё три файла:
+results/) и пишет в неё четыре файла:
   0_RESULTS.json  — отсортированная выборка вакансий (её можно отдать ИИ);
   0_RESULTS.csv   — таблица для Google Sheets;
-  0_RESULTS.md    — та же таблица текстом.
+  0_RESULTS.md    — та же таблица текстом;
+  0_RESULTS.log   — ход отбора с датой и временем каждой строки.
+
+После скачивания списка каналов (--all, --list, --role) эта же выборка
+собирается сама: отдельная команда не нужна.
 
 Поля строки: локация, роль, грейд, опыт, зарплата, стек, ссылка, текст
 ссылки, дата (DD.MM.YYYY). Сортировка: сначала группы ролей (бэкенд, затем
@@ -346,83 +350,128 @@ async function main() {
     console.error(`Папка не найдена: ${options.folder || folder}`);
     process.exit(1);
   }
-  const files = (await readdir(folder)).filter((file) => file.endsWith('.md')).sort();
-  if (!files.length) {
-    console.error(`В папке нет файлов .md: ${folder}`);
+  const sourceLabel = options.folder || `results/${basename(folder)}`;
+  const outDir = options.out ? resolve(root, options.out) : folder;
+  try {
+    await buildResults({ folder, sourceLabel, outDir, options });
+  } catch (err) {
+    console.error(err.message || err);
     process.exit(1);
   }
+}
 
-  const sourceLabel = options.folder || `results/${basename(folder)}`;
-  console.log(`Папка: ${sourceLabel}`);
-  console.log(`читаю посты… (${files.length} файлов)`);
+// Local timestamp for the log file: `2026-12-16 22:45:03`.
+function logStamp(date = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+    `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
 
-  const cards = [];
-  for (const file of files) {
-    const markdown = await readFile(join(folder, file), 'utf8');
-    const fallbackChannel = file.replace(/\.md$/, '');
-    cards.push(...parseChannelMarkdown(markdown, fallbackChannel));
-  }
-  console.log(`прочитано постов: ${cards.length}`);
-  console.log('отбираю вакансии…');
-
-  let resumes = 0;
-  let other = 0;
-  const items = [];
-  for (const card of cards) {
-    const built = buildRecord(card);
-    if (built.resume) {
-      resumes++;
-      continue;
-    }
-    if (!built.record) {
-      other++;
-      continue;
-    }
-    for (const record of expandRecord(card, built.record)) {
-      items.push({ record, searchText: `${record.title} ${record.company} ${record.stack.join(' ')} ${card.text}` });
-    }
-  }
-
-  const newest = cards.reduce((max, card) => {
-    const t = Date.parse(card.iso || 0);
-    return t > max ? t : max;
-  }, 0);
-  const cutoff = options.days !== null && newest ? newest - options.days * 86400000 : null;
-  const filtered = items.filter((item) => {
-    if (cutoff !== null && (Date.parse(item.record.posted_at || 0) || 0) < cutoff) return false;
-    return matchesFilters(item, options);
-  });
-  const records = sortRecords(filtered.map((item) => item.record));
-
-  console.log(`вакансий: ${records.length}, резюме исключено: ${resumes}, не вакансий: ${other}`);
-
-  const outDir = options.out ? resolve(root, options.out) : folder;
-  await mkdir(outDir, { recursive: true });
-  const filters = {};
-  if (options.text.length) filters.text = options.text;
-  if (options.roles.length) filters.role = options.roles;
-  if (options.grade) filters.grade = options.grade;
-  if (options.format) filters.format = options.format;
-  if (options.city) filters.city = options.city;
-  if (options.days !== null) filters.days = options.days;
-
-  console.log('создаю 0_RESULTS.json');
-  const payload = {
-    source: sourceLabel,
-    generated_at: new Date().toISOString(),
-    summary: { posts: cards.length, vacancies: records.length, resumes, other },
-    filters,
-    results: records,
+// Reads the channel dumps in `folder` and writes 0_RESULTS.json, 0_RESULTS.csv,
+// 0_RESULTS.md and 0_RESULTS.log into `outDir` (the folder itself by default).
+// Progress lines go to `log` and, with a timestamp, to 0_RESULTS.log.
+export async function buildResults({
+  folder,
+  sourceLabel = '',
+  outDir = '',
+  options = {},
+  heading = '',
+  log = (line) => console.log(line),
+} = {}) {
+  const opts = { text: [], roles: [], grade: '', format: '', city: '', days: null, ...options };
+  const label = sourceLabel || `results/${basename(folder)}`;
+  const target = outDir || folder;
+  const lines = [];
+  const write = (line) => {
+    lines.push(`${logStamp()} ${line}`);
+    log(line);
   };
-  await writeFile(join(outDir, '0_RESULTS.json'), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  const flushLog = async () => {
+    await mkdir(target, { recursive: true });
+    await writeFile(join(target, '0_RESULTS.log'), `${lines.join('\n')}\n`, 'utf8');
+  };
+  try {
+    if (!existsSync(folder)) throw new Error(`Папка не найдена: ${label}`);
+    const files = (await readdir(folder)).filter((file) => file.endsWith('.md')).sort();
+    if (!files.length) throw new Error(`В папке нет файлов .md: ${folder}`);
 
-  console.log('создаю таблицу для Google Sheets (0_RESULTS.csv)');
-  await writeFile(join(outDir, '0_RESULTS.csv'), toCsv(records), 'utf8');
+    if (heading) write(heading);
+    write(`Папка: ${label}`);
+    write(`читаю посты… (${files.length} файлов)`);
 
-  console.log('создаю таблицу 0_RESULTS.md');
-  await writeFile(join(outDir, '0_RESULTS.md'), toMarkdown(records, sourceLabel), 'utf8');
+    const cards = [];
+    for (const file of files) {
+      const markdown = await readFile(join(folder, file), 'utf8');
+      const fallbackChannel = file.replace(/\.md$/, '');
+      cards.push(...parseChannelMarkdown(markdown, fallbackChannel));
+    }
+    write(`прочитано постов: ${cards.length}`);
+    write('отбираю вакансии…');
 
-  console.log(`готово: ${records.length} строк → ${outDir}`);
+    let resumes = 0;
+    let other = 0;
+    const items = [];
+    for (const card of cards) {
+      const built = buildRecord(card);
+      if (built.resume) {
+        resumes++;
+        continue;
+      }
+      if (!built.record) {
+        other++;
+        continue;
+      }
+      for (const record of expandRecord(card, built.record)) {
+        items.push({ record, searchText: `${record.title} ${record.company} ${record.stack.join(' ')} ${card.text}` });
+      }
+    }
+
+    const newest = cards.reduce((max, card) => {
+      const t = Date.parse(card.iso || 0);
+      return t > max ? t : max;
+    }, 0);
+    const cutoff = opts.days !== null && newest ? newest - opts.days * 86400000 : null;
+    const filtered = items.filter((item) => {
+      if (cutoff !== null && (Date.parse(item.record.posted_at || 0) || 0) < cutoff) return false;
+      return matchesFilters(item, opts);
+    });
+    const records = sortRecords(filtered.map((item) => item.record));
+
+    write(`вакансий: ${records.length}, резюме исключено: ${resumes}, не вакансий: ${other}`);
+
+    await mkdir(target, { recursive: true });
+    const filters = {};
+    if (opts.text.length) filters.text = opts.text;
+    if (opts.roles.length) filters.role = opts.roles;
+    if (opts.grade) filters.grade = opts.grade;
+    if (opts.format) filters.format = opts.format;
+    if (opts.city) filters.city = opts.city;
+    if (opts.days !== null) filters.days = opts.days;
+
+    write('создаю 0_RESULTS.json');
+    const payload = {
+      source: label,
+      generated_at: new Date().toISOString(),
+      summary: { posts: cards.length, vacancies: records.length, resumes, other },
+      filters,
+      results: records,
+    };
+    await writeFile(join(target, '0_RESULTS.json'), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+
+    write('создаю таблицу для Google Sheets (0_RESULTS.csv)');
+    await writeFile(join(target, '0_RESULTS.csv'), toCsv(records), 'utf8');
+
+    write('создаю таблицу 0_RESULTS.md');
+    await writeFile(join(target, '0_RESULTS.md'), toMarkdown(records, label), 'utf8');
+
+    write(`готово: ${records.length} строк → ${target}`);
+    await flushLog();
+    return { posts: cards.length, vacancies: records.length, resumes, other, outDir: target };
+  } catch (err) {
+    lines.push(`${logStamp()} ошибка: ${String(err.message || err).replace(/\s*\n\s*/g, ' ')}`);
+    if (existsSync(target)) await flushLog().catch(() => {});
+    throw err;
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

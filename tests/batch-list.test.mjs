@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mkdtemp, mkdir, writeFile, access, readdir, readFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, access, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import {
   readChannelList,
@@ -13,6 +13,7 @@ import {
   checkpointPaths,
   clearCheckpoint,
   runBatch,
+  buildResultsForRun,
   writeOutputs,
   buildMarkdown,
   usage,
@@ -544,7 +545,11 @@ test('usage tells a new user how to run a list', () => {
   assert.match(text, /is_job/);
   assert.match(text, /Вакансии: X, остальные: Y/);
   assert.match(text, /docs\/manuals\/job-filter\.md/);
-  assert.doesNotMatch(text, /jsonl|\.csv/i);
+  assert.doesNotMatch(text, /jsonl/i);
+  // .csv appears only as the automatic 0_RESULTS.csv table, never as a dump format.
+  const csvMentions = text.match(/[A-Za-z0-9_]+\.csv/gi) ?? [];
+  assert.ok(csvMentions.length > 0);
+  assert.ok(csvMentions.every((name) => name === '0_RESULTS.csv'), `unexpected .csv mention: ${csvMentions}`);
   assert.doesNotMatch(text, /дамп/i);
 });
 
@@ -1072,4 +1077,79 @@ test('usage and readme explain public groups without and with login', async () =
   assert.match(readme, /сессия есть, а ключей нет/);
   assert.match(readme, /нет TG_API_ID\/TG_API_HASH/);
   assert.match(help, /TG_API_ID\/TG_API_HASH/);
+});
+
+test('parseArgs accepts --no-results', () => {
+  assert.equal(parseArgs(['--all', '--no-results']).noResults, true);
+  assert.equal(parseArgs(['--all']).noResults, false);
+});
+
+test('buildResultsForRun builds RESULTS tables and a timestamped log in the run folder', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'auto-results-'));
+  const folder = join(dir, '2026-12-16_1940');
+  await mkdir(folder, { recursive: true });
+  const card = [
+    '# t.me/test — Test',
+    '',
+    '---',
+    '## 1. 2026-12-15 10:00 UTC | #7',
+    '- url: https://t.me/test/7',
+    '- подсказка.должность: Senior Python-разработчик',
+    '- подсказка.зарплата: не указана',
+    '- подсказка.локация: не указана',
+    '',
+    '**Текст (дословно):**',
+    '~~~~text',
+    'Senior Python-разработчик',
+    'Удалённо',
+    'Ищем в команду, отклик: @hr',
+    '~~~~',
+  ].join('\n');
+  await writeFile(join(folder, 'test.md'), card, 'utf8');
+  const logs = [];
+  const original = console.log;
+  let summary;
+  try {
+    console.log = (...args) => logs.push(args.join(' '));
+    summary = await buildResultsForRun(folder);
+  } finally {
+    console.log = original;
+  }
+  assert.equal(summary.vacancies, 1);
+  assert.ok(logs.includes('Собираю таблицы вакансий…'));
+  assert.ok(logs.includes('создаю таблицу 0_RESULTS.md'));
+  assert.ok(logs.some((line) => line.startsWith('готово: 1 строк')));
+  const files = (await readdir(folder)).sort();
+  assert.deepEqual(files, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.log', '0_RESULTS.md', 'test.md']);
+  const log = await readFile(join(folder, '0_RESULTS.log'), 'utf8');
+  assert.match(log, /Собираю таблицы вакансий…/);
+  assert.match(log, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} читаю посты…/m);
+  assert.match(log, /создаю 0_RESULTS\.json/);
+  assert.match(log, /готово: 1 строк/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('buildResultsForRun reports a selection error without throwing', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'auto-results-fail-'));
+  const logs = [];
+  const original = console.log;
+  let summary;
+  try {
+    console.log = (...args) => logs.push(args.join(' '));
+    summary = await buildResultsForRun(join(dir, 'empty-run'));
+  } finally {
+    console.log = original;
+  }
+  assert.equal(summary, null);
+  assert.ok(logs.some((line) => /^Таблицы не собраны: /.test(line)));
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('usage and README document automatic RESULTS tables and --no-results', async () => {
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  for (const text of [usage(), readme]) {
+    assert.match(text, /--no-results/);
+    assert.match(text, /0_RESULTS\.log/);
+    assert.match(text, /Собираю таблицы вакансий/);
+  }
 });

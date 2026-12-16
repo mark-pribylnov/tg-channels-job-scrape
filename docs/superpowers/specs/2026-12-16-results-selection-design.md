@@ -1,7 +1,8 @@
 # Sorted vacancy selection (0_RESULTS.json and tables)
 
 Date: 2026-12-16
-Status: approved (issue #54; the user approved the design in the conversation)
+Status: approved (issue #54; the user approved the design in the conversation; amended by issue #61:
+the selection also runs automatically after a batch download and writes `0_RESULTS.log`)
 
 ## Intent and why
 
@@ -31,7 +32,8 @@ these small files, if it is needed at all.
 
 ## Non-goals
 
-- No changes to `start.mjs`, the channel dump format, `channels.json` or service data.
+- No changes to the channel dump format, `channels.json` or service data. (`start.mjs`
+  builds the selection after a batch download since #61; the dump format is unchanged.)
 - No removal of views, reactions or media from the existing Markdown dumps.
 - No AI calls, no network calls, no new dependencies.
 - No proper digest parsing yet: a post that lists several vacancies as links is added
@@ -41,7 +43,10 @@ these small files, if it is needed at all.
 
 | Decision | Status | Human approval / owner |
 |---|---|---|
-| Separate script `scripts/build-results.mjs` reads a results folder; `start.mjs` is unchanged | confirmed | user approved design 2026-12-16 |
+| Separate script `scripts/build-results.mjs` reads a results folder | confirmed | user approved design 2026-12-16 |
+| A finished batch download (`--all`, `--list`, `--role`) runs the selection itself on the run folder; `--no-results` skips it; a selection error does not change the exit code (#61) | confirmed | user asked for tables, logs and progress right after the download |
+| Selection progress is saved to `0_RESULTS.log` in the run folder, each line with a local date and time (#61) | confirmed | default call for the user's «логи для них» |
+| Single-channel runs do not build tables (#61) | confirmed | default call: there is no per-run folder |
 | Output files `0_RESULTS.json`, `0_RESULTS.csv`, `0_RESULTS.md` live in the source folder or `--out` | confirmed | user |
 | CSV is comma-separated UTF-8 with BOM for Google Sheets | confirmed | default call |
 | Rows are sorted by role groups, newest first inside each group; date `DD.MM.YYYY` last | confirmed | user |
@@ -64,6 +69,11 @@ applies filters, sorts, writes the three files and prints progress.
 The alternatives considered: flags inside `start.mjs` (rejected: changing the query
 would mean re-downloading channels) and AI-first filtering (rejected: the user wants
 the script to do the work without AI).
+
+Since #61 `start.mjs` calls the same `buildResults()` function after a finished batch
+download, so the owner gets the tables without a second command. The progress lines are
+printed in the download log under the heading `Собираю таблицы вакансий…` and saved to
+`0_RESULTS.log` with a local `YYYY-MM-DD HH:MM:SS` prefix on every line.
 
 ## Rule sketch
 
@@ -128,18 +138,21 @@ clickable: `[Текст ссылки](ссылка)`.
 
 ## CLI
 
-```
+```text
 node scripts/build-results.mjs [папка] [--out папка] [--text слова] [--role роли]
   [--grade грейд] [--format удалёнка|гибрид|офис] [--city город] [--days N]
 ```
 
 Without a folder the latest `results/YYYY-MM-DD_HHMM` folder is used. Unknown options
-and a missing or empty folder exit with code 1 and a Russian error message.
+and a missing or empty folder exit with code 1 and a Russian error message. Every run
+writes `0_RESULTS.log` next to the tables; on an error the log gets an `ошибка: …` line.
 
-Progress lines (stdout): start and folder, `читаю посты…` with file count, after reading
-`прочитано постов: N`, `отбираю вакансии…`, `вакансий: X, резюме исключено: Y,
-не вакансий: Z`, `создаю 0_RESULTS.json`, `создаю таблицу для Google Sheets (0_RESULTS.csv)`,
-`создаю таблицу 0_RESULTS.md`, final `готово: …`.
+Progress lines (stdout and `0_RESULTS.log`): start and folder, `читаю посты…` with
+file count, after reading `прочитано постов: N`, `отбираю вакансии…`, `вакансий: X,
+резюме исключено: Y, не вакансий: Z`, `создаю 0_RESULTS.json`, `создаю таблицу для
+Google Sheets (0_RESULTS.csv)`, `создаю таблицу 0_RESULTS.md`, final `готово: …`.
+The automatic run after a batch adds the heading `Собираю таблицы вакансий…` first;
+a failure prints `Таблицы не собраны: <причина>` and leaves the download exit code.
 
 ## Evidence and tests
 
