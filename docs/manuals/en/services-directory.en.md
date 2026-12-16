@@ -308,6 +308,10 @@ question in front of your eyes.
 - Before scraping, if there are entries waiting for a human, a large card is printed: what
   the entry is, why, what to do and two exact commands. `[1]` — exit and review the list,
   `[2]` or Enter — continue without the check.
+- The pre-run check is printed while it runs: a header (`Проверка сервисов и каналов перед
+  запуском: …`), then one line per site, linked channel and bot (`проверяю сайт …`,
+  `проверяю канал …`), and a closing line with how many were checked and how many wait for a
+  human. A run waiting on the network does not look frozen.
 - After the work, a short banner is printed with the number of entries and the path to the
   list: a long run must not bury it.
 - `SERVICES-TO-CHECK.md` is local, created automatically, and not tracked by git. It has

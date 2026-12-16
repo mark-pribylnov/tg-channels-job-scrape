@@ -204,6 +204,7 @@ export async function runChannelHealth({
   async function worker() {
     while (idx < due.length) {
       const item = due[idx++];
+      log(`проверяю канал ${item.url}`);
       const result = await check(item.url);
       const row = { ...item, ...result, group: item.group };
       results.push(row);

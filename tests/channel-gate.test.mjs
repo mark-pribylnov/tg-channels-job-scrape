@@ -190,3 +190,31 @@ test('runGate with a real channel checker writes the proposal report and returns
   assert.match(report, /https:\/\/t\.me\/dead/);
   assert.match(report, /mark-channel\.mjs/);
 });
+
+test('runGate streams channel progress lines to stdout and counts them in the summary', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'channel-gate-progress-'));
+  const chunks = [];
+  const stdout = new Writable({ write: (chunk, _encoding, callback) => { chunks.push(String(chunk)); callback(); } });
+  const result = await runGate({
+    check: async () => ({ registry: { version: 1, categories: [], services: [] }, cache: {}, needsHuman: [], checked: 0, failed: 0 }),
+    registryPath: join(dir, 'services.json'),
+    cachePath: join(dir, 'cache.json'),
+    reportPath: join(dir, 'SERVICES-TO-CHECK.md'),
+    checkChannels: async ({ log }) => {
+      assert.equal(typeof log, 'function');
+      log('проверяю канал https://t.me/soft');
+      log('OK https://t.me/soft | public');
+      return { checked: 1, proposals: [], soft: [] };
+    },
+    groupsPath: join(dir, 'channels.json'),
+    channelsReportPath: join(dir, 'CHANNELS-TO-CHECK.md'),
+    stdout,
+    isTTY: false,
+  });
+
+  assert.equal(result.channelNeeds.length, 0);
+  const output = chunks.join('');
+  assert.match(output, /^  проверяю канал https:\/\/t\.me\/soft$/m);
+  assert.match(output, /^  OK https:\/\/t\.me\/soft \| public$/m);
+  assert.match(output, /Проверка завершена: сервисов проверено 0, каналов 1, ждут человека 0\./);
+});
