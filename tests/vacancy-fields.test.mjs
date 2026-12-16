@@ -11,6 +11,7 @@ import {
   parseSalary,
   extractStack,
   isResume,
+  excludedKind,
 } from '../scripts/vacancy-fields.mjs';
 
 test('role comes from the title and falls back to text', () => {
@@ -90,4 +91,38 @@ test('resume posts are detected, vacancy posts mentioning a CV are not', () => {
     false,
   );
   assert.equal(isResume('Ищем в команду разработчика'), false);
+});
+
+test('resume posts with job-search hashtags or salary expectations are detected', () => {
+  assert.equal(
+    isResume(
+      '#ищуработу #fullstack #frontend #react #typescript\n' +
+        'Позиция: Full-Stack Developer\n' +
+        'Коммерческий опыт: 5 лет\n' +
+        'Ожидания по ЗП: от $2300\n' +
+        'Резюме: по запросу\n' +
+        'Контакт: @sxdcx',
+    ),
+    true,
+  );
+  assert.equal(isResume('Ищу работу, #open_to_work, готов к удалёнке'), true);
+  assert.equal(
+    isResume('Frontend-разработчик\nИщем в команду\nРезюме: по запросу'),
+    false,
+    'a vacancy with a hiring marker stays a vacancy',
+  );
+});
+
+test('excluded posts get a kind describing what they are', () => {
+  assert.equal(excludedKind('', { resume: true }), 'резюме');
+  assert.equal(excludedKind('Позиция: Full-Stack Developer', { signals: ['candidate_resume'] }), 'резюме');
+  assert.equal(excludedKind('Ищем сотрудника! #вакансия', { signals: ['service_ad'] }), 'реклама');
+  assert.equal(excludedKind('Новости рынка труда', { signals: ['news'] }), 'новость');
+  assert.equal(excludedKind('Законопроект принят', { signals: ['policy_news'] }), 'новость');
+  assert.equal(excludedKind('Как пройти собеседование', { signals: ['article'] }), 'статья');
+  assert.equal(excludedKind('Курс по React', { signals: ['education'] }), 'обучение');
+  assert.equal(excludedKind('Розыгрыш билетов', { signals: ['community'] }), 'конкурс/опрос');
+  assert.equal(excludedKind('История поиска работы', { signals: ['case_study'] }), 'история/отзыв');
+  assert.equal(excludedKind('Просто пост ни о чём', { signals: [] }), 'прочее');
+  assert.equal(excludedKind('Каждый день вам приходит на карту 15 тысяч рублей'), 'реклама');
 });

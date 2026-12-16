@@ -176,6 +176,9 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.equal(json.excluded.resumes[0].channel, 'test');
   assert.equal(json.excluded.resumes[0].date, '13.12.2026');
   assert.equal(json.excluded.resumes[0].role_label.length > 0, true);
+  assert.equal(json.excluded.resumes[0].kind, 'резюме');
+  assert.equal(json.excluded.not_vacancies[0].kind, 'новость');
+  assert.equal('kind' in json.results[0], false, 'vacancy records have no kind field');
   const notVacHead = '## Не вакансии: реклама, новости и т.д. (1)';
   const resumeHead = '## Резюме (1)';
   const firstVacancyRow = md.indexOf('| [Senior Python-разработчик]');
@@ -185,13 +188,23 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(md.slice(md.indexOf(notVacHead)), /\(https:\/\/t\.me\/test\/5\)/);
   assert.match(md.slice(md.indexOf(resumeHead)), /\(https:\/\/t\.me\/test\/4\)/);
   const resumeRow = md.split('\n').find((line) => line.includes('https://t.me/test/4'));
-  assert.equal(resumeRow.split('|').length - 2, 8, 'excluded row has the same 8 columns');
+  assert.equal(resumeRow.split('|').length - 2, 9, 'excluded row has 9 columns (Вид first)');
+  const excludedHead = '| Вид | Локация | Роль | Грейд | Опыт | Зарплата | Стек | Ссылка | Дата |';
+  assert.ok(md.slice(md.indexOf(notVacHead)).includes(excludedHead), 'excluded tables start with Вид');
+  assert.match(resumeRow, /\| резюме \|/);
+  const notVacRow = md.split('\n').find((line) => line.includes('https://t.me/test/5'));
+  assert.match(notVacRow, /\| новость \|/);
   const csvNotVac = 'Не вакансии: реклама, новости и т.д. (1)';
   const csvResume = 'Резюме (1)';
   assert.ok(csv.indexOf('Senior Python-разработчик') < csv.indexOf(csvNotVac));
   assert.ok(csv.indexOf(csvNotVac) < csv.indexOf(csvResume));
-  assert.ok(csv.slice(csv.indexOf(csvNotVac), csv.indexOf(csvResume)).includes('https://t.me/test/5'));
-  assert.ok(csv.slice(csv.indexOf(csvResume)).includes('https://t.me/test/4'));
+  const csvNotVacSection = csv.slice(csv.indexOf(csvNotVac), csv.indexOf(csvResume));
+  const csvResumeSection = csv.slice(csv.indexOf(csvResume));
+  assert.ok(csvNotVacSection.includes('https://t.me/test/5'));
+  assert.ok(csvNotVacSection.includes('Вид,Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата'));
+  assert.ok(csvNotVacSection.includes('новость,'));
+  assert.ok(csvResumeSection.includes('https://t.me/test/4'));
+  assert.ok(csvResumeSection.includes('резюме,'));
   const listing = (await readdir(dir)).sort();
   const tables = listing.filter((name) => name.startsWith('0_RESULTS')).map((name) => name);
   assert.deepEqual(tables, [
@@ -325,6 +338,8 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.log',
     'Не вакансии',
     'Резюме',
+    'Вид',
+    'реклама',
   ]) {
     assert.ok(help.includes(token), `help is missing ${token}`);
   }
@@ -339,6 +354,8 @@ test('--help and README document the results script and its columns', async () =
     'Локация',
     'Ссылка',
     'Дата',
+    'Вид',
+    'резюме',
     'не важен',
     'фильтр',
   ]) {
@@ -380,6 +397,9 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.ok(notVacancies > sheet.indexOf('Python, Django'));
   assert.ok(resumes > notVacancies);
   assert.ok(sheet.indexOf('https://t.me/test/4') > resumes);
+  assert.ok(sheet.slice(notVacancies).includes('>Вид<'), 'xlsx excluded sections have a Вид column');
+  assert.ok(sheet.slice(notVacancies).includes('>новость<'));
+  assert.ok(sheet.slice(resumes).includes('>резюме<'));
   // XML-sensitive characters are escaped, not injected raw.
   const workbook = entries.get('xl/workbook.xml').toString('utf8');
   assert.match(workbook, /<sheet [^>]*name="[^"]+"/);
