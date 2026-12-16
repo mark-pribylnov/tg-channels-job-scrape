@@ -887,7 +887,7 @@ node start.mjs --list channels.json --jobs-only
 | `evidence/channels_check.json`           | live-проверка всех ссылок (`OK` / `BROKEN` / `UNVERIFIED`)                                  |
 | `evidence/channel-sources.json`          | старый список с разбивкой по источникам (справочник)                                        |
 | `evidence/channel-coverage.md`           | отчёт о расширении покрытия 2026-12-16: источники, результат, слепые зоны               |
-| `evidence/channel-coverage-check.md`     | список 80 каналов прохода для проверки: ссылка, источник, описание, решение да/нет           |
+| `evidence/channel-coverage-check.md`     | очередь новых каналов для проверки: ссылка, источник, описание, решение да/нет               |
 | `docs/manuals/channel-classification.ru.md` | методология, правила ролей и пересборка                                                  |
 | `docs/manuals/channel-review.ru.md`         | как проверить канал и решить, оставить его или удалить                                   |
 | `docs/manuals/job-filter.md`             | правила «вакансия или нет», порог и пересборка оценки                                       |

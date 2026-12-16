@@ -145,7 +145,7 @@ node scripts/generate-drop-list.mjs
 
 ### `channels_check.json`
 
-Сырой результат live-проверки 448 ссылок на 2026-12-16. Для каждой ссылки:
+Сырой результат live-проверки 446 ссылок на 2026-12-16. Для каждой ссылки:
 
 - `url` и `checked_url`;
 - `http_status` и `final_url`;
@@ -179,10 +179,10 @@ node scripts/generate-drop-list.mjs
 а не ошибка; `classify-channels.mjs` и `audit-channels.mjs` читают только `BROKEN`, поэтому
 `UNVERIFIED` не попадает в группу `dead`.
 
-В текущем снимке: **448 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-16, после расширения
-покрытия: нашли 80 каналов, 52 оставили, 28 отклонили и записали в `removed-channels.json`;
-подробности — `channel-coverage.md`). В этом прогоне общая страница `Telegram: Contact @…` не
-появилась ни у одного канала: у всех 448 строк `reason` — `public`, полей `contact_check`
+В текущем снимке: **446 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-16, после расширения
+покрытия и пересмотра решений: 446 каналов в `channels.json`, 213 записей в
+`removed-channels.json`; подробности — `channel-coverage.md`). В этом прогоне общая страница `Telegram: Contact @…` не
+появилась ни у одного канала: у всех 446 строк `reason` — `public`, полей `contact_check`
 и `recheck` нет. Правило остаётся нужным: в предыдущих прогонах общая страница Contact
 путала проверку (`@devjobs`, `@DevZoneGD`, `@forgamedev`, `@GameDev_and_Tech_vacancy`,
 `@gamedev_unity_unreal_engine_jobs`). Одна такая страница — не вердикт: проверяющий
@@ -223,10 +223,10 @@ node scripts/generate-drop-list.mjs
 
 ### `channel-coverage-check.md`
 
-Список всех 80 каналов прохода для ручной проверки (52 оставлены, 28 отклонены): ссылка на канал, роль, откуда
-найден, краткое описание, дата последнего поста и рекомендация «да/нет»
-оставить ли канал в `channels.json`. По нему удобно пройти по строкам и открыть
-любой канал в Telegram.
+Очередь каналов, по которым ещё нет решения владельца: ссылка на канал, роль, откуда
+найден, краткое описание, дата последнего поста и рекомендация «да/нет». Уже
+проверенные каналы в файл не попадают: оставленные лежат в `channels.json`,
+отклонённые — в `removed-channels.json` с причиной.
 
 ### `channel-coverage.md`
 
@@ -304,7 +304,7 @@ node scripts/generate-drop-list.mjs
 node -e "const c=require('./evidence/channels_check.json'); console.log(c.length, c.filter(x=>x.status==='OK').length, c.filter(x=>x.status==='BROKEN').length, c.filter(x=>x.status==='UNVERIFIED').length)"
 ```
 
-Ожидаемо для этого снимка: `448 448 0 0`.
+Ожидаемо для этого снимка: `446 446 0 0`.
 
 Проверка ролей:
 
