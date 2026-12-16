@@ -49,6 +49,11 @@ results/) и пишет в неё четыре файла:
 фронтенд, ...), внутри группы — свежие сверху. Резюме и не-вакансии в
 результат не попадают: скрипт печатает, сколько их исключено.
 
+Под вакансиями в тех же файлах идут две секции для проверки скрипта:
+«Не вакансии: реклама, новости и т.д. (N)» и «Резюме (N)» — те же столбцы,
+свежие сверху, без фильтров. В 0_RESULTS.json они лежат в excluded.not_vacancies
+и excluded.resumes, а в results — только вакансии.
+
 Параметры:
   --out <папка>    куда писать файлы (по умолчанию — исходная папка)
   --text <слова>   все слова должны встретиться в тексте или заголовке
@@ -120,20 +125,33 @@ export function buildRecord(card) {
     links: card.links,
     hints: { ...hints, contacts: card.contacts },
   });
-  if (isResume(text)) return { resume: true, job: jobVerdict.isJob, record: null };
-  if (!jobVerdict.isJob) return { resume: false, job: false, record: null };
+  if (isResume(text)) {
+    return { resume: true, job: jobVerdict.isJob, record: null, row: makeRecord(card, hints, { fallbackTitle: true }) };
+  }
+  if (!jobVerdict.isJob) {
+    return { resume: false, job: false, record: null, row: makeRecord(card, hints, { fallbackTitle: true }) };
+  }
+  return { resume: false, job: true, record: makeRecord(card, hints) };
+}
 
+// Same columns for vacancies and for the excluded posts shown below them.
+// `fallbackTitle` lets a non-vacancy or resume use its first line as the title.
+function makeRecord(card, hints, { fallbackTitle = false } = {}) {
+  const text = card.text;
   const formats = extractFormats(
     [hints.location, text.split('\n').slice(0, 8).join('\n')].join('\n'),
   );
-  const title = String(hints.title || '')
+  let title = String(hints.title || '')
     .replace(/\s+(?:Удалённо|Удалёнка|Гибрид|Офис|Remote)\s*$/iu, '')
     .trim();
+  if (!title && fallbackTitle) {
+    title = String(text.split('\n').map((line) => line.trim()).find(Boolean) || '').slice(0, 120).trim();
+  }
   const location = hints.location || (formats.includes('удалёнка') ? 'Удалённо' : '—');
   const role = extractRole(title, text);
   const salary = hints.salary || 'не указана';
   const parsedSalary = parseSalary(salary);
-  const record = {
+  return {
     channel: card.channel,
     date: formatDate(card.iso),
     posted_at: card.iso,
@@ -155,7 +173,6 @@ export function buildRecord(card) {
     link_text: title || card.url,
     links: card.links,
   };
-  return { resume: false, job: true, record };
 }
 
 const isExternal = (url) =>
@@ -214,6 +231,21 @@ export function sortRecords(records) {
   });
 }
 
+// Excluded sections (not vacancies, resumes) are newest first, ties by link.
+export function sortExcluded(records) {
+  return records.slice().sort((a, b) => {
+    const ta = Date.parse(a.posted_at || 0) || 0;
+    const tb = Date.parse(b.posted_at || 0) || 0;
+    if (ta !== tb) return tb - ta;
+    return String(a.link).localeCompare(String(b.link));
+  });
+}
+
+export const NOT_VACANCIES_TITLE = 'Не вакансии: реклама, новости и т.д.';
+export const RESUMES_TITLE = 'Резюме';
+
+const emptyExcluded = () => ({ notVacancies: [], resumes: [] });
+
 const tableCells = (record) => [
   record.location || '—',
   record.role_label,
@@ -226,16 +258,24 @@ const tableCells = (record) => [
   record.date,
 ];
 
-export function toCsv(records) {
+export function toCsv(records, excluded = emptyExcluded()) {
   const cell = (value) => {
     const s = String(value ?? '');
     return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const rows = records.map((record) => tableCells(record).map(cell).join(','));
-  return `\uFEFF${COLUMNS.join(',')}\r\n${rows.join('\r\n')}\r\n`;
+  const rowLine = (record) => tableCells(record).map(cell).join(',');
+  const lines = [COLUMNS.join(','), ...records.map(rowLine)];
+  const section = (title, list) => {
+    lines.push('');
+    lines.push([title, ...Array(COLUMNS.length - 1).fill('')].map(cell).join(','));
+    lines.push(...list.map(rowLine));
+  };
+  section(`${NOT_VACANCIES_TITLE} (${excluded.notVacancies.length})`, excluded.notVacancies);
+  section(`${RESUMES_TITLE} (${excluded.resumes.length})`, excluded.resumes);
+  return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
-export function toMarkdown(records, source = '') {
+export function toMarkdown(records, source = '', excluded = emptyExcluded()) {
   const escape = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
   const rows = records.map((record) => {
     const cells = tableCells(record);
@@ -246,14 +286,36 @@ export function toMarkdown(records, source = '') {
   });
   const head = `| ${COLUMNS.join(' | ')} |`;
   const sep = `| ${COLUMNS.map(() => '---').join(' | ')} |`;
+  const section = (title, list) => [
+    '',
+    `## ${title} (${list.length})`,
+    '',
+    head,
+    sep,
+    ...list.map((record) => {
+      const cells = tableCells(record);
+      const linkText = escape(record.link_text || record.link);
+      cells[6] = `[${linkText}](${record.link})`;
+      cells[7] = escape(record.link_text || '');
+      return `| ${cells.map(escape).join(' | ')} |`;
+    }),
+  ];
+  const intro = [
+    source ? `Папка: ${source}` : '',
+    `вакансий: ${records.length}`,
+    `не вакансий: ${excluded.notVacancies.length}`,
+    `резюме: ${excluded.resumes.length}`,
+  ].filter(Boolean).join(' · ');
   return [
     '# RESULTS',
     '',
-    source ? `Папка: ${source} · вакансий: ${records.length}` : `Вакансий: ${records.length}`,
+    intro,
     '',
     head,
     sep,
     ...rows,
+    ...section(NOT_VACANCIES_TITLE, excluded.notVacancies),
+    ...section(RESUMES_TITLE, excluded.resumes),
     '',
   ].join('\n');
 }
@@ -411,14 +473,18 @@ export async function buildResults({
     let resumes = 0;
     let other = 0;
     const items = [];
+    const otherRows = [];
+    const resumeRows = [];
     for (const card of cards) {
       const built = buildRecord(card);
       if (built.resume) {
         resumes++;
+        resumeRows.push(built.row);
         continue;
       }
       if (!built.record) {
         other++;
+        otherRows.push(built.row);
         continue;
       }
       for (const record of expandRecord(card, built.record)) {
@@ -436,6 +502,11 @@ export async function buildResults({
       return matchesFilters(item, opts);
     });
     const records = sortRecords(filtered.map((item) => item.record));
+    // Excluded sections are never filtered: they exist to check the script.
+    const excluded = {
+      notVacancies: sortExcluded(otherRows),
+      resumes: sortExcluded(resumeRows),
+    };
 
     write(`вакансий: ${records.length}, резюме исключено: ${resumes}, не вакансий: ${other}`);
 
@@ -455,14 +526,15 @@ export async function buildResults({
       summary: { posts: cards.length, vacancies: records.length, resumes, other },
       filters,
       results: records,
+      excluded: { not_vacancies: excluded.notVacancies, resumes: excluded.resumes },
     };
     await writeFile(join(target, '0_RESULTS.json'), `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
 
     write('создаю таблицу для Google Sheets (0_RESULTS.csv)');
-    await writeFile(join(target, '0_RESULTS.csv'), toCsv(records), 'utf8');
+    await writeFile(join(target, '0_RESULTS.csv'), toCsv(records, excluded), 'utf8');
 
     write('создаю таблицу 0_RESULTS.md');
-    await writeFile(join(target, '0_RESULTS.md'), toMarkdown(records, label), 'utf8');
+    await writeFile(join(target, '0_RESULTS.md'), toMarkdown(records, label, excluded), 'utf8');
 
     write(`готово: ${records.length} строк → ${target}`);
     await flushLog();

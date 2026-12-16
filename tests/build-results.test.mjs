@@ -143,6 +143,27 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
     /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Текст ссылки \| Дата \|/,
   );
   assert.match(md, /\[Senior Python-разработчик\]\(https:\/\/t\.me\/test\/2\)/);
+  assert.deepEqual(json.excluded.not_vacancies.map((r) => r.link), ['https://t.me/test/5']);
+  assert.deepEqual(json.excluded.resumes.map((r) => r.link), ['https://t.me/test/4']);
+  assert.equal(json.excluded.resumes[0].channel, 'test');
+  assert.equal(json.excluded.resumes[0].date, '13.12.2026');
+  assert.equal(json.excluded.resumes[0].role_label.length > 0, true);
+  const notVacHead = '## Не вакансии: реклама, новости и т.д. (1)';
+  const resumeHead = '## Резюме (1)';
+  const firstVacancyRow = md.indexOf('| [Senior Python-разработчик]');
+  assert.ok(firstVacancyRow > -1);
+  assert.ok(md.indexOf(notVacHead) > firstVacancyRow, 'not-vacancy section goes below vacancies');
+  assert.ok(md.indexOf(resumeHead) > md.indexOf(notVacHead), 'resume section goes below not-vacancies');
+  assert.match(md.slice(md.indexOf(notVacHead)), /\(https:\/\/t\.me\/test\/5\)/);
+  assert.match(md.slice(md.indexOf(resumeHead)), /\(https:\/\/t\.me\/test\/4\)/);
+  const resumeRow = md.split('\n').find((line) => line.includes('https://t.me/test/4'));
+  assert.equal(resumeRow.split('|').length - 2, 9, 'excluded row has the same 9 columns');
+  const csvNotVac = 'Не вакансии: реклама, новости и т.д. (1)';
+  const csvResume = 'Резюме (1)';
+  assert.ok(csv.indexOf('Senior Python-разработчик') < csv.indexOf(csvNotVac));
+  assert.ok(csv.indexOf(csvNotVac) < csv.indexOf(csvResume));
+  assert.ok(csv.slice(csv.indexOf(csvNotVac), csv.indexOf(csvResume)).includes('https://t.me/test/5'));
+  assert.ok(csv.slice(csv.indexOf(csvResume)).includes('https://t.me/test/4'));
   const listing = (await readdir(dir)).sort();
   const firstThree = listing.filter((name) => name.startsWith('0_RESULTS')).map((name) => name);
   assert.deepEqual(firstThree, ['0_RESULTS.csv', '0_RESULTS.json', '0_RESULTS.log', '0_RESULTS.md']);
@@ -163,12 +184,19 @@ test('filters narrow the selection: role, format, text, days', async () => {
   runCli([dir, '--role', 'backend', '--format', 'удалёнка', '--text', 'python']);
   let json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.deepEqual(json.results.map((r) => r.title), ['Middle Python-разработчик']);
+  assert.equal(json.excluded.not_vacancies.length, 1, 'filters do not hide excluded posts');
+  assert.equal(json.excluded.resumes.length, 1);
+  const filteredMd = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
+  assert.match(filteredMd, /## Не вакансии: реклама, новости и т\.д\. \(1\)/);
+  assert.match(filteredMd, /## Резюме \(1\)/);
   runCli([dir, '--days', '3']);
   json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
   assert.deepEqual(json.results.map((r) => r.title), [
     'Senior Python-разработчик',
     'Middle Python-разработчик',
   ]);
+  assert.equal(json.excluded.not_vacancies.length, 1);
+  assert.equal(json.excluded.resumes.length, 1);
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -260,6 +288,8 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.csv',
     '0_RESULTS.md',
     '0_RESULTS.log',
+    'Не вакансии',
+    'Резюме',
   ]) {
     assert.ok(help.includes(token), `help is missing ${token}`);
   }
