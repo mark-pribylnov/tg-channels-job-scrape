@@ -163,7 +163,7 @@ session); without a configured session only the invitation preview is available.
      `evidence/removed-channels.json` (`url`, `kind: "dead"`, `reason`, `removedAt`).
      The file is the denylist: the extractor skips those URLs and strips them from
      `channels.json`. Keep it append-only; never prune it automatically.
-   - Mixed channels that need post-level filtering → mark them in `BACKLOG.md` (BL-4).
+   - Mixed channels that need post-level filtering → add them to the «Каналы, которым нужен фильтр» list in `docs/manuals/job-filter.md`.
 7. **Rebuild and verify.** Re-run the pipeline in step 2, confirm the SHA-256 in
    `evidence/channels-audit.md` matches `evidence/channels-by-role.json`, then run
    `npm run verify` and `npm test`.
@@ -198,6 +198,33 @@ New channels normally arrive through `scripts/extract-telegram-links.mjs`:
    (for example tgstat's «каналов и чатов» counter). This list (`channels.json`) holds
    channels only: chats do not belong here. A channel without a public `@username` is read
    only through an invite link (BL-2); otherwise `start.mjs` cannot see it.
+6. When the batch needs owner review, write a Markdown file (for example
+   `evidence/channel-coverage-check.md`) with one block per channel: clickable link to the
+   channel, role, source with a clickable link where a page exists (or the exact Telegram
+   search query when there is no page), short description, date of the last post, and the
+   recommendation `Оставить в channels.json: да/нет`. Do not use subscriber count or a
+   «large» flag: only topic fit and that the channel is alive matter. Set the recommendation
+   by the rules below, not «да» by default, and put the reason for «нет» on the same line.
+
+### How to set the recommendation «да» or «нет»
+
+Set **нет** when:
+
+- the channel is not about IT and technology: copywriters, editors and scriptwriters; media,
+  news and video production; creative industries; SMM, targeting, traffic arbitrage and CPA;
+  sales (even of IT products); general job feeds and «job search» without an IT focus;
+  internships, volunteering and career centres unless the channel is IT-specific;
+- it is a service, platform or career service with no vacancies in the channel itself;
+- vacancies are rare or few and the main content is news, advice, team stories, corporate
+  life or events;
+- the vacancy profile is unclear or the channel does not fit the project's roles.
+
+Set **да** when the channel is about IT/technology/IT products, fits a project role, is alive,
+and vacancies are a regular noticeable part. If vacancies come with news or articles but the
+channel is tech-focused and vacancies are regular, set «да» and add the line
+`Нужен фильтр: отделять вакансии от новостей: да`, and add the channel to the «Каналы, которым
+нужен фильтр» list in `docs/manuals/job-filter.md`. If vacancies are drowned by news, that is
+«нет». Subscriber count does not affect the recommendation.
 
 On 2026-12-13 `https://tgstat.ru/tag/it-vacancies` showed 111 «каналов и чатов»:
 99 channel cards (98 with a username, 1 without) and 12 chats. The extractor found the

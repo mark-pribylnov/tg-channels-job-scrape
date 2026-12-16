@@ -6,7 +6,7 @@
 - `scripts/extract-telegram-links.mjs` читает и обновляет `channels.json`.
 - Файлы в `evidence/` нужны человеку, который хочет проверить результат, не повторяя весь анализ заново.
 
-Снимок сделан **2026-12-15**. Со временем Telegram-каналы меняются, поэтому это доказательство на дату проверки, а не вечная гарантия.
+Снимок сделан **2026-12-16**. Со временем Telegram-каналы меняются, поэтому это доказательство на дату проверки, а не вечная гарантия.
 
 ## Что лежит в папке
 
@@ -145,7 +145,7 @@ node scripts/generate-drop-list.mjs
 
 ### `channels_check.json`
 
-Сырой результат live-проверки 396 ссылок на 2026-12-15. Для каждой ссылки:
+Сырой результат live-проверки 448 ссылок на 2026-12-16. Для каждой ссылки:
 
 - `url` и `checked_url`;
 - `http_status` и `final_url`;
@@ -179,18 +179,17 @@ node scripts/generate-drop-list.mjs
 а не ошибка; `classify-channels.mjs` и `audit-channels.mjs` читают только `BROKEN`, поэтому
 `UNVERIFIED` не попадает в группу `dead`.
 
-В текущем снимке: **396 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-15, после добавления
-5 каналов Runello, возврата `@WebWorkerr` по решению пользователя и импорта 26 каналов из
-`freelance.tg` и `soprovodai.ru`). В этом прогоне общая страница `Telegram: Contact @…`
-появилась у двух каналов — `@devjobs` и `@DevZoneGD`; публичная лента подтвердила оба, поэтому у
-них `reason` — `public (contact page, preview confirms)`, заполнено поле `contact_check`, а
-перепроверять было нечего: `recheck` нет. У остальных 394 строк `reason` — `public`. Правило остаётся нужным: в предыдущем прогоне пять каналов
-(`@devjobs`, `@DevZoneGD`, `@forgamedev`, `@GameDev_and_Tech_vacancy`,
-`@gamedev_unity_unreal_engine_jobs`) получили Contact и были записаны как `BROKEN`, хотя были
-живыми. Одна такая страница — не вердикт: проверяющий скрипт открывает как второй источник
-публичную ленту `t.me/s/<handle>`, а после прогона перепроверяет каждую строку `BROKEN` и
-`UNVERIFIED` (пауза 5 с перед началом, 1 с между строками) и записывает второй вердикт в
-`recheck`. Ручная перепроверка одной ссылки — команда
+В текущем снимке: **448 OK**, **0 BROKEN** и **0 UNVERIFIED** (2026-12-16, после расширения
+покрытия: нашли 80 каналов, 52 оставили, 28 отклонили и записали в `removed-channels.json`;
+подробности — `channel-coverage.md`). В этом прогоне общая страница `Telegram: Contact @…` не
+появилась ни у одного канала: у всех 448 строк `reason` — `public`, полей `contact_check`
+и `recheck` нет. Правило остаётся нужным: в предыдущих прогонах общая страница Contact
+путала проверку (`@devjobs`, `@DevZoneGD`, `@forgamedev`, `@GameDev_and_Tech_vacancy`,
+`@gamedev_unity_unreal_engine_jobs`). Одна такая страница — не вердикт: проверяющий
+скрипт открывает как второй источник публичную ленту `t.me/s/<handle>`, а после прогона
+перепроверяет каждую строку `BROKEN` и `UNVERIFIED` (пауза 5 с перед началом, 1 с между
+строками) и записывает второй вердикт в `recheck`. Ручная перепроверка одной ссылки —
+команда
 `node scripts/check-channels.mjs --url <url> --out <tmp>`; без `--out` скрипт
 откажется работать, чтобы не перезаписать общий `evidence/channels_check.json`. Причина и
 закрепление поведения — BL-8.
@@ -221,6 +220,21 @@ node scripts/generate-drop-list.mjs
 Команды его не читают. Это справочник, а не runtime-файл.
 
 Раньше он назывался `channels-old.json`; имя `channel-sources.json` прямо говорит, зачем он нужен.
+
+### `channel-coverage-check.md`
+
+Список всех 80 каналов прохода для ручной проверки (52 оставлены, 28 отклонены): ссылка на канал, роль, откуда
+найден, краткое описание, дата последнего поста и рекомендация «да/нет»
+оставить ли канал в `channels.json`. По нему удобно пройти по строкам и открыть
+любой канал в Telegram.
+
+### `channel-coverage.md`
+
+Отчёт о расширении покрытия 2026-12-16: какие источники просмотрены (карьерные
+каналы компаний, `firstmessage.ru`, тег tgstat, глобальный поиск Telegram,
+`portal-tg.online`, перекрёстные ссылки, скрытые превью через MTProto), сколько
+каналов каждый дал, сколько новых и что осталось непроверенным. Здесь же
+короткий вывод о покрытии, который нужно утвердить владельцу.
 
 ### `removed-channels.json`
 
@@ -265,7 +279,7 @@ node scripts/generate-drop-list.mjs
 | Что ещё нужно доработать в оставленных каналах? | `BACKLOG.md` (BL-6, BL-7) |
 | Не ошиблись ли мы в методе и где слабые места? | `channels-audit.md` |
 | Канал реально существует? | `channels_check.json` |
-| Откуда канал взялся и почему у него такие `sources`? | `channel-sources.json` |
+| Откуда канал взялся и почему у него такие `sources`? | `channel-sources.json`, `channel-coverage.md`, `channel-coverage-check.md` |
 | Какие каналы уже удалены, почему и чем заменены? | `removed-channels.json` |
 | Какие каналы оставлены, хотя выглядят невакансийными? | `kept-channels.json` |
 
@@ -290,7 +304,7 @@ node scripts/generate-drop-list.mjs
 node -e "const c=require('./evidence/channels_check.json'); console.log(c.length, c.filter(x=>x.status==='OK').length, c.filter(x=>x.status==='BROKEN').length, c.filter(x=>x.status==='UNVERIFIED').length)"
 ```
 
-Ожидаемо для этого снимка: `396 396 0 0`.
+Ожидаемо для этого снимка: `448 448 0 0`.
 
 Проверка ролей:
 
