@@ -239,6 +239,16 @@ The flag reads `@handle` mentions from visible page text. Handles ending in `bot
 site's own handle (the first part of its hostname) are skipped. Canonical tgstat pages
 still ignore text mentions even with the flag.
 
+On 2026-12-16 the list was expanded from company career channels, `firstmessage.ru`,
+`https://tgstat.ru/tag/6696d113330f1`, Telegram global search, `portal-tg.online`, and
+cross-links in existing channel previews. Channels found by search keep an honest
+provenance string in `sources`: `web-search: <query>`, `telegram-search: <query>`, a
+catalogue URL, or the source channel URL (`https://t.me/<channel>`) for cross-links.
+Chats and bots found on those pages are still not added. Channels with a hidden public
+preview (`t.me/s` shows no feed) are checked by read-only MTProto resolve/history; the
+command never joins them. Counts, marginal yields, and remaining blind spots are in
+`evidence/channel-coverage.md`.
+
 ## Operational caveat
 
 `channels.json` no longer contains `dead` or `unknown` groups. Private invite links are

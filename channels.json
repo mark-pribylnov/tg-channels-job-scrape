@@ -19,13 +19,15 @@
       "https://t.me/uejobs",
       "https://t.me/unity_jobs",
       "https://t.me/unityjobs_pub",
-      "https://t.me/young_gamedev"
+      "https://t.me/young_gamedev",
+      "https://t.me/jobs_cg"
     ],
     "sources": {
       "https://t.me/devjobs": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
         "https://tgstat.ru/tag/it-vacancies",
-        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/DevZoneGD": [
         "https://tgstat.ru/tag/it-vacancies",
@@ -37,7 +39,8 @@
       ],
       "https://t.me/GameDev_and_Tech_vacancy": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
-        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/gamedev_unity_unreal_engine_jobs": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
@@ -65,7 +68,8 @@
       "https://t.me/rabota_v_gamedeve": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
         "https://freelance.tg/guides/it-telegram-channels",
-        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/ue_pub": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
@@ -77,12 +81,18 @@
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
       ],
       "https://t.me/unityjobs_pub": [
-        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/young_gamedev": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
         "https://tgstat.ru/tag/it-vacancies",
         "https://freelance.tg/guides/it-telegram-channels"
+      ],
+      "https://t.me/jobs_cg": [
+        "https://t.me/devjobs",
+        "https://t.me/ue_pub",
+        "https://t.me/unityjobs_pub"
       ]
     },
     "health": {
@@ -173,7 +183,13 @@
       "https://t.me/qa_jobs",
       "https://t.me/qa_job_geeklink",
       "https://t.me/runello_jobs_qa",
-      "https://t.me/qa_rab"
+      "https://t.me/qa_rab",
+      "https://t.me/YotolabQA",
+      "https://t.me/jobforqa",
+      "https://t.me/qa_testirovshchik_jobs_vakansii",
+      "https://t.me/jun_qa",
+      "https://t.me/qa_jobs_rabota",
+      "https://t.me/qamatch"
     ],
     "sources": {
       "https://t.me/chursovQA": [
@@ -188,7 +204,8 @@
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
       ],
       "https://t.me/qa_jobs": [
-        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/qa_job_geeklink": [
         "https://t.me/geeklink_ru/582"
@@ -199,6 +216,24 @@
       ],
       "https://t.me/qa_rab": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/YotolabQA": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      ],
+      "https://t.me/jobforqa": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      ],
+      "https://t.me/qa_testirovshchik_jobs_vakansii": [
+        "telegram-search: вакансии qa тестировщик"
+      ],
+      "https://t.me/jun_qa": [
+        "telegram-search: вакансии qa тестировщик"
+      ],
+      "https://t.me/qa_jobs_rabota": [
+        "telegram-search: вакансии qa тестировщик"
+      ],
+      "https://t.me/qamatch": [
+        "telegram-search: вакансии qa тестировщик"
       ]
     }
   },
@@ -263,7 +298,8 @@
       "https://t.me/analyst_job_geeklink",
       "https://t.me/runello_rus_prompt",
       "https://t.me/neirosetiwork",
-      "https://t.me/neiro_ai_vacancy"
+      "https://t.me/neiro_ai_vacancy",
+      "https://t.me/datajobschannel"
     ],
     "sources": {
       "https://t.me/bds_job": [
@@ -297,7 +333,8 @@
       ],
       "https://t.me/datasciencejobs": [
         "https://gb.ru/blog/telegram-kanaly-s-vakansiyami/",
-        "https://tgstat.ru/tag/it-vacancies"
+        "https://tgstat.ru/tag/it-vacancies",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/datascienceml_jobs": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
@@ -310,7 +347,8 @@
         "https://tgstat.ru/tag/it-vacancies"
       ],
       "https://t.me/machinelearning_jobs": [
-        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/ml_data_science_job": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
@@ -345,6 +383,9 @@
       ],
       "https://t.me/neiro_ai_vacancy": [
         "https://freelance.tg/guides/it-telegram-channels"
+      ],
+      "https://t.me/datajobschannel": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ]
     }
   },
@@ -408,7 +449,8 @@
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
       ],
       "https://telegram.me/jsdevjob": [
-        "https://huntflow.media/it-vacancies-chats-and-channels/"
+        "https://huntflow.media/it-vacancies-chats-and-channels/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/react_js_jobs": [
         "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it"
@@ -514,7 +556,15 @@
       "https://t.me/runello_jobs_java",
       "https://t.me/javadevjob",
       "https://t.me/rabota_razrabotchikj",
-      "https://t.me/python_vakansii_jobs"
+      "https://t.me/python_vakansii_jobs",
+      "https://t.me/c_dotnet_jobs_vakansii",
+      "https://t.me/php_jobs_vakansii",
+      "https://t.me/Gollang_Jobs",
+      "https://t.me/PHP_rabota",
+      "https://t.me/Python_Jbs",
+      "https://t.me/java_jobs_vakansii",
+      "https://t.me/godevjob",
+      "https://t.me/jobgolang"
     ],
     "sources": {
       "https://t.me/alljvmjobs": [
@@ -565,7 +615,8 @@
         "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
       ],
       "https://t.me/golang_jobs": [
-        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/golang_jobsgo": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
@@ -595,7 +646,8 @@
         "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
         "https://tgstat.ru/tag/it-vacancies",
         "https://freelance.tg/guides/it-telegram-channels",
-        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/job_python": [
         "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
@@ -631,10 +683,12 @@
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
       ],
       "https://telegram.me/pydevjob": [
-        "https://huntflow.media/it-vacancies-chats-and-channels/"
+        "https://huntflow.media/it-vacancies-chats-and-channels/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/python_django_work": [
-        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/python_djangojobs": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
@@ -752,6 +806,30 @@
       ],
       "https://t.me/python_vakansii_jobs": [
         "https://freelance.tg/guides/it-telegram-channels"
+      ],
+      "https://t.me/c_dotnet_jobs_vakansii": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/php_jobs_vakansii": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/Gollang_Jobs": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/PHP_rabota": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/Python_Jbs": [
+        "telegram-search: вакансии python"
+      ],
+      "https://t.me/java_jobs_vakansii": [
+        "telegram-search: вакансии java"
+      ],
+      "https://t.me/godevjob": [
+        "telegram-search: вакансии go"
+      ],
+      "https://t.me/jobgolang": [
+        "telegram-search: вакансии go"
       ]
     }
   },
@@ -812,7 +890,8 @@
         "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
       ],
       "https://t.me/mobile_jobs": [
-        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/mobile_vacancies": [
         "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
@@ -857,21 +936,26 @@
       "https://t.me/sysadmin_rabota",
       "https://t.me/devops_job_geeklink",
       "https://t.me/database_administrator_job",
-      "https://t.me/runello_jobs_devops"
+      "https://t.me/runello_jobs_devops",
+      "https://t.me/devops_jobs_vakansii",
+      "https://t.me/vakansii_devops"
     ],
     "sources": {
       "https://t.me/devops_jobs": [
-        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/devops_jobs_feed": [
         "https://digitalbroccoli.com/ru/30-telegram-channels-it/",
-        "https://tgstat.ru/tag/it-vacancies"
+        "https://tgstat.ru/tag/it-vacancies",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/devopssjob": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
       ],
       "https://t.me/DevOpsSRE_Jobs": [
-        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl"
+        "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/fordevops": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
@@ -887,7 +971,8 @@
         "https://vc.ru/id1553412/642591-220-chatov-i-kanalov-v-telegram-s-vakansiyami-dlya-it-specialistov"
       ],
       "https://t.me/sysadmin_rabota": [
-        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/devops_job_geeklink": [
         "https://t.me/geeklink_ru/582"
@@ -898,6 +983,12 @@
       "https://t.me/runello_jobs_devops": [
         "https://tgstat.ru/tag/it-vacancies",
         "https://tgstat.ru/tag/runello"
+      ],
+      "https://t.me/devops_jobs_vakansii": [
+        "telegram-search: вакансии devops"
+      ],
+      "https://t.me/vakansii_devops": [
+        "telegram-search: вакансии devops"
       ]
     }
   },
@@ -957,7 +1048,12 @@
       "https://t.me/runello_rus_webdesign",
       "https://t.me/Vakansi_Rus",
       "https://t.me/motionhunter",
-      "https://t.me/zakaz_design"
+      "https://t.me/zakaz_design",
+      "https://t.me/jun_hi_vacancies",
+      "https://t.me/designer_vacancies",
+      "https://t.me/vakansii_dizaynerov",
+      "https://t.me/designer_ru_work",
+      "https://t.me/workindesign"
     ],
     "sources": {
       "https://t.me/cgfreelance": [
@@ -1020,6 +1116,21 @@
       ],
       "https://t.me/zakaz_design": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/jun_hi_vacancies": [
+        "telegram-search: вакансии дизайнер"
+      ],
+      "https://t.me/designer_vacancies": [
+        "telegram-search: вакансии дизайнер"
+      ],
+      "https://t.me/vakansii_dizaynerov": [
+        "telegram-search: вакансии дизайнер"
+      ],
+      "https://t.me/designer_ru_work": [
+        "https://portal-tg.online/category/poisk-raboty?page=3"
+      ],
+      "https://t.me/workindesign": [
+        "https://portal-tg.online/category/poisk-raboty?page=4"
       ]
     }
   },
@@ -1035,7 +1146,14 @@
       "https://t.me/products_jobs",
       "https://t.me/product_project_job",
       "https://t.me/runello_jobs_product",
-      "https://t.me/product_work"
+      "https://t.me/product_work",
+      "https://t.me/ya_jobs_pm",
+      "https://t.me/jobstobefound",
+      "https://t.me/careerstation_pm",
+      "https://t.me/products_jobs_projects",
+      "https://t.me/jobs_product_managers",
+      "https://t.me/wantapply_managers",
+      "https://t.me/careerwithh"
     ],
     "sources": {
       "https://t.me/forproducts": [
@@ -1046,14 +1164,17 @@
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
       ],
       "https://t.me/hireproproduct": [
-        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/product_jobs": [
-        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+        "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/productjobgo": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/",
-        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+        "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/products_jobs": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
@@ -1067,6 +1188,27 @@
       ],
       "https://t.me/product_work": [
         "https://tgstat.ru/tag/it-vacancies"
+      ],
+      "https://t.me/ya_jobs_pm": [
+        "web-search: telegram канал вакансии Яндекса t.me"
+      ],
+      "https://t.me/jobstobefound": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      ],
+      "https://t.me/careerstation_pm": [
+        "telegram-search: вакансии продакт"
+      ],
+      "https://t.me/products_jobs_projects": [
+        "telegram-search: вакансии продакт"
+      ],
+      "https://t.me/jobs_product_managers": [
+        "telegram-search: вакансии продакт"
+      ],
+      "https://t.me/wantapply_managers": [
+        "telegram-search: вакансии продакт"
+      ],
+      "https://t.me/careerwithh": [
+        "https://portal-tg.online/category/poisk-raboty?page=2"
       ]
     }
   },
@@ -1078,7 +1220,8 @@
       "https://t.me/forproducer",
       "https://t.me/pm_rabota",
       "https://t.me/projects_jobs",
-      "https://t.me/projects_jobs_feed"
+      "https://t.me/projects_jobs_feed",
+      "https://t.me/project_manager_pm_vakansii"
     ],
     "sources": {
       "https://t.me/agile_jobs": [
@@ -1095,6 +1238,9 @@
       ],
       "https://t.me/projects_jobs_feed": [
         "https://potok.io/blog/hr-howto/telegram-channels-and-chats-with-vacancies-it-digital/"
+      ],
+      "https://t.me/project_manager_pm_vakansii": [
+        "https://tgstat.ru/tag/6696d113330f1"
       ]
     }
   },
@@ -1138,7 +1284,11 @@
       "https://t.me/itrecruit_ua",
       "https://t.me/hr_recruiter_job_geeklink",
       "https://t.me/runello_rus_hr",
-      "https://t.me/HRorHR"
+      "https://t.me/HRorHR",
+      "https://t.me/hrremote_rff",
+      "https://t.me/AFF_HUNTER",
+      "https://t.me/hr_vakansiy",
+      "https://t.me/CPA_TRAFFIC_HR"
     ],
     "sources": {
       "https://t.me/digital_hr": [
@@ -1162,6 +1312,18 @@
       ],
       "https://t.me/HRorHR": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/hrremote_rff": [
+        "telegram-search: вакансии hr"
+      ],
+      "https://t.me/AFF_HUNTER": [
+        "telegram-search: вакансии hr"
+      ],
+      "https://t.me/hr_vakansiy": [
+        "telegram-search: вакансии hr"
+      ],
+      "https://t.me/CPA_TRAFFIC_HR": [
+        "telegram-search: вакансии hr"
       ]
     }
   },
@@ -1191,7 +1353,11 @@
       "https://t.me/digital_jobster",
       "https://t.me/workasap",
       "https://t.me/normrabota",
-      "https://t.me/dnative_job100"
+      "https://t.me/dnative_job100",
+      "https://t.me/jobfeeds",
+      "https://t.me/Marketing_Jobss",
+      "https://t.me/proo_vakansii",
+      "https://t.me/morejobs"
     ],
     "sources": {
       "https://t.me/dnative_job": [
@@ -1266,6 +1432,18 @@
       ],
       "https://t.me/dnative_job100": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/jobfeeds": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      ],
+      "https://t.me/Marketing_Jobss": [
+        "telegram-search: вакансии маркетолог"
+      ],
+      "https://t.me/proo_vakansii": [
+        "telegram-search: вакансии маркетолог"
+      ],
+      "https://t.me/morejobs": [
+        "https://portal-tg.online/category/poisk-raboty?page=1"
       ]
     }
   },
@@ -1285,7 +1463,13 @@
       "https://t.me/video_sound_job",
       "https://t.me/runello_rus_contentmanagement",
       "https://t.me/work_copywriters",
-      "https://t.me/copywriter_vacancies"
+      "https://t.me/copywriter_vacancies",
+      "https://t.me/edit_zp",
+      "https://t.me/vakansii_copywriters",
+      "https://t.me/kopirayteri_vakansii",
+      "https://t.me/theblueprintcareer",
+      "https://t.me/dddwork",
+      "https://t.me/vdhl_good"
     ],
     "sources": {
       "https://t.me/Copy_Digital": [
@@ -1327,6 +1511,24 @@
       ],
       "https://t.me/copywriter_vacancies": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/edit_zp": [
+        "telegram-search: вакансии копирайтер"
+      ],
+      "https://t.me/vakansii_copywriters": [
+        "telegram-search: вакансии копирайтер"
+      ],
+      "https://t.me/kopirayteri_vakansii": [
+        "telegram-search: вакансии копирайтер"
+      ],
+      "https://t.me/theblueprintcareer": [
+        "https://portal-tg.online/category/poisk-raboty?page=1"
+      ],
+      "https://t.me/dddwork": [
+        "https://portal-tg.online/category/poisk-raboty?page=1"
+      ],
+      "https://t.me/vdhl_good": [
+        "https://portal-tg.online/category/poisk-raboty?page=1"
       ]
     }
   },
@@ -1345,7 +1547,8 @@
       "https://t.me/opento_crypto",
       "https://t.me/soliditydevjobs",
       "https://t.me/yourweb3jobs",
-      "https://t.me/blockchain_solidity_job"
+      "https://t.me/blockchain_solidity_job",
+      "https://t.me/ibcghr"
     ],
     "sources": {
       "https://t.me/bloconomica": [
@@ -1385,6 +1588,9 @@
       ],
       "https://t.me/blockchain_solidity_job": [
         "https://t.me/geeklink_ru/582"
+      ],
+      "https://t.me/ibcghr": [
+        "https://tgstat.ru/tag/6696d113330f1"
       ]
     }
   },
@@ -1490,7 +1696,15 @@
       "https://t.me/young_intern",
       "https://t.me/young_june",
       "https://t.me/yuniorapp",
-      "https://t.me/junior_intern_job"
+      "https://t.me/junior_intern_job",
+      "https://t.me/mtsbankinterns",
+      "https://t.me/Young_and_Yandex",
+      "https://t.me/juniors_managers_jobs",
+      "https://t.me/profenture",
+      "https://t.me/offervacancy",
+      "https://t.me/jobbyrussia",
+      "https://t.me/hsecareer",
+      "https://t.me/changellenge"
     ],
     "sources": {
       "https://t.me/DevZoneJunior": [
@@ -1551,6 +1765,30 @@
       ],
       "https://t.me/junior_intern_job": [
         "https://t.me/geeklink_ru/582"
+      ],
+      "https://t.me/mtsbankinterns": [
+        "web-search: МТС вакансии telegram канал mtsbankcareer"
+      ],
+      "https://t.me/Young_and_Yandex": [
+        "https://portal-tg.online/category/poisk-raboty"
+      ],
+      "https://t.me/juniors_managers_jobs": [
+        "telegram-search: вакансии junior"
+      ],
+      "https://t.me/profenture": [
+        "https://portal-tg.online/category/poisk-raboty?page=1"
+      ],
+      "https://t.me/offervacancy": [
+        "https://portal-tg.online/category/poisk-raboty?page=2"
+      ],
+      "https://t.me/jobbyrussia": [
+        "https://portal-tg.online/category/poisk-raboty?page=1"
+      ],
+      "https://t.me/hsecareer": [
+        "https://portal-tg.online/category/poisk-raboty?page=2"
+      ],
+      "https://t.me/changellenge": [
+        "https://portal-tg.online/category/poisk-raboty?page=2"
       ]
     }
   },
@@ -1574,7 +1812,8 @@
       "https://t.me/youritjob",
       "https://t.me/zarubezhom_jobs",
       "https://t.me/relocate_job_geeklink",
-      "https://t.me/remote_jobs_relocate"
+      "https://t.me/remote_jobs_relocate",
+      "https://t.me/jobs404"
     ],
     "sources": {
       "https://t.me/brain_drain_ru": [
@@ -1631,6 +1870,10 @@
       ],
       "https://t.me/remote_jobs_relocate": [
         "https://freelance.tg/guides/it-telegram-channels"
+      ],
+      "https://t.me/jobs404": [
+        "https://t.me/pythonrabota",
+        "https://t.me/rabotaphp"
       ]
     }
   },
@@ -1725,7 +1968,30 @@
       "https://t.me/JobBoardOtus",
       "https://t.me/hr_itwork",
       "https://t.me/fileclouds",
-      "https://t.me/workvc"
+      "https://t.me/workvc",
+      "https://t.me/t_crew",
+      "https://t.me/careersber",
+      "https://t.me/avito_career",
+      "https://t.me/ozon_bank_career",
+      "https://t.me/ozon_tech",
+      "https://t.me/alfabank_career",
+      "https://t.me/mtsbankcareer",
+      "https://t.me/megafonjobs",
+      "https://t.me/kaspersky_career",
+      "https://t.me/x5_tech",
+      "https://t.me/rwb_career",
+      "https://t.me/beeline_job",
+      "https://t.me/magnittech",
+      "https://t.me/hrlunapark",
+      "https://t.me/vacancy_cs",
+      "https://t.me/jobs_it_digital",
+      "https://t.me/proglib_jobs",
+      "https://t.me/itposition",
+      "https://t.me/it_vacancy_relocation",
+      "https://t.me/FreelancerDesk",
+      "https://t.me/workitkz",
+      "https://t.me/g_jobchannel",
+      "https://t.me/normfreelance"
     ],
     "sources": {
       "https://t.me/alfadigital_jobs": [
@@ -1753,7 +2019,8 @@
         "https://tgstat.ru/tag/it-vacancies"
       ],
       "https://t.me/fordev": [
-        "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
+        "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/FreeVacanciesIT": [
         "https://tgstat.ru/tag/it-vacancies"
@@ -1764,7 +2031,8 @@
       ],
       "https://t.me/Getitrussia": [
         "https://kata.academy/blog/hrhunting/20-sajtov-i-telegram-kanalov-dlya-poiska-raboty-it",
-        "https://tgstat.ru/tag/it-vacancies"
+        "https://tgstat.ru/tag/it-vacancies",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/hiddengurus": [
         "https://dzen.ru/a/ZkXR9QGMjw6UQzzl",
@@ -1797,7 +2065,8 @@
         "https://tgstat.ru/tag/it-vacancies"
       ],
       "https://t.me/jobGeeks": [
-        "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii"
+        "https://partnerkin.com/blog/articles/telegram-kanaly-it-vakancii",
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
       ],
       "https://t.me/jobs_in_it_remoute": [
         "https://tgstat.ru/tag/it-vacancies"
@@ -1924,6 +2193,75 @@
       ],
       "https://t.me/workvc": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/t_crew": [
+        "web-search: telegram канал вакансии Т-Банк Tinkoff t.me"
+      ],
+      "https://t.me/careersber": [
+        "web-search: telegram канал вакансии Сбер t.me"
+      ],
+      "https://t.me/avito_career": [
+        "web-search: telegram канал вакансии Avito t.me"
+      ],
+      "https://t.me/ozon_bank_career": [
+        "web-search: telegram канал вакансии Ozon t.me"
+      ],
+      "https://t.me/ozon_tech": [
+        "web-search: telegram канал вакансии Ozon t.me"
+      ],
+      "https://t.me/alfabank_career": [
+        "web-search: site:t.me вакансии Альфа-Банк карьера канал"
+      ],
+      "https://t.me/mtsbankcareer": [
+        "web-search: site:t.me вакансии МТС карьера канал"
+      ],
+      "https://t.me/megafonjobs": [
+        "web-search: site:t.me вакансии МегаФон карьера канал"
+      ],
+      "https://t.me/kaspersky_career": [
+        "web-search: site:t.me вакансии Касперский карьера вакансии"
+      ],
+      "https://t.me/x5_tech": [
+        "web-search: site:t.me вакансии X5 карьера канал"
+      ],
+      "https://t.me/rwb_career": [
+        "web-search: Wildberries вакансии телеграм канал t.me/s вакансии"
+      ],
+      "https://t.me/beeline_job": [
+        "web-search: Билайн вакансии телеграм канал beeline"
+      ],
+      "https://t.me/magnittech": [
+        "web-search: Магнит вакансии телеграм канал magnit"
+      ],
+      "https://t.me/hrlunapark": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/vacancy_cs": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/jobs_it_digital": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/proglib_jobs": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/itposition": [
+        "https://tgstat.ru/tag/6696d113330f1"
+      ],
+      "https://t.me/it_vacancy_relocation": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      ],
+      "https://t.me/FreelancerDesk": [
+        "https://firstmessage.ru/telegram-kanaly-s-vakansiyami/"
+      ],
+      "https://t.me/workitkz": [
+        "https://portal-tg.online/category/poisk-raboty?page=3"
+      ],
+      "https://t.me/g_jobchannel": [
+        "https://portal-tg.online/category/poisk-raboty?page=3"
+      ],
+      "https://t.me/normfreelance": [
+        "https://t.me/normrabota"
       ]
     }
   },
@@ -1941,7 +2279,9 @@
       "https://t.me/distantsiya",
       "https://t.me/top_fins",
       "https://t.me/theypaywell",
-      "https://t.me/buhjob"
+      "https://t.me/buhjob",
+      "https://t.me/tbank_team",
+      "https://t.me/sales_rabota"
     ],
     "sources": {
       "https://t.me/forallsales": [
@@ -1978,6 +2318,12 @@
       ],
       "https://t.me/buhjob": [
         "https://soprovodai.ru/blog/telegram-kanaly-s-vakansiyami"
+      ],
+      "https://t.me/tbank_team": [
+        "web-search: telegram канал вакансии Т-Банк Tinkoff t.me"
+      ],
+      "https://t.me/sales_rabota": [
+        "telegram-search: вакансии продажи"
       ]
     }
   }

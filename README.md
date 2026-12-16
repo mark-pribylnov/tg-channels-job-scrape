@@ -243,6 +243,8 @@ node scripts/extract-telegram-links.mjs --file scripts/sources-at-mentions.txt -
 
 Всё, что лежит в `evidence/removed-channels.json` (мёртвые ссылки, заглушки, папки, переходники), при обновлении пропускается и вычищается из `channels.json`, даже если ссылка снова встретилась на странице-источнике. Файл пополняется вручную; записи из него не удаляются автоматически.
 
+Как расширяли покрытие 2026-12-16 и сколько дал каждый источник — в `evidence/channel-coverage.md`. Карьерные каналы компаний, глобальный поиск Telegram и отобранные страницы portal-tg записаны в `sources` канала как `web-search: …`, `telegram-search: …` или URL каталога; чаты и боты в список не попадают.
+
 ### Автоматическая свежесть каналов
 
 `channels.json` сам помнит, когда канал последний раз проверяли. В каждой группе ролей есть
@@ -884,8 +886,10 @@ node start.mjs --list channels.json --jobs-only
 | `evidence/channels-audit.md`             | аудит полноты и live spot-check                                                             |
 | `evidence/channels_check.json`           | live-проверка всех ссылок (`OK` / `BROKEN` / `UNVERIFIED`)                                  |
 | `evidence/channel-sources.json`          | старый список с разбивкой по источникам (справочник)                                        |
-| `docs/manuals/channel-classification.ru.md` | методология, правила ролей и пересборка                                                     |
-| `docs/manuals/channel-review.ru.md`         | как проверить канал и решить, оставить его или удалить                                      |
+| `evidence/channel-coverage.md`           | отчёт о расширении покрытия 2026-12-16: источники, результат, слепые зоны               |
+| `evidence/channel-coverage-check.md`     | список всех 80 новых каналов для проверки: ссылка, подписчики, дата поста, роль, источник |
+| `docs/manuals/channel-classification.ru.md` | методология, правила ролей и пересборка                                                  |
+| `docs/manuals/channel-review.ru.md`         | как проверить канал и решить, оставить его или удалить                                   |
 | `docs/manuals/job-filter.md`             | правила «вакансия или нет», порог и пересборка оценки                                       |
 | `SERVICES.md`                            | каталог сервисов для поиска работы: сайты и Telegram-боты, с датами проверки                |
 | `data/services.json`                     | машинный источник каталога сервисов: категории, записи, статусы и происхождение             |
