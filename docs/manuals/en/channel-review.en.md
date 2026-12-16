@@ -198,6 +198,12 @@ New channels normally arrive through `scripts/extract-telegram-links.mjs`:
    (for example tgstat's «каналов и чатов» counter). This list (`channels.json`) holds
    channels only: chats do not belong here. A channel without a public `@username` is read
    only through an invite link (BL-2); otherwise `start.mjs` cannot see it.
+6. When the batch needs owner review, write a Markdown file (for example
+   `evidence/channel-coverage-check.md`) with one block per channel: clickable link to the
+   channel, role, source with a clickable link where a page exists (or the exact Telegram
+   search query when there is no page), short description, date of the last post, and the
+   recommendation `Оставить в channels.json: да/нет`. Do not use subscriber count or a
+   «large» flag: only topic fit and that the channel is alive matter.
 
 On 2026-12-13 `https://tgstat.ru/tag/it-vacancies` showed 111 «каналов и чатов»:
 99 channel cards (98 with a username, 1 without) and 12 chats. The extractor found the
