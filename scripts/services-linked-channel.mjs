@@ -41,12 +41,48 @@ const RESERVED_TG_PATHS = new Set([
 ]);
 const HANDLE_RE = /(?<![A-Za-z0-9_])@([A-Za-z][A-Za-z0-9_]{3,31})|(?<![A-Za-z0-9_.-])(?:https?:\/\/)?(?:www\.)?(?:t\.me|telegram\.me)\/(?:s\/)?([A-Za-z][A-Za-z0-9_]{3,31})(?![A-Za-z0-9_])(?!\/(?!\d))/gi;
 
+// A handle in a bio is often a contact: admin, support, ads or vacancy
+// placement. Such a mention is not the service's channel unless the same
+// phrase also names a channel; otherwise the preview always answers
+// "канал не найден" and the service keeps coming back to the human queue.
+const CONTACT_WORD_RE = /(?:^|[^a-zа-яё])(?:админ|по\s+вопросам|реклам|размещ|сотрудничеств|поддержк|связ|контакт)/i;
+const CHANNEL_WORD_RE = /канал/i;
+const PHRASE_BREAK_RE = /[\r\n•·|;,]+|[.!?](?=\s|$)/g;
+
+function phraseAround(text, start, end) {
+  let phraseStart = 0;
+  let phraseEnd = text.length;
+  for (const match of text.matchAll(PHRASE_BREAK_RE)) {
+    if (match.index + match[0].length <= start) phraseStart = match.index + match[0].length;
+    else if (match.index >= end) { phraseEnd = match.index; break; }
+  }
+  return { before: text.slice(phraseStart, start), whole: text.slice(phraseStart, phraseEnd) };
+}
+
+function isContactMention(text, start, end) {
+  const { before, whole } = phraseAround(text, start, end);
+  return CONTACT_WORD_RE.test(before) && !CHANNEL_WORD_RE.test(whole);
+}
+
 function handlesIn(text) {
   const found = [];
   for (const match of String(text ?? '').matchAll(HANDLE_RE)) {
     const handle = (match[1] || match[2] || '').toLowerCase();
     if (!handle) continue;
     if (!match[1] && RESERVED_TG_PATHS.has(handle)) continue;
+    found.push(handle);
+  }
+  return found;
+}
+
+function channelHandlesIn(text) {
+  const source = String(text ?? '');
+  const found = [];
+  for (const match of source.matchAll(HANDLE_RE)) {
+    const handle = (match[1] || match[2] || '').toLowerCase();
+    if (!handle) continue;
+    if (!match[1] && RESERVED_TG_PATHS.has(handle)) continue;
+    if (isContactMention(source, match.index, match.index + match[0].length)) continue;
     found.push(handle);
   }
   return found;
@@ -63,7 +99,7 @@ export function extractLinkedChannel(service) {
   ];
   const seen = new Set();
   for (const part of parts) {
-    for (const handle of handlesIn(part)) {
+    for (const handle of channelHandlesIn(part)) {
       if (seen.has(handle)) continue;
       seen.add(handle);
       if (/bot$/i.test(handle)) continue;

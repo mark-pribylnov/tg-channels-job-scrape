@@ -117,6 +117,46 @@ test('extractLinkedChannel rejects telegram invite links and reserved paths', ()
   }), 'chan_one');
 });
 
+test('extractLinkedChannel ignores contact and admin mentions unless the phrase names a channel', () => {
+  // Real bios that made a confirmed service come back to the human queue.
+  assert.equal(extractLinkedChannel({
+    name: '@GetClient_TG_bot', url: 'https://t.me/GetClient_TG_bot', what: '',
+    sources: [{ snippet: '• Бот с вакансиями - @GetClient_TG_bot • Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…' }],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'rabota-v-ii.ru', url: 'https://rabota-v-ii.ru', what: 'Сайт вакансий и резюме',
+    sources: [{ snippet: '📩 По вопросам размещения вакансий и резюме: @Work_in_ai 🌍 Наш сайт: https://rabota-v-ii.ru' }],
+  }), '');
+  assert.equal(extractLinkedChannel({
+    name: 'Young Junior', url: 'https://youngjunior.ru/', what: 'Стажировки',
+    sources: [{ snippet: 'По вопросам рекламы/размещения вакансий @ads_young https://rkn.link/pst' }],
+  }), '');
+
+  // A contact mention is skipped, the next real channel still wins.
+  assert.equal(extractLinkedChannel({
+    name: 'Board', what: '• Поддержка: @help_desk_ch • Канал сервиса - @real_channel', sources: [],
+  }), 'real_channel');
+  // A phrase that names a channel is not treated as a contact mention.
+  assert.equal(extractLinkedChannel({
+    name: 'Board', what: 'Вакансии публикуются в канале @job_channel, пишите админу @other_handle', sources: [],
+  }), 'job_channel');
+  // The channel word after the handle still counts: "в @Designs_job и других каналах".
+  assert.equal(extractLinkedChannel({
+    name: '@MPdesigns_bot', url: 'https://t.me/MPdesigns_bot',
+    what: 'Размещает резюме и вакансии в @Designs_job и других каналах по дизайну и фрилансу.',
+    sources: [{ snippet: '• Разместить резюме - @MPdesigns_bot • Админ - @Art_66699…' }],
+  }), 'designs_job');
+  // A mention of ads later in the same long bio does not hide the real channel.
+  assert.equal(extractLinkedChannel({
+    name: '@RD_vacbot', url: 'https://t.me/RD_vacbot',
+    sources: [{ snippet: 'Входим в сеть @rabotodrom Разместить вакансию @RD_vacbot рекламу: @RD_adsbot Реклама через биржу: https://telega.in/c/textodromo' }],
+  }), 'rabotodrom');
+  // Semicolon, comma and punctuation separate phrases too.
+  assert.equal(extractLinkedChannel({
+    name: 'Board', what: 'Связь: @contact_ch; @real_channel', sources: [],
+  }), 'real_channel');
+});
+
 test('extractLinkedChannel requires a boundary before the t.me host', () => {
   assert.equal(extractLinkedChannel({ name: 'x', what: 'https://start.me/board123', sources: [] }), '');
   assert.equal(extractLinkedChannel({ name: 'x', what: 'https://contact.me/board123', sources: [] }), '');

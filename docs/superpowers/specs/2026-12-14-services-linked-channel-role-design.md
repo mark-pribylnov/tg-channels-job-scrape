@@ -15,6 +15,7 @@
 | One hop only: read the channel preview, never crawl the channel or message a bot | approved by the user 2026-12-14 | — |
 | A silent channel is recorded and goes to the human list, never auto-deletes a service | approved by the user 2026-12-14 | — |
 | 30-day silence → human list; 180-day silence → `stale` (mirrors the existing TTLs) | approved by the user 2026-12-14 | — |
+| Confirmation holds all linked-channel reasons (30-day silence, failed preview, undefined role) until a preview fetched after `checked`; contact/admin mentions in a bio are not linked channels unless the phrase names a channel | amended by issue #46 2026-12-16 | — |
 
 ## Intent
 
@@ -85,6 +86,10 @@ and never fatal.
   trailing punctuation and `/<digits>`.
 - Skip a handle that ends in `bot` (that is the service itself), equals the service's own handle,
   or is already seen. Keep the first remaining handle — one hop, one channel.
+- A handle introduced as a contact — «админ», «по вопросам», «реклама», «размещение»,
+  «сотрудничество», «поддержка», «связь», «контакт» in the phrase before the handle — is skipped
+  unless the same phrase also says «канал» (issue #46). Admin and ad contacts are not the
+  service's channel; their preview only ever answers «канал не найден».
 - If nothing is found, `linkedChannel` stays empty and no preview request is made.
 
 ### Preview fetch and cadence
@@ -126,6 +131,10 @@ and never fatal.
   «роль не определена» and the exact `--role` command.
 - A failed preview is recorded in the cache and added to `needsHuman` with the failure reason, but
   never counted as a hard failure and never marks the service `dead`.
+- All three linked-channel reasons and the `stale` transition are gated by the human
+  confirmation: they apply only when the preview was fetched after `checked` (an empty `checked`
+  counts as eligible). A cached or same-day preview never puts a confirmed entry back on the list
+  (issue #46).
 - Existing service-URL health checks are unchanged; both feed the same `needsHuman` list and
   `SERVICES-TO-CHECK.md`.
 

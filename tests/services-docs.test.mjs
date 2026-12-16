@@ -56,6 +56,21 @@ test('docs describe linked channels, cadence and the role override', async () =>
   ]) assert.ok(en.includes(needle), needle);
 });
 
+test('README, usage and manuals state that contacts are not channels and --ok holds until a newer preview', async () => {
+  const readme = await read('README.md');
+  const manual = await read('docs/manuals/services-directory.ru.md');
+  const en = await read('docs/manuals/en/services-directory.en.md');
+  const help = usage();
+  assert.match(readme, /каналом не считаются/);
+  assert.match(readme, /позже даты подтверждения/);
+  assert.match(help, /Контакты админа и рекламы каналом/);
+  assert.match(help, /позже даты подтверждения/);
+  assert.match(manual, /Подтверждение держит вопросы/);
+  assert.match(manual, /каналом не считается/);
+  assert.match(en, /Confirmation holds the reasons/);
+  assert.match(en, /is skipped unless the/);
+});
+
 test('README and usage mention the linked channel, cadence and the role override', async () => {
   const readme = await read('README.md');
   const help = usage();

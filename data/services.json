@@ -1180,9 +1180,6 @@
       "autoChecked": "2026-12-16",
       "status": "verified",
       "statusReason": null,
-      "linkedChannel": "art_66699",
-      "lastPostAt": "",
-      "postsPerMonth": 0,
       "botCheck": {
         "at": "2026-12-14",
         "answered": true,
@@ -2487,10 +2484,7 @@
         "replyAt": "2026-12-14",
         "canPost": "none",
         "reason": ""
-      },
-      "linkedChannel": "runello_rus_goland",
-      "lastPostAt": "2026-12-14",
-      "postsPerMonth": 16
+      }
     },
     {
       "id": "bot-rust-cg-feedback-bot",
@@ -3033,9 +3027,6 @@
       "autoChecked": "2026-12-14",
       "status": "rejected",
       "statusReason": "бот только для участников закрытого сообщества Boosty; присылает вакансии, резюме не принимает",
-      "linkedChannel": "ulbitv_va",
-      "lastPostAt": "",
-      "postsPerMonth": 0,
       "botCheck": {
         "at": "2026-12-14",
         "answered": true,
@@ -5921,10 +5912,7 @@
       "checked": "",
       "autoChecked": "",
       "status": "rejected",
-      "statusReason": "сайт не открылся; размещение резюме не подтверждено",
-      "linkedChannel": "myresume_ru",
-      "lastPostAt": "2026-12-14",
-      "postsPerMonth": 20
+      "statusReason": "сайт не открылся; размещение резюме не подтверждено"
     },
     {
       "id": "new-hr-7be5",
@@ -6029,10 +6017,7 @@
       "checked": "",
       "autoChecked": "2026-12-14",
       "status": "rejected",
-      "statusReason": "Просто доска вакансий по арбитражу трафика — отклоняется сразу по вашему правилу",
-      "linkedChannel": "vpartnerki",
-      "lastPostAt": "",
-      "postsPerMonth": 0
+      "statusReason": "Просто доска вакансий по арбитражу трафика — отклоняется сразу по вашему правилу"
     },
     {
       "id": "perfect-english-grammar-com",
