@@ -7,7 +7,8 @@ amended by issue #63: excluded posts are listed below the vacancies in the same 
 amended by issue #65: `0_RESULTS.xlsx` adds column filters for Google Sheets;
 amended by issue #66: the duplicate `Текст ссылки` column is dropped;
 amended by issue #71: the xlsx has three Excel tables with their own filters and bold
-larger section headings)
+larger section headings; amended by issue #81: the xlsx puts vacancies and both excluded
+sections on separate tabs, each with one worksheet-level filter)
 
 ## Intent and why
 
@@ -66,7 +67,7 @@ these small files, if it is needed at all.
 | Below the vacancy rows the tables show two sections with the same columns plus a leading `Вид` column: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63, #69) | confirmed | user asked to see what the script excluded to check it and what each excluded post is (реклама, резюме, ...) |
 | Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
-| `0_RESULTS.xlsx` repeats the table with a frozen header row and three Excel tables (vacancies, not-vacancies, resumes), each with its own AutoFilter, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...) in every section; excluded section headings are larger and bold (#65, #71) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets and to filter checked-out excluded posts too |
+| `0_RESULTS.xlsx` has three tabs — «Вакансии», «Не вакансии», «Резюме» — each with a frozen header row and one worksheet-level AutoFilter over its rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...) on every tab (#65, #81) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets, to filter checked-out excluded posts too, and to put excluded sections on separate tabs because Google Sheets allows one filter per worksheet |
 | The xlsx is written by the project itself (zip + SpreadsheetML in Node) without new dependencies (#65) | confirmed | default call: project rule, no new dependencies |
 
 ## Approach chosen
@@ -148,24 +149,21 @@ joined with `, `. `0_RESULTS.md` is the same table as a Markdown table with the 
 clickable: `[Текст ссылки](ссылка)` — the JSON field `link_text` stays and is used as
 the anchor text, there is no separate link-text column (#66).
 
-`0_RESULTS.xlsx` (#65, #71) is one worksheet `Вакансии` with the same 8 columns and rows
-as `0_RESULTS.csv`: the vacancy header row is frozen at the top, and the excluded sections
-sit below the vacancies after the same blank line and heading rows. The three blocks are
-separate Excel tables (`Vacancies`, `NotVacancies`, `Resumes`) with their own AutoFilter
-over their header and data rows: Google Sheets allows only one basic filter per worksheet,
-but imports Excel tables as Sheets tables (each with its own header filters). The two
-section heading rows use a larger bold font (14pt) and a taller row (22) so they separate
-the vacancy table from the excluded ones. Column widths, the base font and the section
-heading style live as constants at the start of the xlsx block in
-`scripts/build-results.mjs` (`XLSX_WIDTHS`, `XLSX_FONT_NAME`, `XLSX_FONT_SIZE`,
-`XLSX_SECTION_FONT_SIZE`, `XLSX_SECTION_ROW_HEIGHT`). There are no new dependencies: the
-file is a small zip (deflate) of SpreadsheetML parts written by `scripts/build-results.mjs`.
+`0_RESULTS.xlsx` (#65, #81) has three worksheets. The `Вакансии` tab has the same 8
+columns and rows as `0_RESULTS.csv`; the `Не вакансии` and `Резюме` tabs repeat the
+excluded columns (with `Вид` first) and rows. Every tab freezes its header row and has
+one worksheet-level `autoFilter` over its header and data rows. Google Sheets allows only
+one basic filter per worksheet, so separate tabs are what keeps a filter on every table;
+Excel table parts are not used. Column widths and the base font live as constants at the
+start of the xlsx block in `scripts/build-results.mjs` (`XLSX_WIDTHS`, `XLSX_FONT_NAME`,
+`XLSX_FONT_SIZE`). There are no new dependencies: the file is a small zip (deflate) of
+SpreadsheetML parts written by `scripts/build-results.mjs`.
 
-Below the vacancy rows both tables repeat the columns for the excluded posts (#63):
-first the heading `Не вакансии: реклама, новости и т.д. (N)` with `excluded.not_vacancies`,
-then `Резюме (N)` with `excluded.resumes`. In Markdown they are `##` headings; in CSV
-each is a row whose first cell is the heading (quoted) and the rest are empty, preceded
-by an empty line. Excluded rows use the same record shape as vacancies (`buildRecord`
+In Markdown and CSV the excluded posts follow the vacancy table (#63): in Markdown they
+have the headings `## Не вакансии: реклама, новости и т.д. (N)` and `## Резюме (N)`, in
+CSV each is a row whose first cell is the heading (quoted) and the rest are empty,
+preceded by an empty line; in JSON they live in `excluded.not_vacancies` and
+`excluded.resumes`. Excluded rows use the same record shape as vacancies (`buildRecord`
 returns `row` for them); when no title hint exists the first line of the post (up to
 120 chars) is used. `results` in JSON never contains excluded rows.
 
@@ -175,8 +173,9 @@ Excluded sections prepend a `Вид` column (#69): `реклама`, `резюм
 `isResume` and the `classifyPost` signal ids (`candidate_resume`, `service_ad`,
 `education`, `news`/`policy_news`, `article`, `community`, `case_study`, plus a small
 ad-marker regex). The same value lives in JSON as `kind` on each excluded record;
-vacancy records have no `kind`. CSV and XLSX repeat a `Вид,...` header row inside each
-excluded section; Markdown uses it as the section table header. Resume markers now also
+vacancy records have no `kind`. CSV repeats a `Вид,...` header row inside each excluded
+section; XLSX uses it as the header row of each excluded tab; Markdown uses it as the
+section table header. Resume markers now also
 include `#ищуработу`, `#opentowork`/`#open_to_work`, `#lookingforwork`, «Ожидания по
 ЗП» and «Резюме: по запросу» lines.
 
