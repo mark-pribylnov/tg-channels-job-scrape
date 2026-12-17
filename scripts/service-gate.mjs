@@ -205,10 +205,13 @@ export async function runGate({
   now = new Date(),
 } = {}) {
   // The pre-run check makes network requests and can take tens of seconds; the
-  // header and the per-request lines tell the user what the run is waiting for.
+  // header, the reason and the per-request lines tell the user what the run is
+  // waiting for and why the check (including the human confirmation) exists.
   const writeLine = (line) => stdout.write(`${line}\n`);
   const progress = (line) => writeLine(`  ${line}`);
   writeLine('Проверка сервисов и каналов перед запуском: идут запросы в сеть (отключается --no-service-check)');
+  writeLine('  зачем: проверяем, что сайты, боты и каналы ещё живы, чтобы не тратить запуск на мёртвые источники.');
+  writeLine('  почему подтверждает человек: автоматика видит только ответ страницы, а не то, что сервис всё ещё делает то, что написано в описании; поэтому раз в 180 дней нужно ваше подтверждение.');
 
   // A test that injects its own check gets no session by default; the real
   // gate uses the one session probe and always closes it in finally.

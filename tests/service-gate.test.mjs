@@ -213,6 +213,8 @@ test('runGate announces the check before any request and prints a closing summar
     isTTY: false,
   });
   assert.match(outline, /^Проверка сервисов и каналов перед запуском: .*--no-service-check\)$/m);
+  assert.match(outline, /^  зачем: .*мёртвые источники\.$/m);
+  assert.match(outline, /^  почему подтверждает человек: .*автоматика видит только ответ страницы.*раз в 180 дней нужно ваше подтверждение\.$/m);
   assert.match(afterProgress, /^  проверяю сайт https:\/\/h\.careers\/$/m);
   assert.match(chunks.join(''), /Проверка завершена: сервисов проверено 3, каналов 0, ждут человека 0\./);
 });

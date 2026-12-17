@@ -110,6 +110,21 @@ test('README states the language and education filters', async () => {
   assert.match(readme, /подготовка к собеседованиям/);
 });
 
+test('README, usage and manuals explain why the pre-run check and human confirmation are needed', async () => {
+  const readme = await read('README.md');
+  const help = usage();
+  const manual = await read('docs/manuals/services-directory.ru.md');
+  const en = await read('docs/manuals/en/services-directory.en.md');
+  for (const text of [readme, help, manual]) {
+    assert.match(text, /зачем:/);
+    assert.match(text, /почему подтверждает человек:/);
+    assert.match(text, /мёртв/);
+    assert.match(text, /автоматика видит только\s+ответ страницы/);
+  }
+  assert.match(en, /why a human confirms it every 180 days/);
+  assert.match(en, /automation only sees that a page responds/);
+});
+
 test('the labeled services sample exists with 40 useful/not-useful rows', async () => {
   const sample = JSON.parse(await read('evidence/services-sample.json'));
   assert.equal(sample.rows.length, 40);
