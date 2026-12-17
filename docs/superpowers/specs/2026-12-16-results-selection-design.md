@@ -191,8 +191,8 @@ and a missing or empty folder exit with code 1 and a Russian error message. Ever
 writes `0_RESULTS.log` next to the tables; on an error the log gets an `ошибка: …` line.
 
 Progress lines (stdout and `0_RESULTS.log`): start and folder, `читаю посты…` with
-file count, after reading `прочитано постов: N`, `отбираю вакансии…`, `вакансий: X,
-резюме исключено: Y, не вакансий: Z`, `создаю 0_RESULTS.json`, `создаю таблицу для
+file count, after reading `прочитано постов: N`, `отбираю вакансии…`, `Найдено записей:
+T. Из них вакансий: X; резюме: Y; другое: Z` (T = X + Y + Z), `создаю 0_RESULTS.json`, `создаю таблицу для
 Google Sheets (0_RESULTS.csv)`, `создаю таблицу 0_RESULTS.xlsx`, `создаю таблицу 0_RESULTS.md`,
 final `готово: …`.
 The automatic run after a batch adds the heading `Собираю таблицы вакансий…` first;

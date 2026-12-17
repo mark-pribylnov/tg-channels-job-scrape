@@ -149,6 +149,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   const out = runCli([dir]);
   assert.match(out, /читаю посты/);
   assert.match(out, /отбираю вакансии/);
+  assert.match(out, /Найдено записей: 5\. Из них вакансий: 3; резюме: 1; другое: 1/);
   assert.match(out, /создаю таблицу для Google Sheets \(0_RESULTS\.csv\)/);
   assert.match(out, /создаю таблицу 0_RESULTS\.xlsx/);
   assert.match(out, /создаю таблицу 0_RESULTS\.md/);
@@ -222,6 +223,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   const log = await readFile(join(dir, '0_RESULTS.log'), 'utf8');
   assert.match(log, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} Папка: /m);
   assert.match(log, /читаю посты…/);
+  assert.match(log, /Найдено записей: 5\. Из них вакансий: 3; резюме: 1; другое: 1/);
   assert.match(log, /готово: 3 строк → /);
   await rm(dir, { recursive: true, force: true });
 });

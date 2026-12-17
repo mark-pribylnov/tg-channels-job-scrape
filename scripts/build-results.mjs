@@ -788,7 +788,8 @@ export async function buildResults({
       resumes: sortExcluded(resumeRows),
     };
 
-    write(`вакансий: ${records.length}, резюме исключено: ${resumes}, не вакансий: ${other}`);
+    const total = records.length + resumes + other;
+    write(`Найдено записей: ${total}. Из них вакансий: ${records.length}; резюме: ${resumes}; другое: ${other}`);
 
     await mkdir(target, { recursive: true });
     const filters = {};
