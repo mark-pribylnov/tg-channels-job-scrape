@@ -358,7 +358,10 @@ test('--help and README document the results script and its columns', async () =
   ]) {
     assert.ok(help.includes(token), `help is missing ${token}`);
   }
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = [
+    await readFile(new URL('../README-2.md', import.meta.url), 'utf8'),
+    await readFile(new URL('../README.md', import.meta.url), 'utf8'),
+  ].join('\n');
   assert.match(readme, /### Вакансии в таблицу: 0_RESULTS\.json/);
   for (const token of [
     'node scripts/build-results.mjs',

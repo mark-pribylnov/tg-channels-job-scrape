@@ -75,7 +75,7 @@ test('the directory stays separate from channels.json and is linked from README'
   assert.match(intro, separate, 'intro must say these places do not go into channels.json');
   assert.ok(doc.has('Пополнение'), 'missing section: Пополнение');
   assert.match(doc.get('Пополнение'), separate, 'Пополнение must repeat that these places do not go into channels.json');
-  const readme = await read('README.md');
+  const readme = (await read('README-2.md')) + (await read('README.md'));
   assert.match(readme, /POST-CV-HERE\.md/);
   assert.match(readme, /отдельный список/, 'README needs its own pointer sentence, not only the file table row');
 });

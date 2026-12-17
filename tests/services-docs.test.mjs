@@ -4,9 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { usage } from '../start.mjs';
 
 const read = (f) => readFile(new URL(`../${f}`, import.meta.url), 'utf8');
+// README.md is the short user guide; README-2.md keeps the full reference.
+const readReadme = async () => (await read('README-2.md')) + '\n' + (await read('README.md'));
 
 test('README announces the automatic check at the top and links SERVICES.md', async () => {
-  const readme = await read('README.md');
+  const readme = await readReadme();
   assert.match(readme, /Проверка сервисов/);
   assert.match(readme, /SERVICES-TO-CHECK\.md/);
   assert.match(readme, /--no-service-check/);
@@ -40,7 +42,7 @@ test('the BL-7 spec no longer forbids messaging a bot', async () => {
 });
 
 test('docs describe linked channels, cadence and the role override', async () => {
-  const readme = await read('README.md');
+  const readme = await readReadme();
   assert.match(readme, /linkedChannel|связанного канала/);
   assert.match(readme, /node scripts\/mark-service\.mjs <id> --role <slug>/);
   const manual = await read('docs/manuals/services-directory.ru.md');
@@ -57,7 +59,7 @@ test('docs describe linked channels, cadence and the role override', async () =>
 });
 
 test('README, usage and manuals state that contacts are not channels and --ok holds until a newer preview', async () => {
-  const readme = await read('README.md');
+  const readme = await readReadme();
   const manual = await read('docs/manuals/services-directory.ru.md');
   const en = await read('docs/manuals/en/services-directory.en.md');
   const help = usage();
@@ -72,7 +74,7 @@ test('README, usage and manuals state that contacts are not channels and --ok ho
 });
 
 test('README and usage mention the linked channel, cadence and the role override', async () => {
-  const readme = await read('README.md');
+  const readme = await readReadme();
   const help = usage();
   for (const text of [readme, help]) {
     assert.match(text, /связанный канал|связанного канала/);
@@ -105,7 +107,7 @@ test('the services manual documents the language and education filters', async (
 });
 
 test('README states the language and education filters', async () => {
-  const readme = await read('README.md');
+  const readme = await readReadme();
   assert.match(readme, /Украинские сервисы, курсы/);
   assert.match(readme, /подготовка к собеседованиям/);
   assert.match(readme, /сервисы для изучения английского и других языков/);
@@ -119,7 +121,7 @@ test('README states the language and education filters', async () => {
 });
 
 test('README, usage and manuals explain why the pre-run check and human confirmation are needed', async () => {
-  const readme = await read('README.md');
+  const readme = await readReadme();
   const help = usage();
   const manual = await read('docs/manuals/services-directory.ru.md');
   const en = await read('docs/manuals/en/services-directory.en.md');

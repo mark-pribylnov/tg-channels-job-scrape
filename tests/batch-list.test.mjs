@@ -24,6 +24,15 @@ import {
 
 const missing = (path) => access(path).then(() => false).catch(() => true);
 const names = (dir) => readdir(dir).then((items) => items.sort());
+// README.md is the short user guide; README-2.md keeps the full reference. Contract
+// tests read both so documented behavior stays pinned across the split.
+const readmeDocs = async () => {
+  const [rest, user] = await Promise.all([
+    readFile(new URL('../README-2.md', import.meta.url), 'utf8'),
+    readFile(new URL('../README.md', import.meta.url), 'utf8'),
+  ]);
+  return `${rest}\n${user}`;
+};
 
 test('readChannelList parses a flat array of t.me links', () => {
   const text = JSON.stringify(['https://t.me/WorkVc', 't.me/workayte', 'workvc']);
@@ -559,7 +568,7 @@ test('usage explains the per-channel folder', () => {
 
 test('role docs stay in sync with channels.json', async () => {
   const groups = JSON.parse(await readFile(new URL('../channels.json', import.meta.url), 'utf8'));
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   const help = usage();
   const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const { role, label } of groups) {
@@ -589,7 +598,7 @@ function gitExit(args) {
 }
 
 test('readme and the example JSON tell a new user what to run', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   const example = JSON.parse(await readFile(new URL('../channels.example.json', import.meta.url), 'utf8'));
   assert.deepEqual(example, [
     {
@@ -679,7 +688,7 @@ test('channel review manual documents the keep/drop rule and the human gate', as
 });
 
 test('channel freshness docs and usage pin the new commands and limits', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   const help = usage();
   const ru = await readFile(new URL('../docs/manuals/channel-review.ru.md', import.meta.url), 'utf8');
   const en = await readFile(new URL('../docs/manuals/en/channel-review.en.md', import.meta.url), 'utf8');
@@ -969,7 +978,7 @@ test('default runBatch does not print a job summary', async () => {
 });
 
 test('readme documents the install step and the closed-channel path', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   assert.doesNotMatch(readme, /Ставить пакеты не нужно/);
   assert.match(readme, /npm install/);
   assert.match(readme, /--login/);
@@ -1002,7 +1011,7 @@ test('usage documents --links, the cache and the limits', () => {
 });
 
 test('readme documents --links and the manual', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   assert.match(readme, /--links/);
   assert.match(readme, /--links-fresh/);
   assert.match(readme, /Ссылки-вакансии/);
@@ -1055,7 +1064,7 @@ test('usage documents --no-service-check', () => {
 
 test('usage and README document linked channels, cadence and the role override', async () => {
   const text = usage();
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   for (const doc of [text, readme]) {
     assert.match(doc, /linkedChannel/);
     assert.match(doc, /lastPostAt/);
@@ -1065,7 +1074,7 @@ test('usage and README document linked channels, cadence and the role override',
 });
 
 test('usage and readme explain public groups without and with login', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   const help = usage();
   for (const text of [readme, help]) {
     assert.match(text, /публичн\S* групп/i);
@@ -1147,7 +1156,7 @@ test('buildResultsForRun reports a selection error without throwing', async () =
 });
 
 test('usage and README document automatic RESULTS tables and --no-results', async () => {
-  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  const readme = await readmeDocs();
   for (const text of [usage(), readme]) {
     assert.match(text, /--no-results/);
     assert.match(text, /0_RESULTS\.log/);
