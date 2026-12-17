@@ -107,8 +107,8 @@ export function guessCategory(text, kind = 'website') {
 }
 
 const UKRAINIAN_RE = /[іїєґІЇЄҐ]/;
-const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|академ\p{L}*|academ\p{L}*|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionary|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar)(?![\p{L}])/iu;
-const LANGUAGE_LEARNING_RE = /(?<![\p{L}])(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch)/iu;
+const EDUCATION_RE = /(?<![\p{L}])(?:курс\p{L}*|course\p{L}*|обучени\p{L}*|изучени\p{L}*|навчан\p{L}*|вивчен\p{L}*|educat\p{L}*|академ\p{L}*|academ\p{L}*|school\p{L}*|школ\p{L}*|университет\p{L}*|university|колледж\p{L}*|college|урок\p{L}*|lesson\p{L}*|tutorial\p{L}*|тренинг\p{L}*|вебинар\p{L}*|лекци\p{L}*|учебн\p{L}*|dictionar\p{L}*|словар\p{L}*|nederlands\p{L}*|leren|learn(?:ing)?[-_ ]?english|english[-_ ]?grammar|english[-_ ]?(?:language[-_ ]?)?(?:lessons?|courses?|classes?|grammar|pronunciation|practice|tutor|school|club)|english[-_ ]?for[-_ ]\p{L}+|english[-_ ]speaking[-_ ](?:club|practice|lessons?|courses?|classes?)|business[-_ ]english|pronunciation|(?:language|язык\p{L}*|мов\p{L}*)[-_ ]?(?:learning|exchange|обмен|обмін))(?![\p{L}])/iu;
+const LANGUAGE_LEARNING_RE = /(?<![\p{L}])(?:(?:изуча\p{L}*|выуч\p{L}*|уч\p{L}*|прокач\p{L}*|подтян\p{L}*|навчан\p{L}*|вивчен\p{L}*|learn(?:ing)?|study(?:ing)?|practic\p{L}*|improve\p{L}*)\s+(?:\p{L}+\s+){0,2}(?:английск\p{L}*|англійськ\p{L}*|english|немецк\p{L}*|deutsch|german|spanish|испанск\p{L}*|французск\p{L}*|français|french|nederlands|dutch|italian|итальянск\p{L}*|portuguese|португальск\p{L}*|polish|польск\p{L}*|chinese|китайск\p{L}*|japanese|японск\p{L}*|korean|корейск\p{L}*|arabic|арабск\p{L}*|turkish|турецк\p{L}*|russian|русск\p{L}*|ukrainian|украинск\p{L}*|українськ\p{L}*|languages?|язык\p{L}*|языков\p{L}*|мов\p{L}*)|(?:foreign|иностранн\p{L}*)\s+(?:languages?|язык\p{L}*)|(?:языков\p{L}*|мовн\p{L}*)\s+(?:обмен|обмін))/iu;
 const KEEP_EDUCATION_RE = /собеседован\p{L}*|интервью|(?<![\p{L}])interview(?:s|ing)?(?![\p{L}])|(?:карьерн\p{L}*|career)\s+(?:обучени\p{L}*|образован\p{L}*|развити\p{L}*|рост\p{L}*|education|development|growth|coaching|mentoring)/iu;
 const MACHINE_LEARNING_RE = /машинн\p{L}*\s+обучени\p{L}*|machine\s+learning/giu;
 
@@ -195,7 +195,7 @@ export function extractCandidates({ channel, description = '', posts = [], isJob
     const parsed = new URL(normalized);
     if (parsed.hostname === 't.me' && parsed.pathname.slice(1).toLowerCase() === own) return;
     const snippet = snippetAround(text, clean);
-    const candidateText = `${parsed.hostname} ${snippet}`;
+    const candidateText = `${parsed.hostname}${parsed.pathname} ${snippet}`;
     const language = detectServiceLanguage(candidateText);
     if (!isProposableService({ text: candidateText, language })) return;
     upsert({

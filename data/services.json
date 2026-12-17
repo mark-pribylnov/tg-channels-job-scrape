@@ -476,27 +476,6 @@
       "statusReason": "продукт для перевода речи, не поиск работы"
     },
     {
-      "id": "bbc-co-uk-learningenglish",
-      "name": "bbc.co.uk",
-      "kind": "website",
-      "url": "https://bbc.co.uk/learningenglish",
-      "category": "resume",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "rejected",
-      "statusReason": "обучение английскому, не сервис поиска работы"
-    },
-    {
       "id": "bellintegrator-ru",
       "name": "bellintegrator.ru",
       "kind": "website",
@@ -1189,32 +1168,6 @@
         "canPost": "none",
         "reason": ""
       }
-    },
-    {
-      "id": "bot-gezellignederlandsleren-bot",
-      "name": "@GezelligNederlandsleren_bot",
-      "kind": "bot",
-      "url": "https://t.me/GezelligNederlandsleren_bot",
-      "category": "other",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Relocats",
-          "foundIn": "post #5643",
-          "snippet": "🥰Достаточно открыть приложение в Telegram: @GezelligNederlandsleren_bot"
-        },
-        {
-          "channel": "Remoteit",
-          "foundIn": "post #14240",
-          "snippet": "🥰Достаточно открыть приложение в Telegram: @GezelligNederlandsleren_bot"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "rejected",
-      "statusReason": "обучение языкам, не сервис поиска работы"
     },
     {
       "id": "bot-gotochannelbot",
@@ -3535,48 +3488,6 @@
       "statusReason": "обучающий курс по system design, не поиск работы"
     },
     {
-      "id": "dictionary-cambridge-org-dictionary-english-ukrainian",
-      "name": "dictionary.cambridge.org",
-      "kind": "website",
-      "url": "https://dictionary.cambridge.org/dictionary/english-ukrainian",
-      "category": "resume",
-      "what": "Using one of our 22 bilingual dictionaries, translate your word from English to Ukrainian",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
-      "id": "dictionary-cambridge-org-uk-translate-english-ukrainian",
-      "name": "dictionary.cambridge.org",
-      "kind": "website",
-      "url": "https://dictionary.cambridge.org/uk/translate/english-ukrainian",
-      "category": "resume",
-      "what": "&#1041;&#1077;&#1079;&#1082;&#1086;&#1096;&#1090;&#1086;&#1074;&#1085;&#1080;&#1081; &#1087;&#1077;&#1088;&#1077;&#1082;&#1083;&#1072;&#1076;&#1072;&#1095; &#1079; &#1040;&#1085;&#1075;&#1083;&#1110;…",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
       "id": "digitalhr-ru",
       "name": "digitalhr.ru",
       "kind": "website",
@@ -3700,27 +3611,6 @@
       "checked": "2026-12-15",
       "autoChecked": "2026-12-15",
       "status": "verified",
-      "statusReason": null
-    },
-    {
-      "id": "elllo-org",
-      "name": "elllo.org",
-      "kind": "website",
-      "url": "https://elllo.org",
-      "category": "resume",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
       "statusReason": null
     },
     {
@@ -3956,27 +3846,6 @@
       "autoChecked": "2026-12-14",
       "status": "rejected",
       "statusReason": "форма сбора резюме для агентства, не сервис поиска работы"
-    },
-    {
-      "id": "free4talk-com",
-      "name": "free4talk.com",
-      "kind": "website",
-      "url": "https://free4talk.com",
-      "category": "other",
-      "what": "The best website of practicing English speaking, easy to find a conversation partner, improve your English speaking skills, make friends, language exchange ...",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10900",
-          "snippet": "🔗 https://www.free4talk.com/"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "rejected",
-      "statusReason": "изучение английского, не поиск работы"
     },
     {
       "id": "gamejobs-co-render-engineer-at-mundfish",
@@ -4317,27 +4186,6 @@
       "autoChecked": "",
       "status": "rejected",
       "statusReason": "конструктор/инструкция для публикации вакансии работодателем"
-    },
-    {
-      "id": "hellotalk-com",
-      "name": "hellotalk.com",
-      "kind": "website",
-      "url": "https://hellotalk.com",
-      "category": "other",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10900",
-          "snippet": "🔗 https://www.hellotalk.com/"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "rejected",
-      "statusReason": "изучение языков, не поиск работы"
     },
     {
       "id": "hh-ru-resume-a0787773ff063acd5a0039ed1f4e6c31325331",
@@ -4790,48 +4638,6 @@
       ],
       "checked": "",
       "autoChecked": "2026-12-15",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
-      "id": "learnenglish-britishcouncil-org",
-      "name": "learnenglish.britishcouncil.org",
-      "kind": "website",
-      "url": "https://learnenglish.britishcouncil.org",
-      "category": "resume",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
-      "id": "learningenglish-voanews-com",
-      "name": "learningenglish.voanews.com",
-      "kind": "website",
-      "url": "https://learningenglish.voanews.com",
-      "category": "resume",
-      "what": "Learn American English with English language lessons from Voice of America. VOA Learning English helps you learn English with vocabulary, listening and comprehension lessons through daily news and in…",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
       "status": "candidate",
       "statusReason": null
     },
@@ -6020,27 +5826,6 @@
       "statusReason": "Просто доска вакансий по арбитражу трафика — отклоняется сразу по вашему правилу"
     },
     {
-      "id": "perfect-english-grammar-com",
-      "name": "perfect-english-grammar.com",
-      "kind": "website",
-      "url": "https://perfect-english-grammar.com",
-      "category": "resume",
-      "what": "Lots of free explanations and exercises to help you perfect your English grammar.",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
       "id": "podcast-ru-e-8bdutqey5-y",
       "name": "podcast.ru",
       "kind": "website",
@@ -6147,69 +5932,6 @@
       "autoChecked": "2026-12-14",
       "status": "rejected",
       "statusReason": "Онлайн-курсы, не поиск работы"
-    },
-    {
-      "id": "prometheus-org-ua-prometheus-free-business-english",
-      "name": "prometheus.org.ua",
-      "kind": "website",
-      "url": "https://prometheus.org.ua/prometheus-free/business-english",
-      "category": "resume",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
-      "id": "prometheus-org-ua-prometheus-free-english-for-stem",
-      "name": "prometheus.org.ua",
-      "kind": "website",
-      "url": "https://prometheus.org.ua/prometheus-free/english-for-stem",
-      "category": "resume",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
-    },
-    {
-      "id": "promova-com",
-      "name": "promova.com",
-      "kind": "website",
-      "url": "https://promova.com",
-      "category": "resume",
-      "what": "Learn languages with Promova — bite-sized lessons, interactive online courses, personalized tutoring, and AI-powered speaking practice with AI Tutor.",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10867",
-          "snippet": "🇬🇧 Прокачуємо англійську: добірка корисних ресурсів Англійська — це не просто рядок у резюме. Це доступ до міжнародних проєктів, нових кар’єрних можливостей, …"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "candidate",
-      "statusReason": null
     },
     {
       "id": "pwc-to-4kmpesk",
@@ -6953,48 +6675,6 @@
       "statusReason": null
     },
     {
-      "id": "speakandimprove-com",
-      "name": "speakandimprove.com",
-      "kind": "website",
-      "url": "https://speakandimprove.com",
-      "category": "other",
-      "what": "",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10900",
-          "snippet": "🔗 https://speakandimprove.com/"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "rejected",
-      "statusReason": "Изучение английского, не поиск работы"
-    },
-    {
-      "id": "speechling-com",
-      "name": "speechling.com",
-      "kind": "website",
-      "url": "https://speechling.com",
-      "category": "other",
-      "what": "Учитесь говорить на иностранных языках. Слушайте профессиональные записи, записывайте себя и получайте ежедневные отзывы от преподавателей.",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10900",
-          "snippet": "🔗 https://speechling.com/"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "rejected",
-      "statusReason": "Изучение языков, не поиск работы"
-    },
-    {
       "id": "subscribe-ru",
       "name": "subscribe.ru",
       "kind": "website",
@@ -7014,27 +6694,6 @@
       "autoChecked": "2026-12-14",
       "status": "rejected",
       "statusReason": "сервис email-рассылок; упомянут в тексте вакансии как навык"
-    },
-    {
-      "id": "tandem-net",
-      "name": "tandem.net",
-      "kind": "website",
-      "url": "https://tandem.net",
-      "category": "other",
-      "what": "Найди собеседника для языкового обмена онлайн ✓ Общайся с другими пользователями, изучающими иностранный язык ✓ Учись вместе с носителями языка. Бесплатно! ✓ Присоединяйся к лучшему языковому сообщес…",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10900",
-          "snippet": "🔗 https://tandem.net/"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "rejected",
-      "statusReason": "Изучение языков, не поиск работы"
     },
     {
       "id": "tbm-ru",
@@ -8396,27 +8055,6 @@
       "autoChecked": "",
       "status": "rejected",
       "statusReason": "Страница размещения вакансий для работодателей; резюме не размещается"
-    },
-    {
-      "id": "youglish-com",
-      "name": "youglish.com",
-      "kind": "website",
-      "url": "https://youglish.com",
-      "category": "other",
-      "what": "Master English Pronunciation Like a Native! YouGlish (100M+ clips)",
-      "price": "",
-      "language": "ru",
-      "sources": [
-        {
-          "channel": "Job_IT_Junior",
-          "foundIn": "post #10900",
-          "snippet": "🔗 https://youglish.com/"
-        }
-      ],
-      "checked": "",
-      "autoChecked": "2026-12-14",
-      "status": "rejected",
-      "statusReason": "Изучение английского, не поиск работы"
     },
     {
       "id": "youngjunior",

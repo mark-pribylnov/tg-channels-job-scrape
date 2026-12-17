@@ -161,6 +161,31 @@ test('language-learning phrases match one space and start at a whole word', () =
   assert.equal(isEducationalExcluded('Получу английский'), false);
 });
 
+test('English and other language-learning services are excluded in English, Russian and Ukrainian', () => {
+  for (const text of [
+    'Learn English online using our high-quality resources',
+    'Learn languages with Promova — bite-sized lessons',
+    'Lots of free explanations and exercises to help you perfect your English grammar',
+    'Master English Pronunciation Like a Native! YouGlish',
+    'Using one of our 22 bilingual dictionaries, translate your word from English to Ukrainian',
+    'VOA Learning English helps you learn English with vocabulary and listening lessons',
+    'Practice English speaking with a conversation partner; language exchange',
+    'Learn Japanese with stories and vocabulary',
+    'Business English course for IT specialists',
+    'Онлайн-курсы немецкого языка',
+    'Изучение испанского языка с нуля',
+    'Учитесь говорить на иностранных языках',
+    'Найди собеседника для языкового обмена',
+  ]) assert.equal(isEducationalExcluded(text), true, text);
+
+  for (const text of [
+    'Вакансии на английском языке для международных команд',
+    'Job board for English-speaking companies',
+    'Доска вакансий и резюме',
+    'Platform for machine learning jobs',
+  ]) assert.equal(isEducationalExcluded(text), false, text);
+});
+
 test('education filter matches cyrillic academies and english plural academies', () => {
   assert.equal(isEducationalExcluded('Онлайн-академия, созданная маркетологами'), true);
   assert.equal(isEducationalExcluded('Top academies for product managers'), true);
@@ -223,4 +248,22 @@ test('extractCandidates stores en for an english on-topic service', () => {
   assert.equal(candidates.length, 1);
   assert.equal(candidates[0].url, 'https://t.me/CryptoJobsListBot');
   assert.equal(candidates[0].language, 'en');
+});
+
+test('extractCandidates drops language-learning sites from English descriptions, paths and posts', () => {
+  const candidates = extractCandidates({
+    channel: 'juniors',
+    description: [
+      'Learn English online: https://learnenglish.example',
+      'Learn languages with Promova: https://promova.example',
+      'Useful resources: https://example.org/learn-english',
+      'Job board and resume help: https://jobs.example',
+    ].join('\n'),
+    posts: [{
+      id: 1,
+      text: 'Сервис для изучения английского: https://english.example',
+      links: ['https://english.example'],
+    }],
+  });
+  assert.deepEqual(candidates.map((c) => c.url), ['https://jobs.example']);
 });

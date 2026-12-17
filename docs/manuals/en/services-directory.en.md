@@ -31,8 +31,12 @@ Not a service:
   career-consultant funnels, lotteries and shops;
 - services in Ukrainian: Russian and English are allowed if the service is on topic,
   Ukrainian is not (user decision 2026-12-13);
-- language learning and educational platforms: the user said not to show them even in the
-  sample;
+- language learning and educational platforms: a service for learning English or any other
+  language (dictionaries, grammar, pronunciation, speaking practice, language exchange, and the
+  like) is excluded before sampling (`isEducationalExcluded`, `isProposableService`), deleted
+  from `data/services.json`, and its host or bot is added to `evidence/removed-services.json`
+  so the miner never adds it again (owner decision 2026-12-17). Interview preparation and
+  career education stay;
 - social profiles (`vk.com`, `instagram.com`, `youtube.com`, `facebook.com`, `x.com`,
   `twitter.com`, `linkedin.com`);
 - one's own channel (`t.me/<channel>`), Telegram folders and invites;
