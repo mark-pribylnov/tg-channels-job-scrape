@@ -45,7 +45,7 @@ results/) и пишет в неё пять файлов:
   0_RESULTS.csv   — таблица для Google Sheets;
   0_RESULTS.xlsx  — та же таблица с готовыми фильтрами по столбцам
                     (открой Google Таблицы → «Файл» → «Импорт» → загрузи файл;
-                    в файле три вкладки — «Вакансии», «Не вакансии» и «Резюме»;
+                    в файле три вкладки — «Вакансии», «Другое» и «Резюме»;
                     на каждой свой фильтр в строке заголовка: оставь, например,
                     только Фронтенд / Frontend, middle или Удалённо);
   0_RESULTS.md    — та же таблица текстом;
@@ -60,11 +60,11 @@ results/) и пишет в неё пять файлов:
 результат не попадают: скрипт печатает, сколько их исключено.
 
 Под вакансиями в 0_RESULTS.md и 0_RESULTS.csv идут две секции для проверки
-скрипта: «Не вакансии: реклама, новости и т.д. (N)» и «Резюме (N)» — те же
+скрипта: «Другое (N)» и «Резюме (N)» — те же
 столбцы и первым столбцом «Вид»: что это за пост (реклама, резюме, новость,
 статья, обучение, конкурс/опрос, история/отзыв, прочее). Свежие сверху; отбор
 --role, --grade, --format, --city, --text и --days на них не действует.
-В 0_RESULTS.xlsx они вынесены на отдельные вкладки «Не вакансии» и «Резюме»
+В 0_RESULTS.xlsx они вынесены на отдельные вкладки «Другое» и «Резюме»
 с теми же столбцами и своим фильтром в строке заголовка.
 В 0_RESULTS.json они лежат в excluded.not_vacancies и excluded.resumes
 (поле kind), а в results — только вакансии.
@@ -271,7 +271,7 @@ export function sortExcluded(records) {
   });
 }
 
-export const NOT_VACANCIES_TITLE = 'Не вакансии: реклама, новости и т.д.';
+export const NOT_VACANCIES_TITLE = 'Другое';
 export const RESUMES_TITLE = 'Резюме';
 
 const emptyExcluded = () => ({ notVacancies: [], resumes: [] });
@@ -310,7 +310,7 @@ export function toCsv(records, excluded = emptyExcluded()) {
 }
 
 // ---- 0_RESULTS.xlsx: a small, dependency-free xlsx (zip + SpreadsheetML) ----
-// Three worksheets (Вакансии, Не вакансии, Резюме). Each has a frozen header
+// Three worksheets (Вакансии, Другое, Резюме). Each has a frozen header
 // and one worksheet-level AutoFilter over its own rows, so Google Sheets opens
 // every tab ready to filter by the values already in the cells (Роль, Грейд,
 // Локация, ...). A worksheet can carry only one basic filter in Google Sheets,
@@ -421,7 +421,7 @@ function xlsxSheets(records, excluded) {
       rows: records.map((record) => tableCells(record)),
     },
     {
-      name: 'Не вакансии',
+      name: NOT_VACANCIES_TITLE,
       columns: EXCLUDED_COLUMNS,
       rows: excluded.notVacancies.map((record) => excludedCells(record)),
     },
@@ -583,7 +583,7 @@ export function toMarkdown(records, source = '', excluded = emptyExcluded()) {
   const intro = [
     source ? `Папка: ${source}` : '',
     `вакансий: ${records.length}`,
-    `не вакансий: ${excluded.notVacancies.length}`,
+    `другое: ${excluded.notVacancies.length}`,
     `резюме: ${excluded.resumes.length}`,
   ].filter(Boolean).join(' · ');
   return [

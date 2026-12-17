@@ -166,6 +166,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(csv, /Бэкенд,senior,от 3 лет/);
   assert.match(csv, /Фронтенд \/ Frontend/);
   const md = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
+  assert.match(md, /· вакансий: 3 · другое: 1 · резюме: 1/);
   assert.match(
     md,
     /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Дата \|/,
@@ -181,7 +182,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.equal(json.excluded.resumes[0].kind, 'резюме');
   assert.equal(json.excluded.not_vacancies[0].kind, 'новость');
   assert.equal('kind' in json.results[0], false, 'vacancy records have no kind field');
-  const notVacHead = '## Не вакансии: реклама, новости и т.д. (1)';
+  const notVacHead = '## Другое (1)';
   const resumeHead = '## Резюме (1)';
   const firstVacancyRow = md.indexOf('| [Senior Python-разработчик]');
   assert.ok(firstVacancyRow > -1);
@@ -196,7 +197,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(resumeRow, /\| резюме \|/);
   const notVacRow = md.split('\n').find((line) => line.includes('https://t.me/test/5'));
   assert.match(notVacRow, /\| новость \|/);
-  const csvNotVac = 'Не вакансии: реклама, новости и т.д. (1)';
+  const csvNotVac = 'Другое (1)';
   const csvResume = 'Резюме (1)';
   assert.ok(csv.indexOf('Senior Python-разработчик') < csv.indexOf(csvNotVac));
   assert.ok(csv.indexOf(csvNotVac) < csv.indexOf(csvResume));
@@ -237,7 +238,7 @@ test('filters narrow the selection: role, format, text, days', async () => {
   assert.equal(json.excluded.not_vacancies.length, 1, 'filters do not hide excluded posts');
   assert.equal(json.excluded.resumes.length, 1);
   const filteredMd = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
-  assert.match(filteredMd, /## Не вакансии: реклама, новости и т\.д\. \(1\)/);
+  assert.match(filteredMd, /## Другое \(1\)/);
   assert.match(filteredMd, /## Резюме \(1\)/);
   runCli([dir, '--days', '3']);
   json = JSON.parse(await readFile(join(dir, '0_RESULTS.json'), 'utf8'));
@@ -339,7 +340,7 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.xlsx',
     '0_RESULTS.md',
     '0_RESULTS.log',
-    'Не вакансии',
+    'Другое',
     'Резюме',
     'Вид',
     'реклама',
@@ -354,6 +355,7 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.csv',
     '0_RESULTS.xlsx',
     '0_RESULTS.md',
+    'Другое',
     'Локация',
     'Ссылка',
     'Дата',
@@ -395,7 +397,7 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
 
   const workbook = entries.get('xl/workbook.xml').toString('utf8');
   assert.match(workbook, /<sheet name="Вакансии" sheetId="1" r:id="rId1"\/>/);
-  assert.match(workbook, /<sheet name="Не вакансии" sheetId="2" r:id="rId2"\/>/);
+  assert.match(workbook, /<sheet name="Другое" sheetId="2" r:id="rId2"\/>/);
   assert.match(workbook, /<sheet name="Резюме" sheetId="3" r:id="rId3"\/>/);
   const rels = entries.get('xl/_rels/workbook.xml.rels').toString('utf8');
   for (let index = 1; index <= 3; index++) {
@@ -427,7 +429,7 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.ok(sheet1.includes('Python, Django'));
   assert.ok(sheet1.includes('Фронтенд / Frontend'));
   assert.ok(sheet1.includes('Удалённо'));
-  assert.ok(!sheet1.includes('Не вакансии'));
+  assert.ok(!sheet1.includes('Другое'));
   assert.ok(!sheet1.includes('https://t.me/test/4'));
 
   // Excluded sections live on their own tabs with their own column filters.
