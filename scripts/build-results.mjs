@@ -47,7 +47,8 @@ results/) и пишет в неё пять файлов:
                     (открой Google Таблицы → «Файл» → «Импорт» → загрузи файл;
                     в файле три вкладки — «Вакансии», «Другое» и «Резюме»;
                     на каждой свой фильтр в строке заголовка: оставь, например,
-                    только Фронтенд / Frontend, middle или Удалённо);
+                    только Фронтенд / Frontend, middle или Удалённо;
+                    ссылки в столбце «Ссылка» кликабельные);
   0_RESULTS.md    — та же таблица текстом;
   0_RESULTS.log   — ход отбора с датой и временем каждой строки.
 
@@ -395,6 +396,8 @@ const xmlEscape = (value) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;');
 
+const xmlAttr = (value) => xmlEscape(value).replace(/"/g, '&quot;');
+
 const columnName = (index) => {
   let n = index + 1;
   let name = '';
@@ -412,6 +415,11 @@ const XLSX_WIDTHS = [20, 24, 20, 12, 14, 22, 34, 42, 12];
 const XLSX_FONT_NAME = 'Calibri';
 const XLSX_FONT_SIZE = 11;
 const XLSX_HEADER_STYLE = 1;
+const XLSX_HYPERLINK_STYLE = 2;
+const XLSX_HYPERLINK_COLOR = 'FF0563C1';
+// Any cell in the «Ссылка» column holding an http(s) URL becomes a real
+// hyperlink: the cell keeps the URL as its text and links to it.
+const XLSX_LINK_COLUMN = 'Ссылка';
 
 function xlsxSheets(records, excluded) {
   return [
@@ -437,6 +445,8 @@ function sheetXml(sheet, index) {
   const rows = [{ cells: sheet.columns, style: XLSX_HEADER_STYLE }, ...sheet.rows.map((cells) => ({ cells }))];
   const lastRow = rows.length;
   const lastCol = columnName(sheet.columns.length - 1);
+  const linkIndex = sheet.columns.indexOf(XLSX_LINK_COLUMN);
+  const hyperlinks = [];
   const cols = XLSX_WIDTHS.slice(0, sheet.columns.length)
     .map(
       (width, columnIndex) =>
@@ -446,22 +456,46 @@ function sheetXml(sheet, index) {
   const rowXml = rows
     .map(({ cells, style }, rowIndex) => {
       const r = rowIndex + 1;
-      const styleAttr = style ? ` s="${style}"` : '';
       const cellXml = cells
         .map((value, colIndex) => {
           const text = String(value ?? '');
           if (!text) return '';
+          const ref = `${columnName(colIndex)}${r}`;
+          const isLink = colIndex === linkIndex && /^https?:\/\//i.test(text);
+          if (isLink) hyperlinks.push({ ref, target: text });
+          const styleAttr = style
+            ? ` s="${style}"`
+            : isLink
+              ? ` s="${XLSX_HYPERLINK_STYLE}"`
+              : '';
           const space = /^\s|\s$/.test(text) ? ' xml:space="preserve"' : '';
-          return `<c r="${columnName(colIndex)}${r}" t="inlineStr"${styleAttr}><is><t${space}>${xmlEscape(text)}</t></is></c>`;
+          return `<c r="${ref}" t="inlineStr"${styleAttr}><is><t${space}>${xmlEscape(text)}</t></is></c>`;
         })
         .join('');
       return `<row r="${r}">${cellXml}</row>`;
     })
     .join('');
+  const hyperlinksXml = hyperlinks.length
+    ? '<hyperlinks>' +
+      hyperlinks.map((link, i) => `<hyperlink ref="${link.ref}" r:id="rId${i + 1}"/>`).join('') +
+      '</hyperlinks>'
+    : '';
+  const rels = hyperlinks.length
+    ? '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      hyperlinks
+        .map(
+          (link, i) =>
+            `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlAttr(link.target)}" TargetMode="External"/>`,
+        )
+        .join('') +
+      '</Relationships>'
+    : '';
   const selected = index === 0 ? ' tabSelected="1"' : '';
-  return (
+  const xml =
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
     `<dimension ref="A1:${lastCol}${lastRow}"/>` +
     `<sheetViews><sheetView${selected} workbookViewId="0">` +
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
@@ -471,8 +505,9 @@ function sheetXml(sheet, index) {
     `<cols>${cols}</cols>` +
     `<sheetData>${rowXml}</sheetData>` +
     `<autoFilter ref="A1:${lastCol}${lastRow}"/>` +
-    '</worksheet>'
-  );
+    hyperlinksXml +
+    '</worksheet>';
+  return { xml, rels };
 }
 
 export function toXlsx(records, excluded = emptyExcluded()) {
@@ -540,21 +575,25 @@ export function toXlsx(records, excluded = emptyExcluded()) {
       data:
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-        `<fonts count="2"><font><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font>` +
-        `<font><b/><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font></fonts>` +
+        `<fonts count="3"><font><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font>` +
+        `<font><b/><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font>` +
+        `<font><u/><sz val="${XLSX_FONT_SIZE}"/><color rgb="${XLSX_HYPERLINK_COLOR}"/><name val="${XLSX_FONT_NAME}"/></font></fonts>` +
         '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
         '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
         `<xf numFmtId="0" fontId="${XLSX_HEADER_STYLE}" fillId="0" borderId="0" xfId="0" applyFont="1"/>` +
+        `<xf numFmtId="0" fontId="${XLSX_HYPERLINK_STYLE}" fillId="0" borderId="0" xfId="0" applyFont="1"/>` +
         '</cellXfs>' +
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
         '</styleSheet>',
     },
-    ...sheets.map((sheet, index) => ({
-      name: `xl/worksheets/sheet${index + 1}.xml`,
-      data: sheetXml(sheet, index),
-    })),
+    ...sheets.flatMap((sheet, index) => {
+      const { xml, rels } = sheetXml(sheet, index);
+      const items = [{ name: `xl/worksheets/sheet${index + 1}.xml`, data: xml }];
+      if (rels) items.push({ name: `xl/worksheets/_rels/sheet${index + 1}.xml.rels`, data: rels });
+      return items;
+    }),
   ];
   return createZip(entries.map(({ name, data }) => ({ name, data: Buffer.from(data, 'utf8') })));
 }
