@@ -361,7 +361,7 @@ test('--help and README document the results script and its columns', async () =
     'фильтр',
     'Фронтенд / Frontend',
     'XLSX_WIDTHS',
-    'XLSX_SECTION_FONT_SIZE',
+    'XLSX_FONT_SIZE',
   ]) {
     assert.ok(readme.includes(token), `README is missing ${token}`);
   }
@@ -379,61 +379,84 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
     'xl/_rels/workbook.xml.rels',
     'xl/styles.xml',
     'xl/worksheets/sheet1.xml',
-    'xl/worksheets/_rels/sheet1.xml.rels',
-    'xl/tables/table1.xml',
-    'xl/tables/table2.xml',
-    'xl/tables/table3.xml',
+    'xl/worksheets/sheet2.xml',
+    'xl/worksheets/sheet3.xml',
   ]) {
     assert.ok(entries.has(name), `xlsx is missing ${name}`);
   }
-  const sheet = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
-  // Header row with all 8 columns, frozen so it stays visible while scrolling.
-  for (const column of ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата']) {
-    assert.ok(sheet.includes(`>${column}<`), `xlsx header is missing ${column}`);
-  }
-  assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
-  assert.ok(!sheet.includes('Текст ссылки'), 'xlsx has no duplicate link-text column');
-  assert.ok(sheet.includes('Python, Django'));
-  assert.ok(sheet.includes('Фронтенд / Frontend'));
-  assert.ok(sheet.includes('Удалённо'));
+  assert.equal(entries.has('xl/tables/table1.xml'), false, 'xlsx uses worksheet filters, not Excel tables');
+  assert.equal(
+    entries.has('xl/worksheets/_rels/sheet1.xml.rels'),
+    false,
+    'worksheets have no table relationships',
+  );
 
-  // Each table has its own filters: vacancies A1:H4, not-vacancies A7:I8, resumes A11:I12.
-  assert.match(sheet, /<tableParts count="3"><tablePart r:id="rId1"\/><tablePart r:id="rId2"\/><tablePart r:id="rId3"\/><\/tableParts>/);
-  const table1 = entries.get('xl/tables/table1.xml').toString('utf8');
-  const table2 = entries.get('xl/tables/table2.xml').toString('utf8');
-  const table3 = entries.get('xl/tables/table3.xml').toString('utf8');
-  assert.match(table1, /name="Vacancies"[^>]*ref="A1:H4"[^>]*><autoFilter ref="A1:H4"\/>/);
-  assert.match(table2, /name="NotVacancies"[^>]*ref="A7:I8"[^>]*><autoFilter ref="A7:I8"\/>/);
-  assert.match(table3, /name="Resumes"[^>]*ref="A11:I12"[^>]*><autoFilter ref="A11:I12"\/>/);
-  assert.match(table2, /<tableColumn id="1" name="Вид"\/>/);
-  assert.match(table2, /<tableColumn id="9" name="Дата"\/>/);
-  const rels = entries.get('xl/worksheets/_rels/sheet1.xml.rels').toString('utf8');
-  for (const target of ['../tables/table1.xml', '../tables/table2.xml', '../tables/table3.xml']) {
-    assert.ok(rels.includes(`Target="${target}"`), `worksheet rels are missing ${target}`);
-  }
-
-  // Excluded section headings are bold 14pt with a taller row; headers are bold.
-  const styles = entries.get('xl/styles.xml').toString('utf8');
-  assert.match(styles, /<fonts count="3">[\s\S]*<font><b\/><sz val="14"\/>/);
-  assert.match(sheet, /<row r="6" ht="22" customHeight="1"><c r="A6" t="inlineStr" s="2">/);
-  assert.match(sheet, /<row r="10" ht="22" customHeight="1"><c r="A10" t="inlineStr" s="2">/);
-  assert.match(sheet, /<c r="A7" t="inlineStr" s="1">/);
-  assert.match(sheet, /<c r="A11" t="inlineStr" s="1">/);
-
-  // Excluded posts stay below the vacancies, inside their own tables.
-  const notVacancies = sheet.indexOf('Не вакансии: реклама, новости и т.д. (1)');
-  const resumes = sheet.indexOf('Резюме (1)');
-  assert.ok(notVacancies > sheet.indexOf('Python, Django'));
-  assert.ok(resumes > notVacancies);
-  assert.ok(sheet.indexOf('https://t.me/test/4') > resumes);
-  assert.ok(sheet.slice(notVacancies).includes('>Вид<'), 'xlsx excluded sections have a Вид column');
-  assert.ok(sheet.slice(notVacancies).includes('>новость<'));
-  assert.ok(sheet.slice(resumes).includes('>резюме<'));
-  // XML-sensitive characters are escaped, not injected raw.
   const workbook = entries.get('xl/workbook.xml').toString('utf8');
-  assert.match(workbook, /<sheet [^>]*name="[^"]+"/);
+  assert.match(workbook, /<sheet name="Вакансии" sheetId="1" r:id="rId1"\/>/);
+  assert.match(workbook, /<sheet name="Не вакансии" sheetId="2" r:id="rId2"\/>/);
+  assert.match(workbook, /<sheet name="Резюме" sheetId="3" r:id="rId3"\/>/);
+  const rels = entries.get('xl/_rels/workbook.xml.rels').toString('utf8');
+  for (let index = 1; index <= 3; index++) {
+    assert.match(
+      rels,
+      new RegExp(`Id="rId${index}"[^>]*Target="worksheets/sheet${index}\\.xml"`),
+    );
+  }
+  assert.match(rels, /Id="rId4"[^>]*Target="styles\.xml"/);
   const contentTypes = entries.get('[Content_Types].xml').toString('utf8');
-  assert.match(contentTypes, /PartName="\/xl\/tables\/table1\.xml"[^>]*spreadsheetml\.table\+xml/);
+  for (let index = 1; index <= 3; index++) {
+    assert.match(
+      contentTypes,
+      new RegExp(`PartName="/xl/worksheets/sheet${index}\\.xml"[^>]*spreadsheetml\\.worksheet\\+xml`),
+    );
+  }
+  assert.doesNotMatch(contentTypes, /spreadsheetml\.table\+xml/);
+
+  const sheet1 = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
+  // Vacancy tab: header row with all 8 columns, frozen header and a column filter.
+  for (const column of ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата']) {
+    assert.ok(sheet1.includes(`>${column}<`), `xlsx header is missing ${column}`);
+  }
+  assert.match(sheet1, /<sheetView tabSelected="1" workbookViewId="0">/);
+  assert.match(sheet1, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
+  assert.match(sheet1, /<autoFilter ref="A1:H4"\/>/);
+  assert.match(sheet1, /<c r="A1" t="inlineStr" s="1">/);
+  assert.ok(!sheet1.includes('Текст ссылки'), 'xlsx has no duplicate link-text column');
+  assert.ok(sheet1.includes('Python, Django'));
+  assert.ok(sheet1.includes('Фронтенд / Frontend'));
+  assert.ok(sheet1.includes('Удалённо'));
+  assert.ok(!sheet1.includes('Не вакансии'));
+  assert.ok(!sheet1.includes('https://t.me/test/4'));
+
+  // Excluded sections live on their own tabs with their own column filters.
+  const sheet2 = entries.get('xl/worksheets/sheet2.xml').toString('utf8');
+  const sheet3 = entries.get('xl/worksheets/sheet3.xml').toString('utf8');
+  for (const [label, sheet] of [
+    ['not-vacancies', sheet2],
+    ['resumes', sheet3],
+  ]) {
+    assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/, `${label} header is frozen`);
+    assert.match(sheet, /<autoFilter ref="A1:I2"\/>/, `${label} has a filter over its 9 columns`);
+    assert.ok(!sheet.includes('tabSelected="1"'), `${label} tab is not selected`);
+    for (const column of ['Вид', 'Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата']) {
+      assert.ok(sheet.includes(`>${column}<`), `${label} header is missing ${column}`);
+    }
+    assert.match(sheet, /<c r="A1" t="inlineStr" s="1">/);
+  }
+  assert.ok(sheet2.includes('>новость<'));
+  assert.ok(sheet2.includes('https://t.me/test/5'));
+  assert.ok(!sheet2.includes('https://t.me/test/4'));
+  assert.ok(!sheet2.includes('Python, Django'));
+  assert.ok(sheet3.includes('>резюме<'));
+  assert.ok(sheet3.includes('https://t.me/test/4'));
+  assert.ok(!sheet3.includes('https://t.me/test/5'));
+  assert.ok(!sheet3.includes('Python, Django'));
+
+  // Header rows are bold; the old section-heading font is gone.
+  const styles = entries.get('xl/styles.xml').toString('utf8');
+  assert.match(styles, /<fonts count="2">/);
+  assert.match(styles, /<font><b\/><sz val="11"\/>/);
+  assert.doesNotMatch(styles, /<sz val="14"\/>/);
   await rm(dir, { recursive: true, force: true });
 });
 

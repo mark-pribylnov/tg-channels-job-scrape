@@ -45,9 +45,9 @@ results/) и пишет в неё пять файлов:
   0_RESULTS.csv   — таблица для Google Sheets;
   0_RESULTS.xlsx  — та же таблица с готовыми фильтрами по столбцам
                     (открой Google Таблицы → «Файл» → «Импорт» → загрузи файл;
-                    фильтры уже стоят в заголовках таблицы вакансий и обеих
-                    секций ниже: оставь, например, только Фронтенд / Frontend,
-                    middle или Удалённо);
+                    в файле три вкладки — «Вакансии», «Не вакансии» и «Резюме»;
+                    на каждой свой фильтр в строке заголовка: оставь, например,
+                    только Фронтенд / Frontend, middle или Удалённо);
   0_RESULTS.md    — та же таблица текстом;
   0_RESULTS.log   — ход отбора с датой и временем каждой строки.
 
@@ -59,13 +59,13 @@ results/) и пишет в неё пять файлов:
 фронтенд, ...), внутри группы — свежие сверху. Резюме и не-вакансии в
 результат не попадают: скрипт печатает, сколько их исключено.
 
-Под вакансиями в тех же файлах идут две секции для проверки скрипта:
-«Не вакансии: реклама, новости и т.д. (N)» и «Резюме (N)» — те же столбцы
-и первым столбцом «Вид»: что это за пост (реклама, резюме, новость, статья,
-обучение, конкурс/опрос, история/отзыв, прочее). Свежие сверху; отбор
+Под вакансиями в 0_RESULTS.md и 0_RESULTS.csv идут две секции для проверки
+скрипта: «Не вакансии: реклама, новости и т.д. (N)» и «Резюме (N)» — те же
+столбцы и первым столбцом «Вид»: что это за пост (реклама, резюме, новость,
+статья, обучение, конкурс/опрос, история/отзыв, прочее). Свежие сверху; отбор
 --role, --grade, --format, --city, --text и --days на них не действует.
-В 0_RESULTS.xlsx названия секций набраны крупнее и жирным, а у таблиц
-секций есть свои фильтры в строке заголовка.
+В 0_RESULTS.xlsx они вынесены на отдельные вкладки «Не вакансии» и «Резюме»
+с теми же столбцами и своим фильтром в строке заголовка.
 В 0_RESULTS.json они лежат в excluded.not_vacancies и excluded.resumes
 (поле kind), а в results — только вакансии.
 
@@ -310,9 +310,11 @@ export function toCsv(records, excluded = emptyExcluded()) {
 }
 
 // ---- 0_RESULTS.xlsx: a small, dependency-free xlsx (zip + SpreadsheetML) ----
-// It carries the same table as 0_RESULTS.csv plus an AutoFilter over the
-// vacancy rows and a frozen header, so Google Sheets opens it ready to filter
-// by the values already in the cells (Роль, Грейд, Локация, ...).
+// Three worksheets (Вакансии, Не вакансии, Резюме). Each has a frozen header
+// and one worksheet-level AutoFilter over its own rows, so Google Sheets opens
+// every tab ready to filter by the values already in the cells (Роль, Грейд,
+// Локация, ...). A worksheet can carry only one basic filter in Google Sheets,
+// which is why the excluded sections are on separate tabs.
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -405,72 +407,46 @@ const columnName = (index) => {
 };
 
 // ---- 0_RESULTS.xlsx formatting ----
-// Edit these knobs to change the generated workbook; the rest of the xlsx
-// code only places rows and attaches per-table filters.
+// Edit these knobs to change the generated workbook.
 const XLSX_WIDTHS = [20, 24, 20, 12, 14, 22, 34, 42, 12];
 const XLSX_FONT_NAME = 'Calibri';
 const XLSX_FONT_SIZE = 11;
-const XLSX_SECTION_FONT_SIZE = 14;
-const XLSX_SECTION_ROW_HEIGHT = 22;
 const XLSX_HEADER_STYLE = 1;
-const XLSX_SECTION_STYLE = 2;
 
-// Same rows as 0_RESULTS.csv: header, vacancies, blank line, excluded sections.
-// Each table gets its own Excel table with an AutoFilter: Google Sheets allows
-// only one basic filter per worksheet, but imports Excel tables as Sheets tables
-// (each keeps its own header filters).
-function xlsxSheet(records, excluded) {
-  const rows = [];
-  const tables = [];
-  const push = (cells, meta = {}) => {
-    rows.push({ cells, ...meta });
-    return rows.length;
-  };
-  const addTable = (name, columns, headerRow, endRow, dataCount) => {
-    if (!dataCount) return;
-    tables.push({
-      name,
-      columns,
-      ref: `A${headerRow}:${columnName(columns.length - 1)}${endRow}`,
-    });
-  };
-
-  const vacancyHeader = push(COLUMNS, { style: XLSX_HEADER_STYLE });
-  for (const record of records) push(tableCells(record));
-  addTable('Vacancies', COLUMNS, vacancyHeader, rows.length, records.length);
-
-  push([]);
-  push([`${NOT_VACANCIES_TITLE} (${excluded.notVacancies.length})`], {
-    style: XLSX_SECTION_STYLE,
-    height: XLSX_SECTION_ROW_HEIGHT,
-  });
-  const notVacHeader = push(EXCLUDED_COLUMNS, { style: XLSX_HEADER_STYLE });
-  for (const record of excluded.notVacancies) push(excludedCells(record));
-  addTable('NotVacancies', EXCLUDED_COLUMNS, notVacHeader, rows.length, excluded.notVacancies.length);
-
-  push([]);
-  push([`${RESUMES_TITLE} (${excluded.resumes.length})`], {
-    style: XLSX_SECTION_STYLE,
-    height: XLSX_SECTION_ROW_HEIGHT,
-  });
-  const resumeHeader = push(EXCLUDED_COLUMNS, { style: XLSX_HEADER_STYLE });
-  for (const record of excluded.resumes) push(excludedCells(record));
-  addTable('Resumes', EXCLUDED_COLUMNS, resumeHeader, rows.length, excluded.resumes.length);
-
-  return { rows, tables };
+function xlsxSheets(records, excluded) {
+  return [
+    {
+      name: 'Вакансии',
+      columns: COLUMNS,
+      rows: records.map((record) => tableCells(record)),
+    },
+    {
+      name: 'Не вакансии',
+      columns: EXCLUDED_COLUMNS,
+      rows: excluded.notVacancies.map((record) => excludedCells(record)),
+    },
+    {
+      name: 'Резюме',
+      columns: EXCLUDED_COLUMNS,
+      rows: excluded.resumes.map((record) => excludedCells(record)),
+    },
+  ];
 }
 
-function sheetXml(records, excluded) {
-  const { rows, tables } = xlsxSheet(records, excluded);
+function sheetXml(sheet, index) {
+  const rows = [{ cells: sheet.columns, style: XLSX_HEADER_STYLE }, ...sheet.rows.map((cells) => ({ cells }))];
   const lastRow = rows.length;
-  const cols = XLSX_WIDTHS.map(
-    (width, index) => `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`,
-  ).join('');
+  const lastCol = columnName(sheet.columns.length - 1);
+  const cols = XLSX_WIDTHS.slice(0, sheet.columns.length)
+    .map(
+      (width, columnIndex) =>
+        `<col min="${columnIndex + 1}" max="${columnIndex + 1}" width="${width}" customWidth="1"/>`,
+    )
+    .join('');
   const rowXml = rows
-    .map(({ cells, style, height }, rowIndex) => {
+    .map(({ cells, style }, rowIndex) => {
       const r = rowIndex + 1;
       const styleAttr = style ? ` s="${style}"` : '';
-      const heightAttr = height ? ` ht="${height}" customHeight="1"` : '';
       const cellXml = cells
         .map((value, colIndex) => {
           const text = String(value ?? '');
@@ -479,69 +455,48 @@ function sheetXml(records, excluded) {
           return `<c r="${columnName(colIndex)}${r}" t="inlineStr"${styleAttr}><is><t${space}>${xmlEscape(text)}</t></is></c>`;
         })
         .join('');
-      return `<row r="${r}"${heightAttr}>${cellXml}</row>`;
+      return `<row r="${r}">${cellXml}</row>`;
     })
     .join('');
-  const lastCol = columnName(EXCLUDED_COLUMNS.length - 1);
-  const tableParts = tables.length
-    ? `<tableParts count="${tables.length}">` +
-      tables.map((_, index) => `<tablePart r:id="rId${index + 1}"/>`).join('') +
-      '</tableParts>'
-    : '';
+  const selected = index === 0 ? ' tabSelected="1"' : '';
   return (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
-    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
     `<dimension ref="A1:${lastCol}${lastRow}"/>` +
-    '<sheetViews><sheetView tabSelected="1" workbookViewId="0">' +
+    `<sheetViews><sheetView${selected} workbookViewId="0">` +
     '<pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/>' +
     '<selection pane="bottomLeft" activeCell="A2" sqref="A2"/>' +
     '</sheetView></sheetViews>' +
     '<sheetFormatPr defaultRowHeight="15"/>' +
     `<cols>${cols}</cols>` +
     `<sheetData>${rowXml}</sheetData>` +
-    tableParts +
+    `<autoFilter ref="A1:${lastCol}${lastRow}"/>` +
     '</worksheet>'
   );
 }
 
-function tableXml(table, id) {
-  const columns = table.columns
-    .map((name, index) => `<tableColumn id="${index + 1}" name="${xmlEscape(name)}"/>`)
-    .join('');
-  return (
-    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-    '<table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
-    `id="${id}" name="${table.name}" displayName="${table.name}" ref="${table.ref}" totalsRowShown="0">` +
-    `<autoFilter ref="${table.ref}"/>` +
-    `<tableColumns count="${table.columns.length}">${columns}</tableColumns>` +
-    '</table>'
-  );
-}
-
 export function toXlsx(records, excluded = emptyExcluded()) {
-  const { tables } = xlsxSheet(records, excluded);
-  const tableOverrides = tables
+  const sheets = xlsxSheets(records, excluded);
+  const sheetOverrides = sheets
     .map(
       (_, index) =>
-        `<Override PartName="/xl/tables/table${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>`,
+        `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
     )
     .join('');
-  const sheetRels = tables.length
-    ? '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
-      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      tables
-        .map(
-          (_, index) =>
-            `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table${index + 1}.xml"/>`,
-        )
-        .join('') +
-      '</Relationships>'
-    : '';
-  const tableEntries = tables.map((table, index) => ({
-    name: `xl/tables/table${index + 1}.xml`,
-    data: tableXml(table, index + 1),
-  }));
+  const workbookSheets = sheets
+    .map(
+      (sheet, index) =>
+        `<sheet name="${xmlEscape(sheet.name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`,
+    )
+    .join('');
+  const workbookRels =
+    sheets
+      .map(
+        (_, index) =>
+          `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`,
+      )
+      .join('') +
+    `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`;
   const entries = [
     {
       name: '[Content_Types].xml',
@@ -551,9 +506,8 @@ export function toXlsx(records, excluded = emptyExcluded()) {
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
         '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
-        '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+        sheetOverrides +
         '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
-        tableOverrides +
         '</Types>',
     },
     {
@@ -570,7 +524,7 @@ export function toXlsx(records, excluded = emptyExcluded()) {
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-        '<sheets><sheet name="Вакансии" sheetId="1" r:id="rId1"/></sheets>' +
+        `<sheets>${workbookSheets}</sheets>` +
         '</workbook>',
     },
     {
@@ -578,32 +532,29 @@ export function toXlsx(records, excluded = emptyExcluded()) {
       data:
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-        '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
-        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+        workbookRels +
         '</Relationships>',
     },
-    ...(sheetRels
-      ? [{ name: 'xl/worksheets/_rels/sheet1.xml.rels', data: sheetRels }]
-      : []),
     {
       name: 'xl/styles.xml',
       data:
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
-        `<fonts count="3"><font><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font>` +
-        `<font><b/><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font>` +
-        `<font><b/><sz val="${XLSX_SECTION_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font></fonts>` +
+        `<fonts count="2"><font><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font>` +
+        `<font><b/><sz val="${XLSX_FONT_SIZE}"/><name val="${XLSX_FONT_NAME}"/></font></fonts>` +
         '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
         '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
-        '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
         `<xf numFmtId="0" fontId="${XLSX_HEADER_STYLE}" fillId="0" borderId="0" xfId="0" applyFont="1"/>` +
-        `<xf numFmtId="0" fontId="${XLSX_SECTION_STYLE}" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>` +
+        '</cellXfs>' +
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
         '</styleSheet>',
     },
-    ...tableEntries,
-    { name: 'xl/worksheets/sheet1.xml', data: sheetXml(records, excluded) },
+    ...sheets.map((sheet, index) => ({
+      name: `xl/worksheets/sheet${index + 1}.xml`,
+      data: sheetXml(sheet, index),
+    })),
   ];
   return createZip(entries.map(({ name, data }) => ({ name, data: Buffer.from(data, 'utf8') })));
 }
