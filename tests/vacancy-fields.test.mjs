@@ -25,6 +25,57 @@ test('role comes from the title and falls back to text', () => {
   assert.equal(ROLE_ORDER[0], 'backend');
   assert.equal(ROLE_ORDER[1], 'frontend');
   assert.equal(ROLE_LABELS.backend, 'Бэкенд');
+  assert.equal(ROLE_LABELS.frontend, 'Фронтенд / Frontend');
+});
+
+test('an explicit frontend mention in the title or first lines wins over other roles', () => {
+  assert.equal(extractRole('Vacancy: Frontend Developer in Web3 (Remote Work)', ''), 'frontend');
+  assert.equal(
+    extractRole('React Developer (Web3 / Interface)', '#вакансия #react #frontend #typescript'),
+    'frontend',
+  );
+  assert.equal(
+    extractRole(
+      'Full stack developer в стартап (AI-Vibe coding)',
+      'Full stack developer в стартап\nСтек: Full Stack Development, Frontend, Backend',
+    ),
+    'frontend',
+  );
+  assert.equal(
+    extractRole(
+      'Tech Lead',
+      'Tech Lead\nОсновной стек: Front-end – React/Redux/TypeScript; Back-end - Python',
+    ),
+    'frontend',
+  );
+  assert.equal(
+    extractRole(
+      'Senior Python Backend / Fullstack Developer',
+      'Senior Python Backend / Fullstack Developer\n90% backend, 10% frontend',
+    ),
+    'frontend',
+  );
+});
+
+test('frontend spelling variants normalize to one role and label', () => {
+  for (const title of [
+    'Frontend-разработчик',
+    'Front-end разработчик',
+    'front-end developer',
+    'Front end developer',
+    'front_end developer',
+    'Front–end developer',
+    'Фронтенд-разработчик',
+    'фронт-энд разработчик',
+    'фронт энд разработчик',
+    'фронтэнд разработчик',
+    'FRONTEND DEVELOPER',
+    'ФРОНТЕНД-РАЗРАБОТЧИК',
+  ]) {
+    const role = extractRole(title, '');
+    assert.equal(role, 'frontend', title);
+    assert.equal(ROLE_LABELS[role], 'Фронтенд / Frontend', title);
+  }
 });
 
 test('grade is read from the title', () => {
