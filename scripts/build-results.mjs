@@ -19,18 +19,31 @@ import {
   ROLE_LABELS,
   ROLE_ORDER,
   extractCity,
+  extractCountry,
   extractExperience,
-  extractFormats,
   extractGrade,
+  extractLocationFormats,
   extractRole,
   extractStack,
+  formatLabel,
   isResume,
   excludedKind,
   parseSalary,
 } from './vacancy-fields.mjs';
 
 const CARD_HEADING = /^#{2,3} \d+\. (.+?) \| #(\d+)\s*$/;
-const COLUMNS = ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата'];
+const COLUMNS = [
+  'Формат',
+  'Город',
+  'Страна',
+  'Роль',
+  'Грейд',
+  'Опыт',
+  'Зарплата',
+  'Стек',
+  'Ссылка',
+  'Дата',
+];
 // Excluded sections prepend a «Вид» column: what the post is (реклама, резюме, ...).
 const EXCLUDED_COLUMNS = ['Вид', ...COLUMNS];
 const ROLE_INDEX = new Map(ROLE_ORDER.map((slug, index) => [slug, index]));
@@ -47,7 +60,10 @@ results/) и пишет в неё пять файлов:
                     (открой Google Таблицы → «Файл» → «Импорт» → загрузи файл;
                     в файле три вкладки — «Вакансии», «Другое» и «Резюме»;
                     на каждой свой фильтр в строке заголовка: оставь, например,
-                    только Фронтенд / Frontend, middle или Удалённо;
+                    только Фронтенд / Frontend, middle, «Удалённо» или «Минск»;
+                    наведи курсор на клетку столбцов «Формат», «Город» или
+                    «Страна» — всплывёт примечание «Оригинальный текст: …» с
+                    формулировкой из поста, если она отличается от значения;
                     ссылки в столбце «Ссылка» кликабельные);
   0_RESULTS.md    — та же таблица текстом;
   0_RESULTS.log   — ход отбора с датой и временем каждой строки.
@@ -55,10 +71,17 @@ results/) и пишет в неё пять файлов:
 После скачивания списка каналов (--all, --list, --role) эта же выборка
 собирается сама: отдельная команда не нужна.
 
-Поля строки: локация, роль, грейд, опыт, зарплата, стек, ссылка, дата
-(DD.MM.YYYY). В 0_RESULTS.md ссылка кликабельная: [текст](url). Сортировка: сначала группы ролей (бэкенд, затем
+Поля строки: формат, город, страна, роль, грейд, опыт, зарплата, стек, ссылка,
+дата (DD.MM.YYYY). В 0_RESULTS.md ссылка кликабельная: [текст](url). Сортировка: сначала группы ролей (бэкенд, затем
 фронтенд, ...), внутри группы — свежие сверху. Резюме и не-вакансии в
 результат не попадают: скрипт печатает, сколько их исключено.
+  Формат    — «Удалённо», «Гибрид», «Офис» или их сочетания через запятую
+              («можно удалённо» — это «Гибрид»); «—», если в посте не сказано.
+  Город     — нормализованное название города («Москва», «Санкт-Петербург»);
+              «—», если город не назван. Из текста поста не угадывается.
+  Страна    — «Россия», «Беларусь», «Казахстан» и другие; заполняется, если
+              страна названа или её подсказывает город («Москва» → «Россия»);
+              «—», если не указана. «Кроме РФ» страной не считается.
 
 Под вакансиями в 0_RESULTS.md и 0_RESULTS.csv идут две секции для проверки
 скрипта: «Другое (N)» и «Резюме (N)» — те же
@@ -76,7 +99,7 @@ results/) и пишет в неё пять файлов:
   --role <слаги>   роли через запятую: backend, frontend, mobile, qa, ...
   --grade <грейд>  junior, middle, senior, lead
   --format <вид>   удалёнка, гибрид или офис
-  --city <город>   город в поле локации
+  --city <город>   город в поле «Город» (например, Москва или Минск)
   --days <N>       только посты не старше N дней от самого свежего поста
   --help           эта справка
 
@@ -168,16 +191,28 @@ export function buildRecord(card) {
 // `fallbackTitle` lets a non-vacancy or resume use its first line as the title.
 function makeRecord(card, hints, { fallbackTitle = false, kind = '' } = {}) {
   const text = card.text;
-  const formats = extractFormats(
-    [hints.location, text.split('\n').slice(0, 8).join('\n')].join('\n'),
-  );
+  const hint = String(hints.location || '').trim();
+  // The location phrase from the post decides the format; the first lines of
+  // the post are only a fallback when the phrase says nothing about format.
+  let format = extractLocationFormats(hint);
+  let formatSource = format ? hint : '';
+  if (!format) {
+    const line = text
+      .split('\n')
+      .map((l) => l.trim())
+      .slice(0, 8)
+      .find((l) => l && extractLocationFormats(l));
+    if (line) {
+      format = extractLocationFormats(line);
+      formatSource = line;
+    }
+  }
   let title = String(hints.title || '')
     .replace(/\s+(?:Удалённо|Удалёнка|Гибрид|Офис|Remote)\s*$/iu, '')
     .trim();
   if (!title && fallbackTitle) {
     title = String(text.split('\n').map((line) => line.trim()).find(Boolean) || '').slice(0, 120).trim();
   }
-  const location = hints.location || (formats.includes('удалёнка') ? 'Удалённо' : '—');
   const role = extractRole(title, text);
   const salary = hints.salary || 'не указана';
   const parsedSalary = parseSalary(salary);
@@ -187,9 +222,11 @@ function makeRecord(card, hints, { fallbackTitle = false, kind = '' } = {}) {
     posted_at: card.iso,
     title,
     company: hints.company || '',
-    location,
-    format: formats,
-    city: extractCity(location),
+    location: hint,
+    format,
+    format_source: formatSource,
+    city: extractCity(hint),
+    country: extractCountry(hint),
     role,
     role_label: ROLE_LABELS[role] ?? ROLE_LABELS.other,
     grade: extractGrade(title),
@@ -278,7 +315,9 @@ export const RESUMES_TITLE = 'Резюме';
 const emptyExcluded = () => ({ notVacancies: [], resumes: [] });
 
 const tableCells = (record) => [
-  record.location || '—',
+  formatLabel(record.format) || '—',
+  record.city || '—',
+  record.country || '—',
   record.role_label,
   record.grade || '—',
   record.experience === 'не важен' ? '"не важен"' : record.experience,
@@ -288,7 +327,26 @@ const tableCells = (record) => [
   record.date,
 ];
 
-// Excluded rows get the kind first: Вид, Локация, Роль, ..., Дата.
+// Hover notes for the normalized location cells: the original wording from the
+// post, so the filter can be checked against the source. No note when the cell
+// already shows the wording as is.
+const HOVER_NOTE_PREFIX = 'Оригинальный текст: ';
+
+function hoverNote(shown, origin) {
+  const value = String(shown || '').trim();
+  const source = String(origin || '').trim();
+  if (!value || value === '—' || !source || source === '—' || source === value) return '';
+  return `${HOVER_NOTE_PREFIX}${source}`;
+}
+
+const tableNotes = (record) => [
+  hoverNote(formatLabel(record.format), record.format_source),
+  hoverNote(record.city, record.location),
+  hoverNote(record.country, record.location),
+  ...Array(COLUMNS.length - 3).fill(''),
+];
+
+// Excluded rows get the kind first: Вид, Формат, Город, Страна, Роль, ..., Дата.
 const excludedCells = (record) => [record.kind || 'прочее', ...tableCells(record)];
 
 export function toCsv(records, excluded = emptyExcluded()) {
@@ -314,7 +372,7 @@ export function toCsv(records, excluded = emptyExcluded()) {
 // Three worksheets (Вакансии, Другое, Резюме). Each has a frozen header
 // and one worksheet-level AutoFilter over its own rows, so Google Sheets opens
 // every tab ready to filter by the values already in the cells (Роль, Грейд,
-// Локация, ...). A worksheet can carry only one basic filter in Google Sheets,
+// Формат, Город, Страна, ...). A worksheet can carry only one basic filter in Google Sheets,
 // which is why the excluded sections are on separate tabs.
 
 const CRC_TABLE = (() => {
@@ -411,7 +469,21 @@ const columnName = (index) => {
 
 // ---- 0_RESULTS.xlsx formatting ----
 // Edit these knobs to change the generated workbook.
-const XLSX_WIDTHS = [20, 24, 20, 12, 14, 22, 34, 42, 12];
+// Column widths are keyed by header name so every tab lines up.
+const XLSX_WIDTHS = {
+  'Вид': 14,
+  'Формат': 16,
+  'Город': 22,
+  'Страна': 14,
+  'Роль': 24,
+  'Грейд': 10,
+  'Опыт': 14,
+  'Зарплата': 22,
+  'Стек': 34,
+  'Ссылка': 44,
+  'Дата': 12,
+};
+const XLSX_DEFAULT_WIDTH = 16;
 const XLSX_FONT_NAME = 'Calibri';
 const XLSX_FONT_SIZE = 11;
 const XLSX_HEADER_STYLE = 1;
@@ -427,40 +499,99 @@ function xlsxSheets(records, excluded) {
       name: 'Вакансии',
       columns: COLUMNS,
       rows: records.map((record) => tableCells(record)),
+      notes: records.map((record) => tableNotes(record)),
     },
     {
       name: NOT_VACANCIES_TITLE,
       columns: EXCLUDED_COLUMNS,
       rows: excluded.notVacancies.map((record) => excludedCells(record)),
+      notes: excluded.notVacancies.map((record) => ['', ...tableNotes(record)]),
     },
     {
       name: 'Резюме',
       columns: EXCLUDED_COLUMNS,
       rows: excluded.resumes.map((record) => excludedCells(record)),
+      notes: excluded.resumes.map((record) => ['', ...tableNotes(record)]),
     },
   ];
 }
 
+// "A2" -> { column: 0, row: 1 } (zero-based, as VML ClientData wants).
+function cellPosition(ref) {
+  const m = String(ref).match(/^([A-Z]+)(\d+)$/);
+  const column = [...m[1]].reduce((acc, ch) => acc * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
+  return { column, row: Number(m[2]) - 1 };
+}
+
+// Legacy notes (Excel comments / Google Sheets notes): the hover text.
+function commentsXml(notes) {
+  return (
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
+    '<comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+    '<authors><author>Скрипт</author></authors><commentList>' +
+    notes
+      .map(
+        (note) =>
+          `<comment ref="${note.ref}" authorId="0"><text><r><t${/^\s|\s$/.test(note.text) ? ' xml:space="preserve"' : ''}>${xmlEscape(note.text)}</t></r></text></comment>`,
+      )
+      .join('') +
+    '</commentList></comments>'
+  );
+}
+
+// The VML drawing that carries the comment boxes; Excel requires it next to
+// xl/commentsN.xml, Google Sheets imports the comments as cell notes.
+function vmlDrawing(notes) {
+  const shapes = notes
+    .map((note, i) => {
+      const { column, row } = cellPosition(note.ref);
+      return (
+        `<v:shape id="_x0000_s${1025 + i}" type="#_x0000_t202" ` +
+        `style="position:absolute;margin-left:59pt;margin-top:1pt;width:120pt;height:54pt;z-index:${i + 1};visibility:hidden" ` +
+        'fillcolor="#ffffe1" o:insetmode="auto">' +
+        '<v:fill color2="#ffffe1"/><v:shadow on="t" color="black" obscured="t"/><v:path o:connecttype="none"/>' +
+        '<v:textbox style="mso-direction-alt:auto"><div style="text-align:left"></div></v:textbox>' +
+        '<x:ClientData ObjectType="Note"><x:MoveWithCells/><x:SizeWithCells/>' +
+        `<x:Anchor>${column + 1}, 15, ${row}, 2, ${column + 3}, 15, ${row + 4}, 4</x:Anchor>` +
+        `<x:AutoFill>False</x:AutoFill><x:Row>${row}</x:Row><x:Column>${column}</x:Column></x:ClientData></v:shape>`
+      );
+    })
+    .join('');
+  return (
+    '<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel">' +
+    '<o:shapelayout v:ext="edit"><o:idmap v:ext="edit" data="1"/></o:shapelayout>' +
+    '<v:shapetype id="_x0000_t202" coordsize="21600,21600" o:spt="202" path="m,l,21600r21600,l21600,xe">' +
+    '<v:stroke joinstyle="miter"/><v:path gradientshapeok="t" o:connecttype="rect"/></v:shapetype>' +
+    shapes +
+    '</xml>'
+  );
+}
+
 function sheetXml(sheet, index) {
-  const rows = [{ cells: sheet.columns, style: XLSX_HEADER_STYLE }, ...sheet.rows.map((cells) => ({ cells }))];
+  const rows = [
+    { cells: sheet.columns, style: XLSX_HEADER_STYLE },
+    ...sheet.rows.map((cells, rowIndex) => ({ cells, notes: sheet.notes?.[rowIndex] })),
+  ];
   const lastRow = rows.length;
   const lastCol = columnName(sheet.columns.length - 1);
   const linkIndex = sheet.columns.indexOf(XLSX_LINK_COLUMN);
   const hyperlinks = [];
-  const cols = XLSX_WIDTHS.slice(0, sheet.columns.length)
+  const notes = [];
+  const cols = sheet.columns
     .map(
-      (width, columnIndex) =>
-        `<col min="${columnIndex + 1}" max="${columnIndex + 1}" width="${width}" customWidth="1"/>`,
+      (name, columnIndex) =>
+        `<col min="${columnIndex + 1}" max="${columnIndex + 1}" width="${XLSX_WIDTHS[name] ?? XLSX_DEFAULT_WIDTH}" customWidth="1"/>`,
     )
     .join('');
   const rowXml = rows
-    .map(({ cells, style }, rowIndex) => {
+    .map(({ cells, style, notes: rowNotes }, rowIndex) => {
       const r = rowIndex + 1;
       const cellXml = cells
         .map((value, colIndex) => {
           const text = String(value ?? '');
           if (!text) return '';
           const ref = `${columnName(colIndex)}${r}`;
+          if (rowNotes?.[colIndex]) notes.push({ ref, text: rowNotes[colIndex] });
           const isLink = colIndex === linkIndex && /^https?:\/\//i.test(text);
           if (isLink) hyperlinks.push({ ref, target: text });
           const styleAttr = style
@@ -480,15 +611,28 @@ function sheetXml(sheet, index) {
       hyperlinks.map((link, i) => `<hyperlink ref="${link.ref}" r:id="rId${i + 1}"/>`).join('') +
       '</hyperlinks>'
     : '';
-  const rels = hyperlinks.length
+  const relationships = hyperlinks.map(
+    (link, i) =>
+      `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlAttr(link.target)}" TargetMode="External"/>`,
+  );
+  let legacyDrawingXml = '';
+  let commentsPart = '';
+  let vmlPart = '';
+  if (notes.length) {
+    const commentsId = relationships.length + 1;
+    const vmlId = commentsId + 1;
+    relationships.push(
+      `<Relationship Id="rId${commentsId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments${index + 1}.xml"/>`,
+      `<Relationship Id="rId${vmlId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing" Target="../drawings/vmlDrawing${index + 1}.vml"/>`,
+    );
+    legacyDrawingXml = `<legacyDrawing r:id="rId${vmlId}"/>`;
+    commentsPart = commentsXml(notes);
+    vmlPart = vmlDrawing(notes);
+  }
+  const rels = relationships.length
     ? '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
-      hyperlinks
-        .map(
-          (link, i) =>
-            `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlAttr(link.target)}" TargetMode="External"/>`,
-        )
-        .join('') +
+      relationships.join('') +
       '</Relationships>'
     : '';
   const selected = index === 0 ? ' tabSelected="1"' : '';
@@ -506,16 +650,25 @@ function sheetXml(sheet, index) {
     `<sheetData>${rowXml}</sheetData>` +
     `<autoFilter ref="A1:${lastCol}${lastRow}"/>` +
     hyperlinksXml +
+    legacyDrawingXml +
     '</worksheet>';
-  return { xml, rels };
+  return { xml, rels, comments: commentsPart, vml: vmlPart };
 }
 
 export function toXlsx(records, excluded = emptyExcluded()) {
   const sheets = xlsxSheets(records, excluded);
+  const rendered = sheets.map((sheet, index) => sheetXml(sheet, index));
   const sheetOverrides = sheets
     .map(
       (_, index) =>
         `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+    )
+    .join('');
+  const commentOverrides = rendered
+    .map((item, index) =>
+      item.comments
+        ? `<Override PartName="/xl/comments${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml"/>`
+        : '',
     )
     .join('');
   const workbookSheets = sheets
@@ -540,8 +693,10 @@ export function toXlsx(records, excluded = emptyExcluded()) {
         '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
         '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
         '<Default Extension="xml" ContentType="application/xml"/>' +
+        '<Default Extension="vml" ContentType="application/vnd.openxmlformats-officedocument.vmlDrawing"/>' +
         '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
         sheetOverrides +
+        commentOverrides +
         '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
         '</Types>',
     },
@@ -588,10 +743,11 @@ export function toXlsx(records, excluded = emptyExcluded()) {
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>' +
         '</styleSheet>',
     },
-    ...sheets.flatMap((sheet, index) => {
-      const { xml, rels } = sheetXml(sheet, index);
-      const items = [{ name: `xl/worksheets/sheet${index + 1}.xml`, data: xml }];
-      if (rels) items.push({ name: `xl/worksheets/_rels/sheet${index + 1}.xml.rels`, data: rels });
+    ...rendered.flatMap((item, index) => {
+      const items = [{ name: `xl/worksheets/sheet${index + 1}.xml`, data: item.xml }];
+      if (item.rels) items.push({ name: `xl/worksheets/_rels/sheet${index + 1}.xml.rels`, data: item.rels });
+      if (item.comments) items.push({ name: `xl/comments${index + 1}.xml`, data: item.comments });
+      if (item.vml) items.push({ name: `xl/drawings/vmlDrawing${index + 1}.vml`, data: item.vml });
       return items;
     }),
   ];

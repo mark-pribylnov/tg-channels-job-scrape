@@ -7,7 +7,10 @@ import {
   extractGrade,
   extractExperience,
   extractFormats,
+  extractLocationFormats,
   extractCity,
+  extractCountry,
+  formatLabel,
   parseSalary,
   extractStack,
   isResume,
@@ -99,8 +102,36 @@ test('format and city', () => {
   assert.equal(extractFormats('Удалённо или гибрид'), 'удалёнка, гибрид');
   assert.equal(extractFormats('Работа в офисе'), 'офис');
   assert.equal(extractFormats('Москва'), '');
+  assert.equal(extractLocationFormats('можно удалённо'), 'гибрид');
+  assert.equal(extractLocationFormats('удалённый/remote'), 'удалёнка');
+  assert.equal(extractLocationFormats('удалённо или гибрид'), 'удалёнка, гибрид');
+  assert.equal(extractLocationFormats('офис или гибрид'), 'гибрид, офис');
+  assert.equal(formatLabel('удалёнка, гибрид'), 'Удалённо, Гибрид');
+  assert.equal(formatLabel(''), '');
   assert.equal(extractCity('Москва, гибрид'), 'Москва');
   assert.equal(extractCity('Удалёнка'), '');
+  assert.equal(extractCity('Россия, Санкт-Петербург'), 'Санкт-Петербург');
+  assert.equal(extractCity('Москва / Санкт-Петербург'), 'Москва, Санкт-Петербург');
+  assert.equal(extractCity('Гибрид/удалённо (Москва, МСК)'), 'Москва');
+  assert.equal(extractCity('Удалённая работа (09:00–19:00 МСК)'), '', 'МСК is a timezone here');
+  assert.equal(extractCity('Кипр, Лимассол'), 'Лимасол');
+  assert.equal(extractCity('Нахожусь в Батуми (Грузия)'), 'Батуми');
+});
+
+test('country comes from the post wording or the city, never invented', () => {
+  assert.equal(extractCountry('удалённый по РФ'), 'Россия');
+  assert.equal(extractCountry('Только РФ'), 'Россия');
+  assert.equal(extractCountry('Удалёнка (RU)'), 'Россия');
+  assert.equal(extractCountry('Москва'), 'Россия');
+  assert.equal(extractCountry('Москва, гибрид'), 'Россия');
+  assert.equal(extractCountry('Россия, Москва'), 'Россия');
+  assert.equal(extractCountry('Офис или Гибрид в Минске'), 'Беларусь');
+  assert.equal(extractCountry('Офис в Камбодже, релокационный пакет'), 'Камбоджа');
+  assert.equal(extractCountry('ОАЭ, Дубай'), 'ОАЭ');
+  assert.equal(extractCountry('удалённо из любой точки мира'), '');
+  assert.equal(extractCountry('Европа, удаленно'), '');
+  assert.equal(extractCountry('удалённо (кроме РФ и РБ)'), '', '«кроме» is not a location');
+  assert.equal(extractCountry('—'), '');
 });
 
 test('salary is parsed to numbers and currency', () => {
