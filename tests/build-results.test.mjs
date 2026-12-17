@@ -163,6 +163,7 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.equal(csv.charCodeAt(0), 0xfeff);
   assert.match(csv.slice(1), /^Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата/);
   assert.match(csv, /Бэкенд,senior,от 3 лет/);
+  assert.match(csv, /Фронтенд \/ Frontend/);
   const md = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
   assert.match(
     md,
@@ -358,6 +359,7 @@ test('--help and README document the results script and its columns', async () =
     'резюме',
     'не важен',
     'фильтр',
+    'Фронтенд / Frontend',
     'XLSX_WIDTHS',
     'XLSX_SECTION_FONT_SIZE',
   ]) {
@@ -392,7 +394,7 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
   assert.ok(!sheet.includes('Текст ссылки'), 'xlsx has no duplicate link-text column');
   assert.ok(sheet.includes('Python, Django'));
-  assert.ok(sheet.includes('Фронтенд'));
+  assert.ok(sheet.includes('Фронтенд / Frontend'));
   assert.ok(sheet.includes('Удалённо'));
 
   // Each table has its own filters: vacancies A1:H4, not-vacancies A7:I8, resumes A11:I12.

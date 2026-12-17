@@ -26,7 +26,7 @@ export const ROLE_ORDER = Object.freeze([
 
 export const ROLE_LABELS = Object.freeze({
   backend: 'Бэкенд',
-  frontend: 'Фронтенд',
+  frontend: 'Фронтенд / Frontend',
   mobile: 'Мобильная разработка',
   qa: 'QA',
   'data-ai': 'Data / AI',
@@ -44,6 +44,11 @@ export const ROLE_LABELS = Object.freeze({
   web3: 'Web3',
   other: 'Другое',
 });
+
+// Explicit frontend mention, not just a framework: used both in the role rule
+// and as a priority check across the title and first lines.
+const FRONTEND_WORD =
+  /front(?:end|[\s\-_–—‑]+end)|фронт(?:[еэ]нд|[\s\-_–—‑]+[еэ]нд)/iu;
 
 const ROLE_RULES = [
   [
@@ -65,7 +70,10 @@ const ROLE_RULES = [
   ['gamedev', /gamedev|game\s+dev|unity|unreal|геймдизайн|игров[а-яё]*\s+разработ/iu],
   ['web3', /web3|blockchain|блокчейн|смарт-контракт|solidity|crypto/iu],
   ['mobile', /android|\bios\b|flutter|kotlin|swift|мобильн[а-яё]*\s+разработ/iu],
-  ['frontend', /frontend|front-end|фронтенд|фронт-энд|верстальщик|\breact\b|\bvue\b|angular|next\.js/iu],
+  [
+    'frontend',
+    /front(?:end|[\s\-_–—‑]+end)|фронт(?:[еэ]нд|[\s\-_–—‑]+[еэ]нд)|верстальщик|\breact\b|\bvue\b|angular|next\.js/iu,
+  ],
   [
     'backend',
     /backend|back-end|бэкенд|бекенд|серверн[а-яё]*\s+разработ|python|\bphp\b|golang|\bjava\b|ruby|node\.?js|laravel|django|fastapi|\bspring\b/iu,
@@ -85,6 +93,7 @@ const ROLE_RULES = [
 
 export function extractRole(title, text = '') {
   const haystacks = [String(title ?? ''), String(text ?? '').split('\n').slice(0, 10).join('\n')];
+  if (haystacks.some((haystack) => FRONTEND_WORD.test(haystack))) return 'frontend';
   for (const haystack of haystacks) {
     for (const [slug, re] of ROLE_RULES) {
       if (re.test(haystack)) return slug;
