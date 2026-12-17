@@ -389,11 +389,16 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
     assert.ok(entries.has(name), `xlsx is missing ${name}`);
   }
   assert.equal(entries.has('xl/tables/table1.xml'), false, 'xlsx uses worksheet filters, not Excel tables');
-  assert.equal(
-    entries.has('xl/worksheets/_rels/sheet1.xml.rels'),
-    false,
-    'worksheets have no table relationships',
-  );
+  for (const name of [
+    'xl/worksheets/_rels/sheet1.xml.rels',
+    'xl/worksheets/_rels/sheet2.xml.rels',
+    'xl/worksheets/_rels/sheet3.xml.rels',
+  ]) {
+    assert.ok(entries.has(name), `xlsx is missing ${name}`);
+    const sheetRels = entries.get(name).toString('utf8');
+    assert.ok(sheetRels.includes('/hyperlink"'), `${name} holds hyperlink relationships`);
+    assert.doesNotMatch(sheetRels, /\/table"/, `${name} has no table relationships`);
+  }
 
   const workbook = entries.get('xl/workbook.xml').toString('utf8');
   assert.match(workbook, /<sheet name="Вакансии" sheetId="1" r:id="rId1"\/>/);
@@ -424,6 +429,20 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.match(sheet1, /<sheetView tabSelected="1" workbookViewId="0">/);
   assert.match(sheet1, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
   assert.match(sheet1, /<autoFilter ref="A1:H4"\/>/);
+  // Every Ссылка cell is a clickable hyperlink: the URL stays the cell text
+  // and the worksheet points to an external relationship with the same URL.
+  assert.match(
+    sheet1,
+    /<hyperlinks><hyperlink ref="G2" r:id="rId1"\/><hyperlink ref="G3" r:id="rId2"\/><hyperlink ref="G4" r:id="rId3"\/><\/hyperlinks>/,
+  );
+  assert.match(sheet1, /<c r="G2" t="inlineStr" s="2"><is><t>https:\/\/t\.me\/test\/2<\/t><\/is><\/c>/);
+  assert.ok(!sheet1.includes('<hyperlink ref="G1"'), 'the header cell is not a hyperlink');
+  const sheet1Rels = entries.get('xl/worksheets/_rels/sheet1.xml.rels').toString('utf8');
+  assert.match(
+    sheet1Rels,
+    /Id="rId1" Type="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships\/hyperlink" Target="https:\/\/t\.me\/test\/2" TargetMode="External"/,
+  );
+  assert.match(sheet1Rels, /Id="rId3"[^>]*Target="https:\/\/t\.me\/test\/1" TargetMode="External"/);
   assert.match(sheet1, /<c r="A1" t="inlineStr" s="1">/);
   assert.ok(!sheet1.includes('Текст ссылки'), 'xlsx has no duplicate link-text column');
   assert.ok(sheet1.includes('Python, Django'));
@@ -451,21 +470,35 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.ok(sheet2.includes('https://t.me/test/5'));
   assert.ok(!sheet2.includes('https://t.me/test/4'));
   assert.ok(!sheet2.includes('Python, Django'));
+  assert.match(sheet2, /<hyperlinks><hyperlink ref="H2" r:id="rId1"\/><\/hyperlinks>/);
+  assert.match(sheet2, /<c r="H2" t="inlineStr" s="2">/);
+  assert.match(
+    entries.get('xl/worksheets/_rels/sheet2.xml.rels').toString('utf8'),
+    /Target="https:\/\/t\.me\/test\/5" TargetMode="External"/,
+  );
   assert.ok(sheet3.includes('>резюме<'));
   assert.ok(sheet3.includes('https://t.me/test/4'));
   assert.ok(!sheet3.includes('https://t.me/test/5'));
   assert.ok(!sheet3.includes('Python, Django'));
+  assert.match(sheet3, /<hyperlinks><hyperlink ref="H2" r:id="rId1"\/><\/hyperlinks>/);
+  assert.match(
+    entries.get('xl/worksheets/_rels/sheet3.xml.rels').toString('utf8'),
+    /Target="https:\/\/t\.me\/test\/4" TargetMode="External"/,
+  );
 
-  // Header rows are bold; the old section-heading font is gone.
+  // Header rows are bold, link cells use the blue underlined hyperlink font;
+  // the old section-heading font is gone.
   const styles = entries.get('xl/styles.xml').toString('utf8');
-  assert.match(styles, /<fonts count="2">/);
+  assert.match(styles, /<fonts count="3">/);
   assert.match(styles, /<font><b\/><sz val="11"\/>/);
+  assert.match(styles, /<font><u\/><sz val="11"\/><color rgb="FF0563C1"\/><name val="Calibri"\/><\/font>/);
+  assert.match(styles, /<cellXfs count="3">/);
   assert.doesNotMatch(styles, /<sz val="14"\/>/);
   await rm(dir, { recursive: true, force: true });
 });
 
-test('xlsx escaping keeps &, < and > inside cell text', () => {
-  const sheet = unzipEntries(
+test('xlsx escaping keeps &, < and > inside cell text', async () => {
+  const entries = unzipEntries(
     toXlsx([
       {
         location: 'Москва <центр> & склад',
@@ -478,10 +511,14 @@ test('xlsx escaping keeps &, < and > inside cell text', () => {
         date: '15.12.2026',
       },
     ]),
-  )
-    .get('xl/worksheets/sheet1.xml')
-    .toString('utf8');
+  );
+  const sheet = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
   assert.ok(sheet.includes('Москва &lt;центр&gt; &amp; склад'));
   assert.ok(sheet.includes('https://t.me/test/21?a=1&amp;b=&lt;2&gt;'));
   assert.doesNotMatch(sheet, /<t[^>]*>[^<]*<центр/);
+  const rels = entries.get('xl/worksheets/_rels/sheet1.xml.rels').toString('utf8');
+  assert.ok(
+    rels.includes('Target="https://t.me/test/21?a=1&amp;b=&lt;2&gt;" TargetMode="External"'),
+    'the hyperlink target is XML-escaped inside the attribute',
+  );
 });

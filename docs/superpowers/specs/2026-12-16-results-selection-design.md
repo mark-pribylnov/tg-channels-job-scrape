@@ -10,7 +10,10 @@ amended by issue #71: the xlsx has three Excel tables with their own filters and
 larger section headings; amended by issue #81: the xlsx puts vacancies and both excluded
 sections on separate tabs, each with one worksheet-level filter; amended by issue #85: the
 «Не вакансии» section, its xlsx tab and the `0_RESULTS.md` intro field are called «Другое»
-(`другое`); the JSON key `excluded.not_vacancies` is unchanged)
+(`другое`); the JSON key `excluded.not_vacancies` is unchanged; amended by issue #87: every
+cell in the `Ссылка` column of `0_RESULTS.xlsx` is a real hyperlink — the cell text stays
+the URL, the style is blue underlined, and the target is an external relationship in
+`xl/worksheets/_rels/sheetN.xml.rels`)
 
 ## Intent and why
 
@@ -71,6 +74,7 @@ these small files, if it is needed at all.
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
 | `0_RESULTS.xlsx` has three tabs — «Вакансии», «Другое», «Резюме» — each with a frozen header row and one worksheet-level AutoFilter over its rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...) on every tab (#65, #81, #85) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets, to filter checked-out excluded posts too, and to put excluded sections on separate tabs because Google Sheets allows one filter per worksheet; #85 renamed «Не вакансии» to «Другое» |
 | The xlsx is written by the project itself (zip + SpreadsheetML in Node) without new dependencies (#65) | confirmed | default call: project rule, no new dependencies |
+| Every cell in the `Ссылка` column of `0_RESULTS.xlsx` is a clickable hyperlink that still shows the URL text (`<hyperlink ref=… r:id=…>` + external relationship per sheet, link style blue underlined) (#87) | confirmed | user asked to click the link in the sheet without copying it into the browser |
 
 ## Approach chosen
 
@@ -154,7 +158,12 @@ the anchor text, there is no separate link-text column (#66).
 `0_RESULTS.xlsx` (#65, #81) has three worksheets. The `Вакансии` tab has the same 8
 columns and rows as `0_RESULTS.csv`; the `Другое` and `Резюме` tabs repeat the
 excluded columns (with `Вид` first) and rows. Every tab freezes its header row and has
-one worksheet-level `autoFilter` over its header and data rows. Google Sheets allows only
+one worksheet-level `autoFilter` over its header and data rows. In every tab each
+`Ссылка` cell (column `G` on `Вакансии`, `H` on the excluded tabs) is a hyperlink: the
+cell holds the URL as inline text with the link style (`s="2"`, blue underlined), the
+worksheet carries `<hyperlinks><hyperlink ref="…" r:id="…"/></hyperlinks>` after
+`autoFilter`, and `xl/worksheets/_rels/sheetN.xml.rels` maps each `rId` to the URL with
+`TargetMode="External"` (#87). Google Sheets allows only
 one basic filter per worksheet, so separate tabs are what keeps a filter on every table;
 Excel table parts are not used. Column widths and the base font live as constants at the
 start of the xlsx block in `scripts/build-results.mjs` (`XLSX_WIDTHS`, `XLSX_FONT_NAME`,
