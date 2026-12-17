@@ -358,6 +358,8 @@ test('--help and README document the results script and its columns', async () =
     'резюме',
     'не важен',
     'фильтр',
+    'XLSX_WIDTHS',
+    'XLSX_SECTION_FONT_SIZE',
   ]) {
     assert.ok(readme.includes(token), `README is missing ${token}`);
   }
@@ -375,6 +377,10 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
     'xl/_rels/workbook.xml.rels',
     'xl/styles.xml',
     'xl/worksheets/sheet1.xml',
+    'xl/worksheets/_rels/sheet1.xml.rels',
+    'xl/tables/table1.xml',
+    'xl/tables/table2.xml',
+    'xl/tables/table3.xml',
   ]) {
     assert.ok(entries.has(name), `xlsx is missing ${name}`);
   }
@@ -384,14 +390,35 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
     assert.ok(sheet.includes(`>${column}<`), `xlsx header is missing ${column}`);
   }
   assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
-  // Filter dropdowns cover the header and the 3 vacancy rows only (rows 1-4).
   assert.ok(!sheet.includes('Текст ссылки'), 'xlsx has no duplicate link-text column');
-  assert.match(sheet, /<autoFilter ref="A1:H4"\/>/);
   assert.ok(sheet.includes('Python, Django'));
   assert.ok(sheet.includes('Фронтенд'));
   assert.ok(sheet.includes('Удалённо'));
-  assert.ok(sheet.includes('Python, Django'));
-  // Excluded posts stay below the vacancies, outside the filter range.
+
+  // Each table has its own filters: vacancies A1:H4, not-vacancies A7:I8, resumes A11:I12.
+  assert.match(sheet, /<tableParts count="3"><tablePart r:id="rId1"\/><tablePart r:id="rId2"\/><tablePart r:id="rId3"\/><\/tableParts>/);
+  const table1 = entries.get('xl/tables/table1.xml').toString('utf8');
+  const table2 = entries.get('xl/tables/table2.xml').toString('utf8');
+  const table3 = entries.get('xl/tables/table3.xml').toString('utf8');
+  assert.match(table1, /name="Vacancies"[^>]*ref="A1:H4"[^>]*><autoFilter ref="A1:H4"\/>/);
+  assert.match(table2, /name="NotVacancies"[^>]*ref="A7:I8"[^>]*><autoFilter ref="A7:I8"\/>/);
+  assert.match(table3, /name="Resumes"[^>]*ref="A11:I12"[^>]*><autoFilter ref="A11:I12"\/>/);
+  assert.match(table2, /<tableColumn id="1" name="Вид"\/>/);
+  assert.match(table2, /<tableColumn id="9" name="Дата"\/>/);
+  const rels = entries.get('xl/worksheets/_rels/sheet1.xml.rels').toString('utf8');
+  for (const target of ['../tables/table1.xml', '../tables/table2.xml', '../tables/table3.xml']) {
+    assert.ok(rels.includes(`Target="${target}"`), `worksheet rels are missing ${target}`);
+  }
+
+  // Excluded section headings are bold 14pt with a taller row; headers are bold.
+  const styles = entries.get('xl/styles.xml').toString('utf8');
+  assert.match(styles, /<fonts count="3">[\s\S]*<font><b\/><sz val="14"\/>/);
+  assert.match(sheet, /<row r="6" ht="22" customHeight="1"><c r="A6" t="inlineStr" s="2">/);
+  assert.match(sheet, /<row r="10" ht="22" customHeight="1"><c r="A10" t="inlineStr" s="2">/);
+  assert.match(sheet, /<c r="A7" t="inlineStr" s="1">/);
+  assert.match(sheet, /<c r="A11" t="inlineStr" s="1">/);
+
+  // Excluded posts stay below the vacancies, inside their own tables.
   const notVacancies = sheet.indexOf('Не вакансии: реклама, новости и т.д. (1)');
   const resumes = sheet.indexOf('Резюме (1)');
   assert.ok(notVacancies > sheet.indexOf('Python, Django'));
@@ -403,6 +430,8 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   // XML-sensitive characters are escaped, not injected raw.
   const workbook = entries.get('xl/workbook.xml').toString('utf8');
   assert.match(workbook, /<sheet [^>]*name="[^"]+"/);
+  const contentTypes = entries.get('[Content_Types].xml').toString('utf8');
+  assert.match(contentTypes, /PartName="\/xl\/tables\/table1\.xml"[^>]*spreadsheetml\.table\+xml/);
   await rm(dir, { recursive: true, force: true });
 });
 

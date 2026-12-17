@@ -5,7 +5,9 @@ Status: approved (issue #54; the user approved the design in the conversation; a
 the selection also runs automatically after a batch download and writes `0_RESULTS.log`;
 amended by issue #63: excluded posts are listed below the vacancies in the same tables;
 amended by issue #65: `0_RESULTS.xlsx` adds column filters for Google Sheets;
-amended by issue #66: the duplicate `Текст ссылки` column is dropped)
+amended by issue #66: the duplicate `Текст ссылки` column is dropped;
+amended by issue #71: the xlsx has three Excel tables with their own filters and bold
+larger section headings)
 
 ## Intent and why
 
@@ -64,7 +66,7 @@ these small files, if it is needed at all.
 | Below the vacancy rows the tables show two sections with the same columns plus a leading `Вид` column: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63, #69) | confirmed | user asked to see what the script excluded to check it and what each excluded post is (реклама, резюме, ...) |
 | Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
-| `0_RESULTS.xlsx` repeats the table with a frozen header row and an AutoFilter over the header and vacancy rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...); excluded sections stay below, outside the filter range (#65) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets |
+| `0_RESULTS.xlsx` repeats the table with a frozen header row and three Excel tables (vacancies, not-vacancies, resumes), each with its own AutoFilter, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...) in every section; excluded section headings are larger and bold (#65, #71) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets and to filter checked-out excluded posts too |
 | The xlsx is written by the project itself (zip + SpreadsheetML in Node) without new dependencies (#65) | confirmed | default call: project rule, no new dependencies |
 
 ## Approach chosen
@@ -146,11 +148,17 @@ joined with `, `. `0_RESULTS.md` is the same table as a Markdown table with the 
 clickable: `[Текст ссылки](ссылка)` — the JSON field `link_text` stays and is used as
 the anchor text, there is no separate link-text column (#66).
 
-`0_RESULTS.xlsx` (#65) is one worksheet `Вакансии` with the same 8 columns and rows as
-`0_RESULTS.csv`: bold header row frozen at the top, the excluded sections below the
-vacancies (after the same blank line and heading rows), and `<autoFilter ref="A1:H{1+vacancies}">`
-covering the header plus the vacancy rows only — Google Sheets imports that AutoFilter as
-filter dropdowns over the values already in the cells. There are no new dependencies: the
+`0_RESULTS.xlsx` (#65, #71) is one worksheet `Вакансии` with the same 8 columns and rows
+as `0_RESULTS.csv`: the vacancy header row is frozen at the top, and the excluded sections
+sit below the vacancies after the same blank line and heading rows. The three blocks are
+separate Excel tables (`Vacancies`, `NotVacancies`, `Resumes`) with their own AutoFilter
+over their header and data rows: Google Sheets allows only one basic filter per worksheet,
+but imports Excel tables as Sheets tables (each with its own header filters). The two
+section heading rows use a larger bold font (14pt) and a taller row (22) so they separate
+the vacancy table from the excluded ones. Column widths, the base font and the section
+heading style live as constants at the start of the xlsx block in
+`scripts/build-results.mjs` (`XLSX_WIDTHS`, `XLSX_FONT_NAME`, `XLSX_FONT_SIZE`,
+`XLSX_SECTION_FONT_SIZE`, `XLSX_SECTION_ROW_HEIGHT`). There are no new dependencies: the
 file is a small zip (deflate) of SpreadsheetML parts written by `scripts/build-results.mjs`.
 
 Below the vacancy rows both tables repeat the columns for the excluded posts (#63):
@@ -197,7 +205,7 @@ a failure prints `Таблицы не собраны: <причина>` and leav
   resume rules (real resume and vacancy snippets).
 - `tests/build-results.test.mjs`: Markdown card parsing, sorting by role then date,
   resume exclusion, output files, CLI progress lines, filters, missing-folder
-  error, digest link rows, xlsx zip parts, frozen header, AutoFilter range and
-  cell escaping.
+  error, digest link rows, xlsx zip parts, frozen header, per-table AutoFilter ranges,
+  section heading style and cell escaping.
 - `README.md` gets a section and the quick-reference row; the script `--help` matches
   it; `tests/build-results.test.mjs` pins the README and help contract.
