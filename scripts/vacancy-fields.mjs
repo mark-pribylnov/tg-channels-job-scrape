@@ -167,11 +167,180 @@ export function extractFormats(text) {
   return formats.join(', ');
 }
 
+export const FORMAT_LABELS = Object.freeze({
+  'удалёнка': 'Удалённо',
+  'гибрид': 'Гибрид',
+  'офис': 'Офис',
+});
+
+const FORMAT_ORDER = ['удалёнка', 'гибрид', 'офис'];
+
+export function formatLabel(format) {
+  return String(format ?? '')
+    .split(',')
+    .map((slug) => slug.trim())
+    .filter(Boolean)
+    .map((slug) => FORMAT_LABELS[slug] ?? slug)
+    .join(', ');
+}
+
+// «Можно удалённо» means remote is allowed, not required: the office stays an
+// option, so the vacancy counts as hybrid (the user's call for this column).
+const REMOTE_ALLOWED =
+  /(?:можно|допустим[а-яё]*|возможн[а-яё]*)\s+(?:работать\s+)?удал[её]н|удал[её]н[а-яё]*\s+(?:можно|допустим[а-яё]*|возможн[а-яё]*)/iu;
+
+// Format for the «Формат» column: same closed vocabulary as extractFormats,
+// except that «можно удалённо» becomes «гибрид».
+export function extractLocationFormats(text) {
+  const body = String(text ?? '');
+  const parts = extractFormats(body)
+    .split(', ')
+    .filter(Boolean)
+    .map((slug) => (REMOTE_ALLOWED.test(body) && slug === 'удалёнка' ? 'гибрид' : slug));
+  return FORMAT_ORDER.filter((slug) => parts.includes(slug)).join(', ');
+}
+
+// ---- location: cities and countries ----
+// The post gives a free-form location phrase («удалённый по РФ», «гибрид,
+// Москва 📍»). These dictionaries turn it into a closed list of cities and
+// countries so the table filter has one value per place. Nothing is guessed: a
+// place appears only when the post names it, directly or through a city name.
+// Text is lowercased and ё is folded to е before matching.
+
+const placeRe = (source) => new RegExp(`(?<![a-zа-я])(?:${source})(?![a-zа-я])`, 'u');
+
+const CITY_RULES = [
+  { city: 'Москва', country: 'Россия', re: placeRe('москв(?:а|е|у|ы|ой)?') },
+  { city: 'Санкт-Петербург', country: 'Россия', re: placeRe('санкт[-\\s]?петербург[а-я]*|спб|питер(?:а|е)?') },
+  { city: 'Казань', country: 'Россия', re: placeRe('казан(?:ь|и|ью)?') },
+  { city: 'Рязань', country: 'Россия', re: placeRe('рязан(?:ь|и|ью)?') },
+  { city: 'Екатеринбург', country: 'Россия', re: placeRe('екатеринбург[а-я]*') },
+  { city: 'Тула', country: 'Россия', re: placeRe('тул(?:а|е|у|ы)?') },
+  { city: 'Тюмень', country: 'Россия', re: placeRe('тюмен(?:ь|и)?') },
+  { city: 'Новосибирск', country: 'Россия', re: placeRe('новосибирск[а-я]*') },
+  { city: 'Нижний Новгород', country: 'Россия', re: placeRe('нижн[а-я]+\\s+новгород[а-я]*') },
+  { city: 'Самара', country: 'Россия', re: placeRe('самар(?:а|е|у|ы)?') },
+  { city: 'Краснодар', country: 'Россия', re: placeRe('краснодар[а-я]*') },
+  { city: 'Воронеж', country: 'Россия', re: placeRe('воронеж[а-я]*') },
+  { city: 'Ростов-на-Дону', country: 'Россия', re: placeRe('ростов[-\s]на[-\s]дону|ростов(?:а|е)?') },
+  { city: 'Уфа', country: 'Россия', re: placeRe('уф(?:а|е|у|ы)') },
+  { city: 'Пермь', country: 'Россия', re: placeRe('перм(?:ь|и)?') },
+  { city: 'Челябинск', country: 'Россия', re: placeRe('челябинск[а-я]*') },
+  { city: 'Омск', country: 'Россия', re: placeRe('омск[а-я]*') },
+  { city: 'Красноярск', country: 'Россия', re: placeRe('красноярск[а-я]*') },
+  { city: 'Владивосток', country: 'Россия', re: placeRe('владивосток[а-я]*') },
+  { city: 'Сочи', country: 'Россия', re: placeRe('сочи') },
+  { city: 'Калининград', country: 'Россия', re: placeRe('калининград[а-я]*') },
+  { city: 'Ярославль', country: 'Россия', re: placeRe('ярославл(?:ь|е|я)?') },
+  { city: 'Саратов', country: 'Россия', re: placeRe('саратов[а-я]*') },
+  { city: 'Иркутск', country: 'Россия', re: placeRe('иркутск[а-я]*') },
+  { city: 'Томск', country: 'Россия', re: placeRe('томск[а-я]*') },
+  { city: 'Хабаровск', country: 'Россия', re: placeRe('хабаровск[а-я]*') },
+  { city: 'Мурманск', country: 'Россия', re: placeRe('мурманск[а-я]*') },
+  { city: 'Сургут', country: 'Россия', re: placeRe('сургут[а-я]*') },
+  { city: 'Тольятти', country: 'Россия', re: placeRe('тольятти') },
+  { city: 'Кемерово', country: 'Россия', re: placeRe('кемерово') },
+  { city: 'Владимир', country: 'Россия', re: placeRe('владимир[а-я]*') },
+  { city: 'Минск', country: 'Беларусь', re: placeRe('минск[а-я]*') },
+  { city: 'Гомель', country: 'Беларусь', re: placeRe('гомел(?:ь|е|я)?') },
+  { city: 'Брест', country: 'Беларусь', re: placeRe('брест[а-я]*') },
+  { city: 'Гродно', country: 'Беларусь', re: placeRe('гродно') },
+  { city: 'Витебск', country: 'Беларусь', re: placeRe('витебск[а-я]*') },
+  { city: 'Могилёв', country: 'Беларусь', re: placeRe('могилев[а-я]*') },
+  { city: 'Алматы', country: 'Казахстан', re: placeRe('алматы|алма[-\s]ата') },
+  { city: 'Астана', country: 'Казахстан', re: placeRe('астан(?:а|е|у|ы)?') },
+  { city: 'Ереван', country: 'Армения', re: placeRe('ереван[а-я]*') },
+  { city: 'Дубай', country: 'ОАЭ', re: placeRe('дуба(?:й|е|я|и)?') },
+  { city: 'Абу-Даби', country: 'ОАЭ', re: placeRe('абу[-\s]даби') },
+  { city: 'Бильбао', country: 'Испания', re: placeRe('бильбао') },
+  { city: 'Мадрид', country: 'Испания', re: placeRe('мадрид[а-я]*') },
+  { city: 'Барселона', country: 'Испания', re: placeRe('барселон[а-я]*') },
+  { city: 'Валенсия', country: 'Испания', re: placeRe('валенси[а-я]*') },
+  { city: 'Лимасол', country: 'Кипр', re: placeRe('лимас+ол[а-я]*') },
+  { city: 'Пафос', country: 'Кипр', re: placeRe('пафос[а-я]*') },
+  { city: 'Никосия', country: 'Кипр', re: placeRe('никоси[а-я]*') },
+  { city: 'Ларнака', country: 'Кипр', re: placeRe('ларнак[а-я]*') },
+  { city: 'Подгорица', country: 'Черногория', re: placeRe('подгориц[а-я]*') },
+  { city: 'Будва', country: 'Черногория', re: placeRe('будв[а-я]*') },
+  { city: 'Батуми', country: 'Грузия', re: placeRe('батуми') },
+  { city: 'Тбилиси', country: 'Грузия', re: placeRe('тбилиси') },
+  { city: 'Краков', country: 'Польша', re: placeRe('краков[а-я]*') },
+  { city: 'Варшава', country: 'Польша', re: placeRe('варшав[а-я]*') },
+  { city: 'Вроцлав', country: 'Польша', re: placeRe('вроцлав[а-я]*') },
+  { city: 'Гданьск', country: 'Польша', re: placeRe('гданьск[а-я]*') },
+  { city: 'Белград', country: 'Сербия', re: placeRe('белград[а-я]*') },
+  { city: 'Нови-Сад', country: 'Сербия', re: placeRe('нови[-\s]сад[а-я]*') },
+  { city: 'Стамбул', country: 'Турция', re: placeRe('стамбул[а-я]*') },
+  { city: 'Анталья', country: 'Турция', re: placeRe('антали[а-я]*|анталья') },
+  { city: 'Аланья', country: 'Турция', re: placeRe('алан(?:и|ь)[а-я]*') },
+  { city: 'Бангкок', country: 'Таиланд', re: placeRe('бангкок[а-я]*') },
+  { city: 'Пхукет', country: 'Таиланд', re: placeRe('пхукет[а-я]*') },
+  { city: 'Паттайя', country: 'Таиланд', re: placeRe('паттай[а-я]*') },
+];
+
+const COUNTRY_RULES = [
+  { country: 'Россия', re: placeRe('росси[а-я]*|рф|ru|russian\\s+federation') },
+  { country: 'Беларусь', re: placeRe('беларус[а-я]*|белорус[а-я]*|рб') },
+  { country: 'Казахстан', re: placeRe('казахстан[а-я]*|kz') },
+  { country: 'Армения', re: placeRe('армени[а-я]*|armenia') },
+  { country: 'Сербия', re: placeRe('серби[а-я]*|serbia') },
+  { country: 'ОАЭ', re: placeRe('оаэ|эмират[а-я]*|uae') },
+  { country: 'Испания', re: placeRe('испани[а-я]*|spain') },
+  { country: 'Кипр', re: placeRe('кипр[а-я]*|cyprus') },
+  { country: 'Польша', re: placeRe('польш[а-я]*|poland') },
+  { country: 'Грузия', re: placeRe('грузи[а-я]*|georgia') },
+  { country: 'Камбоджа', re: placeRe('камбодж[а-я]*|cambodia') },
+  { country: 'Черногория', re: placeRe('черногори[а-я]*|montenegro') },
+  { country: 'Турция', re: placeRe('турци[а-я]*|turkey') },
+  { country: 'Таиланд', re: placeRe('таиланд[а-я]*|thailand') },
+];
+
+// A place after «кроме», «не» or «без» in the same clause is a restriction,
+// not the vacancy's location: «удалённо (кроме РФ и РБ)» names no country.
+const NEGATION_RE = /(?:^|[\s(])(?:кроме|не|без)(?=[\s(]|$)/u;
+
+function isNegated(text, index) {
+  const start = Math.max(
+    text.lastIndexOf('(', index),
+    text.lastIndexOf(',', index),
+    text.lastIndexOf(';', index),
+    text.lastIndexOf('.', index),
+  );
+  return NEGATION_RE.test(text.slice(start < 0 ? 0 : start + 1, index));
+}
+
+function placeMatches(location) {
+  const text = String(location ?? '').toLowerCase().replace(/ё/g, 'е');
+  const cityHits = [];
+  const countryHits = [];
+  if (!text.trim()) return { cities: [], countries: [] };
+  for (const rule of CITY_RULES) {
+    const m = rule.re.exec(text);
+    if (!m || isNegated(text, m.index)) continue;
+    cityHits.push({ index: m.index, name: rule.city });
+    countryHits.push({ index: m.index, name: rule.country });
+  }
+  for (const rule of COUNTRY_RULES) {
+    const m = rule.re.exec(text);
+    if (!m || isNegated(text, m.index)) continue;
+    countryHits.push({ index: m.index, name: rule.country });
+  }
+  const ordered = (hits) => {
+    const names = [];
+    for (const hit of hits.slice().sort((a, b) => a.index - b.index)) {
+      if (!names.includes(hit.name)) names.push(hit.name);
+    }
+    return names;
+  };
+  return { cities: ordered(cityHits), countries: ordered(countryHits) };
+}
+
 export function extractCity(location) {
-  const first = String(location ?? '').split(',')[0].trim();
-  if (!first) return '';
-  if (/удал[её]н|гибрид|офис|remote|hybrid|не\s+указана|^[—–-]+$/iu.test(first)) return '';
-  return first;
+  return placeMatches(location).cities.join(', ');
+}
+
+export function extractCountry(location) {
+  return placeMatches(location).countries.join(', ');
 }
 
 const NUMBER_RE = /\d[\d\s\u00a0.,]*\d|\d/g;

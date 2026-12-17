@@ -118,6 +118,10 @@ test('cards are parsed from markdown, grade/format/date fields filled', () => {
   assert.equal(record.grade, 'senior');
   assert.equal(record.experience, 'от 3 лет');
   assert.equal(record.location, 'Москва, гибрид');
+  assert.equal(record.format, 'гибрид');
+  assert.equal(record.format_source, 'Москва, гибрид');
+  assert.equal(record.city, 'Москва');
+  assert.equal(record.country, 'Россия');
   assert.equal(record.date, '15.12.2026');
   assert.deepEqual(record.stack, ['Python', 'Django']);
   assert.equal(record.salary, 'от 250 000 ₽');
@@ -162,14 +166,14 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.equal(json.results[0].title, 'Senior Python-разработчик');
   const csv = await readFile(join(dir, '0_RESULTS.csv'), 'utf8');
   assert.equal(csv.charCodeAt(0), 0xfeff);
-  assert.match(csv.slice(1), /^Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата/);
-  assert.match(csv, /Бэкенд,senior,от 3 лет/);
+  assert.match(csv.slice(1), /^Формат,Город,Страна,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата/);
+  assert.match(csv, /Гибрид,Москва,Россия,Бэкенд,senior,от 3 лет/);
   assert.match(csv, /Фронтенд \/ Frontend/);
   const md = await readFile(join(dir, '0_RESULTS.md'), 'utf8');
   assert.match(md, /· вакансий: 3 · другое: 1 · резюме: 1/);
   assert.match(
     md,
-    /\| Локация \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Дата \|/,
+    /\| Формат \| Город \| Страна \| Роль \| Грейд \| Опыт \| Зарплата \| Стек \| Ссылка \| Дата \|/,
   );
   assert.ok(!md.includes('Текст ссылки'), 'the duplicate link-text column is gone');
   assert.ok(!csv.slice(1).split('\r\n')[0].includes('Текст ссылки'), 'csv header has no link-text column');
@@ -191,8 +195,9 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   assert.match(md.slice(md.indexOf(notVacHead)), /\(https:\/\/t\.me\/test\/5\)/);
   assert.match(md.slice(md.indexOf(resumeHead)), /\(https:\/\/t\.me\/test\/4\)/);
   const resumeRow = md.split('\n').find((line) => line.includes('https://t.me/test/4'));
-  assert.equal(resumeRow.split('|').length - 2, 9, 'excluded row has 9 columns (Вид first)');
-  const excludedHead = '| Вид | Локация | Роль | Грейд | Опыт | Зарплата | Стек | Ссылка | Дата |';
+  assert.equal(resumeRow.split('|').length - 2, 11, 'excluded row has 11 columns (Вид first)');
+  const excludedHead =
+    '| Вид | Формат | Город | Страна | Роль | Грейд | Опыт | Зарплата | Стек | Ссылка | Дата |';
   assert.ok(md.slice(md.indexOf(notVacHead)).includes(excludedHead), 'excluded tables start with Вид');
   assert.match(resumeRow, /\| резюме \|/);
   const notVacRow = md.split('\n').find((line) => line.includes('https://t.me/test/5'));
@@ -204,7 +209,9 @@ test('CLI writes 0_RESULTS.json, 0_RESULTS.csv and 0_RESULTS.md and prints progr
   const csvNotVacSection = csv.slice(csv.indexOf(csvNotVac), csv.indexOf(csvResume));
   const csvResumeSection = csv.slice(csv.indexOf(csvResume));
   assert.ok(csvNotVacSection.includes('https://t.me/test/5'));
-  assert.ok(csvNotVacSection.includes('Вид,Локация,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата'));
+  assert.ok(
+    csvNotVacSection.includes('Вид,Формат,Город,Страна,Роль,Грейд,Опыт,Зарплата,Стек,Ссылка,Дата'),
+  );
   assert.ok(csvNotVacSection.includes('новость,'));
   assert.ok(csvResumeSection.includes('https://t.me/test/4'));
   assert.ok(csvResumeSection.includes('резюме,'));
@@ -344,6 +351,10 @@ test('--help and README document the results script and its columns', async () =
     'Резюме',
     'Вид',
     'реклама',
+    'Формат',
+    'Город',
+    'Страна',
+    'Оригинальный текст',
   ]) {
     assert.ok(help.includes(token), `help is missing ${token}`);
   }
@@ -356,7 +367,11 @@ test('--help and README document the results script and its columns', async () =
     '0_RESULTS.xlsx',
     '0_RESULTS.md',
     'Другое',
-    'Локация',
+    'Формат',
+    'Город',
+    'Страна',
+    'Оригинальный текст:',
+    'можно удалённо',
     'Ссылка',
     'Дата',
     'Вид',
@@ -422,21 +437,32 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.doesNotMatch(contentTypes, /spreadsheetml\.table\+xml/);
 
   const sheet1 = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
-  // Vacancy tab: header row with all 8 columns, frozen header and a column filter.
-  for (const column of ['Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата']) {
+  // Vacancy tab: header row with all 10 columns, frozen header and a column filter.
+  for (const column of [
+    'Формат',
+    'Город',
+    'Страна',
+    'Роль',
+    'Грейд',
+    'Опыт',
+    'Зарплата',
+    'Стек',
+    'Ссылка',
+    'Дата',
+  ]) {
     assert.ok(sheet1.includes(`>${column}<`), `xlsx header is missing ${column}`);
   }
   assert.match(sheet1, /<sheetView tabSelected="1" workbookViewId="0">/);
   assert.match(sheet1, /<pane[^>]*ySplit="1"[^>]*state="frozen"/);
-  assert.match(sheet1, /<autoFilter ref="A1:H4"\/>/);
+  assert.match(sheet1, /<autoFilter ref="A1:J4"\/>/);
   // Every Ссылка cell is a clickable hyperlink: the URL stays the cell text
   // and the worksheet points to an external relationship with the same URL.
   assert.match(
     sheet1,
-    /<hyperlinks><hyperlink ref="G2" r:id="rId1"\/><hyperlink ref="G3" r:id="rId2"\/><hyperlink ref="G4" r:id="rId3"\/><\/hyperlinks>/,
+    /<hyperlinks><hyperlink ref="I2" r:id="rId1"\/><hyperlink ref="I3" r:id="rId2"\/><hyperlink ref="I4" r:id="rId3"\/><\/hyperlinks>/,
   );
-  assert.match(sheet1, /<c r="G2" t="inlineStr" s="2"><is><t>https:\/\/t\.me\/test\/2<\/t><\/is><\/c>/);
-  assert.ok(!sheet1.includes('<hyperlink ref="G1"'), 'the header cell is not a hyperlink');
+  assert.match(sheet1, /<c r="I2" t="inlineStr" s="2"><is><t>https:\/\/t\.me\/test\/2<\/t><\/is><\/c>/);
+  assert.ok(!sheet1.includes('<hyperlink ref="I1"'), 'the header cell is not a hyperlink');
   const sheet1Rels = entries.get('xl/worksheets/_rels/sheet1.xml.rels').toString('utf8');
   assert.match(
     sheet1Rels,
@@ -448,8 +474,37 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.ok(sheet1.includes('Python, Django'));
   assert.ok(sheet1.includes('Фронтенд / Frontend'));
   assert.ok(sheet1.includes('Удалённо'));
+  assert.ok(sheet1.includes('Гибрид'));
+  assert.ok(sheet1.includes('Москва'));
+  assert.ok(sheet1.includes('Россия'));
   assert.ok(!sheet1.includes('Другое'));
   assert.ok(!sheet1.includes('https://t.me/test/4'));
+
+  // Hover notes: the heading «Москва, гибрид» was normalized, so its Формат,
+  // Город and Страна cells carry a note with the original wording. No note
+  // where the cell already shows the wording as is (no location, or «Удалённо»).
+  assert.ok(entries.has('xl/comments1.xml'), 'xlsx keeps the hover notes part');
+  assert.ok(entries.has('xl/drawings/vmlDrawing1.vml'), 'xlsx keeps the notes drawing part');
+  const comments1 = entries.get('xl/comments1.xml').toString('utf8');
+  assert.match(
+    comments1,
+    /<comment ref="A2" authorId="0"><text><r><t>Оригинальный текст: Москва, гибрид<\/t><\/r><\/text><\/comment>/,
+  );
+  assert.ok(comments1.includes('<comment ref="B2" authorId="0"><text><r><t>Оригинальный текст: Москва, гибрид</t>'));
+  assert.ok(comments1.includes('<comment ref="C2" authorId="0"><text><r><t>Оригинальный текст: Москва, гибрид</t>'));
+  assert.ok(!comments1.includes('ref="A3"'), '«Удалённо» from the post wording has no note');
+  assert.ok(!comments1.includes('ref="A4"'));
+  assert.ok(!comments1.includes('ref="I2"'), 'the link column has no note');
+  assert.match(sheet1, /<legacyDrawing r:id="rId5"\/>/);
+  assert.match(
+    sheet1Rels,
+    /Id="rId4" Type="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships\/comments" Target="\.\.\/comments1\.xml"/,
+  );
+  assert.match(
+    sheet1Rels,
+    /Id="rId5" Type="http:\/\/schemas\.openxmlformats\.org\/officeDocument\/2006\/relationships\/vmlDrawing" Target="\.\.\/drawings\/vmlDrawing1\.vml"/,
+  );
+  assert.ok(entries.get('xl/drawings/vmlDrawing1.vml').toString('utf8').includes('<x:Row>1</x:Row><x:Column>0</x:Column>'));
 
   // Excluded sections live on their own tabs with their own column filters.
   const sheet2 = entries.get('xl/worksheets/sheet2.xml').toString('utf8');
@@ -459,9 +514,21 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
     ['resumes', sheet3],
   ]) {
     assert.match(sheet, /<pane[^>]*ySplit="1"[^>]*state="frozen"/, `${label} header is frozen`);
-    assert.match(sheet, /<autoFilter ref="A1:I2"\/>/, `${label} has a filter over its 9 columns`);
+    assert.match(sheet, /<autoFilter ref="A1:K2"\/>/, `${label} has a filter over its 11 columns`);
     assert.ok(!sheet.includes('tabSelected="1"'), `${label} tab is not selected`);
-    for (const column of ['Вид', 'Локация', 'Роль', 'Грейд', 'Опыт', 'Зарплата', 'Стек', 'Ссылка', 'Дата']) {
+    for (const column of [
+      'Вид',
+      'Формат',
+      'Город',
+      'Страна',
+      'Роль',
+      'Грейд',
+      'Опыт',
+      'Зарплата',
+      'Стек',
+      'Ссылка',
+      'Дата',
+    ]) {
       assert.ok(sheet.includes(`>${column}<`), `${label} header is missing ${column}`);
     }
     assert.match(sheet, /<c r="A1" t="inlineStr" s="1">/);
@@ -470,8 +537,8 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.ok(sheet2.includes('https://t.me/test/5'));
   assert.ok(!sheet2.includes('https://t.me/test/4'));
   assert.ok(!sheet2.includes('Python, Django'));
-  assert.match(sheet2, /<hyperlinks><hyperlink ref="H2" r:id="rId1"\/><\/hyperlinks>/);
-  assert.match(sheet2, /<c r="H2" t="inlineStr" s="2">/);
+  assert.match(sheet2, /<hyperlinks><hyperlink ref="J2" r:id="rId1"\/><\/hyperlinks>/);
+  assert.match(sheet2, /<c r="J2" t="inlineStr" s="2">/);
   assert.match(
     entries.get('xl/worksheets/_rels/sheet2.xml.rels').toString('utf8'),
     /Target="https:\/\/t\.me\/test\/5" TargetMode="External"/,
@@ -480,11 +547,20 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   assert.ok(sheet3.includes('https://t.me/test/4'));
   assert.ok(!sheet3.includes('https://t.me/test/5'));
   assert.ok(!sheet3.includes('Python, Django'));
-  assert.match(sheet3, /<hyperlinks><hyperlink ref="H2" r:id="rId1"\/><\/hyperlinks>/);
+  assert.match(sheet3, /<hyperlinks><hyperlink ref="J2" r:id="rId1"\/><\/hyperlinks>/);
   assert.match(
     entries.get('xl/worksheets/_rels/sheet3.xml.rels').toString('utf8'),
     /Target="https:\/\/t\.me\/test\/4" TargetMode="External"/,
   );
+  // Tabs without normalized location cells bring no notes part.
+  assert.equal(entries.has('xl/comments2.xml'), false);
+  assert.equal(entries.has('xl/comments3.xml'), false);
+  const contentTypesWithNotes = entries.get('[Content_Types].xml').toString('utf8');
+  assert.match(
+    contentTypesWithNotes,
+    /PartName="\/xl\/comments1\.xml"[^>]*spreadsheetml\.comments\+xml/,
+  );
+  assert.match(contentTypesWithNotes, /<Default Extension="vml" ContentType="application\/vnd\.openxmlformats-officedocument\.vmlDrawing"\/>/);
 
   // Header rows are bold, link cells use the blue underlined hyperlink font;
   // the old section-heading font is gone.
@@ -497,11 +573,15 @@ test('0_RESULTS.xlsx is a filterable table for Google Sheets', async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test('xlsx escaping keeps &, < and > inside cell text', async () => {
+test('xlsx escaping keeps &, < and > inside cell text and notes', async () => {
   const entries = unzipEntries(
     toXlsx([
       {
-        location: 'Москва <центр> & склад',
+        location: 'Москва <центр> & склад, можно удалённо',
+        format: 'гибрид',
+        format_source: 'Москва <центр> & склад, можно удалённо',
+        city: 'Москва <центр> & склад',
+        country: 'Россия',
         role_label: 'Бэкенд',
         grade: 'senior',
         experience: '—',
@@ -521,4 +601,59 @@ test('xlsx escaping keeps &, < and > inside cell text', async () => {
     rels.includes('Target="https://t.me/test/21?a=1&amp;b=&lt;2&gt;" TargetMode="External"'),
     'the hyperlink target is XML-escaped inside the attribute',
   );
+  const comments = entries.get('xl/comments1.xml').toString('utf8');
+  assert.ok(
+    comments.includes(
+      '<comment ref="A2" authorId="0"><text><r><t>Оригинальный текст: Москва &lt;центр&gt; &amp; склад, можно удалённо</t></r></text></comment>',
+    ),
+    'the note text is XML-escaped',
+  );
+  assert.doesNotMatch(comments, /<t>[^<]*<центр/);
+});
+
+test('xlsx hover notes appear only where the cell differs from the post wording', () => {
+  const record = (overrides) => ({
+    location: '',
+    format: '',
+    format_source: '',
+    city: '',
+    country: '',
+    role_label: 'Бэкенд',
+    grade: '',
+    experience: '—',
+    salary: 'не указана',
+    stack: [],
+    link: 'https://t.me/test/1',
+    date: '15.12.2026',
+    ...overrides,
+  });
+  const entries = unzipEntries(
+    toXlsx([
+      // «можно удалённо» becomes «Гибрид»: the note keeps the post wording.
+      record({ location: 'можно удалённо', format: 'гибрид', format_source: 'можно удалённо' }),
+      // «Москва» stays «Москва» (no note) and adds the country «Россия» (note).
+      record({ location: 'Москва', city: 'Москва', country: 'Россия' }),
+      // The post already says «Гибрид»: cell and wording match, no note.
+      record({ location: 'Гибрид', format: 'гибрид', format_source: 'Гибрид' }),
+      // Nothing stated: dashes only, no notes.
+      record({}),
+    ]),
+  );
+  const comments = entries.get('xl/comments1.xml').toString('utf8');
+  assert.ok(
+    comments.includes(
+      '<comment ref="A2" authorId="0"><text><r><t>Оригинальный текст: можно удалённо</t></r></text></comment>',
+    ),
+  );
+  assert.ok(!comments.includes('ref="B2"'));
+  assert.ok(!comments.includes('ref="C2"'));
+  assert.ok(!comments.includes('ref="B3"'), 'город совпадает с оригиналом — примечания нет');
+  assert.ok(
+    comments.includes('<comment ref="C3" authorId="0"><text><r><t>Оригинальный текст: Москва</t></r></text></comment>'),
+  );
+  assert.ok(!comments.includes('ref="A4"'), 'одинаковые надписи — без примечания');
+  assert.ok(!comments.includes('ref="A5"') && !comments.includes('ref="B5"') && !comments.includes('ref="C5"'));
+  const sheet = entries.get('xl/worksheets/sheet1.xml').toString('utf8');
+  assert.ok(sheet.includes('>Гибрид<'));
+  assert.ok(sheet.includes('>Россия<'));
 });
