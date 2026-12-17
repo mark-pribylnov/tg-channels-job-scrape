@@ -108,6 +108,14 @@ test('README states the language and education filters', async () => {
   const readme = await read('README.md');
   assert.match(readme, /Украинские сервисы, курсы/);
   assert.match(readme, /подготовка к собеседованиям/);
+  assert.match(readme, /сервисы для изучения английского и других языков/);
+  assert.match(readme, /удаляются из\s+`data\/services\.json`/);
+  const manual = await read('docs/manuals/services-directory.ru.md');
+  assert.match(manual, /сервисы для\s+изучения английского и любых других языков/);
+  assert.match(manual, /удаляются из `data\/services\.json`/);
+  const en = await read('docs/manuals/en/services-directory.en.md');
+  assert.match(en, /learning English or any other\s+language/);
+  assert.match(en, /deleted\s+from `data\/services\.json`/);
 });
 
 test('README, usage and manuals explain why the pre-run check and human confirmation are needed', async () => {
