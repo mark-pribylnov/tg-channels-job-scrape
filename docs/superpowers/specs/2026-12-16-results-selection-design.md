@@ -8,7 +8,9 @@ amended by issue #65: `0_RESULTS.xlsx` adds column filters for Google Sheets;
 amended by issue #66: the duplicate `Текст ссылки` column is dropped;
 amended by issue #71: the xlsx has three Excel tables with their own filters and bold
 larger section headings; amended by issue #81: the xlsx puts vacancies and both excluded
-sections on separate tabs, each with one worksheet-level filter)
+sections on separate tabs, each with one worksheet-level filter; amended by issue #85: the
+«Не вакансии» section, its xlsx tab and the `0_RESULTS.md` intro field are called «Другое»
+(`другое`); the JSON key `excluded.not_vacancies` is unchanged)
 
 ## Intent and why
 
@@ -64,10 +66,10 @@ these small files, if it is needed at all.
 | Filters are optional; without filters the selection is all vacancies in the folder | confirmed | user |
 | A post's "now" for `--days` is the newest post date in the folder (no wall clock) | confirmed | default call |
 | Digest links: one row per external link, the anchor text is the `link_text` of that row | confirmed | user (parsing deferred, noted in #54) |
-| Below the vacancy rows the tables show two sections with the same columns plus a leading `Вид` column: `Не вакансии: реклама, новости и т.д. (N)` then `Резюме (N)` (#63, #69) | confirmed | user asked to see what the script excluded to check it and what each excluded post is (реклама, резюме, ...) |
+| Below the vacancy rows the tables show two sections with the same columns plus a leading `Вид` column: `Другое (N)` (посты не о вакансиях — реклама, новости и т.д.) then `Резюме (N)` (#63, #69, #85) | confirmed | user asked to see what the script excluded to check it and what each excluded post is (реклама, резюме, ...); #85 renamed the first section and its tab to «Другое» |
 | Excluded rows ignore --role/--grade/--format/--city/--text/--days; sorted by date, newest first (#63) | confirmed | default call: the sections exist for checking the script |
 | In `0_RESULTS.json` excluded rows live in `excluded.not_vacancies` and `excluded.resumes`; `results` stays vacancies only (#63) | confirmed | default call |
-| `0_RESULTS.xlsx` has three tabs — «Вакансии», «Не вакансии», «Резюме» — each with a frozen header row and one worksheet-level AutoFilter over its rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...) on every tab (#65, #81) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets, to filter checked-out excluded posts too, and to put excluded sections on separate tabs because Google Sheets allows one filter per worksheet |
+| `0_RESULTS.xlsx` has three tabs — «Вакансии», «Другое», «Резюме» — each with a frozen header row and one worksheet-level AutoFilter over its rows, so Google Sheets keeps filter dropdowns over the values already in cells (Роль, Грейд, Локация, ...) on every tab (#65, #81, #85) | confirmed | user asked to filter by frontend / middle / remote or Minsk in Google Sheets, to filter checked-out excluded posts too, and to put excluded sections on separate tabs because Google Sheets allows one filter per worksheet; #85 renamed «Не вакансии» to «Другое» |
 | The xlsx is written by the project itself (zip + SpreadsheetML in Node) without new dependencies (#65) | confirmed | default call: project rule, no new dependencies |
 
 ## Approach chosen
@@ -150,7 +152,7 @@ clickable: `[Текст ссылки](ссылка)` — the JSON field `link_te
 the anchor text, there is no separate link-text column (#66).
 
 `0_RESULTS.xlsx` (#65, #81) has three worksheets. The `Вакансии` tab has the same 8
-columns and rows as `0_RESULTS.csv`; the `Не вакансии` and `Резюме` tabs repeat the
+columns and rows as `0_RESULTS.csv`; the `Другое` and `Резюме` tabs repeat the
 excluded columns (with `Вид` first) and rows. Every tab freezes its header row and has
 one worksheet-level `autoFilter` over its header and data rows. Google Sheets allows only
 one basic filter per worksheet, so separate tabs are what keeps a filter on every table;
@@ -160,7 +162,7 @@ start of the xlsx block in `scripts/build-results.mjs` (`XLSX_WIDTHS`, `XLSX_FON
 SpreadsheetML parts written by `scripts/build-results.mjs`.
 
 In Markdown and CSV the excluded posts follow the vacancy table (#63): in Markdown they
-have the headings `## Не вакансии: реклама, новости и т.д. (N)` and `## Резюме (N)`, in
+have the headings `## Другое (N)` and `## Резюме (N)`, in
 CSV each is a row whose first cell is the heading (quoted) and the rest are empty,
 preceded by an empty line; in JSON they live in `excluded.not_vacancies` and
 `excluded.resumes`. Excluded rows use the same record shape as vacancies (`buildRecord`
